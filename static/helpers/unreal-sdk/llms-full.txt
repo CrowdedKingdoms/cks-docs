@@ -20211,7 +20211,7 @@ The SDK's Game Model API (containers and attributes, Effects, sessions, pre-seed
 
 In the next release, 2.31.0. Nothing breaks.
 
-- **Tell a made choice from a never-made one.** **Crowdy Communication Choices** gains **Voice Send Chosen**, **Voice Receive Chosen**, **Video Send Chosen** and **Video Receive Chosen** (`bVoiceSendChosen` and so on), each false until the player makes that choice. A choice never made still reads as **Everyone**, as before. **What you do:** nothing is required; to give a new player your own starting scopes, call **Set Communication Setting** only where the flag is false, so a choice the player made is never overwritten. See [Reading what a player may do](../services/player-safety.md#reading-what-a-player-may-do).
+- **Tell a made choice from a never-made one.** **Crowdy Communication Choices** gains **Voice Send Chosen**, **Voice Receive Chosen**, **Video Send Chosen** and **Video Receive Chosen** (`bVoiceSendChosen` and so on), each false until the player makes that choice. A choice never made still reads as **Everyone**, as before. **What you do:** nothing is required; to give a new player your own starting scopes, call **Set Communication Setting** only where the flag is false, once at sign-in and before any settings screen can open, so a choice the player made is never overwritten. See [Reading what a player may do](../services/player-safety.md#reading-what-a-player-may-do).
 
 ## 2026-11-27 (SDK v2.30.0)
 
