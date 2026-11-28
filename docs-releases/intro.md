@@ -39,6 +39,15 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-11-28 (Unreal SDK v2.31.0: tell a never-made voice or video choice from a made one)
+
+One addition; nothing breaks. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-28-sdk-v2310).
+
+- **Chosen flags on communication choices.** **Crowdy Communication Choices** gains **Voice Send Chosen**,
+  **Voice Receive Chosen**, **Video Send Chosen** and **Video Receive Chosen**, false until the player makes that
+  choice, so a game can give a new player its own starting scopes without overwriting a choice.
+
 ## 2026-11-27 (Unreal SDK v2.30.0: crowd row shadows, voice channels in Studio, directional channel voice)
 
 Four changes; nothing breaks, and derived crowd rows now cast shadows by default. Per-item detail:

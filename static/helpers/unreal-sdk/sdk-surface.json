@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27T17:15:38Z",
+  "generated": "2026-11-28T15:21:26Z",
   "sdk_version": "2.30.0",
   "source_root": "Plugins/CrowdySDK/Source",
   "functions": [
@@ -31524,6 +31524,30 @@
         {
           "name": "VideoReceive",
           "type": "ECrowdyCommunicationScope",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bVoiceSendChosen",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bVoiceReceiveChosen",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bVideoSendChosen",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bVideoReceiveChosen",
+          "type": "bool",
           "static": false,
           "uproperty": true
         }
