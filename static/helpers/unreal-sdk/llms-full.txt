@@ -5,7 +5,7 @@ Source: https://docs.crowdedkingdoms.com/unreal-sdk/intro
 
 The Crowdy Unreal SDK is an Unreal Engine plugin that connects your game to the Crowded Kingdoms platform. It gives you a small surface you can drive from C++ or Blueprint: real-time networking for large numbers of players, voice chat, teams, channels, and avatars.
 
-This guide describes **SDK 2.30**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
+This guide describes **SDK 2.31**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
 
 ## What 2.27 changes
 
@@ -84,12 +84,12 @@ Add a C++ class to a Blueprint project once (File, New C++ Class) and it becomes
 
 Download the plugin from its public repository on GitHub, [CrowdedKingdoms/CrowdySDK-Unreal](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal):
 
-- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.30.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.30.0`; rename that folder to `CrowdySDK`.
-- **Or with git:** `git clone --branch v2.30.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
+- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.31.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.30.0`; rename that folder to `CrowdySDK`.
+- **Or with git:** `git clone --branch v2.31.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
 
 The repository's root is the plugin root: the folder you download is the one that goes at `Plugins/CrowdySDK` in Step 2.
 
-:::note[The release you install must match the version this guide describes (2.30).]
+:::note[The release you install must match the version this guide describes (2.31).]
 :::
 
 From 2.24.0 the plugin root also carries a `MIGRATION.md` that lists, per release, what changed and the exact steps to migrate; read it when you update an existing project. The packaged zip of 2.24.0 is the first to include the plugin's `Config/` folder (see [What's Changed](./guides/whats-changed.md#2026-11-02-sdk-v2240)).
@@ -20207,9 +20207,9 @@ You built against the SDK in July, you are updating the plugin to 2.15 or later 
 The SDK's Game Model API (containers and attributes, Effects, sessions, pre-seeding) was built on the Application API's legacy game-model engine, which ck-exec replaced; the Application API no longer serves it. The entries that describe it are kept as history. Do not adopt it: v2.18.0, the release that adds Server Objects, deprecates it, and v2.19.0 removes it, as described under [2026-10-12 (SDK v2.19.0)](#2026-10-12-sdk-v2190). Its replacement is [Server Objects](../exec/overview.md), described under [2026-10-07 (SDK v2.18.0)](#2026-10-07-sdk-v2180); [Move from Game Models](../exec/move-from-game-models.md) says what to change.
 :::
 
-## Unreleased (after v2.30.0)
+## 2026-11-28 (SDK v2.31.0)
 
-In the next release, 2.31.0. Nothing breaks.
+One addition. Nothing breaks.
 
 - **Tell a made choice from a never-made one.** **Crowdy Communication Choices** gains **Voice Send Chosen**, **Voice Receive Chosen**, **Video Send Chosen** and **Video Receive Chosen** (`bVoiceSendChosen` and so on), each false until the player makes that choice. A choice never made still reads as **Everyone**, as before. **What you do:** nothing is required; to give a new player your own starting scopes, call **Set Communication Setting** only where the flag is false, once at sign-in and before any settings screen can open, so a choice the player made is never overwritten. See [Reading what a player may do](../services/player-safety.md#reading-what-a-player-may-do).
 
