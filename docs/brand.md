@@ -17,7 +17,7 @@ Section 3.6 of the [Free Tier and Billing Basis](https://crowdedkingdoms.com/bil
 | Topic | Rule |
 | --- | --- |
 | **Required** | Until your Organization has paid $4,000 in Fees, each of its Apps shows the credit. |
-| **What counts toward $4,000** | Fees your Organization has paid since it was created, out of money it added to its Wallet: top-ups and automatic top-ups, less refunds and chargebacks. Fees paid with Promotional Credits, credits from CK, or markup payouts don't count. |
+| **What counts toward $4,000** | Fees your Organization has paid from its Wallet since it was created, out of money it added to the Wallet: top-ups and automatic top-ups, not counting any tax, less refunds and chargebacks. Fees count as paid from money added before any credit. Fees paid with Promotional Credits, credits from CK, or markup payouts don't count, and neither do charges for the Crowdy Studio agent's model usage. |
 | **After $4,000** | The credit is optional for every App in the Organization. |
 | **How it's checked** | The Service works out your Organization's total about once a month, and again when a member asks from the account. The account shows the total and whether the credit is required. |
 | **Who doesn't need it** | An Organization that is exempt from billing, or whose written agreement with CK says so. |
