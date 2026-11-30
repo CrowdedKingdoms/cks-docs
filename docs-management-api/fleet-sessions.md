@@ -31,22 +31,12 @@ and speaks the
 
 Without a fleet session, a game server signs each player in, opens a realtime session for that
 player, and opens a hub connection for that player. A game made of many servers repeats all
-three each time a player moves to the next server. If 3,000 players each cross between
-servers about every 40 seconds, that is 75 sign-ins a second for as long as anyone plays.
+three each time a player moves to the next server: one sign-in for every crossing, for as
+long as anyone plays.
 
-We measured the same load with fleet sessions on November 26, 2026, on Crowded Kingdoms'
-internal dev environment: 100 fleet sessions carried 3,000 players for 30 minutes. The players
-made 135,106 crossings in those 30 minutes, 75 a second. None was lost, and no crossing called
-the Application API. A carry was answered in 36 ms at the median and in 50 ms at the 99th
-percentile.
-
-We measured twice that crowd on November 27, 2026, on the same environment, with realtime
-servers v0.51.0 on three servers: 200 fleet sessions carried 6,000 players for 15 minutes. The
-players made 135,095 crossings in those 15 minutes, 150 a second. None was lost, and a carry was
-answered in 36 ms at the median and in 57 ms at the 99th percentile. The 3,000-player load,
-run again that day on v0.51.0, made 135,092 crossings in its 30 minutes, 75 a second, and none
-was lost.
-No larger crowd, and no faster rate of crossing, has been measured.
+With a fleet session, a crossing makes no Application API call: the server the player
+arrives on carries them. Test your own game at the crowd you expect, because what a crowd
+costs depends on what your game sends.
 
 With a fleet session:
 
@@ -227,9 +217,9 @@ nothing of the place for that player, and the session still carries the player. 
 at the same cadence, never faster, and do not treat the player as present. A refused heartbeat
 is not gameplay input for the idle timeout and is not counted as data in. After access is
 granted, the next heartbeat is admitted within about 6 seconds. If your players only stand
-where they may enter, your server has nothing to change. The session's own keep-alive is not
+where they may enter, your server has nothing to change. The session's own heartbeat is not
 held to `access`. See
-[the keepalive rule](/replication-api/wire-formats#a-keepalive-is-accepted-only-where-the-actors-update-would-be).
+[the heartbeat rule](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be).
 
 ### A player crosses to another of your servers
 
@@ -307,7 +297,7 @@ and counts a notification that names another app than the session's, and one tha
 signed.
 
 CrowdyCPP 0.95.0, CrowdyJS 18.41.0, and CrowdyPy 0.41.0 report a carried player's refused
-keepalive once, and name the session's server by `ip4` or `ip6` at a refresh. CrowdyCPP
+heartbeat once, and name the session's server by `ip4` or `ip6` at a refresh. CrowdyCPP
 0.95.0 and CrowdyPy 0.41.0 also refuse a carry for a new player once the session's table is
 full, as CrowdyJS does. The notes under each SDK say how.
 
@@ -408,16 +398,16 @@ fleet.close();
 - **The silence timeout fires at every value** (0.95.0). Through 0.94.1 a
   `watchdogSilenceMs` from 3,000 to about 3,300 never fired. Every value from 3,000 up now
   fires between the timeout and one capabilities interval later.
-- **A refused keepalive is reported once** (0.95.0, realtime servers v0.51.0). Where a carried
-  player has no `access`, every keepalive for the player's actor
+- **A refused heartbeat is reported once** (0.95.0, realtime servers v0.51.0). Where a carried
+  player has no `access`, every heartbeat for the player's actor
   (`FleetSession::sendHeartbeat(player, ...)`) is answered `UNAUTHORIZED`.
   `FleetHandlers::notPresent` is called once for the player, the actor, and the place, with
   an `ActorNotPresent` (`uuid`, `chunk`, `sequence`, `verified`, `playerGameTokenId`), and
   `FleetHandlers::notPresentEnded` once when that ends: `Accepted`, `Moved`, or `Stopped`.
-  `FleetSession::notPresent(player, uuid)` reads the report while it stands. A keepalive's
+  `FleetSession::notPresent(player, uuid)` reads the report while it stands. A heartbeat's
   `UNAUTHORIZED` no longer reaches `FleetHandlers::sendRefused`: read it from `notPresent`.
   The session reports only a refusal that verified, the carry stands, and the session carries
-  nobody again because of it. Keep the keepalives at the same rate.
+  nobody again because of it. Keep the heartbeats at the same rate.
 - **`fleet.stats()`** counts what the session dropped: `wrongApp` for a notification that names
   another app, and `unsignedNotifications` for one that nothing signed. Neither reaches a
   handler.
@@ -504,8 +494,8 @@ fleet.close();
   another app, and `unsigned` for one that nothing signed. Neither reaches a handler.
 - **`fleetOwnState: true`**, or `fleet.setFleetOwnState(true)`, asks for the state your own
   carried players sent.
-- **A refused keepalive is reported once** (CrowdyJS 18.41.0, realtime servers v0.51.0). The
-  session sends a keepalive every 2 seconds for each actor, and keeps that rate when one is
+- **A refused heartbeat is reported once** (CrowdyJS 18.41.0, realtime servers v0.51.0). The
+  session sends a heartbeat every 2 seconds for each actor, and keeps that rate when one is
   refused. Where a carried player has no `access`, the session calls `notPresent(report)`
   once for the player, the actor, and the place, and `notPresentEnded(report, end)` once when
   that ends: `accepted`, `moved`, or `stopped`. `genericError` still receives every refusal,
@@ -587,19 +577,19 @@ await fleet.close()
   v2.90.0.
 - **The silence timeout goes down to 3,000 ms** (`MIN_SILENCE_TIMEOUT_MS`, 0.41.0). 0.40.0
   raised a shorter `silence_timeout_ms` to 4,500.
-- **A refused keepalive is reported once** (0.41.0, realtime servers v0.51.0). Where a carried
+- **A refused heartbeat is reported once** (0.41.0, realtime servers v0.51.0). Where a carried
   player has no `access`, the `not_present` handler is called once with an `ActorNotPresent`
   (`uuid`, `chunk`, `sequence`, `verified`, `player_game_token_id`), and `not_present_ended`
   once when that ends, with `accepted`, `moved`, or `stopped`. `fleet.not_present(player,
   uuid)` returns the report that stands. `fleet.stats()` adds `keepalives_refused` and
-  `not_present_reports`. Keep the keepalives at the same rate.
+  `not_present_reports`. Keep the heartbeats at the same rate.
 
 ## Each session has a known limit, and you grow by adding servers
 
 | Limit | Value | Who can change it |
 |---|---|---|
-| Players one session carries at once (`maxFleetPlayers`) | 256 | Crowded Kingdoms, 1 to 1,024 for your organization |
-| Sessions your organization holds at once, over all its apps (`maxFleetSessions`) | 512 | Crowded Kingdoms, 1 to 65,536 for your organization |
+| Players one session carries at once (`maxFleetPlayers`) | 256 | Crowded Kingdoms, for your organization |
+| Sessions your organization holds at once, over all its apps (`maxFleetSessions`) | 512 | Crowded Kingdoms, for your organization |
 | Carries a session may send | 64 a second, with a burst of `maxPlayers` + 32 | Fixed |
 | How long a session lasts | 24 hours from when it was opened or last refreshed | Fixed |
 | Messages for one carried player | 500 a second, with bursts to 1,000 | Fixed |
@@ -622,8 +612,8 @@ With fleet sessions, these are the calls a game still makes to the Application A
 - one `mintManagedPlayerToken` for each player when they join;
 - one `refreshAppToken` for each lifetime of a player's app token, 30 minutes today.
 
-The token refresh is the only one of these that grows with the players online: 3,000 players
-make 3,000 refreshes in 1,800 seconds, which is under 2 a second.
+The token refresh is the only one of these that grows with the players online: each player
+makes one refresh every 30 minutes.
 
 ## What ends a session, and what ends a carry
 
@@ -792,7 +782,7 @@ places a player, so its datacenter answers apply to them: see
 - **It does not change a player who runs their own client.** A player with their own session
   sees carried players as any other actors, and carried players see them the same way.
 - **It sends only for players it carries.** Under its own `gameTokenId` a session sends its
-  capabilities, carries, releases, and a keep-alive. It has no voxel writes of its own, no
+  capabilities, carries, releases, and a heartbeat. It has no voxel writes of its own, no
   direct message to a player elsewhere in the app, and no channel of its own.
 - **It does not name the player a refusal was for.** An `UNAUTHORIZED` answer carries the
   one-byte sequence number of the send, which the whole session shares. Match it to your
