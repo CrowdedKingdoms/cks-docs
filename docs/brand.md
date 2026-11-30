@@ -6,7 +6,7 @@ title: Brand and attribution
 
 # Brand and attribution
 
-Apps on the free tier show the credit **Powered by Crowded Kingdoms** until their Organization has paid $10,000 in Fees. After that, the credit is optional. This page covers when the credit is required, where it goes, the credit marks you can use, and how to add one to a web page or a game.
+Every App shows the credit **Powered by Crowded Kingdoms** where it's publicly accessible. Until your Organization has paid $2,000 in Fees, the credit must be visible: players see it as they use the App. After that, it can be less prominent, such as in the credits. This page covers when the credit is required, where it goes, the credit marks you can use, and how to add one to a web page or a game.
 
 For logos, colors, and company facts, see the [press kit](https://crowdedkingdoms.com/press-kit.html).
 
@@ -16,24 +16,36 @@ Section 3.6 of the [Free Tier and Billing Basis](https://crowdedkingdoms.com/bil
 
 | Topic | Rule |
 | --- | --- |
-| **Required** | Until your Organization has paid $10,000 in Fees, each of its Apps shows the credit. |
-| **What counts toward $10,000** | Fees your Organization has paid from its Wallet since it was created, out of money it added to the Wallet: top-ups and automatic top-ups, not counting any tax, less refunds and chargebacks. Fees count as paid from money added before any credit. Fees paid with Promotional Credits, credits from CK, or markup payouts don't count, and neither do charges for the Crowdy Studio agent's model usage. |
-| **After $10,000** | The credit is optional for every App in the Organization. |
-| **How it's checked** | The Service works out your Organization's total about once a month, and again when a member asks from the account. The account shows the total and whether the credit is required. |
+| **Required** | Every App shows the credit, where it's publicly accessible. |
+| **Until $2,000** | The credit is visible: your players or other users see it as they use the App, without looking for it. |
+| **From $2,000** | Every App in the Organization can show the credit less prominently, where users can find it if they look, such as the credits. |
+| **What counts toward $2,000** | Fees your Organization has paid from its Wallet since it was created, out of money it added to the Wallet: top-ups and automatic top-ups, not counting any tax, less refunds and chargebacks. Fees count as paid from money added before any credit. Fees paid with Promotional Credits, credits from CK, or markup payouts don't count, and neither do charges for the Crowdy Studio agent's model usage. |
+| **How it's checked** | The Service works out your Organization's total about once a month, and again when a member asks from the account. The account shows the total and which credit applies. |
 | **Who doesn't need it** | An Organization that is exempt from billing, or whose written agreement with CK says so. |
 | **When it starts** | 30 days after Section 3.6 was added, so the credit can go into an App's next build. The date is in the Billing Basis header. |
 | **If an App doesn't show it** | CK may lower the Organization's tier or reduce or end its free allowances (Billing Basis Section 3.5). The credit itself carries no charge. |
 
 ## Where the credit goes
 
-Put the credit anywhere your players or other users could find it if they looked:
+### Until $2,000: where users see it
+
+Put the credit where your players or other users see it as they use your App, without looking for it:
+
+- The main menu
+- A loading screen
+- The screen during play, for example in a corner
+
+The credit doesn't need to be on the first screen, interrupt play, or use a logo.
+
+### From $2,000: where users can find it
+
+You can move the credit somewhere less prominent, as long as your players or other users can find it if they look:
 
 - The credits
 - An about screen
-- A settings or main menu
-- A loading screen
+- A settings menu
 
-The credit doesn't need to be on the first screen, interrupt play, or use a logo. If your App has no screen or menu of its own, such as a headless agent world, show the credit where its users find information about it: its website or store page.
+If your App has no screen or menu of its own, such as a headless agent world, show the credit where its users find information about it, such as its website or store page. Until $2,000, put it where visitors see it without looking for it.
 
 ## Text or a credit mark
 
