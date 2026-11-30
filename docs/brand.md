@@ -6,7 +6,7 @@ title: Brand and attribution
 
 # Brand and attribution
 
-Apps on the free tier show the credit **Powered by Crowded Kingdoms** until their Organization has paid $4,000 in Fees. After that, the credit is optional. This page covers when the credit is required, where it goes, the credit marks you can use, and how to add one to a web page or a game.
+Apps on the free tier show the credit **Powered by Crowded Kingdoms** until their Organization has paid $10,000 in Fees. After that, the credit is optional. This page covers when the credit is required, where it goes, the credit marks you can use, and how to add one to a web page or a game.
 
 For logos, colors, and company facts, see the [press kit](https://crowdedkingdoms.com/press-kit.html).
 
@@ -16,9 +16,9 @@ Section 3.6 of the [Free Tier and Billing Basis](https://crowdedkingdoms.com/bil
 
 | Topic | Rule |
 | --- | --- |
-| **Required** | Until your Organization has paid $4,000 in Fees, each of its Apps shows the credit. |
-| **What counts toward $4,000** | Fees your Organization has paid from its Wallet since it was created, out of money it added to the Wallet: top-ups and automatic top-ups, not counting any tax, less refunds and chargebacks. Fees count as paid from money added before any credit. Fees paid with Promotional Credits, credits from CK, or markup payouts don't count, and neither do charges for the Crowdy Studio agent's model usage. |
-| **After $4,000** | The credit is optional for every App in the Organization. |
+| **Required** | Until your Organization has paid $10,000 in Fees, each of its Apps shows the credit. |
+| **What counts toward $10,000** | Fees your Organization has paid from its Wallet since it was created, out of money it added to the Wallet: top-ups and automatic top-ups, not counting any tax, less refunds and chargebacks. Fees count as paid from money added before any credit. Fees paid with Promotional Credits, credits from CK, or markup payouts don't count, and neither do charges for the Crowdy Studio agent's model usage. |
+| **After $10,000** | The credit is optional for every App in the Organization. |
 | **How it's checked** | The Service works out your Organization's total about once a month, and again when a member asks from the account. The account shows the total and whether the credit is required. |
 | **Who doesn't need it** | An Organization that is exempt from billing, or whose written agreement with CK says so. |
 | **When it starts** | 30 days after Section 3.6 was added, so the credit can go into an App's next build. The date is in the Billing Basis header. |
