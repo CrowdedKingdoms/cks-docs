@@ -156,11 +156,14 @@ during the callback. Copy anything you keep.
 
 **Receive speed.** The checks of 0.95.0 cost a player's connection under 4% against 0.93.0.
 `benchmarks/bench_receive.cpp` in the repository measures one connection that reads, verifies,
-and dispatches loopback bundles of 6 signed actor updates of 64 bytes, on one pinned core of
-our build machine, in a Release build (the fastest of 300 rounds of 1,000 datagrams, over 5
-runs). It read 2.07 to 2.16 million notifications a second in 0.93.0, 1.72 to 1.82 million in
-0.94.1, and 2.02 to 2.07 million in 0.95.0. Your machine and your notifications will give
-other numbers: run the benchmark to see yours.
+and dispatches loopback bundles of 6 signed actor updates of 64 bytes (the fastest of 300
+rounds of 1,000 datagrams, over 5 runs). It read 2.07 to 2.16 million notifications a second
+in 0.93.0, 1.72 to 1.82 million in 0.94.1, and 2.02 to 2.07 million in 0.95.0.
+
+The test ran as one process on one machine, pinned to one core: a cloud virtual machine with
+an Intel Xeon 6975P-C processor, 8 virtual CPUs and 64 GB of memory, on Ubuntu 24.04, in a
+Release build made with GCC 13.3. Your machine and your notifications will give other
+numbers: run the benchmark to see yours.
 
 ## Threading modes
 
