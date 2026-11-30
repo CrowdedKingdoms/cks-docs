@@ -106,6 +106,13 @@ Creating a team or channel whose name already exists succeeds with `changed:fals
 | `-op=gridgrants -grid= -group=` | Reads a group's grants on a grid. |
 | `-op=gridpermissions -grid= [-user=]` | Reads the permissions a user has on a grid. |
 
+**Organization.** These take the organization's id, from `-op=apps`.
+
+| Operation | What it does |
+|---|---|
+| `-op=computeceiling -org=<id>` | Reads, and changes nothing. What each of the organization's apps may run in one datacenter once funded (`maxInstances`, `maxReservedMb`), whether it is funded, the platform's defaults, and, when an operator set the ceiling, why and when. The same as the **Compute ceiling** card on the [Project page](./projects-and-apps.md#the-app-details). Needs `view_compute_diagnostics`. |
+| `-op=deleteplayers -org=<id> -ids=a,b,c -yes` | Deletes 1 to 100 managed players by their external id. `-idsfile=<path>`, one id per line, takes the place of `-ids=`. Ids that differ only in case are different players. The result gives each id's outcome: `DELETED`, `NOT_FOUND`, or `LEGAL_HOLD` for a player kept under a legal hold. **Deleting is permanent.** |
+
 ## What Config Sync writes, and what you own
 
 All of it lands on one settings class, `UCrowdySDKDeveloperSettings`, which you can see under **Project Settings, Plugins, Crowdy SDK**. The network fields are shown there read-only.

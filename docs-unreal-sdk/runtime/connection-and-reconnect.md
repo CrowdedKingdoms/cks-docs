@@ -2,7 +2,7 @@
 slug: connection-and-reconnect
 sidebar_position: 1
 title: Connection and Reconnect
-description: How the realtime connection comes up, what it reports while it is up, how it reconnects on its own when it drops, what happens when a player goes idle, the events a game reacts to, bundled sends, and the per-frame receive budget.
+description: How the realtime connection comes up, what it reports while it is up, how it reconnects on its own when it drops, why a connection was refused, when the server does not place the player where they stand, what happens when the app token expires or a player goes idle, the events a game reacts to, bundled sends, and the per-frame receive budget.
 ---
 
 import Tabs from '@theme/Tabs';
@@ -43,7 +43,7 @@ After the server assigns this client, it needs a moment to install the session b
 
 ## When it drops
 
-The low-level connection re-assigns a server on its own; the SDK only surfaces it as `Reconnecting`. A failed re-assignment is where the game hears about it: the SDK marks the state `Reconnecting`, broadcasts **On UDP Timed Out**, and immediately asks for the connection again itself, so a handler that polls the state inside that event reads `Reconnecting`, never `Disconnected`. `Disconnected` is what you read only after that request fails too. If the failure was the app being full, the state is `GateKeep` instead and nothing retries. The timeout that starts a re-assignment is `UDPTimeoutSeconds` in the project settings, and the address family is `UDPProtocol` (`ECrowdyUDPProtocol`: `Auto` takes the IPv4 address, `IPv4` records that choice deliberately, `IPv6` takes the IPv6 address and does not fall back). Both are managed by Crowdy Studio and shown read-only in Project Settings; see [Config Sync](../studio/config-sync.md).
+The low-level connection re-assigns a server on its own; the SDK only surfaces it as `Reconnecting`. A failed re-assignment is where the game hears about it: the SDK marks the state `Reconnecting`, broadcasts **On UDP Timed Out**, and asks for the connection again itself, at once, or after the wait the platform named when it refused (at most 30 seconds; see [Why a connection was refused](#why-a-connection-was-refused)). A handler that polls the state inside that event reads `Reconnecting`, never `Disconnected`. `Disconnected` is what you read only after that request fails too. If the failure was the app being full, the state is `GateKeep` instead and nothing retries. The timeout that starts a re-assignment is `UDPTimeoutSeconds` in the project settings, and the address family is `UDPProtocol` (`ECrowdyUDPProtocol`: `Auto` takes the IPv4 address, `IPv4` records that choice deliberately, `IPv6` takes the IPv6 address and does not fall back). Both are managed by Crowdy Studio and shown read-only in Project Settings; see [Config Sync](../studio/config-sync.md).
 
 `StopNetworkOperations()` reports the session as disconnected for the UI to read; it does not close the socket or interrupt a recovery already under way, deliberately. `ToggleNetworkMessageProcessing()` discards received messages for development.
 
@@ -53,10 +53,10 @@ The connection belongs to the transport and recovers on its own. Asking the UI t
 
 ## Reacting to a drop
 
-There is no reconnect code to write. The SDK asks for the connection again itself, and the game hears two events: **On UDP Timed Out** when a re-assignment failed and the SDK is opening the connection again, and **On UDP Connection Success** when it is back. Bind both once, in your Game Instance's `Init` after `Super::Init()` in C++ or from your Game Mode's Event BeginPlay in Blueprint, and do the visible thing in each.
+There is no reconnect code to write. The SDK asks for the connection again itself, waiting first when the platform named a wait, and the game hears two events: **On UDP Timed Out** when a re-assignment failed and the SDK is opening the connection again, and **On UDP Connection Success** when it is back. Bind both once, in your Game Instance's `Init` after `Super::Init()` in C++ or from your Game Mode's Event BeginPlay in Blueprint, and do the visible thing in each.
 
 :::note[Do not call RequestUDPAccess from the timeout handler.]
-The SDK calls it itself as soon as the event has been broadcast. A second request from the game is a second reconnect in flight for the same client.
+The SDK calls it itself once the event has been broadcast, at once or after the wait the platform named. A second request from the game is a second reconnect in flight for the same client.
 :::
 
 The lantern village dims every placed lantern while the connection is down and restores them when it is back: `WatchConnection`, called from `Init`, binds the two events to `HandleConnectionLost` and `HandleConnectionRestored`.
@@ -75,6 +75,73 @@ In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy SDK Subsystem**
 
 </TabItem>
 </Tabs>
+
+## Why a connection was refused
+
+Each failed connection attempt fires **On Connect Failed** on the Crowdy SDK Subsystem (`OnConnectFailed`, an `FOnConnectFailed`) with an `FCrowdyConnectFailure`, before the **On UDP Timed Out** or failed **On UDP Address Notify** that reports it. For a full app it fires after **On UDP Address Notify** with `GateKeep` true instead, and no **On UDP Timed Out** follows. **Get Last Connect Failure** (`GetLastConnectFailure()`, pure) returns the same struct until a connection succeeds, so a handler of **On UDP Timed Out** can read it too.
+
+| Field | Meaning |
+|---|---|
+| **Code** | The platform's refusal code, such as `PLATFORM_BUSY`; empty when the failure carried none. |
+| **Message** | Why, on one line: the platform's words when it refused the connection, the SDK's own when the attempt failed before reaching it (no game session, settings it could not read). Empty when no attempt has failed since the last success. |
+| **Retry After Ms** | How long the platform asked the client to wait before connecting again, at most 30,000; -1 when it named no wait. The SDK's own reconnect waits this long. |
+| **Platform Busy** | True when the platform was shedding load. Say the platform is busy, not that the game is down. |
+
+Show **Message** to the player. Do not branch on its text, which the platform may reword; branch on **Code** or **Platform Busy**.
+
+The lantern village tells the player why: `WatchConnectFailures`, called from `Init`, binds **On Connect Failed** to `HandleConnectFailed`.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+<CppSnippet id="conn-failed" />
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy SDK Subsystem** getter feeds **Bind Event to On Connect Failed**; its custom event `OnConnectFailed` breaks the **Failure** and prints its **Message**.
+
+<Blueprint src="conn-failed" title="Event BeginPlay, Crowdy SDK Subsystem, Bind Event to On Connect Failed, OnConnectFailed, Break Crowdy Connect Failure, Print String" />
+
+</TabItem>
+</Tabs>
+
+## When the player is not present here
+
+The server places a player in the chunk they stand in only where they have access. Where they have none, nobody there sees them and nothing of the place reaches them, though the connection stays up. Realtime servers v0.51.0 and later tell the client by refusing its keepalives there. For the local player's character, the Crowdy Game Session tells you:
+
+| Member | What it gives you |
+|---|---|
+| **On Presence Changed** (`OnPresenceChanged`, an `FOnCrowdyPresenceChanged`) | An event with **Present**, the chunk's **Chunk X**, **Chunk Y** and **Chunk Z**, and a **Reason**, each time the server stops or starts placing the player. |
+| **Is Present Here** (`IsPresentHere()`), pure | False while the server does not place the player where they stand. |
+| **Get Not Present Chunk** (`GetNotPresentChunk(X, Y, Z)`), pure | The chunk the player has no access in; returns false, with zeros, while they are present. |
+
+The **Reason** is an `ECrowdyPresenceChange`: **No Access** when the server stops placing the player; **Access Granted** when a keepalive there goes unrefused for 3 seconds, which happens within seconds of access being granted (a lost refusal can also end it early, and **No Access** follows at the next refusal); **Moved Away** when the player left that chunk, before anything is known about the next one; **Stopped** when no keepalive was sent in that chunk for 30 seconds, which also happens while a player keeps moving inside it, or when the player signed out, lost access or the connection closed. **Stopped** does not mean access was granted.
+
+:::caution[The refusal behind this event arrives unsigned.]
+Show it to the player, for example "You cannot be seen here", and clear the message when **Is Present Here** is true again. Never kick the player to a lobby or end a match on it: anyone who can send the client a datagram could fake it.
+:::
+
+The lantern village shows that notice: `WatchPresence`, called from `Init`, binds **On Presence Changed** to `HandlePresenceChanged`.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+<CppSnippet id="presence" />
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy Game Session** getter feeds **Bind Event to On Presence Changed**; its custom event `OnPresenceChanged` branches on **Present** and prints the notice on **False**.
+
+<Blueprint src="presence" title="Event BeginPlay, Crowdy Game Session, Bind Event to On Presence Changed, OnPresenceChanged, Branch, Print String" />
+
+</TabItem>
+</Tabs>
+
+## When the app token expires
+
+The SDK renews the app token before it expires and installs the new one on the live connection; nothing on your side changes. A connection stays on its server only while it is connected to the server the new token is authorized on, and otherwise re-assigns, which reads as `Reconnecting` for a moment. A realtime `TOKEN_EXPIRED` notice arrives unsigned, so the SDK answers it at most once every 30 seconds, with a token refresh first and a newly made token only if the refresh fails.
 
 ## When the player goes idle
 
@@ -127,6 +194,8 @@ The usual one is **Unauthorized** for a permission the player's access tier does
 
 The server names a refused send only by a one-byte sequence number, so on a busy connection a refusal can be put down to the wrong send. Show it to the player or the log; do not undo game state because of it.
 
+A keepalive refused for lack of access does not fire **On Send Refused**. For the local player's character it means the player is not present where they stand, which [When the player is not present here](#when-the-player-is-not-present-here) covers; for another actor this client sends, it is not reported.
+
 ## Bundled sends
 
 Outbound replication messages of one network pass are packed into bundle datagrams. `crowdy.net.send.bundle` (default 1) controls it; 0 sends one datagram per message, a diagnostic switch rather than a setting a shipping build needs. The variable is read when a connection opens, so flipping it takes effect on the next connect, not on the live socket.
@@ -152,6 +221,7 @@ If drains keep ending on the time budget instead, delivery is costing more per m
 - `Reconnecting` needs nothing from you. Only `Disconnected` after a timeout does.
 - `Inactive` needs **Request UDP Access** from you, when your game decides the player is back. Do not call it from the **On UDP Session Inactive** handler itself: the player is still away.
 - `GateKeep` is an answer, not a failure. Retrying against a full app asks a server with no room whether it has room.
+- **On Presence Changed** comes from an unsigned refusal: show it, never act on it as proof.
 - Coming up joins the channels. A Multicast event sent before **On UDP Connection Success** is queued and flushed when the bootstrap finishes; see [Channels](./channels.md).
 - `crowdy.net.send.bundle` and `crowdy.net.recv.signedbundles` changes take effect on the next connect.
 

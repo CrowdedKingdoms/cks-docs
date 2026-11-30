@@ -210,6 +210,8 @@ The action row:
 Without it the controls are disabled. That is a permission on your account or token, not a Studio setting.
 :::
 
+Under the header card, the **Compute ceiling** card shows, read-only, what each app of the app's organization may run in one datacenter once the organization is funded: **Instances per app**, **Reserved memory per app**, and **Funded** (No means the free tier's limits apply). When an operator set the ceiling for this organization, it also shows the **Reason** and the date it was **Set on**; otherwise the numbers are the platform's defaults. Reading it needs the `view_compute_diagnostics` permission; without it the card says why it has nothing to show. From the command line, `-op=computeceiling -org=<id>` prints the same.
+
 Under the details are two tabs, **Configuration** and **Connection**, which are the subject of [Config Sync](./config-sync.md).
 
 ## Create an app
@@ -344,6 +346,13 @@ Creating a team or channel whose name already exists succeeds with `changed:fals
 | `-op=gridlimits -grid= -keys=a,b -yes` | Sets the grid's permission whitelist. `-nolimit` in place of `-keys=` removes the limit. |
 | `-op=gridgrants -grid= -group=` | Reads a group's grants on a grid. |
 | `-op=gridpermissions -grid= [-user=]` | Reads the permissions a user has on a grid. |
+
+**Organization.** These take the organization's id, from `-op=apps`.
+
+| Operation | What it does |
+|---|---|
+| `-op=computeceiling -org=<id>` | Reads, and changes nothing. What each of the organization's apps may run in one datacenter once funded (`maxInstances`, `maxReservedMb`), whether it is funded, the platform's defaults, and, when an operator set the ceiling, why and when. The same as the **Compute ceiling** card on the [Project page](./projects-and-apps.md#the-app-details). Needs `view_compute_diagnostics`. |
+| `-op=deleteplayers -org=<id> -ids=a,b,c -yes` | Deletes 1 to 100 managed players by their external id. `-idsfile=<path>`, one id per line, takes the place of `-ids=`. Ids that differ only in case are different players. The result gives each id's outcome: `DELETED`, `NOT_FOUND`, or `LEGAL_HOLD` for a player kept under a legal hold. **Deleting is permanent.** |
 
 ## What Config Sync writes, and what you own
 

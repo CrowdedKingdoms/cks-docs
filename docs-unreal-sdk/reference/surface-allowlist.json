@@ -7758,5 +7758,22 @@
   { "id": "UCrowdyAuthentication::EndPreviousSignIn", "reason": "internal", "note": "Ends a live sign-in before another replaces it; the SDK's sign-in calls it." },
   { "id": "UCrowdyMassEntitySubsystem::QueueNearTierBindingChange", "reason": "internal", "note": "The near tier component's hand-off that holds a binding change until the crowd's frame ends; a game binds On Near Tier Binding Changed instead." },
   { "id": "FPendingNearTierBinding", "reason": "internal", "note": "The subsystem's queue entry behind QueueNearTierBindingChange." },
-  { "id": "FCrowdyVoiceSettings::ClampPlaybackVolume", "reason": "internal", "note": "Clamps the playback volume the voice settings apply; a game calls Set Voice Playback Volume." }
+  { "id": "FCrowdyVoiceSettings::ClampPlaybackVolume", "reason": "internal", "note": "Clamps the playback volume the voice settings apply; a game calls Set Voice Playback Volume." },
+  { "id": "ECrowdyCppManagedPlayerOutcome", "reason": "internal", "note": "The bridge's outcome per managed player behind Crowdy Studio's deleteplayers operation." },
+  { "id": "ECrowdyCppNotPresentEnd", "reason": "internal", "note": "The bridge's reason a not-present state ended; a game reads the Reason on On Presence Changed." },
+  { "id": "FCrowdyCppAssignmentFailure", "reason": "internal", "note": "The bridge's record of a refused assignment; a game reads Get Last Connect Failure or On Connect Failed." },
+  { "id": "FCrowdyCppComputeCeiling", "reason": "internal", "note": "The bridge's answer behind Crowdy Studio's Compute ceiling card and computeceiling operation." },
+  { "id": "FCrowdyCppManagedPlayerRemoval", "reason": "internal", "note": "One row of the bridge's answer behind Crowdy Studio's deleteplayers operation." },
+  { "id": "FCrowdyCppManagedPlayersRemoved", "reason": "internal", "note": "The bridge's answer behind Crowdy Studio's deleteplayers operation." },
+  { "id": "FCrowdyCppNotPresent", "reason": "internal", "note": "The bridge's not-present report; a game binds On Presence Changed on the game session." },
+  { "id": "FOnCrowdyCppConnectFailed", "reason": "internal", "note": "The realtime subsystem's hand-off to the SDK subsystem; a game binds On Connect Failed on the Crowdy SDK Subsystem." },
+  { "id": "FCrowdyCppClient::FetchComputeCeiling", "reason": "internal", "note": "The bridge call behind Crowdy Studio's Compute ceiling card and computeceiling operation." },
+  { "id": "FCrowdyCppClient::RemoveManagedPlayers", "reason": "internal", "note": "The bridge call behind Crowdy Studio's deleteplayers operation." },
+  { "id": "FCrowdyCppReplication::GetLastAssignmentFailure", "reason": "internal", "note": "The bridge's read behind Get Last Connect Failure." },
+  { "id": "FCrowdyCppReplication::IsAssignedTo", "reason": "internal", "note": "The bridge's check the SDK uses when it installs a rotated app token." },
+  { "id": "FCrowdyCppReplication::RequestReassignment", "reason": "internal", "note": "The bridge's request the SDK makes when a rotated app token is not authorized where the connection is." },
+  { "id": "UCrowdyGameSession::ClearNotPresent", "reason": "internal", "note": "The SDK ends the not-present state itself on sign-out, ended access or a closed connection; a game reads Is Present Here." },
+  { "id": "UCrowdyGameSession::ForgetNotPresent", "reason": "internal", "note": "The SDK's silent reset of the not-present state at teardown." },
+  { "id": "UCrowdyGameSession::SetPresence", "reason": "internal", "note": "The SDK records presence from the server's report; a game binds On Presence Changed." },
+  { "id": "UCrowdyAuthentication::RecoverRejectedAppToken", "reason": "internal", "note": "The SDK answers the Game API's own refusal of the app token itself; a game does nothing." }
 ]
