@@ -195,9 +195,6 @@ since November 26, 2026. The guide is [Run your own game servers with a fleet se
 - **A player who moves between your servers needs no new sign-in.** The server they arrive on carries them, and the
   server that carried them before is sent `FLEET_RELEASED` and has its next send for the player refused. No
   Application API call is made.
-- **Measured on our internal dev environment on November 26, 2026:** 100 fleet sessions carried 3,000 players for
-  30 minutes. The players made 135,106 crossings in those 30 minutes, 75 a second. None was lost, no crossing called
-  the Application API, and a carry was answered in 36 ms at the median and in 50 ms at the 99th percentile.
 - **A session is told when it ends.** The realtime server sends `COMMAND_SESSION_RELEASED`, signed, with the reason.
   A session also sends its capabilities every 15 seconds and treats 45 seconds without an acknowledgement
   (`CONTROL_BOUND_ACK`) as its end. A refusal of a send reaches a session that advertised signed bundles inside its
@@ -215,9 +212,8 @@ since November 26, 2026. The guide is [Run your own game servers with a fleet se
   of data out for each carried player-minute are charged at the first band's rate and the rest at the second
   band's. Nothing is added to the rate card. See
   [data out for a fleet session](/management-api/shared-environment#data-out-for-a-fleet-session).
-- **Limits:** 256 players a session and 512 sessions an organization unless Crowded Kingdoms sets other numbers (up
-  to 1,024 and 65,536), 64 carries a second a session, and 24 hours from when a session was opened or last
-  refreshed. A server's hub connection may make 2,000 calls a second. See
+- **Limits:** 256 players a session and 512 sessions an organization unless Crowded Kingdoms sets other numbers,
+  64 carries a second a session, and 24 hours from when a session was opened or last refreshed. A server's hub connection may make 2,000 calls a second. See
   [Rate limits](/overview/rate-limits).
 - **New error code:** `FLEET_SESSION_LIMIT`. `ORG_TOKEN_REQUIRED` and `ORG_TOKEN_NOT_ALLOWED` now cover the four
   game-server fields too. See [Error codes](/overview/error-codes).
