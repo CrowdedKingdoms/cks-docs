@@ -31,22 +31,12 @@ and speaks the
 
 Without a fleet session, a game server signs each player in, opens a realtime session for that
 player, and opens a hub connection for that player. A game made of many servers repeats all
-three each time a player moves to the next server. If 3,000 players each cross between
-servers about every 40 seconds, that is 75 sign-ins a second for as long as anyone plays.
+three each time a player moves to the next server: one sign-in for every crossing, for as
+long as anyone plays.
 
-We measured the same load with fleet sessions on November 26, 2026, on Crowded Kingdoms'
-internal dev environment: 100 fleet sessions carried 3,000 players for 30 minutes. The players
-made 135,106 crossings in those 30 minutes, 75 a second. None was lost, and no crossing called
-the Application API. A carry was answered in 36 ms at the median and in 50 ms at the 99th
-percentile.
-
-We measured twice that crowd on November 27, 2026, on the same environment, with realtime
-servers v0.51.0 on three servers: 200 fleet sessions carried 6,000 players for 15 minutes. The
-players made 135,095 crossings in those 15 minutes, 150 a second. None was lost, and a carry was
-answered in 36 ms at the median and in 57 ms at the 99th percentile. The 3,000-player load,
-run again that day on v0.51.0, made 135,092 crossings in its 30 minutes, 75 a second, and none
-was lost.
-No larger crowd, and no faster rate of crossing, has been measured.
+With a fleet session, a crossing makes no Application API call: the server the player
+arrives on carries them. Test your own game at the crowd you expect, because what a crowd
+costs depends on what your game sends.
 
 With a fleet session:
 
@@ -598,8 +588,8 @@ await fleet.close()
 
 | Limit | Value | Who can change it |
 |---|---|---|
-| Players one session carries at once (`maxFleetPlayers`) | 256 | Crowded Kingdoms, 1 to 1,024 for your organization |
-| Sessions your organization holds at once, over all its apps (`maxFleetSessions`) | 512 | Crowded Kingdoms, 1 to 65,536 for your organization |
+| Players one session carries at once (`maxFleetPlayers`) | 256 | Crowded Kingdoms, for your organization |
+| Sessions your organization holds at once, over all its apps (`maxFleetSessions`) | 512 | Crowded Kingdoms, for your organization |
 | Carries a session may send | 64 a second, with a burst of `maxPlayers` + 32 | Fixed |
 | How long a session lasts | 24 hours from when it was opened or last refreshed | Fixed |
 | Messages for one carried player | 500 a second, with bursts to 1,000 | Fixed |
@@ -622,8 +612,8 @@ With fleet sessions, these are the calls a game still makes to the Application A
 - one `mintManagedPlayerToken` for each player when they join;
 - one `refreshAppToken` for each lifetime of a player's app token, 30 minutes today.
 
-The token refresh is the only one of these that grows with the players online: 3,000 players
-make 3,000 refreshes in 1,800 seconds, which is under 2 a second.
+The token refresh is the only one of these that grows with the players online: each player
+makes one refresh every 30 minutes.
 
 ## What ends a session, and what ends a carry
 
