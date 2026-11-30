@@ -205,11 +205,11 @@ viewer function is ever detached.
   bytes are in `docs-udp-api/wire-formats.md` ("Fleet sessions (messages 49 to 53)"), the hub
   side in `docs-exec/operations.md` ("Your organization's game servers"), and the band rule in
   `docs-management-api/shared-environment.md` ("Data out for a fleet session"). Production serves
-  it since 21:08 UTC on 2026-11-26, and the guide and the changelog entry say so. The measured
-  paragraph is the 30-minute run on realtime servers v0.50.3 (135,106 crossings), and since
-  2026-11-27 the two runs on v0.51.0 beside it (135,092 crossings in 30 minutes at 75 a second;
-  135,095 in 15 minutes at 150 a second). A count printed with a duration and a rate is the
-  measured window's, never the whole run's with its ramp. The SDKs that
+  it since 21:08 UTC on 2026-11-26, and the guide and the changelog entry say so. **No page prints an upper
+  limit Crowded Kingdoms can set, or a measured crowd** (Craig, cks-biz BIZ-056, 2026-11-30): the
+  guide, the limits page, the rate-limits page and the release notes give the defaults and say
+  Crowded Kingdoms can set other numbers, and tell developers to test their own game. Load-test
+  results go on video, not on these pages. The SDKs that
   carry it are named in the guide's "What is switched on" box, under "An SDK does the same
   steps for you" (`### CrowdyCPP`, `### CrowdyJS`, `### CrowdyPy`), in the changelog entry, in
   `docs-crowdycpp/compatibility.md` and in `docs-crowdyjs/best-practices.md`. The ck-exec page states
