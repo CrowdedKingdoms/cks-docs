@@ -780,7 +780,7 @@ The following message types have the same structure as `GENERIC_SPATIAL_1`:
 - `CLIENT_EVENT_NOTIFICATION`
 - `SERVER_EVENT_NOTIFICATION`
 - `GENERIC_SPATIAL_1`
-- `CLIENT_ACTOR_HEARTBEAT` (non-spatial opcode 26; same layout, heartbeat only — see below)
+- `CLIENT_ACTOR_HEARTBEAT` (non-spatial opcode 26; same layout, heartbeat only; see below)
 
 `GENERIC_SPATIAL_1` is used in the public API and is suitable for any game genre.
 
