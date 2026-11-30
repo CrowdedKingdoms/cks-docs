@@ -148,7 +148,7 @@ Each recorded input is one client message, as the client sent it:
 - For spatial messages, **the chunk and the actor uuid**; for channel messages, **the
   channel**.
 
-**Every message the server accepts is recorded, keep-alives included.** The actor heartbeat
+**Every message the server accepts is recorded, heartbeats included.** The actor heartbeat
 (type 26) and the capabilities message (type 29) are accepted messages, so they are recorded
 and billed like any other: with the SDKs' defaults, a connected player who does nothing
 records about 50 to 110 bytes a second, roughly 30 to 67 MB held at the 7-day retention, plus

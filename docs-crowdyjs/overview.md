@@ -485,7 +485,7 @@ its `appId` for you.
 **A session that goes without gameplay input for the app's idle timeout ends, and the SDK does not
 reconnect it** (CrowdyJS 18.26.0; 15 minutes unless the app sets its own `idleTimeoutSeconds`, see
 [Decide how long an idle player stays connected](/management-api/game-setup#c4-decide-how-long-an-idle-player-stays-connected)).
-Movement, edits, messages, voice and video count; keep-alives and keyframes that repeat an unchanged
+Movement, edits, messages, voice and video count; heartbeats and keyframes that repeat an unchanged
 state do not. The status becomes `inactive` on both transports (the relay's close code
 `GAMEPLAY_IDLE_CLOSE_CODE`, 4410, or the `IDLE_TIMEOUT_CODE` connection event). Reconnect on the
 player's next input:
@@ -539,8 +539,8 @@ you subscribed for, and counts it in `wrongApp`. Run one client for each app, as
   an asynchronous check, in the order the datagrams arrived. A test that feeds the relay an
   unsigned spatial notification must sign it.
 
-A player's client sends no keepalive message: it keeps an actor present with actor updates.
-So the [keepalive rule](/replication-api/wire-formats#a-keepalive-is-accepted-only-where-the-actors-update-would-be)
+A player's client sends no heartbeat message: it keeps an actor present with actor updates.
+So the [heartbeat rule](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be)
 of realtime servers v0.51.0 changes nothing for it.
 
 The SDK uses the `graphql-transport-ws` protocol, reconnects with backoff, re-reads the current token before reconnecting, and resubscribes to the UDP notifications subscription. It does **not** rotate an expiring app token for you — call `game.portal.refresh()` before the token's `expiresAt` to keep the same-app session alive (see [Portals & app-scoped tokens](/management-api/portals-and-app-tokens)).
