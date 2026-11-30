@@ -19,7 +19,7 @@ KINGDOMS
 
 - **CROWDED** — black on light backgrounds, white on dark backgrounds
 - **KINGDOMS** — ember (`#ED8B00`, Pantone 144 C) on all backgrounds
-- Display font: **Avenir Next Heavy** (fallback: Montserrat ExtraBold / Black)
+- Display font: **Montserrat ExtraBold**, tracked +0.12em. To show the logo, use the outlined files in the [press kit](https://crowdedkingdoms.com/press-kit.html) rather than setting the type
 
 ## Core palette
 
@@ -44,8 +44,8 @@ Filled ember CTAs use **black text** on `#ED8B00` (homepage pattern). Prefer `Em
 
 | Role | Font |
 | --- | --- |
-| Wordmark & display headings | Avenir Next Heavy (Montserrat ExtraBold / Black fallback) |
-| Subheads | Avenir Next Demi Bold (Montserrat Bold fallback) |
+| Wordmark & display headings | Montserrat ExtraBold |
+| Subheads | Montserrat Bold |
 | Body & UI | Inter |
 
 ## Buttons
@@ -85,4 +85,4 @@ Management UI, docs, and account surfaces should be quieter than marketing pages
 
 These tokens are applied on [docs.crowdedkingdoms.com](https://docs.crowdedkingdoms.com) and the [Management UI](https://studio.crowdedkingdoms.com) portal.
 
-For the full brand system (voice, imagery, layout, do/don't checklist), see the interactive guide: [Full brand guidelines](pathname:///brand/guidelines.html).
+For logos, the mark, color and font files, and company facts, see the [press kit](https://crowdedkingdoms.com/press-kit.html).
