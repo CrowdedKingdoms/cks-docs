@@ -57,21 +57,21 @@ On production since December 1, 2026: Application API v2.91.0 and Studio v1.72.0
   See [the free tier](/management-api/shared-environment#free-tier) and
   [what "access denied" means](/management-api/shared-environment#what-access-denied-means).
 
-## 2026-11-27 (a keepalive is held to `access`; sign-ins take turns; players are deleted 100 at a time; an erasure finishes whatever the number of hubs)
+## 2026-11-27 (a heartbeat is held to `access`; sign-ins take turns; players are deleted 100 at a time; an erasure finishes whatever the number of hubs)
 
 On dev, test, and production since November 27, 2026: Application API v2.90.0, realtime servers v0.51.0, ck-exec 0.26.1, CrowdyJS 18.41.0, and CrowdyCPP 0.95.0. CrowdyPy 0.41.0 followed on November 28, 2026.
 
-- **Realtime servers v0.51.0: a keepalive is accepted only where the player's actor update would be.** A place is
-  private to keepalives (`CLIENT_ACTOR_HEARTBEAT`, 26) exactly when it is private to updates. Where the player has no
-  `access`, every keepalive is answered `UNAUTHORIZED` (`[3][seq][7]`): unsigned on a player's session, and inside
+- **Realtime servers v0.51.0: a heartbeat is accepted only where the player's actor update would be.** A place is
+  private to heartbeats (`CLIENT_ACTOR_HEARTBEAT`, 26) exactly when it is private to updates. Where the player has no
+  `access`, every heartbeat is answered `UNAUTHORIZED` (`[3][seq][7]`): unsigned on a player's session, and inside
   the signed bundle of a fleet session. The player is not present there and is sent nothing of the place, and the
-  session stays connected. A refused keepalive is not gameplay input for the idle timeout and is not counted as data
-  in; its three-byte answer is data out. When access is granted, the next keepalive is admitted within about 6
+  session stays connected. A refused heartbeat is not gameplay input for the idle timeout and is not counted as data
+  in; its three-byte answer is data out. When access is granted, the next heartbeat is admitted within about 6
   seconds, with no new sign-in. Before v0.51.0 a player without `access` to a region of their app could stay present
-  there by keepalives, and was sent what happened there. The rule applies from the moment the realtime servers
-  run v0.51.0, with no deprecation window. See [the keepalive rule](/replication-api/wire-formats#a-keepalive-is-accepted-only-where-the-actors-update-would-be).
+  there by heartbeats, and was sent what happened there. The rule applies from the moment the realtime servers
+  run v0.51.0, with no deprecation window. See [the heartbeat rule](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be).
   **What you do:** nothing, if your players only stand where they may enter. Otherwise expect `UNAUTHORIZED`, do not
-  treat the player as present there, and keep sending keepalives at the normal cadence: never faster, and never
+  treat the player as present there, and keep sending heartbeats at the normal cadence: never faster, and never
   stop.
 - **Application API v2.90.0: every app-token answer carries `userId`.** `mintAppToken`, `refreshAppToken`,
   `exchangePortalCode`, `mintManagedPlayerToken`, `exchangeManagedPlayerAssertion`, and `signInWithMinecraft` answer
@@ -120,14 +120,14 @@ On dev, test, and production since November 27, 2026: Application API v2.90.0, r
 - **CrowdyJS 18.41.0.** A player's client drops and counts what does not verify and what names another app
   (`client.realtime.receiveStats()`), and `genericError` receives `(event, verified)`. New:
   `managedPlayers.deleteMany`, `userId` on app-token answers, `exec.orgComputeCeiling`, and the fleet settings on
-  `managedPlayers.settings()`. `FleetSession` reports a refused keepalive once (`notPresent`, `notPresentEnded`) and
+  `managedPlayers.settings()`. `FleetSession` reports a refused heartbeat once (`notPresent`, `notPresentEnded`) and
   names `ip4` or `ip6` at a refresh. See [the SDK overview](/crowdyjs/readme#the-client-checks-what-it-receives-before-a-handler-runs).
   **What you do:** update. 18.41.0 needs Application API v2.90.0 or later, because every call that answers an app
   token selects `userId`.
 - **CrowdyCPP 0.95.0.** A player's `Connection` delivers only what the realtime server signed for its app, and
   counts what it drops (`stats().unsignedNotifications`, `wrongApp`). It reassigns on `TOKEN_EXPIRED` only when the
   frame is verified. One `pump()` reads 1,024 datagrams at most, and `disconnect()` returns within 100 milliseconds.
-  A refused keepalive is reported once (`Handlers::notPresent`, `FleetHandlers::notPresent`,
+  A refused heartbeat is reported once (`Handlers::notPresent`, `FleetHandlers::notPresent`,
   `WorldSessionConfig::onNotPresent`). A refused server assignment or hub connection keeps the Application API's
   code and wait (`ApiFailure`), and the SDK waits 30 seconds at most on a `retryAfterMs`. New:
   `AppTokenResponse::userId`, `admin().managedPlayers().removeMany`, `exec().orgComputeCeiling`, a fleet refresh
@@ -139,7 +139,7 @@ On dev, test, and production since November 27, 2026: Application API v2.90.0, r
 - **CrowdyPy 0.41.0**, released on November 28, 2026. It vendors CrowdyCPP 0.95.0, so a player's connection drops
   and counts what nothing signed and what names another app (`unsigned_notifications` and `wrong_app` in
   `connection.stats()`), and reassigns on `TOKEN_EXPIRED` only when the refusal arrived inside a signed bundle. A
-  refused keepalive is reported once, through the `not_present` and `not_present_ended` handlers of `client.udp`,
+  refused heartbeat is reported once, through the `not_present` and `not_present_ended` handlers of `client.udp`,
   of a world session (`session.on`), and of a fleet session. A refused server assignment or hub connection keeps
   the Application API's code and wait (`ApiFailure`), and a wait on a server's `retryAfterMs` ends at 30 seconds.
   New: `AppTokenResponse.user_id`, `client.managed_players.delete_many`, `client.exec.org_compute_ceiling`, a
@@ -355,7 +355,7 @@ Replication API v0.49.0 and Game API v2.83.0. The message is in
   clients from `gameClientBootstrap`. A longer list is refused with `INVALID_REQUEST`; lowering a number narrows
   lists already sent. See [game setup](/management-api/game-setup#c5-cap-the-speakers-each-player-receives).
 
-## 2026-11-21 (your own voice and video stop coming back; keep-alives count as data in)
+## 2026-11-21 (your own voice and video stop coming back; heartbeats count as data in)
 
 Replication API v0.48.0. The capabilities flags are in
 [Wire formats](/replication-api/wire-formats#signed-bundles--message_bundle_signed-30-and-client_capabilities-29).
@@ -369,10 +369,10 @@ Replication API v0.48.0. The capabilities flags are in
   0.90.0 (or `Config::ownMediaEcho`), `client.udp.set_own_media_echo` in CrowdyPy 0.37.0 (or `own_media_echo=True` on
   `connect`). The Unreal SDK's **Toggle Owner Echo** needs a plugin release that asks; until then it plays nothing on
   these servers.
-- **Keep-alives count as data in.** Actor heartbeats (`CLIENT_ACTOR_HEARTBEAT`) and capabilities messages now count as
+- **Heartbeats count as data in.** Actor heartbeats (`CLIENT_ACTOR_HEARTBEAT`) and capabilities messages now count as
   the app's ingress, as the [Free Tier and Billing Basis](https://crowdedkingdoms.com/billing-basis.html) says. Until
   now the servers did not count them. An idle player who sends a heartbeat every 2 s sends about 0.3 MB an hour. The
-  servers do not count keep-alives while the app is paused for funds.
+  servers do not count heartbeats while the app is paused for funds.
 
 ## 2026-11-21 (Unreal SDK v2.27.0: map settings for reach, channel voice, and copies that snap across a teleport)
 
@@ -708,7 +708,7 @@ A breaking release: follow the plugin's `MIGRATION.md`, and deploy your app's se
 ## 2026-11-10 (a realtime session ends after 15 minutes without gameplay input)
 
 - **The replication server ends a player's session after 15 minutes without gameplay input, and the SDKs do
-  not reconnect it.** Gameplay input is movement, world edits, messages, voice and video; keep-alives and
+  not reconnect it.** Gameplay input is movement, world edits, messages, voice and video; heartbeats and
   keyframes that repeat an unchanged state do not count. **Every existing app has the 15-minute default.** Set
   your own with `updateApp`'s `idleTimeoutSeconds` (60 to 86400 seconds, `0` for never, `null` for the
   default) or the **Idle timeout** card in Crowdy Studio; `App.effectiveIdleTimeoutSeconds` reads the result.

@@ -217,9 +217,9 @@ nothing of the place for that player, and the session still carries the player. 
 at the same cadence, never faster, and do not treat the player as present. A refused heartbeat
 is not gameplay input for the idle timeout and is not counted as data in. After access is
 granted, the next heartbeat is admitted within about 6 seconds. If your players only stand
-where they may enter, your server has nothing to change. The session's own keep-alive is not
+where they may enter, your server has nothing to change. The session's own heartbeat is not
 held to `access`. See
-[the keepalive rule](/replication-api/wire-formats#a-keepalive-is-accepted-only-where-the-actors-update-would-be).
+[the heartbeat rule](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be).
 
 ### A player crosses to another of your servers
 
@@ -297,7 +297,7 @@ and counts a notification that names another app than the session's, and one tha
 signed.
 
 CrowdyCPP 0.95.0, CrowdyJS 18.41.0, and CrowdyPy 0.41.0 report a carried player's refused
-keepalive once, and name the session's server by `ip4` or `ip6` at a refresh. CrowdyCPP
+heartbeat once, and name the session's server by `ip4` or `ip6` at a refresh. CrowdyCPP
 0.95.0 and CrowdyPy 0.41.0 also refuse a carry for a new player once the session's table is
 full, as CrowdyJS does. The notes under each SDK say how.
 
@@ -398,16 +398,16 @@ fleet.close();
 - **The silence timeout fires at every value** (0.95.0). Through 0.94.1 a
   `watchdogSilenceMs` from 3,000 to about 3,300 never fired. Every value from 3,000 up now
   fires between the timeout and one capabilities interval later.
-- **A refused keepalive is reported once** (0.95.0, realtime servers v0.51.0). Where a carried
-  player has no `access`, every keepalive for the player's actor
+- **A refused heartbeat is reported once** (0.95.0, realtime servers v0.51.0). Where a carried
+  player has no `access`, every heartbeat for the player's actor
   (`FleetSession::sendHeartbeat(player, ...)`) is answered `UNAUTHORIZED`.
   `FleetHandlers::notPresent` is called once for the player, the actor, and the place, with
   an `ActorNotPresent` (`uuid`, `chunk`, `sequence`, `verified`, `playerGameTokenId`), and
   `FleetHandlers::notPresentEnded` once when that ends: `Accepted`, `Moved`, or `Stopped`.
-  `FleetSession::notPresent(player, uuid)` reads the report while it stands. A keepalive's
+  `FleetSession::notPresent(player, uuid)` reads the report while it stands. A heartbeat's
   `UNAUTHORIZED` no longer reaches `FleetHandlers::sendRefused`: read it from `notPresent`.
   The session reports only a refusal that verified, the carry stands, and the session carries
-  nobody again because of it. Keep the keepalives at the same rate.
+  nobody again because of it. Keep the heartbeats at the same rate.
 - **`fleet.stats()`** counts what the session dropped: `wrongApp` for a notification that names
   another app, and `unsignedNotifications` for one that nothing signed. Neither reaches a
   handler.
@@ -494,8 +494,8 @@ fleet.close();
   another app, and `unsigned` for one that nothing signed. Neither reaches a handler.
 - **`fleetOwnState: true`**, or `fleet.setFleetOwnState(true)`, asks for the state your own
   carried players sent.
-- **A refused keepalive is reported once** (CrowdyJS 18.41.0, realtime servers v0.51.0). The
-  session sends a keepalive every 2 seconds for each actor, and keeps that rate when one is
+- **A refused heartbeat is reported once** (CrowdyJS 18.41.0, realtime servers v0.51.0). The
+  session sends a heartbeat every 2 seconds for each actor, and keeps that rate when one is
   refused. Where a carried player has no `access`, the session calls `notPresent(report)`
   once for the player, the actor, and the place, and `notPresentEnded(report, end)` once when
   that ends: `accepted`, `moved`, or `stopped`. `genericError` still receives every refusal,
@@ -577,12 +577,12 @@ await fleet.close()
   v2.90.0.
 - **The silence timeout goes down to 3,000 ms** (`MIN_SILENCE_TIMEOUT_MS`, 0.41.0). 0.40.0
   raised a shorter `silence_timeout_ms` to 4,500.
-- **A refused keepalive is reported once** (0.41.0, realtime servers v0.51.0). Where a carried
+- **A refused heartbeat is reported once** (0.41.0, realtime servers v0.51.0). Where a carried
   player has no `access`, the `not_present` handler is called once with an `ActorNotPresent`
   (`uuid`, `chunk`, `sequence`, `verified`, `player_game_token_id`), and `not_present_ended`
   once when that ends, with `accepted`, `moved`, or `stopped`. `fleet.not_present(player,
   uuid)` returns the report that stands. `fleet.stats()` adds `keepalives_refused` and
-  `not_present_reports`. Keep the keepalives at the same rate.
+  `not_present_reports`. Keep the heartbeats at the same rate.
 
 ## Each session has a known limit, and you grow by adding servers
 
@@ -782,7 +782,7 @@ places a player, so its datacenter answers apply to them: see
 - **It does not change a player who runs their own client.** A player with their own session
   sees carried players as any other actors, and carried players see them the same way.
 - **It sends only for players it carries.** Under its own `gameTokenId` a session sends its
-  capabilities, carries, releases, and a keep-alive. It has no voxel writes of its own, no
+  capabilities, carries, releases, and a heartbeat. It has no voxel writes of its own, no
   direct message to a player elsewhere in the app, and no channel of its own.
 - **It does not name the player a refusal was for.** An `UNAUTHORIZED` answer carries the
   one-byte sequence number of the send, which the whole session shares. Match it to your

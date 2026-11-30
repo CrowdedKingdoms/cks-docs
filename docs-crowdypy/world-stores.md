@@ -42,12 +42,12 @@ send's); `session.on("generic_spatial", ...)` for message type 140; and
 `session.on("channel_audio", ...)` for channel voice.
 
 From 0.41.0, `session.on("not_present", ...)` and `session.on("not_present_ended", ...)` say
-once that the session's keepalive was refused where its actor stands, and when that ended.
+once that the session's heartbeat was refused where its actor stands, and when that ended.
 `session.not_present()` returns the report that stands, or `None`. From replication server
 v0.51.0 that is what having no `access` in a place looks like: the actor is not present
 there. `session.errors` records one `heartbeat` error for a report. Through 0.40.0 it
 recorded each refusal, as an error of an unknown or a stale kind. See
-[A refused keepalive is reported once](/crowdypy/replication#a-refused-keepalive-is-reported-once).
+[A refused heartbeat is reported once](/crowdypy/replication#a-refused-heartbeat-is-reported-once).
 
 ## Codecs
 

@@ -168,7 +168,7 @@ platform's, are set with `setAppRequiredDocuments` ([Legal documents](/managemen
 
 A player's realtime session ends after **15 minutes without gameplay input** (since 2026-11-10),
 and every SDK reports it as inactive instead of reconnecting. Gameplay input is what a player
-does: moving, editing the world, sending messages, voice and video. Keep-alives and keyframes that
+does: moving, editing the world, sending messages, voice and video. Heartbeats and keyframes that
 repeat an unchanged state do not count, so a client left open on a menu ends like one that was
 closed without signing out. Reconnect on the player's next input.
 
