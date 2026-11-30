@@ -36,7 +36,7 @@ GENERIC_ERROR_MESSAGE = 3;
 CHANNEL_MESSAGE_REQUEST = 17;       // client -> server: publish to a channel
 CHANNEL_MESSAGE_NOTIFICATION = 18;  // server -> client: deliver a channel message
 COMMAND_RECONNECT = 22;             // server -> client: reconnect to a different server (load shedding)
-CLIENT_ACTOR_HEARTBEAT = 26;        // client -> server: optional keep-alive for the client's own actor (see "Actor presence and heartbeats")
+CLIENT_ACTOR_HEARTBEAT = 26;        // client -> server: optional, keeps the client's own actor present (see "Actor presence and heartbeats")
 CLIENT_CAPABILITIES = 29;           // client -> server: what this client can read (see "Signed bundles"); server v0.30.0+
 MESSAGE_BUNDLE_SIGNED = 30;         // server -> client: a bundle with ONE trailing HMAC, only to a client that advertised it
 CHANNEL_MESSAGE_RANGED_REQUEST = 32; // client -> server: publish to a channel, delivered only near an origin chunk; server v0.35.0+
@@ -79,7 +79,7 @@ CHUNK_CHANGED_NOTIFICATION = 146;  // server -> client only: a chunk was replace
 // 147–255 — reserved for future spatial types
 ```
 
-Long HMAC spatial layout (below) applies to types **128–140** (`ACTOR_UPDATE_REQUEST` … `GENERIC_SPATIAL_1`), to `SINGLE_ACTOR_MESSAGE` (142), which reuses the same layout (the server ignores its `distance`/`decay rate` fields), and to **143–146** (video, actor-left and chunk-changed). In code, `isClientLongSpatialMessageType(t)` is true for `128 <= t <= 140`, for `142` and for `143`; `144`, `145` and `146` are server-only — a client that sends them is dropped like any other server-only opcode. `SHORT_SPATIAL_MESSAGE` (141) is reserved for a future compact layout and is **not yet implemented** (no server handler). The non-spatial `CLIENT_ACTOR_HEARTBEAT` (26) also **reuses this exact layout** so the same HMAC/parsing applies — but it is a local-only keep-alive (no fan-out); see "Actor presence and heartbeats" below.
+Long HMAC spatial layout (below) applies to types **128–140** (`ACTOR_UPDATE_REQUEST` … `GENERIC_SPATIAL_1`), to `SINGLE_ACTOR_MESSAGE` (142), which reuses the same layout (the server ignores its `distance`/`decay rate` fields), and to **143–146** (video, actor-left and chunk-changed). In code, `isClientLongSpatialMessageType(t)` is true for `128 <= t <= 140`, for `142` and for `143`; `144`, `145` and `146` are server-only — a client that sends them is dropped like any other server-only opcode. `SHORT_SPATIAL_MESSAGE` (141) is reserved for a future compact layout and is **not yet implemented** (no server handler). The non-spatial `CLIENT_ACTOR_HEARTBEAT` (26) also **reuses this exact layout** so the same HMAC/parsing applies — but it is a local-only heartbeat (no fan-out); see "Actor presence and heartbeats" below.
 
 UUIDs are client generated 32 byte UTF8 strings. The null termination byte (33rd slot) is not sent.
 
@@ -360,7 +360,7 @@ the operating system drops datagrams from anywhere else.
 | Message | Game token ID in the tail | HMAC key |
 | --- | --- | --- |
 | For a carried player: any message that player's own session would send | The carried player's `gameTokenId` | The fleet token |
-| The session's own: `CLIENT_CAPABILITIES` (29), `FLEET_CARRY` (49), `FLEET_RELEASE` (50), and `CLIENT_ACTOR_HEARTBEAT` (26) as a keep-alive that registers no actor | The fleet session's `gameTokenId` | The fleet token |
+| The session's own: `CLIENT_CAPABILITIES` (29), `FLEET_CARRY` (49), `FLEET_RELEASE` (50), and `CLIENT_ACTOR_HEARTBEAT` (26) as a heartbeat that registers no actor | The fleet session's `gameTokenId` | The fleet token |
 
 - A message for a carried player has the layout and the length it has on that player's own
   session. Only the key of the HMAC differs.
@@ -371,8 +371,8 @@ the operating system drops datagrams from anywhere else.
   message for the player. From v0.51.0 it is judged for that player: where the player has no
   `access`, it is answered `UNAUTHORIZED` inside the session's signed bundle, and the player is
   not present there
-  ([the rule](#a-keepalive-is-accepted-only-where-the-actors-update-would-be)). The session's
-  own keep-alive is not held to `access`.
+  ([the rule](#a-heartbeat-is-accepted-only-where-the-actors-update-would-be)). The session's
+  own heartbeat is not held to `access`.
 - A message that names a player the session does not carry, and any message other than those
   four under the session's own `gameTokenId`, is answered `GENERIC_ERROR_MESSAGE` with
   `UNAUTHORIZED` (`[3][seq][7]`). `CLIENT_CAPABILITIES` under a player's `gameTokenId` is
@@ -780,7 +780,7 @@ The following message types have the same structure as `GENERIC_SPATIAL_1`:
 - `CLIENT_EVENT_NOTIFICATION`
 - `SERVER_EVENT_NOTIFICATION`
 - `GENERIC_SPATIAL_1`
-- `CLIENT_ACTOR_HEARTBEAT` (non-spatial opcode 26; same layout, keep-alive only — see below)
+- `CLIENT_ACTOR_HEARTBEAT` (non-spatial opcode 26; same layout, heartbeat only; see below)
 
 `GENERIC_SPATIAL_1` is used in the public API and is suitable for any game genre.
 
@@ -812,7 +812,7 @@ When the player is actively moving you already send `ACTOR_UPDATE_REQUEST`s, whi
 
 - It **reuses the long-spatial layout above** (same fields, same HMAC scheme), just with `messageType = 26`. Set the actor's current `chunk` + `uuid`; `distance`/`decay rate` are ignored (send `0`).
 - The server validates it like any spatial message (session + HMAC), then refreshes **only the sender's own actor presence and session**. There is **no fan-out**: other players are not notified by it.
-- From server v0.51.0 the server accepts it only where it would accept the same actor's `ACTOR_UPDATE_REQUEST`: see [below](#a-keepalive-is-accepted-only-where-the-actors-update-would-be). Before v0.51.0 it passed no permission check.
+- From server v0.51.0 the server accepts it only where it would accept the same actor's `ACTOR_UPDATE_REQUEST`: see [below](#a-heartbeat-is-accepted-only-where-the-actors-update-would-be). Before v0.51.0 it passed no permission check.
 - It carries no game state, so it is much cheaper than a full actor update for an idle actor.
 - From server v0.48.0 it counts as the app's data in, like every other message the server accepts (about 151 bytes on the wire), except while the app is paused for funds. So does `CLIENT_CAPABILITIES`.
 
@@ -822,53 +822,53 @@ When the player is actively moving you already send `ACTOR_UPDATE_REQUEST`s, whi
 
 A reasonable client policy: send `ACTOR_UPDATE_REQUEST` as the actor moves, and when idle send a `CLIENT_ACTOR_HEARTBEAT` every couple of seconds (comfortably under the staleness window) so presence never lapses.
 
-### A keepalive is accepted only where the actor's update would be
+### A heartbeat is accepted only where the actor's update would be
 
-From replication server v0.51.0, a keepalive (`CLIENT_ACTOR_HEARTBEAT`, 26) passes the check an
-actor update passes: the player needs `access` for the chunk the keepalive names
+From replication server v0.51.0, a heartbeat (`CLIENT_ACTOR_HEARTBEAT`, 26) passes the check an
+actor update passes: the player needs `access` for the chunk the heartbeat names
 ([Permissions](/replication-api/operations#permissions-always-enforced)). A place is private
-to keepalives exactly when it is private to updates. A plot inside a world whose world grid
+to heartbeats exactly when it is private to updates. A plot inside a world whose world grid
 grants `access` stays open.
 
 Where the player has no `access`:
 
-- **Every keepalive is answered `UNAUTHORIZED`**, the error frame `[3][seq][7]`. It arrives
+- **Every heartbeat is answered `UNAUTHORIZED`**, the error frame `[3][seq][7]`. It arrives
   unsigned on a player's session, and inside the signed bundle of a
   [fleet session](/management-api/fleet-sessions).
 - **The player is not present there.** The session is sent nothing of the place, and it stays
   connected.
 - **Keep sending at the normal cadence.** Never send faster, and never stop. When access is
-  granted, the next keepalive is admitted within about 6 seconds, with no new sign-in.
-- **A refused keepalive is not gameplay input** for the app's idle timeout, and it is not
+  granted, the next heartbeat is admitted within about 6 seconds, with no new sign-in.
+- **A refused heartbeat is not gameplay input** for the app's idle timeout, and it is not
   counted as data in. Its three-byte answer is data out.
 - **Access that is removed** takes effect at the session's next token refresh, at most 30
   minutes later, as it does for updates.
 
 **What your game does.** Nothing, if its players only stand where they may enter. Otherwise
-expect `UNAUTHORIZED` in answer to the keepalive, and do not treat the player as present in
+expect `UNAUTHORIZED` in answer to the heartbeat, and do not treat the player as present in
 that place.
 
 Four things are unchanged:
 
 - an app where every region is open;
-- a paused app, where keepalives are still accepted wherever the player has `access`;
-- an idle player's first keepalive after a move, a reconnect, or a token refresh;
-- a fleet session's own keepalive. A carried player's keepalive is judged for that player.
+- a paused app, where heartbeats are still accepted wherever the player has `access`;
+- an idle player's first heartbeat after a move, a reconnect, or a token refresh;
+- a fleet session's own heartbeat. A carried player's heartbeat is judged for that player.
 
-Before v0.51.0 a keepalive was not held to `access`. A player without `access` to a region of
-their app could stay present there by keepalives, and was sent what happened there.
+Before v0.51.0 a heartbeat was not held to `access`. A player without `access` to a region of
+their app could stay present there by heartbeats, and was sent what happened there.
 
-**The SDKs report a refused keepalive once**, for the actor and the place, and again when it
-ends. They keep the keepalive rate as it was.
+**The SDKs report a refused heartbeat once**, for the actor and the place, and again when it
+ends. They keep the heartbeat rate as it was.
 
 | SDK | A player's connection | A fleet session |
 |---|---|---|
-| CrowdyJS 18.41.0 | Sends no keepalive message: it keeps an actor present with actor updates | `FleetSession`'s `notPresent` and `notPresentEnded` handlers |
+| CrowdyJS 18.41.0 | Sends no heartbeat message: it keeps an actor present with actor updates | `FleetSession`'s `notPresent` and `notPresentEnded` handlers |
 | CrowdyCPP 0.95.0 | `Handlers::notPresent` and `notPresentEnded`; `WorldSessionConfig::onNotPresent` and `onNotPresentEnded` | `FleetHandlers::notPresent` and `notPresentEnded` |
 | CrowdyPy 0.41.0 | The `not_present` and `not_present_ended` handlers of `client.udp.subscribe`; `session.on("not_present", ...)` and `session.on("not_present_ended", ...)` | The `not_present` and `not_present_ended` handlers of the fleet session |
 
-See [the CrowdyCPP replication client](/crowdycpp/replication-client#a-refused-keepalive-is-reported-once),
-[CrowdyPy's replication page](/crowdypy/replication#a-refused-keepalive-is-reported-once),
+See [the CrowdyCPP replication client](/crowdycpp/replication-client#a-refused-heartbeat-is-reported-once),
+[CrowdyPy's replication page](/crowdypy/replication#a-refused-heartbeat-is-reported-once),
 and [the fleet guide](/management-api/fleet-sessions#an-sdk-does-the-same-steps-for-you).
 
 **No particular keyframe cadence is needed to be seen across servers (server v0.37.0).** Two
