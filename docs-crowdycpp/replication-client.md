@@ -72,11 +72,11 @@ message's **sequence number**:
   `Handlers::channelAudio` (or `WorldSessionConfig::onChannelAudio`), wherever they are.
   Needs the channel's `send_voice` and `use_voice_chat`; the payload is at most 1,024
   bytes, in any format (the `crowdy::media` voice helpers are optional)
-- `sendHeartbeat`: idle keep-alive for your own actor (send every ~2 s while
+- `sendHeartbeat`: idle heartbeat for your own actor (send every ~2 s while
   idle so presence never lapses). Since replication v0.37.0 idle players on different
   servers see each other from the first full update after joining, whatever the heartbeats.
-  From replication v0.51.0 a keepalive is refused where the player has no `access`:
-  see [A refused keepalive is reported once](#a-refused-keepalive-is-reported-once)
+  From replication v0.51.0 a heartbeat is refused where the player has no `access`:
+  see [A refused heartbeat is reported once](#a-refused-heartbeat-is-reported-once)
 
 Payload bytes are copied into a pooled send buffer during the call, so they
 need not outlive it.
@@ -149,7 +149,7 @@ game thread:
   them. `GenericError::verified` (0.95.0) is true only for a frame inside a signed bundle
   that verified. The realtime servers send a player's session each error frame alone, as 3
   bytes with no HMAC, so it is false there. `GenericError::keepalive` is true for a frame
-  that answers a keepalive.
+  that answers a heartbeat.
 
 Notification payloads are **spans into the receive buffer** — valid only
 during the callback. Copy anything you keep.
@@ -211,23 +211,23 @@ sent and received, bundles sent, HMAC failures, malformed frames, ring drops,
 reconnects, and from 0.95.0 `unsignedNotifications`, `wrongApp`,
 `unverifiedTokenExpired`, `keepalivesRefused`, and `notPresentReports`).
 
-## A refused keepalive is reported once
+## A refused heartbeat is reported once
 
-From replication server v0.51.0, a keepalive (`sendHeartbeat`, `CLIENT_ACTOR_HEARTBEAT`) is
+From replication server v0.51.0, a heartbeat (`sendHeartbeat`, `CLIENT_ACTOR_HEARTBEAT`) is
 accepted only where the player's actor update would be
-([the rule](/replication-api/wire-formats#a-keepalive-is-accepted-only-where-the-actors-update-would-be)). Where the player has no `access`, the server answers every keepalive
+([the rule](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be)). Where the player has no `access`, the server answers every heartbeat
 `UNAUTHORIZED`, and the actor is not present there. An older server never refuses a
-keepalive, so with one the report is never made and nothing else differs.
+heartbeat, so with one the report is never made and nothing else differs.
 
 CrowdyCPP 0.95.0 makes one report for the actor and the place, an `ActorNotPresent` (`uuid`,
 `chunk`, `sequence`, `verified`):
 
 | Call | When |
 |---|---|
-| `Handlers::notPresent` | Once, at the first refused keepalive. `Connection::notPresent(uuid)` returns the report while it stands |
-| `Handlers::notPresentEnded`, `NotPresentEnd::Accepted` | A keepalive there had no refusal for 3 seconds, or the actor's own update came back from the server |
-| `Handlers::notPresentEnded`, `NotPresentEnd::Moved` | The actor's next keepalive or update named another chunk |
-| `Handlers::notPresentEnded`, `NotPresentEnd::Stopped` | No keepalive was sent for the actor there for 30 seconds |
+| `Handlers::notPresent` | Once, at the first refused heartbeat. `Connection::notPresent(uuid)` returns the report while it stands |
+| `Handlers::notPresentEnded`, `NotPresentEnd::Accepted` | A heartbeat there had no refusal for 3 seconds, or the actor's own update came back from the server |
+| `Handlers::notPresentEnded`, `NotPresentEnd::Moved` | The actor's next heartbeat or update named another chunk |
+| `Handlers::notPresentEnded`, `NotPresentEnd::Stopped` | No heartbeat was sent for the actor there for 30 seconds |
 
 - **`Handlers::genericError` still receives every refusal**, with `GenericError::keepalive`
   true. `stats().keepalivesRefused` counts them, and `stats().notPresentReports` counts
@@ -235,8 +235,8 @@ CrowdyCPP 0.95.0 makes one report for the actor and the place, an `ActorNotPrese
 - **Nothing else changes on such a refusal.** The connection's state, its server, and its
   token stay as they are. A player's session is sent the refusal unsigned, so the report is
   all that a forged one can cause.
-- **Keep sending keepalives at the rate you send them now**: never faster, and never stop.
-  Once access is granted, the next keepalive is accepted within about 6 seconds, with no new
+- **Keep sending heartbeats at the rate you send them now**: never faster, and never stop.
+  Once access is granted, the next heartbeat is accepted within about 6 seconds, with no new
   sign-in. `LocalActorStore` keeps its rate whatever the server answers.
 - **Do not treat the player as present** in that place while the report stands.
 
@@ -300,7 +300,7 @@ An organization's own game server uses `crowdy::replication::FleetSession` in
 place of `Connection`: one session that carries all of the server's players.
 See [Run your own game servers with a fleet session](/management-api/fleet-sessions#crowdycpp).
 `FleetSession` has made the signature and app checks of the receive path since 0.94.0, under
-the same counter names, and reports a carried player's refused keepalive through
+the same counter names, and reports a carried player's refused heartbeat through
 `FleetHandlers::notPresent`.
 
 ## Webcam video
