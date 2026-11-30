@@ -26,7 +26,7 @@ The ideas the rest of the SDK documentation assumes: the two planes of state, en
 
 Connect your app to your project and author teams, channels, grids, and more from inside the editor. Start here before you write any game code.
 
-- [Crowdy Studio (Management) as one file (51 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-studio.txt)
+- [Crowdy Studio (Management) as one file (53 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-studio.txt)
 - [Crowdy Studio Overview](https://docs.crowdedkingdoms.com/unreal-sdk/studio/overview): What Crowdy Studio is, when to use it, and the pages in its sidebar.
 - [Signing In](https://docs.crowdedkingdoms.com/unreal-sdk/studio/sign-in): The account and organization-token sign-in options in Crowdy Studio, what each grants, and where the session is kept.
 - [Projects and Apps](https://docs.crowdedkingdoms.com/unreal-sdk/studio/projects-and-apps): Picking an organization and app on the Project page, creating a new app with its datacenter, and what the page's cards mean.
@@ -39,9 +39,9 @@ Connect your app to your project and author teams, channels, grids, and more fro
 
 The view plane in game, in the order you learn it: signing the player in and the connection, entities and the entity component, RPC events and their routing, Crowdy State and continuous state, the Leader and ownership transfer, replicated subsystems, channels, map profiles and rendering backends, then the voxel world (chunks, claims, mods) and video frames.
 
-- [Runtime SDK as one file (351 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-runtime.txt)
+- [Runtime SDK as one file (358 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-runtime.txt)
 - [Player Sign-in](https://docs.crowdedkingdoms.com/unreal-sdk/runtime/player-sign-in): The smallest sign-in that gets a player onto the wire: one call from the Game Instance in C++, or one small widget in Blueprint. Everything else about accounts and tokens is on the Authentication page.
-- [Connection and Reconnect](https://docs.crowdedkingdoms.com/unreal-sdk/runtime/connection-and-reconnect): How the realtime connection comes up, what it reports while it is up, how it reconnects on its own when it drops, what happens when a player goes idle, the events a game reacts to, bundled sends, and the per-frame receive budget.
+- [Connection and Reconnect](https://docs.crowdedkingdoms.com/unreal-sdk/runtime/connection-and-reconnect): How the realtime connection comes up, what it reports while it is up, how it reconnects on its own when it drops, why a connection was refused, when the server does not place the player where they stand, what happens when the app token expires or a player goes idle, the events a game reacts to, bundled sends, and the per-frame receive budget.
 - [Entities and Spawning](https://docs.crowdedkingdoms.com/unreal-sdk/runtime/entities-and-spawning): Spawn an entity at runtime so every client sees the same actor, destroy it everywhere, and understand how a remote client rebuilds an entity it has never met.
 - [Entity Component](https://docs.crowdedkingdoms.com/unreal-sdk/runtime/entity-component): Every callable, event, and setting on UCrowdyEntityComponent, one line each, with the two examples that show the accessor family and the lifecycle events.
 - [RPC Events in Blueprint](https://docs.crowdedkingdoms.com/unreal-sdk/runtime/rpc-events-blueprint): Tick Crowdy Replicates on a Custom Event, pick a recipient, and call it like any other event; the body runs on every recipient with no second node.
@@ -173,7 +173,7 @@ Sign-in and account settings, player names, teams, playing together with parties
 
 Where state goes, how to test locally, how to package, what to do when it breaks, the sample project, and what changed since the July docs.
 
-- [Guides as one file (318 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-guides.txt)
+- [Guides as one file (321 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-guides.txt)
 - [Best Practices](https://docs.crowdedkingdoms.com/unreal-sdk/guides/best-practices): Where a piece of state belongs, who decides an outcome, what a per-entity loop costs, and what the Leader is for. The rules every other page assumes you already know, stated once in the abstract.
 - [Testing Locally](https://docs.crowdedkingdoms.com/unreal-sdk/guides/testing-locally): How to exercise RPC and Crowdy State replication with a single Play in Editor client using the loopback console variables, how to set up a genuine two-client PIE session and its account caveats, the per-area trace console variables worth reaching for first, and a short debugging loop.
 - [Packaging and Shipping](https://docs.crowdedkingdoms.com/unreal-sdk/guides/packaging): A pre-cook checklist for setup mistakes that pass in the editor and only break in a packaged build: the baked registry, map profiles, project settings, what Shipping strips, and the plugin's own CoreRedirects.

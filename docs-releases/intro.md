@@ -39,6 +39,22 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-11-30 (Unreal SDK v2.32.0: presence, why a connection was refused, Studio compute ceiling)
+
+Additions and one moved event; nothing breaks. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-30-sdk-v2320).
+
+- **Presence.** For the local player's character, the game session fires **On Presence Changed** and answers
+  **Is Present Here** and **Get Not Present Chunk** when the server stops or starts placing the player where they
+  have no access (realtime servers v0.51.0).
+- **A refused keepalive no longer fires On Send Refused.** It becomes presence instead.
+- **Why a connection was refused.** **On Connect Failed** and **Get Last Connect Failure** give the platform's code,
+  message and wait, and the SDK's own reconnect waits that time, at most 30 seconds.
+- **Token expiry.** A realtime token expiry notice is answered at most once every 30 seconds, with a refresh first.
+- **Crowdy Studio.** A read-only **Compute ceiling** card on the Project page, and `-op=computeceiling` and
+  `-op=deleteplayers` on the command line.
+- **CrowdyCPP 0.95.0.**
+
 ## 2026-11-28 (Unreal SDK v2.31.0: tell a never-made voice or video choice from a made one)
 
 One addition; nothing breaks. Per-item detail:

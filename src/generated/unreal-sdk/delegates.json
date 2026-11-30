@@ -1,6 +1,6 @@
 {
-  "generated_from": "2026-11-28T15:21:26Z",
-  "sdk_version": "2.30.0",
+  "generated_from": "2026-11-30T05:35:57Z",
+  "sdk_version": "2.32.0",
   "table": "delegates",
   "columns": [
     {
@@ -45,6 +45,17 @@
       "page": "",
       "editor": false,
       "allowlist": "deprecated"
+    },
+    {
+      "id": "UCrowdySDKSubsystem::OnConnectFailed",
+      "owner": "UCrowdySDKSubsystem",
+      "name": "OnConnectFailed",
+      "type": "FOnConnectFailed",
+      "category": "Crowdy SDK|Connection",
+      "module": "CrowdySDK",
+      "page": "runtime/connection-and-reconnect",
+      "editor": false,
+      "allowlist": ""
     },
     {
       "id": "UCrowdySDKSubsystem::OnCrowdyHUDReady",
@@ -230,6 +241,17 @@
       "category": "Crowdy SDK|Game Session",
       "module": "CrowdyNet",
       "page": "services/authentication",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyGameSession::OnPresenceChanged",
+      "owner": "UCrowdyGameSession",
+      "name": "OnPresenceChanged",
+      "type": "FOnCrowdyPresenceChanged",
+      "category": "Crowdy SDK|Game Session",
+      "module": "CrowdyNet",
+      "page": "runtime/connection-and-reconnect",
       "editor": false,
       "allowlist": ""
     },
