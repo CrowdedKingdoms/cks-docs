@@ -93,7 +93,7 @@ So in practice there is one model, and this page describes it.
   (`replayLoggingEnabled: true` on `updateApp`), which is refused with
   `INPUT_LOG_FUNDS_NEEDED` unless the org wallet can spend the projected cost of
   keeping one retention period of the app's recent traffic. Every message a client
-  sends is recorded once it is on, keep-alives included (about 50 to 110 bytes a
+  sends is recorded once it is on, heartbeats included (about 50 to 110 bytes a
   second for a connected player who does nothing), and recordings already kept go
   on being billed after it is turned off, until they age out. See
   [Input logging](/replication-api/input-logging).
@@ -179,7 +179,7 @@ delivers to your clients, and ingress, the bytes your clients send to it (priced
 since 2026-09-06). Volume is measured as wire bytes at the network interface, so it includes the transport and network
 headers each frame carries, and it is counted after any compression the service
 applies. A `MESSAGE_BUNDLE` datagram carrying several messages is one frame and is
-metered once, in either direction. Keep-alives count as ingress too (from replication
+metered once, in either direction. Heartbeats count as ingress too (from replication
 server v0.48.0): an idle player sending a heartbeat every 2 s sends about 0.3 MB an
 hour. A heartbeat the server refuses because the player has no `access` where the actor
 stands (replication server v0.51.0) is not counted as ingress, and its three-byte answer is

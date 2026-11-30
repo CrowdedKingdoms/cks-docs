@@ -43,7 +43,7 @@ thread that reads them — so reads are plain snapshots with no locking.
   replication v0.51.0 refuses the heartbeat and the actor is not present:
   `WorldSessionConfig::onNotPresent` and `onNotPresentEnded` say so once, and
   `WorldSession::notPresent()` reads the report for the session's own actor (0.95.0; see
-  [A refused keepalive is reported once](/crowdycpp/replication-client#a-refused-keepalive-is-reported-once)).
+  [A refused heartbeat is reported once](/crowdycpp/replication-client#a-refused-heartbeat-is-reported-once)).
   The store keeps its heartbeat rate whatever the server answers.
 - **Chunk moves send immediately**: `moveTo(chunk)` does not wait for the
   next send slot — crossing a chunk boundary should never lag.

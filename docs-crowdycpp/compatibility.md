@@ -48,7 +48,7 @@ deployments:
   | `fleetSessions().refresh(session)` naming an `ip6` | Application API v2.90.0. Naming an `ip4` works with v2.89.0 |
   | `fleetSessionsEnabled`, `maxFleetSessions`, and `maxFleetPlayers` on `managedPlayers().settings(orgId)` | Application API v2.89.0 |
   | `exec().orgComputeCeiling(orgId)` | Application API v2.88.0, and `view_compute_diagnostics` on the organization |
-  | `Handlers::notPresent`, `FleetHandlers::notPresent`, and `WorldSessionConfig::onNotPresent` | Replication server v0.51.0. An older server never refuses a keepalive, so the report is never made |
+  | `Handlers::notPresent`, `FleetHandlers::notPresent`, and `WorldSessionConfig::onNotPresent` | Replication server v0.51.0. An older server never refuses a heartbeat, so the report is never made |
 
   Application API v2.90.0 and replication server v0.51.0 have been on every environment since
   November 27, 2026. 0.95.0 works with replication server v0.50.3 and later.
@@ -65,9 +65,9 @@ deployments:
      returns less than 1,024.
   4. It switches over `FleetCarryStatus` without a `default`. Add `TableFull`
      ([fleet sessions](/management-api/fleet-sessions#crowdycpp)).
-  5. It reads a carried player's refused keepalive from `FleetHandlers::sendRefused`. Read it
+  5. It reads a carried player's refused heartbeat from `FleetHandlers::sendRefused`. Read it
      from `FleetHandlers::notPresent`.
-  6. It counts on `WorldSession::errors()` holding every refused keepalive. It now holds the
+  6. It counts on `WorldSession::errors()` holding every refused heartbeat. It now holds the
      first one of each report ([world session](/crowdycpp/world-session)).
 
 ## CrowdyJS parity
