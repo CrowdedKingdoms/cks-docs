@@ -108,7 +108,7 @@ In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy SDK Subsystem**
 
 ## When the player is not present here
 
-The server places a player in the chunk they stand in only where they have access. Where they have none, nobody there sees them and nothing of the place reaches them, though the connection stays up. Realtime servers v0.51.0 and later tell the client by refusing its keepalives there. For the local player's character, the Crowdy Game Session tells you:
+The server places a player in the chunk they stand in only where they have access. Where they have none, nobody there sees them and nothing of the place reaches them, though the connection stays up. Realtime servers v0.51.0 and later tell the client by refusing its heartbeats there. For the local player's character, the Crowdy Game Session tells you:
 
 | Member | What it gives you |
 |---|---|
@@ -116,7 +116,7 @@ The server places a player in the chunk they stand in only where they have acces
 | **Is Present Here** (`IsPresentHere()`), pure | False while the server does not place the player where they stand. |
 | **Get Not Present Chunk** (`GetNotPresentChunk(X, Y, Z)`), pure | The chunk the player has no access in; returns false, with zeros, while they are present. |
 
-The **Reason** is an `ECrowdyPresenceChange`: **No Access** when the server stops placing the player; **Access Granted** when a keepalive there goes unrefused for 3 seconds, which happens within seconds of access being granted (a lost refusal can also end it early, and **No Access** follows at the next refusal); **Moved Away** when the player left that chunk, before anything is known about the next one; **Stopped** when no keepalive was sent in that chunk for 30 seconds, which also happens while a player keeps moving inside it, or when the player signed out, lost access or the connection closed. **Stopped** does not mean access was granted.
+The **Reason** is an `ECrowdyPresenceChange`: **No Access** when the server stops placing the player; **Access Granted** when a heartbeat there goes unrefused for 3 seconds, which happens within seconds of access being granted (a lost refusal can also end it early, and **No Access** follows at the next refusal); **Moved Away** when the player left that chunk, before anything is known about the next one; **Stopped** when no heartbeat was sent in that chunk for 30 seconds, which also happens while a player keeps moving inside it, or when the player signed out, lost access or the connection closed. **Stopped** does not mean access was granted.
 
 :::caution[The refusal behind this event arrives unsigned.]
 Show it to the player, for example "You cannot be seen here", and clear the message when **Is Present Here** is true again. Never kick the player to a lobby or end a match on it: anyone who can send the client a datagram could fake it.
@@ -194,7 +194,7 @@ The usual one is **Unauthorized** for a permission the player's access tier does
 
 The server names a refused send only by a one-byte sequence number, so on a busy connection a refusal can be put down to the wrong send. Show it to the player or the log; do not undo game state because of it.
 
-A keepalive refused for lack of access does not fire **On Send Refused**. For the local player's character it means the player is not present where they stand, which [When the player is not present here](#when-the-player-is-not-present-here) covers; for another actor this client sends, it is not reported.
+A heartbeat refused for lack of access does not fire **On Send Refused**. For the local player's character it means the player is not present where they stand, which [When the player is not present here](#when-the-player-is-not-present-here) covers; for another actor this client sends, it is not reported.
 
 ## Bundled sends
 
