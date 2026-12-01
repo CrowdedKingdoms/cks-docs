@@ -90,8 +90,8 @@ rather than a request quota:
   one player's flood does not spend another's. The session itself may send **64 carries a
   second**, with a burst of its `maxPlayers` + 32; a `FLEET_CARRY` past that is dropped
   unanswered. One session carries at most **256 players** at once and an organization holds at
-  most **512 sessions** at once; Crowded Kingdoms can set either for an organization, up to
-  1,024 players and 65,536 sessions. An `openFleetSession` past the session limit answers
+  most **512 sessions** at once; Crowded Kingdoms can set either for an organization. An
+  `openFleetSession` past the session limit answers
   `FLEET_SESSION_LIMIT`, and a carry past the player limit answers status 4. A session lasts
   24 hours from when it was opened or last refreshed.
 

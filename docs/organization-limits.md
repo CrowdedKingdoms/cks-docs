@@ -35,7 +35,7 @@ auto-billing is on.
 | [Environment](#a-dedicated-environment-needs-an-enterprise-agreement) | Shared | Crowded Kingdoms, under an Enterprise Agreement |
 | [A player's data](#you-delete-your-own-players-and-crowded-kingdoms-handles-the-requests-you-cannot) | Kept until you delete the player | You delete and disable your managed players. Crowded Kingdoms handles exports, accounts with their own sign-in, legal holds, and a parent's withdrawal of consent. |
 | [Organization status](#crowded-kingdoms-closes-and-reinstates-an-organization) | Active | Crowded Kingdoms closes and reinstates an organization |
-| [Crowd size](#talk-to-crowded-kingdoms-before-a-crowd-larger-than-the-one-it-measured) | Measured with 6,000 players on 200 fleet sessions | Write to Crowded Kingdoms before a larger crowd |
+| [Crowd size](#test-your-game-at-the-crowd-you-expect) | No setting | You test your game at the crowd you expect |
 
 ## To ask for a change, write to hello@crowdedkingdoms.com
 
@@ -204,9 +204,10 @@ time for these requests, so ask as early as you can.
   `trusted` and `consentRequired`.
 - **What you change.** The rest of the app's sign-in settings, with `setAppClientSettings`
   (`manage_apps`): its redirect URIs, client type, and launch URL.
-- **What Crowded Kingdoms changes.** `isTrusted`. No setting of yours changes it.
+- **What Crowded Kingdoms changes.** `isTrusted`: Crowded Kingdoms may trust an app. No
+  setting of yours changes it.
 - **What to send.** The app, its launch URL and redirect URIs, and the reason its players
-  should skip the consent screen. Crowded Kingdoms decides each request.
+  should skip the consent screen.
 - **At the limit.** For an app that is not trusted, `createPortalAuthorizationCode` answers
   `FORBIDDEN` with a message that starts `CONSENT_REQUIRED` until the player has allowed the
   app. See [Consent](/overview/error-codes#consent).
@@ -259,8 +260,12 @@ time for these requests, so ask as early as you can.
   Studio (`deleteMyAccount`).
 - **What Crowded Kingdoms changes.** Four things:
   - **A data export.** Crowded Kingdoms answers a request for what the platform holds
-    about one player in one app. The export includes the player's recorded inputs while
-    they are kept, and what your hubs [export](/exec/players-and-safety#export).
+    about one player in one app. Who asks depends on the player. For a managed player, your
+    organization asks: you answer your players' requests about their data (section 5.3 of
+    the addendum). A player with their own Crowded Kingdoms account asks for themselves,
+    and shows who they are by signing in to that account. The export includes the player's
+    recorded inputs while they are kept, and what your hubs
+    [export](/exec/players-and-safety#export).
   - **An account with its own Crowded Kingdoms sign-in.** Your organization cannot delete
     it. The player, or the parent of a player under 18, writes to
     hello@crowdedkingdoms.com
@@ -302,31 +307,19 @@ time for these requests, so ask as early as you can.
   to a wallet balance and to your data when an account ends.
 - **At the limit.** No error code applies.
 
-## Talk to Crowded Kingdoms before a crowd larger than the one it measured
+## Test your game at the crowd you expect
 
-- **What it is.** The largest crowd that moves between an organization's game servers for
-  which Crowded Kingdoms has a published measurement. It is a measurement, and no setting
-  holds your organization to it.
-- **Measured.** Two runs on November 27, 2026, on Crowded Kingdoms' internal dev environment,
-  with realtime servers v0.51.0 on three servers:
-  - 100 fleet sessions carried 3,000 players for 30 minutes. The players made 135,092
-    crossings between game servers in those 30 minutes, 75 a second. None was lost.
-  - 200 fleet sessions carried 6,000 players for 15 minutes. The players made 135,095
-    crossings in those 15 minutes, 150 a second. None was lost, and a carry was answered in
-    36 ms at the median and in 57 ms at the 99th percentile.
-
-  Those are two runs on one environment. No larger crowd, and no faster rate of crossing, has
-  a published measurement
-  ([the measurement](/management-api/fleet-sessions#one-session-for-each-game-server-carries-that-servers-players)).
-- **Read your value.** Your limits allow more than was measured: at the defaults, 512
+- **What it is.** How many players are online in your game at once. No setting holds your
+  organization to a crowd size, and this page gives no figure for one: what a crowd costs
+  depends on what your game sends, so test your own game at the crowd you expect.
+- **Read your value.** Your limits are the ones on this page. At the defaults, 512 fleet
   sessions of 256 players is 131,072 players at once.
 - **What you change.** How a crowd arrives. Create your players before a launch with
   `provisionManagedPlayers`, 500 a call, and start new players over a few minutes
   ([administering your players](/management-api/org-managed-players#administering-your-players)).
   More players means more game servers, each with its own session.
-- **What Crowded Kingdoms changes.** Nothing by a setting. Before you bring a crowd larger
-  than 6,000 players, or one that crosses between servers more than 150 times a second, write
-  to Crowded Kingdoms.
+- **What Crowded Kingdoms changes.** Nothing by a setting. You can tell Crowded Kingdoms
+  about a large launch before it happens.
 - **What to send.** The players you expect online at once, how many game servers carry them,
   how often a player moves between servers, how many new players sign in during the first
   minutes, and the date.

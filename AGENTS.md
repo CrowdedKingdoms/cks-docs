@@ -205,19 +205,19 @@ viewer function is ever detached.
   bytes are in `docs-udp-api/wire-formats.md` ("Fleet sessions (messages 49 to 53)"), the hub
   side in `docs-exec/operations.md` ("Your organization's game servers"), and the band rule in
   `docs-management-api/shared-environment.md` ("Data out for a fleet session"). Production serves
-  it since 21:08 UTC on 2026-11-26, and the guide and the changelog entry say so. The measured
-  paragraph is the 30-minute run on realtime servers v0.50.3 (135,106 crossings), and since
-  2026-11-27 the two runs on v0.51.0 beside it (135,092 crossings in 30 minutes at 75 a second;
-  135,095 in 15 minutes at 150 a second). A count printed with a duration and a rate is the
-  measured window's, never the whole run's with its ramp. The SDKs that
+  it since 21:08 UTC on 2026-11-26, and the guide and the changelog entry say so. **No page prints an upper
+  limit Crowded Kingdoms can set, or a measured crowd** (Craig, cks-biz BIZ-056, 2026-11-30): the
+  guide, the limits page, the rate-limits page and the release notes give the defaults and say
+  Crowded Kingdoms can set other numbers, and tell developers to test their own game. Load-test
+  results go on video, not on these pages. The SDKs that
   carry it are named in the guide's "What is switched on" box, under "An SDK does the same
   steps for you" (`### CrowdyCPP`, `### CrowdyJS`, `### CrowdyPy`), in the changelog entry, in
   `docs-crowdycpp/compatibility.md` and in `docs-crowdyjs/best-practices.md`. The ck-exec page states
   the `ckx-sdk` version once; `docs-exec/develop-locally.md` ("Versions") names the kit release
   when there is one.
 - **The pages for Application API v2.90.0, realtime servers v0.51.0 and ck-exec 0.26.0**
-  (2026-11-27, with CrowdyJS 18.41.0). The keepalive rule is in
-  `docs-udp-api/wire-formats.md` ("A keepalive is accepted only where the actor's update
+  (2026-11-27, with CrowdyJS 18.41.0). The heartbeat rule is in
+  `docs-udp-api/wire-formats.md` ("A heartbeat is accepted only where the actor's update
   would be"), and every page that says what keeps an actor present points at it. The
   join path and `deleteManagedPlayers` are in `docs-management-api/org-managed-players.md`;
   the erasure rule is in `docs-exec/players-and-safety.md` ("An erasure is complete only
@@ -225,19 +225,25 @@ viewer function is ever detached.
   names the tiers and the versions ("On dev, test, and production since November 27,
   2026: ..."), and it reads the same on every branch since 2026-11-27.
   **CrowdyCPP 0.95.0 is on the pages** (2026-11-27): `docs-crowdycpp/` (the replication
-  client's receive path, lifecycle and "A refused keepalive is reported once", the world
+  client's receive path, lifecycle and "A refused heartbeat is reported once", the world
   session, the quick start, and the compatibility page's table and six cases), the fleet
   guide's `### CrowdyCPP`, and one line each on the org-managed players page, the error
   codes, the wire formats' SDK table, and ck-exec's operations and connect pages.
   **CrowdyPy 0.41.0 is on the pages too** (2026-11-28, the day it released): the
   changelog entry's first line and a bullet after CrowdyCPP's; a row in the SDK table
-  under the keepalive rule in `docs-udp-api/wire-formats.md`; the two sentences of the
+  under the heartbeat rule in `docs-udp-api/wire-formats.md`; the two sentences of the
   fleet guide that name the SDK versions, and its `### CrowdyPy` notes; the "In the SDKs"
   lines for `userId` and the bulk delete on the org-managed players page (CrowdyPy's is
   `delete_many`, CrowdyCPP's `removeMany`, CrowdyJS's `deleteMany`); the `retryAfterMs`
   sentence in `docs/error-codes.md`; ck-exec's operations and connect pages; and
   `docs-crowdypy/` (replication, world stores, compatibility). An SDK release that
   follows a platform release goes in the same places.
+- **One word: heartbeat** (Craig, cks-biz BIZ-052 A4, 2026-11-30). The message a client sends to
+  keep an actor present is a heartbeat in prose, never a keepalive or keep-alive. A name that is
+  literally `keepalive` in code (`keepalivesRefused`, `GenericError::keepalive`, `bKeepalive`)
+  stays in code formatting. The generated reference still says "keep-alives" in two schema
+  descriptions until an Application API release rewords them (the SDL is generated: do not
+  hand-edit it).
 - **`docs/organization-limits.md` publishes numbers that live in the Application API.**
   The page (`/overview/organization-limits`) states the defaults and limits an
   organization can ask Crowded Kingdoms to change, as numbers read from `cks-game-api`. A

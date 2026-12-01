@@ -21,7 +21,7 @@ that token. The handler names `subscribe` accepts are `actor_update`,
 `voxel_update`, `audio`, `video`, `actor_left`, `text`, `client_event`,
 `server_event`, `generic_spatial`, `single_actor_message`, `channel_message`,
 `generic_error`, `status` and `any`. From 0.41.0 there are two more, `not_present` and
-`not_present_ended`, for [a keepalive the server refuses](#a-refused-keepalive-is-reported-once).
+`not_present_ended`, for [a heartbeat the server refuses](#a-refused-heartbeat-is-reported-once).
 
 **Sends** on `client.udp` cover actor updates, voxel updates, audio and video
 packets (`send_video_frame` fragments a whole frame), text, client events,
@@ -74,12 +74,12 @@ Three more things changed in 0.41.0 with no change to your code:
 - **`disconnect()` returns while datagrams are still arriving.** The network thread stops
   reading at the 16 datagrams it has in hand.
 
-## A refused keepalive is reported once
+## A refused heartbeat is reported once
 
-From replication server v0.51.0, a keepalive (`send_heartbeat`) is accepted only where the
-player's actor update would be ([the rule](/replication-api/wire-formats#a-keepalive-is-accepted-only-where-the-actors-update-would-be)). Where the player has no `access`, the
-server answers every keepalive `UNAUTHORIZED`, and the actor is not present there. An older
-server never refuses a keepalive, so with one no report is made.
+From replication server v0.51.0, a heartbeat (`send_heartbeat`) is accepted only where the
+player's actor update would be ([the rule](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be)). Where the player has no `access`, the
+server answers every heartbeat `UNAUTHORIZED`, and the actor is not present there. An older
+server never refuses a heartbeat, so with one no report is made.
 
 CrowdyPy 0.41.0 reports the refusal once for each actor and place:
 
@@ -97,9 +97,9 @@ report = game.udp.connection.not_present(my_uuid)  # the report that stands, or 
 - **`report` is an `ActorNotPresent`**: `uuid`, `chunk`, `sequence`, and `verified`. `end` is
   a `NotPresentEnd`: `accepted`, `moved`, or `stopped`.
 - **`generic_error` still receives every refusal.** `notification.keepalive` is true for one
-  that answers a keepalive. `stats()` counts them in `keepalives_refused`, and the reports in
+  that answers a heartbeat. `stats()` counts them in `keepalives_refused`, and the reports in
   `not_present_reports`.
-- **Keep sending keepalives at the same rate.** Once access is granted, the next one is
+- **Keep sending heartbeats at the same rate.** Once access is granted, the next one is
   accepted within about 6 seconds, with no new sign-in.
 - **Do not treat the player as present** in that place while the report stands.
 - A [world session](/crowdypy/world-stores) reports the same through

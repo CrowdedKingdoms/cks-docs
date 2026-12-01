@@ -61,7 +61,7 @@ agent's policy.
   | `fleet.refresh_input()` naming an `ip6` | Application API v2.90.0 |
   | `fleetSessionsEnabled`, `maxFleetSessions`, and `maxFleetPlayers` in `client.managed_players.settings(org_id)` | Application API v2.89.0 |
   | `client.exec.org_compute_ceiling(org_id)` | Application API v2.88.0, and `view_compute_diagnostics` on the organization |
-  | The `not_present` and `not_present_ended` handlers | Replication server v0.51.0. An older server never refuses a keepalive, so no report is made |
+  | The `not_present` and `not_present_ended` handlers | Replication server v0.51.0. An older server never refuses a heartbeat, so no report is made |
 
   Application API v2.90.0 and replication server v0.51.0 have been on every environment since
   November 27, 2026. CrowdyPy 0.41.0 followed on November 28, 2026, and vendors CrowdyCPP
