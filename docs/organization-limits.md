@@ -91,10 +91,13 @@ time for these requests, so ask as early as you can.
 - **Read your value.** `orgManagedPlayerSettings(orgId)`: `fleetSessionsEnabled`,
   `maxFleetSessions`, and `maxFleetPlayers`. `maxPlayers` in the answer of
   `openFleetSession` or `refreshFleetSession` is the number that applies to that session.
-  Studio does not show these three.
+  `fleetSessionsOpen` is how many sessions you hold now, and `fleetSessions(orgId)` lists
+  them (Application API v2.95.0). Studio does not show these.
 - **What you change.** How many sessions you hold: open one for each game server, and close
   it with `closeFleetSession` when the server stops. A session ends by itself 24 hours after
-  it was opened or last refreshed.
+  it was opened or last refreshed. A server that is killed leaves its session open and
+  counted until then; an admin of your organization can
+  [list and close it](/management-api/fleet-sessions#end-a-session-a-stopped-server-left-open).
 - **What Crowded Kingdoms changes.** It switches fleet sessions on or off; switching them
   off ends the sessions you hold. It sets `maxFleetSessions` and `maxFleetPlayers`. An open
   session takes a new player number at its next refresh.

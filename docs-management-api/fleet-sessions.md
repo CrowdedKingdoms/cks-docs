@@ -112,7 +112,8 @@ signs for every player its session carries, and an org token signs your players 
   next server over a link between your own servers that you authenticate and encrypt.
 - **Refresh and close work only with the org token that opened the session.** Another org token
   of the same organization gets `NOT_FOUND` from `refreshFleetSession` and `false` from
-  `closeFleetSession`.
+  `closeFleetSession`. An admin of your organization can close any of its sessions
+  ([below](#end-a-session-a-stopped-server-left-open)).
 - **Revoking an org token ends everything it opened:** its fleet sessions and its hub
   connections. `revokeOrgToken(orgTokenId, endSessions: true)` also ends the sign-ins it made.
 - **Never log the answers of `openFleetSession`, `refreshFleetSession`, or
@@ -227,6 +228,13 @@ The server the player leaves stops sending for the player, then sends the player
 to the next server over your own link. The next server sends `FLEET_CARRY`. The newest carry
 wins, so the player is never carried by two sessions.
 
+Newest means the carry the realtime servers accepted last, whichever session sent it. The
+time written in a carry decides only whether it is accepted at all (within 30 seconds of the
+realtime server's clock). So a carry that one server sent before a crossing, and that the
+network delivers after the next server's carry, takes the player back. The next server is
+then sent `FLEET_RELEASED` with reason 1 for a player it still plays, and carries the player
+again. A server that no longer plays a player it finds itself carrying sends `FLEET_RELEASE`.
+
 - **The server the player left learns it in two ways.** It is sent `FLEET_RELEASED` (52) with
   reason 1, once. That message can be lost, and it can arrive up to about 6 seconds late. The
   sign to rely on is the refusal of its next send for the player (`UNAUTHORIZED`).
@@ -252,6 +260,22 @@ The carry made with the old token stands until the new one takes effect, so ther
 and the player keeps their actors and their idle clock. A carried player whose token expires
 with no new carry is released with reason 2 at the expiry, and a send that lands just before
 it is answered `TOKEN_EXPIRED`.
+
+- **If the answer to `refreshAppToken` never arrives, send it again with the token you hold.**
+  The old token stays valid for one minute after a refresh, or until its own `expiresAt` if
+  that is sooner, and a second refresh in that minute answers the same new token. An
+  Application API server that restarts under your refreshes costs a retry and signs nobody
+  in again.
+- **Send each player's calls to the address their token came with, and to the address each
+  refresh answers.** An address is good for the life of the token it came with.
+  `refreshAppToken` answers the address of the server that answered it while that server
+  stays in service, so the answered address differs from the one in use only when the
+  server is about to be removed: use it, or the player's calls are left on a server that
+  goes away. If an address stops answering anyway, send that player's calls to
+  `discoveryUrl`, the shared origin. A server may go on sending a carried player's calls
+  there ([App tokens](/management-api/portals-and-app-tokens#minting-an-app-token)).
+- **A session of the player's own that uses the same app token ends at the carry, and is not
+  told.** A carry takes the token over.
 
 ### Refresh before the session expires
 
@@ -286,6 +310,27 @@ own session ends, and the session stops counting toward your organization's limi
 player leaves the game while the server keeps running, send `FLEET_RELEASE` (50) for that
 player. `FLEET_RELEASE` has no answer, so a lost one leaves the carry in place until the player
 is carried elsewhere or goes idle.
+
+### End a session a stopped server left open
+
+A server that stops cleanly closes its session. A server that is killed does not: its
+session stays open until its `expiresAt`, up to 24 hours later, and counts toward your
+organization's `maxFleetSessions` until then. The id that closes it went with the server.
+
+- **List what is open.** `fleetSessions(orgId, appId)` answers each open session's
+  `gameTokenId`, its app, the id of the org token that opened it, `openedAt`, `refreshedAt`,
+  and `expiresAt`. It takes an org token with `fleet:session`, or an admin of your
+  organization who holds `manage_players`. No answer carries a session's token.
+  `orgManagedPlayerSettings.fleetSessionsOpen` is the count.
+- **Find the ones no server refreshes.** A running server refreshes its session before it expires
+  (the SDKs do it once half of the 24 hours have passed). A session whose `refreshedAt` is
+  older than your servers' refresh interval, or whose `gameTokenId` no running server
+  reports, belongs to a server that has gone.
+- **Close it.** An admin of your organization calls `closeFleetSession` for any of its
+  sessions. An org token still closes only the sessions it opened, so one server cannot end
+  another server's session. Revoking an org token ends every session that token opened.
+
+`fleetSessions` and an admin's `closeFleetSession` need Application API v2.95.0.
 
 ## An SDK does the same steps for you
 
@@ -490,6 +535,9 @@ fleet.close();
   server after a move order. `applyRefresh` takes the answer, and after a move the session
   carries its players again. A refresh that answers `NOT_FOUND` means the session ended: open
   a new one. `FleetSession` makes no Application API call on its own.
+- **`client.fleetSessions.list(orgId, { appId })`** (CrowdyJS 18.42.0) answers the
+  organization's open sessions, for
+  [the session a stopped server left open](#end-a-session-a-stopped-server-left-open).
 - **`fleet.stats()`** counts what the session dropped: `wrongApp` for a notification that names
   another app, and `unsigned` for one that nothing signed. Neither reaches a handler.
 - **`fleetOwnState: true`**, or `fleet.setFleetOwnState(true)`, asks for the state your own
@@ -735,16 +783,18 @@ A fleet session is sent a shared update once where 40 sessions were each sent a 
 is not sent its own players' state, so it is billed for fewer bytes. The rates are on the
 [pricing page](https://crowdedkingdoms.com/pricing.html).
 
-## Four Application API calls take the org token
+## Five Application API calls take the org token
 
-All four take an org token with the scope `fleet:session` as the bearer
+All five take an org token with the scope `fleet:session` as the bearer
 (`Authorization: Bearer cko_...`), from your server, on the app's own Application API address.
+`fleetSessions` is a query; the other four are mutations.
 
-| Mutation | Input | Answer |
+| Call | Input | Answer |
 |---|---|---|
 | [`openFleetSession`](/management-api/reference/graphql/operations/mutations/open-fleet-session) | `input: { appId }` | `FleetSession`: `token`, `gameTokenId`, `appId`, `expiresAt`, `maxPlayers`, `server { ip4 ip6 clientPort }` |
 | [`refreshFleetSession`](/management-api/reference/graphql/operations/mutations/refresh-fleet-session) | `input: { appId, gameTokenId, currentServer: { ip4, clientPort } }`, or `ip6` in place of `ip4` (Application API v2.90.0); `currentServer` is optional, and takes exactly one address | `FleetSession`: the same `token` and `gameTokenId`, a new `expiresAt`, and the server to be on |
 | [`closeFleetSession`](/management-api/reference/graphql/operations/mutations/close-fleet-session) | `input: { appId, gameTokenId }` | `true` when a session was ended; `false` when there was none by that id for this org token |
+| [`fleetSessions`](/management-api/reference/graphql/operations/queries/fleet-sessions) (Application API v2.95.0) | `orgId`, and optionally `appId` | Each open session of the organization: `gameTokenId`, `appId`, `orgTokenId`, `maxPlayers`, `openedAt`, `refreshedAt`, `expiresAt`. No token |
 | [`execConnectAsServer`](/application-api/reference/graphql/operations/mutations/exec-connect-as-server) | `appId`, and optionally `nodeType` and `key` | `gatewayUrl`, `token` (good for 60 seconds and one socket), `host`, `expiresAt` |
 
 ```graphql
