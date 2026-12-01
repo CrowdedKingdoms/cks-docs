@@ -133,7 +133,7 @@ that named it has expired or been refreshed. So use the address a token came wit
 token, and take the address from each refresh answer: it can differ from the last one. If
 the address stops answering anyway, send the call to `discoveryUrl`. A client may go on
 sending its Application API calls there: they reach the same API through the shared
-balancer. A call that lands in a datacenter other than the app's is answered
+origin. A call that lands in a datacenter other than the app's is answered
 `WRONG_DATACENTER` with the address to use
 ([Datacenters and endpoint routing](/application-api/datacenter-routing)).
 

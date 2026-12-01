@@ -53,14 +53,14 @@ Additions; nothing breaks.
   expired or been refreshed. Take the address from each refresh answer.
 - **An organization can list its open fleet sessions, and an admin can close any of them.**
   `fleetSessions(orgId, appId)`, `closeFleetSession` for an admin with `manage_players`, and
-  `orgManagedPlayerSettings.fleetSessionsOpen`. For the session a killed game server leaves open.
+  `orgManagedPlayerSettings.fleetSessionsOpen`. They are for the session a killed game server leaves open.
   See [fleet sessions](/management-api/fleet-sessions#end-a-session-a-stopped-server-left-open).
 - **An app's recorded voxel edits can be counted and removed.** `voxelUpdateCount` and
   `deleteVoxelUpdates`, for an account with `manage_apps`. The description of `since` on
   `listVoxelUpdatesByDistance` now says what a reader that keeps a region current can rely on.
   See [read world data](/application-api/examples#4-read-world-data).
 - **Which of two carries wins.** The fleet sessions guide says it: the carry the realtime servers accepted
-  last, whichever session sent it. No behaviour changed.
+  last, whichever session sent it. No behavior changed.
 
 ## 2026-12-01 (a saved card from an organization's 31st day)
 

@@ -272,8 +272,8 @@ it is answered `TOKEN_EXPIRED`.
   anyway, send that player's calls to `discoveryUrl`, the shared origin. A server may go on
   sending a carried player's calls there
   ([App tokens](/management-api/portals-and-app-tokens#minting-an-app-token)).
-- **A session of the player's own that uses the same app token ends at the carry.** A carry
-  takes the token over.
+- **A session of the player's own that uses the same app token ends at the carry, and is not
+  told.** A carry takes the token over.
 
 ### Refresh before the session expires
 
@@ -313,14 +313,14 @@ is carried elsewhere or goes idle.
 
 A server that stops cleanly closes its session. A server that is killed does not: its
 session stays open until its `expiresAt`, up to 24 hours later, and counts toward your
-organization's `maxFleetSessions` until then. The id that closes it was on the server.
+organization's `maxFleetSessions` until then. The id that closes it went with the server.
 
 - **List what is open.** `fleetSessions(orgId, appId)` answers each open session's
   `gameTokenId`, its app, the id of the org token that opened it, `openedAt`, `refreshedAt`,
   and `expiresAt`. It takes an org token with `fleet:session`, or an admin of your
   organization who holds `manage_players`. No answer carries a session's token.
   `orgManagedPlayerSettings.fleetSessionsOpen` is the count.
-- **Find the ones nobody keeps.** A running server refreshes its session before it expires
+- **Find the ones no server refreshes.** A running server refreshes its session before it expires
   (the SDKs do it once half of the 24 hours have passed). A session whose `refreshedAt` is
   older than your servers' refresh interval, or whose `gameTokenId` no running server
   reports, belongs to a server that has gone.
