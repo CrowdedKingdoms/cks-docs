@@ -126,6 +126,17 @@ That matters most for exactly this flow: a client holding only an app token **ca
 re-mint**, because minting needs the session token it does not have. See
 [Datacenters and endpoint routing](/application-api/datacenter-routing).
 
+**An `applicationApiUrl` is good for the life of the token it came with.** It can name a
+single API server, and servers are added and removed as load changes. A server that is about
+to be removed stops being named in new answers first, and keeps answering until every token
+that named it has expired or been refreshed. So use the address a token came with for that
+token, and take the address from each refresh answer: it can differ from the last one. If
+the address stops answering anyway, send the call to `discoveryUrl`. A client may go on
+sending its Application API calls there: they reach the same API through the shared
+balancer. A call that lands in a datacenter other than the app's is answered
+`WRONG_DATACENTER` with the address to use
+([Datacenters and endpoint routing](/application-api/datacenter-routing)).
+
 For native clients (Unreal/Unity, desktop, console, mobile, custom launchers), see
 **[Native & non-browser clients](/management-api/native-clients)** for the full
 sign-in → mint → play flow and the launcher / PKCE-loopback handoff
@@ -260,7 +271,7 @@ mutation Disconnect($appId: BigInt!) { revokeAppAuthorization(appId: $appId) }
 
 App tokens expire. To keep playing the **same** app without sending the player
 back through sign-in, rotate the token before it lapses (re-checks entitlement,
-revokes the old token):
+and retires the old token a minute later):
 
 ```graphql
 mutation Refresh { refreshAppToken { token expiresAt } }
@@ -271,6 +282,12 @@ goes back through the identity origin (hosted sign-in, or your launcher) for a f
 per-app token. A refresh refused with
 `LEGAL_ACCEPTANCE_REQUIRED` needs the player's consents first
 ([above](#terms-age-and-country)).
+
+**If the answer to a refresh never arrives, send the refresh again with the token you still
+hold.** The old token stays valid for one minute after a refresh, or until its own
+`expiresAt` if that is sooner. A second refresh in that minute answers the same new token,
+so a timeout or a dropped connection costs one more call and no sign-in. After the minute
+the old token is refused. Signing out with either token ends both.
 
 **Native clients that hold a UDP session:** pass `currentServer` (the `ip4` +
 `clientPort` that `serverWithLeastClients` gave you) and read `authorizedServer`
