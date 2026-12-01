@@ -66,6 +66,10 @@ Additions; nothing breaks. Application API v2.95.0 carries all but the third ite
   See [read world data](/application-api/examples#4-read-world-data).
 - **Which of two carries wins.** The fleet sessions guide says it: the carry the realtime servers accepted
   last, whichever session sent it. No behavior changed.
+- **CrowdyJS 18.42.0** wraps the new calls (`fleetSessions.list`, `voxels.count`, `voxels.delete`,
+  `voxels.deleteUntilComplete`), sends a refresh again when no answer came, uses the address a refresh
+  answers while it holds no realtime connection, and re-discovers after three requests in a row get no answer.
+  See [the CrowdyJS overview](/crowdyjs/readme).
 
 ## 2026-12-01 (a saved card from an organization's 31st day)
 

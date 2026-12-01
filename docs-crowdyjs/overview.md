@@ -695,6 +695,27 @@ Three calls for an organization's tools are new in 18.41.0:
   [What your organization can change](/overview/organization-limits#funding-raises-your-compute-limit-and-crowded-kingdoms-can-set-a-higher-one)
   explains the limit.
 
+New in 18.42.0, which needs Application API v2.95.0:
+
+- **`client.fleetSessions.list(orgId, { appId })`** answers an organization's open
+  [fleet sessions](/management-api/fleet-sessions#end-a-session-a-stopped-server-left-open),
+  and `client.fleetSessions.close` ends any of them from an organization admin's session.
+  `client.managedPlayers.settings(orgId)` reports `fleetSessionsOpen`.
+- **`client.voxels.count(selection)`, `client.voxels.delete(input)`, and
+  `client.voxels.deleteUntilComplete(input)`** count and remove an app's
+  [recorded voxel edits](/application-api/examples#4-read-world-data). `delete` is a dry run
+  unless the input says `dryRun: false`.
+- **`portal.refresh()` is sent again when no answer came**, twice at most, with the token
+  the client still holds. The Application API answers the same new token within a minute.
+- **The client uses the address a refresh answers** while it holds no realtime connection
+  (`followRefreshAddress`, on by default; Application API v2.95.1). A live connection moves
+  when its server says it is draining, as before.
+- **Requests that get no answer start a re-discovery.** After three in a row
+  (`realtime.rediscoverAfterFailures`) the client asks the shared origin where to go, so a
+  client that only makes requests leaves an address that has gone.
+- **The client follows an address a server names only inside its own estate**, over TLS when
+  it is on TLS. That now covers a `WRONG_DATACENTER` answer too.
+
 Driving the Application API or realtime surface with an identity session token instead of an app-scoped token fails with the realtime `RealtimeConnectionEvent` codes `APP_TOKEN_REQUIRED` / `APP_SCOPE_MISMATCH`; an app token whose TTL elapsed mid-session yields the `UdpErrorCode` `TOKEN_EXPIRED`. Minting a portal code for an untrusted app without consent surfaces as `PortalConsentRequiredError` (or a `FORBIDDEN`/`CONSENT_REQUIRED` GraphQL error when calling the API directly). See [Error codes](/overview/error-codes).
 
 ## Low-level GraphQL access

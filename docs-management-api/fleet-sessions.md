@@ -535,6 +535,9 @@ fleet.close();
   server after a move order. `applyRefresh` takes the answer, and after a move the session
   carries its players again. A refresh that answers `NOT_FOUND` means the session ended: open
   a new one. `FleetSession` makes no Application API call on its own.
+- **`client.fleetSessions.list(orgId, { appId })`** (CrowdyJS 18.42.0) answers the
+  organization's open sessions, for
+  [the session a stopped server left open](#end-a-session-a-stopped-server-left-open).
 - **`fleet.stats()`** counts what the session dropped: `wrongApp` for a notification that names
   another app, and `unsigned` for one that nothing signed. Neither reaches a handler.
 - **`fleetOwnState: true`**, or `fleet.setFleetOwnState(true)`, asks for the state your own
