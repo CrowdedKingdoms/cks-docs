@@ -780,16 +780,18 @@ A fleet session is sent a shared update once where 40 sessions were each sent a 
 is not sent its own players' state, so it is billed for fewer bytes. The rates are on the
 [pricing page](https://crowdedkingdoms.com/pricing.html).
 
-## Four Application API calls take the org token
+## Five Application API calls take the org token
 
-All four take an org token with the scope `fleet:session` as the bearer
+All five take an org token with the scope `fleet:session` as the bearer
 (`Authorization: Bearer cko_...`), from your server, on the app's own Application API address.
+`fleetSessions` is a query; the other four are mutations.
 
-| Mutation | Input | Answer |
+| Call | Input | Answer |
 |---|---|---|
 | [`openFleetSession`](/management-api/reference/graphql/operations/mutations/open-fleet-session) | `input: { appId }` | `FleetSession`: `token`, `gameTokenId`, `appId`, `expiresAt`, `maxPlayers`, `server { ip4 ip6 clientPort }` |
 | [`refreshFleetSession`](/management-api/reference/graphql/operations/mutations/refresh-fleet-session) | `input: { appId, gameTokenId, currentServer: { ip4, clientPort } }`, or `ip6` in place of `ip4` (Application API v2.90.0); `currentServer` is optional, and takes exactly one address | `FleetSession`: the same `token` and `gameTokenId`, a new `expiresAt`, and the server to be on |
 | [`closeFleetSession`](/management-api/reference/graphql/operations/mutations/close-fleet-session) | `input: { appId, gameTokenId }` | `true` when a session was ended; `false` when there was none by that id for this org token |
+| [`fleetSessions`](/management-api/reference/graphql/operations/queries/fleet-sessions) (Application API v2.95.0) | `orgId`, and optionally `appId` | Each open session of the organization: `gameTokenId`, `appId`, `orgTokenId`, `maxPlayers`, `openedAt`, `refreshedAt`, `expiresAt`. No token |
 | [`execConnectAsServer`](/application-api/reference/graphql/operations/mutations/exec-connect-as-server) | `appId`, and optionally `nodeType` and `key` | `gatewayUrl`, `token` (good for 60 seconds and one socket), `host`, `expiresAt` |
 
 ```graphql
