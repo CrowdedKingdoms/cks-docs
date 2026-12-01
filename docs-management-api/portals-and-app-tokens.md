@@ -130,8 +130,15 @@ re-mint**, because minting needs the session token it does not have. See
 single API server, and servers are added and removed as load changes. A server that is about
 to be removed stops being named in new answers first, and keeps answering until every token
 that named it has expired or been refreshed. So use the address a token came with for that
-token, and take the address from each refresh answer: it can differ from the last one. If
-the address stops answering anyway, send the call to `discoveryUrl`. A client may go on
+token, and use the address each refresh answers.
+
+**A refresh answers the address of the server that answered it**, while that server stays in
+service (Application API v2.95.1). The address in a refresh answer therefore differs from
+the one you use in two cases only: the server is about to be removed, or your call came
+through the shared origin. A client that keeps its old address after such a refresh is left
+on a server that goes away. The SDKs use the answered address themselves from the releases
+named in the [changelog](/releases/intro). If the address stops answering anyway, send the
+call to `discoveryUrl`. A client may go on
 sending its Application API calls there: they reach the same API through the shared
 origin. A call that lands in a datacenter other than the app's is answered
 `WRONG_DATACENTER` with the address to use

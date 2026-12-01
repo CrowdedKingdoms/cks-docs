@@ -266,12 +266,14 @@ it is answered `TOKEN_EXPIRED`.
   that is sooner, and a second refresh in that minute answers the same new token. An
   Application API server that restarts under your refreshes costs a retry and signs nobody
   in again.
-- **Send each player's calls to the address their token came with.** `refreshAppToken`
-  answers an `applicationApiUrl` with the new token, and it can differ from the last one:
-  take it. An address is good for the life of the token it came with. If it stops answering
-  anyway, send that player's calls to `discoveryUrl`, the shared origin. A server may go on
-  sending a carried player's calls there
-  ([App tokens](/management-api/portals-and-app-tokens#minting-an-app-token)).
+- **Send each player's calls to the address their token came with, and to the address each
+  refresh answers.** An address is good for the life of the token it came with.
+  `refreshAppToken` answers the address of the server that answered it while that server
+  stays in service, so the answered address differs from the one in use only when the
+  server is about to be removed: use it, or the player's calls are left on a server that
+  goes away. If an address stops answering anyway, send that player's calls to
+  `discoveryUrl`, the shared origin. A server may go on sending a carried player's calls
+  there ([App tokens](/management-api/portals-and-app-tokens#minting-an-app-token)).
 - **A session of the player's own that uses the same app token ends at the carry, and is not
   told.** A carry takes the token over.
 

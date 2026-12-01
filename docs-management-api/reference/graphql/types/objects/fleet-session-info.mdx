@@ -54,7 +54,7 @@ When the session was opened.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>FleetSessionInfo.<b>refreshedAt</b></code>](#refreshed-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #refreshed-at */} 
-When the session was last kept: when it was opened, or its last refreshFleetSession. A game server refreshes its session about every 12 hours, so a session opened long ago and not refreshed since belongs to a server that has gone.
+When the session was last kept: when it was opened, or its last refreshFleetSession. A running game server refreshes its session before it expires (the SDKs do so once half of the 24 hours have passed), so a session whose refreshedAt is older than the refresh interval of your servers belongs to a server that has gone.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>FleetSessionInfo.<b>expiresAt</b></code>](#expires-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #expires-at */} 

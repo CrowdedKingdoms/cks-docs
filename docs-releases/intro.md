@@ -39,9 +39,9 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
-## 2026-12-01 (Application API v2.95.0: a lost refresh answer, open fleet sessions, removing recorded edits)
+## 2026-12-01 (Application API v2.95.1: a lost refresh answer, the address a refresh answers, open fleet sessions, removing recorded edits)
 
-Additions; nothing breaks.
+Additions; nothing breaks. Application API v2.95.0 carries all but the third item, which is v2.95.1's.
 
 - **A token refresh whose answer never arrives can be sent again.** After `refreshAppToken` the old token
   stays valid for one minute, or until its own `expiresAt` if that is sooner, and a second refresh with it
@@ -50,7 +50,12 @@ Additions; nothing breaks.
   See [staying connected](/management-api/portals-and-app-tokens#staying-connected-refresh).
 - **An `applicationApiUrl` is good for the life of the token it came with.** An API server that is about to
   be removed stops being named in new answers and keeps answering until the tokens that named it have
-  expired or been refreshed. Take the address from each refresh answer.
+  expired or been refreshed.
+- **A refresh answers the address of the server that answered it** while that server stays in service
+  (v2.95.1). Until this release a refresh answer named the server with the fewest clients, usually another
+  one. Now the answered address differs from the one in use only when the server is about to be removed, or
+  the call came through the shared origin: use the address each refresh answers.
+  See [minting an app token](/management-api/portals-and-app-tokens#minting-an-app-token).
 - **An organization can list its open fleet sessions, and an admin can close any of them.**
   `fleetSessions(orgId, appId)`, `closeFleetSession` for an admin with `manage_players`, and
   `orgManagedPlayerSettings.fleetSessionsOpen`. They are for the session a killed game server leaves open.
