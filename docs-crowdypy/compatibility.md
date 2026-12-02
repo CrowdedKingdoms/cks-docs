@@ -106,6 +106,30 @@ agent's policy.
   re-discovery, which never moves onto an address the client just failed to reach; and the
   client follows an address a server names only inside its own estate, over TLS when it is
   on TLS.
+
+- **CrowdyPy 0.43.0** (on the dev environment since December 2, 2026) adds
+  [the player's pass](/exec/operations#an-app-can-require-the-players-pass), for an
+  organization's game server that makes hub calls for players. Your code needs no change,
+  and nothing behaves differently until you call `vouch`. What each part needs:
+
+  | What | Needs |
+  |---|---|
+  | `hubs.vouch(player, pass_)` on the connection `client.exec.connect_as_server` opened, and an app that requires a pass | ck-exec 0.27.0. An earlier host closes a connection that sends the vouch frame |
+  | `AppTokenResponse.player_pass`, `client.portal.player_pass()`, `client.exec.call_as_policy(app_id)`, and `client.exec.set_call_as_policy(app_id, requires_pass)` | Application API v2.96.0 |
+
+  - **The SDK never vouches by itself.** Call `vouch` only where the hosts run ck-exec
+    0.27.0. A pass belongs to the connection it was shown on: vouch again after a reconnect
+    (`on_reconnect`), and after each refresh of the player's token.
+  - **`vouch` returns an `ExecVouchReply`.** `reply.ok` is true when the pass was taken.
+    Otherwise `reply.status` and `reply.message` are the refusal, `reply.pass_invalid()`
+    reads a pass that was not taken, and `reply.error` is the `CrowdyExecError` a call would
+    raise. `vouch` itself raises when no reply came, on a connection that is not a server's,
+    and for a pass that is empty or longer than 2,048 bytes.
+  - **`CrowdyExecError.pass_required()` and `pass_invalid()` read the two refusals.**
+    `pass_required()` is true for a `call_as` that was refused because the app requires a
+    pass: vouch, then call again.
+  - **Not in this release:** a sign-out does not end a pass before its expiry, 30 minutes at
+    most.
 ## Native core
 
 The replication client and the World Stores' native session are
