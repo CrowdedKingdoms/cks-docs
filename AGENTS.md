@@ -247,7 +247,8 @@ viewer function is ever detached.
   `org-managed-players.md` links by anchor), `docs-game-api/examples.md` (reading with
   `since`, counting and removing recorded edits), `docs/organization-limits.md`
   (`fleetSessionsOpen`), `docs-crowdyjs/overview.md` (18.42.0), and both SDK compatibility
-  pages (CrowdyCPP 0.96.0, CrowdyPy 0.42.0, **on the dev site only until they reach test**).
+  pages (CrowdyCPP 0.96.1, CrowdyPy 0.42.1; 0.96.0 and 0.42.0 stayed on dev). The changelog
+  entry's first line names the tiers and versions and reads the same on every branch.
   Two things to keep true: **these pages' claims about addresses and refresh are false on
   a tier without control plane v1.229.0 and Application API v2.95.1**, so promote those
   first; and **against an Application API before v2.95.1 an SDK that follows a refresh

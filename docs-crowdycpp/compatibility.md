@@ -70,8 +70,9 @@ deployments:
   6. It counts on `WorldSession::errors()` holding every refused heartbeat. It now holds the
      first one of each report ([world session](/crowdycpp/world-session)).
 
-- **CrowdyCPP 0.96.0** (on the dev environment since December 2, 2026) keeps a client on an
-  address that answers. It is pinned to CrowdyJS 18.42.0. What each part needs:
+- **CrowdyCPP 0.96.1** (on every environment since December 2, 2026) keeps a client on an
+  address that answers. It is pinned to CrowdyJS 18.42.0. 0.96.0 carried the same changes and
+  stayed on the dev environment. What each part needs:
 
   | What | Needs |
   |---|---|
