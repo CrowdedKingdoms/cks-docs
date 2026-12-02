@@ -106,7 +106,6 @@ agent's policy.
   re-discovery, which never moves onto an address the client just failed to reach; and the
   client follows an address a server names only inside its own estate, over TLS when it is
   on TLS.
-
 ## Native core
 
 The replication client and the World Stores' native session are
