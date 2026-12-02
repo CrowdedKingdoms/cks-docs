@@ -315,7 +315,8 @@ scope `fleet:session` and is called from that server: see
 [fleet sessions](/management-api/fleet-sessions).
 
 It needs ck-exec 0.25.0, and a hub takes a server's calls once it is built with `ckx-sdk`
-0.15.0 (guest ABI 6).
+0.15.0 (guest ABI 6). An app that
+[requires the player's pass](#an-app-can-require-the-players-pass) needs ck-exec 0.27.0.
 
 ```graphql
 mutation {
@@ -358,9 +359,11 @@ connection it is an unknown frame, and the host closes the connection.
 
 A server's calls arrive as `Caller::Org { player }`: `None` for the server's own call and
 `Some(p)` for a call-as. The platform checked that the connection belongs to the app's
-organization. It did not check the player: the organization vouches for who its players are,
-so `p` may be any id. `Caller::Org { player: Some(p) }` means "this organization's server says
-player `p`", and `Caller::Player(p)` means "the platform saw `p`'s own session".
+organization. By default it did not check the player: the organization vouches for who its
+players are, so `p` may be any id. `Caller::Org { player: Some(p) }` means "this organization's
+server says player `p`", and `Caller::Player(p)` means "the platform saw `p`'s own session".
+An app can [require the player's pass](#an-app-can-require-the-players-pass), and the
+platform then checks `p` as well.
 
 ```rust
 // From the player's own session only: an organization's server is refused.
@@ -381,11 +384,107 @@ player `p`", and `Caller::Player(p)` means "the platform saw `p`'s own session".
 - `ckx_sdk::testing` drives a hub as `Caller::Org { player: None }` or
   `Caller::Org { player: Some(p) }`, like any other caller.
 
+### An app can require the player's pass
+
+By default a host takes your server's word for the player a call-as names. That fits the
+players your organization signs in itself, because your organization can already sign any of
+them in. Where people play with their own Crowded Kingdoms accounts, whoever holds your org
+token could make hub calls as any of them. For such an app you can require the player's pass.
+
+A pass is a token, signed by Crowded Kingdoms, that says this player is signed in to this
+app. The hosts check it. A pass signs nobody in and opens no connection. It expires when the
+app token it came with expires, 30 minutes at most.
+
+Passes need Application API v2.96.0 and ck-exec 0.27.0. Both are on the dev environment since
+December 2, 2026, and are not on test or production yet.
+
+Your server gets a player's pass from the Application API in one of two ways:
+
+- **With the player's app token.** Every answer that carries an app token carries the pass in
+  `playerPass`: `mintAppToken`, `mintManagedPlayerToken`, `exchangeManagedPlayerAssertion`,
+  `exchangePortalCode`, `signInWithMinecraft`, and `refreshAppToken`. A server that signs the
+  player in, or refreshes the player's token, reads the pass from that answer.
+- **For a token it already holds.** The query
+  [`playerPass`](/application-api/reference/graphql/operations/queries/player-pass), sent
+  with the player's app token as the bearer, answers `{ pass, expiresAt }` for that token.
+  A session token is refused with `APP_TOKEN_REQUIRED` and an org token with
+  `ORG_TOKEN_NOT_ALLOWED`.
+
+The server then shows the pass on its hub connection with the vouch frame, once for each
+player:
+
+| Frame | Direction | Layout |
+|---|---|---|
+| vouch | client → host | `0x06` rid `u32`, player `u64`, pass `str16` |
+
+`player` is the player's user id, as in a call-as, and `pass` is that player's pass, at most
+2,048 bytes. The host answers with a reply to `rid`: `Ok` with an empty payload when it takes
+the pass, or `Denied` when it does not. A host accepts `0x06` only on a server connection: on
+a player's or a developer's connection it is an unknown frame, and the host closes the
+connection. A host also closes a connection that sends a longer pass.
+
+Two refusals carry a code at the start of the reply's message. Both have the status
+`Denied`. Match the code and its colon, because the words after them can change.
+
+| Message starts | Answers | When | What your server does |
+|---|---|---|---|
+| `PASS_REQUIRED: ` | A call-as | The app requires a pass, and the connection holds no live pass for the player. No handler ran. | Vouch for the player, then send the call again. |
+| `PASS_INVALID: ` | A vouch | The pass expired, or it is for another player, another app, or another organization, or it is not a pass. | Get a new pass for the player, then vouch again. |
+
+The requirement is a setting of the app, off by default.
+[`setExecCallAsPolicy`](/application-api/reference/graphql/operations/mutations/set-exec-call-as-policy)
+sets it and
+[`execCallAsPolicy(appId)`](/application-api/reference/graphql/operations/queries/exec-call-as-policy)
+reads it. Both take the session of a member who holds `manage_apps` on the app. An org token
+and an app token are refused, so a server's credential cannot switch the requirement off.
+
+```graphql
+mutation {
+  setExecCallAsPolicy(input: { appId: "…", requiresPass: true }) {
+    appId
+    requiresPass
+  }
+}
+```
+
+- **Turn the requirement on last**, after your servers vouch. From then on, a call for a
+  player without a pass is refused.
+- **A change takes effect within about a minute**, with no deploy of the app.
+- **With the setting off, nothing changes.** A host takes a vouch, and a call-as passes with
+  or without one.
+- **A pass belongs to the connection it was shown on.** Vouch again for each player after a
+  reconnect. Each of your servers vouches on its own connection, and one pass is good on any
+  of them until it expires.
+- **Vouch again after each refresh of the player's token**, with the pass that refresh
+  answered. A later vouch for the same player replaces the earlier one. Once a pass has
+  expired, a call for its player is refused with `PASS_REQUIRED` until the server vouches
+  with a newer pass.
+- **The server's own calls need no pass.** A plain call, and a call-as that names player 0,
+  are made for no player.
+- **Vouch only where passes are checked.** A host before ck-exec 0.27.0 closes a connection
+  that sends frame `0x06`. The setting can be turned on only where the hosts check passes:
+  elsewhere `setExecCallAsPolicy` with `requiresPass: true` answers `FEATURE_DISABLED` and
+  changes nothing.
+- **An app with no hubs deployed** answers `NOT_FOUND` to `setExecCallAsPolicy`, and
+  `execCallAsPolicy` reads false for it.
+- **A vouch counts as 4 calls** of the connection's
+  [call budget](#a-server-connection-has-its-own-limits).
+- **A hub needs no change.** The guest ABI stays 6 and `Caller` is the same. When its app
+  requires a pass, a hub that takes `Caller::Org { player: Some(p) }` can rely on `p`: the
+  Application API saw that player signed in to the app, no longer ago than an app token
+  lasts.
+- **A pass is a credential.** Keep it on your servers and out of your logs.
+
+**Not in this release.** A sign-out does not end a pass before its expiry. A pass stays good
+until it expires, 30 minutes at most, also after the player signs out or loses access to the
+app. A server that holds the pass can make calls for that player until then. The Application
+API issues no new pass for a token that has ended.
+
 ### A server connection has its own limits
 
 | Limit | Value |
 |---|---|
-| Calls on one server connection | 2,000 a second. A message costs 1, and 1 more for each further 4 KiB |
+| Calls on one server connection | 2,000 a second. A message costs 1, and 1 more for each further 4 KiB. A vouch costs 4 (ck-exec 0.27.0) |
 | Calls on all of an organization's server connections to one app through one host | 32,000 a second |
 | Server connections an organization holds to one app through one host | 256 |
 | Subscriptions on a connection, pings, and the largest message | As for a player's connection: 256, 60 per 10 seconds, and 4 MiB and 64 KiB |
@@ -413,10 +512,25 @@ at most 4 MiB. A connection closed for its queue connects again with a new token
 | `setEnabled(appId, enabled, nodeType?)` | `setEnabled(appId, enabled, nodeType)` |
 | `connectAsDeveloper(appId, { nodeType, key })` | `connectAsDeveloper(appId, ExecConnectOptions)` |
 | `orgComputeCeiling(orgId)` (18.41.0) | `orgComputeCeiling(orgId)` (0.95.0), with an `…Async` twin |
+| `callAsPolicy(appId)`, `setCallAsPolicy({ appId, requiresPass })` (18.43.0) | `callAsPolicy(appId)`, `setCallAsPolicy(appId, requiresPass)` (0.97.0), each with an `…Async` twin |
 
 CrowdyPy 0.41.0 has `client.exec.org_compute_ceiling(org_id)`, which returns an
 `OrgComputeCeiling`: `max_instances`, `max_reserved_mb`, `operator_set`, `funded`,
-`default_max_instances`, `default_max_reserved_mb`, `reason`, and `updated_at`.
+`default_max_instances`, `default_max_reserved_mb`, `reason`, and `updated_at`. CrowdyPy
+0.43.0 has `client.exec.call_as_policy(app_id)` and
+`client.exec.set_call_as_policy(app_id, requires_pass)`.
+
+The rest of [the player's pass](#an-app-can-require-the-players-pass) is on the server's
+hub connection and on `client.portal`. No SDK vouches by itself: your server's code calls
+`vouch`.
+
+| What | CrowdyJS 18.43.0 | CrowdyCPP 0.97.0 | CrowdyPy 0.43.0 |
+|---|---|---|---|
+| The pass in a token answer | `AppTokenResponse.playerPass` | Not selected in 0.97.0: ask for the pass after a mint and after each refresh | `AppTokenResponse.player_pass` |
+| Ask for a pass with the player's app token | `portal.playerPass()` | `portal().playerPass()`, with `playerPassAsync` | `portal.player_pass()` |
+| Show a pass on the server's connection | `hubs.vouch(player, pass)`, which resolves `{ ok: true }` or `{ ok: false, error }` | `hub->vouch(player, pass, done)` | `hubs.vouch(player, pass_)`, which returns an `ExecVouchReply` |
+| A call-as refused because the app requires a pass | `err.passRequired` on the `CrowdyExecError` | `ExecReply::passRequired()` | `CrowdyExecError.pass_required()` |
+| A vouch whose pass was not taken | `error.passInvalid` | `ExecReply::passInvalid()` | `reply.pass_invalid()` |
 
 Use CrowdyJS 18.1.0 or CrowdyCPP 0.55.0 or later on dev.
 

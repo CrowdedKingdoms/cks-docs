@@ -29,6 +29,7 @@ auto-billing is on.
 | Players one fleet session carries | 256 | Crowded Kingdoms |
 | [Compute](#funding-raises-your-compute-limit-and-crowded-kingdoms-can-set-a-higher-one) before funding | 16 instances that reserve 1,024 MB, in each datacenter, shared by all your apps | You, by funding your organization |
 | Compute once funded | 16,384 instances that reserve 65,536 MB, in each datacenter, for each app | Crowded Kingdoms |
+| [A pass for a server's calls for a player](#you-choose-whether-a-servers-call-for-a-player-needs-the-players-pass) | Off | You: a member with `manage_apps` on the app |
 | [Free data out and data in](#you-reach-two-free-data-tiers-yourself-and-crowded-kingdoms-decides-two-more) a month | 15 GB each (the Base tier) | You reach Domain (100 GB) and Measured (500 GB). Crowded Kingdoms approves Profile (200 GB) and makes written agreements. |
 | [Apps](#funding-lifts-the-limit-of-10-apps) that are not archived | 10 before funding, and no limit once funded | You, by funding your organization |
 | [App trust](#crowded-kingdoms-decides-which-apps-skip-the-consent-screen) | Not trusted | Crowded Kingdoms |
@@ -141,6 +142,31 @@ time for these requests, so ask as early as you can.
   `Unavailable`, with a message that names the limit
   ([call limits](/exec/operations#call-limits)). These answers are ck-exec statuses:
   see [Code on ck-exec](/overview/error-codes#code-on-ck-exec).
+
+## You choose whether a server's call for a player needs the player's pass
+
+- **What it is.** Your organization's game server makes hub calls for the players it names.
+  An app can refuse such a call unless the server has shown that player's pass: a token,
+  signed by Crowded Kingdoms, that says the player is signed in to the app.
+  [An app can require the player's pass](/exec/operations#an-app-can-require-the-players-pass)
+  explains it. The setting needs Application API v2.96.0 and ck-exec 0.27.0, which are on
+  the dev environment since December 2, 2026, and not on test or production yet.
+- **Default.** Off, for each app. The hosts then take the server's word for the player a
+  call names.
+- **Read your value.** `execCallAsPolicy(appId)`, with the session of a member who holds
+  `manage_apps` on the app: `requiresPass`.
+- **What you change.** `setExecCallAsPolicy(input: { appId, requiresPass })`, with the same
+  session. An org token and an app token are refused. Turn the requirement on after your
+  servers show passes. A change takes effect within about a minute, with no deploy of the
+  app.
+- **What Crowded Kingdoms changes.** Nothing. This setting is yours alone.
+- **What to send.** Nothing.
+- **At the limit.** With the requirement on, a call for a player whose pass the server has
+  not shown is answered `Denied`, with a message that starts `PASS_REQUIRED: `.
+  `setExecCallAsPolicy` answers `NOT_FOUND` for an app with no hubs deployed, and
+  `FEATURE_DISABLED` when it is asked to require a pass where the hosts do not check passes
+  yet. See [Error codes](/overview/error-codes#graphql-errors) and
+  [Code on ck-exec](/overview/error-codes#code-on-ck-exec).
 
 ## You reach two free data tiers yourself, and Crowded Kingdoms decides two more
 

@@ -346,6 +346,11 @@ heartbeat once, and name the session's server by `ip4` or `ip6` at a refresh. Cr
 0.95.0 and CrowdyPy 0.41.0 also refuse a carry for a new player once the session's table is
 full, as CrowdyJS does. The notes under each SDK say how.
 
+CrowdyCPP 0.97.0, CrowdyJS 18.43.0, and CrowdyPy 0.43.0 show a player's pass on the hub
+connection, for an app that
+[requires it](#one-hub-connection-serves-the-whole-server). They are on the dev environment
+since December 2, 2026.
+
 ### CrowdyCPP
 
 `client.admin().fleetSessions()` wraps the three Application API calls,
@@ -396,8 +401,15 @@ fleet.release(playerGameTokenId);
 if (fleet.refreshDue())
   crowdy::domains::applyFleetRefresh(fleet, sessions.refresh(fleet));
 
-// The server's own hub connection, and a call for one player (by user id):
+// The server's own hub connection:
 auto hub = api.exec().connectAsServer(appId);
+
+// Only where the app requires the player's pass (0.97.0): show the pass before you call for
+// the player. `playerClient` is a client whose bearer is that player's app token.
+const crowdy::domains::PlayerPass pass = playerClient.portal().playerPass();
+hub->vouch(playerUserId, pass.pass, onVouched);
+
+// A call for one player (by user id):
 hub->callAs(playerUserId, "player", key, "report", args, onReply);
 
 // The server stops:
@@ -419,6 +431,15 @@ fleet.close();
   shared origin where to go. `admin().fleetSessions().list(orgId, appId)` answers the
   organization's open sessions
   ([compatibility](/crowdycpp/compatibility)).
+- **`vouch` shows a player's pass on the hub connection** (0.97.0, ck-exec 0.27.0), for an
+  app that
+  [requires the player's pass](/exec/operations#an-app-can-require-the-players-pass). The
+  SDK never vouches by itself, because a host before ck-exec 0.27.0 closes a connection that
+  sends the frame. The token answers of 0.97.0 do not carry the pass, so call
+  `portal().playerPass()` after a mint and after each refresh, and vouch with what it
+  answers. Vouch again for every player after a reconnect. `ExecReply::passRequired()` is
+  true for a `callAs` that was refused because the app requires a pass, and `passInvalid()`
+  for a vouch whose pass was not taken.
 - **The session's table has a limit** (0.95.0). `FleetSession::tableLimit()` is `maxPlayers`
   and 32 more rows (`kFleetTableMargin`). A carry for a new player while the table is full
   ends `FleetCarryStatus::TableFull` at the next `poll()`, with nothing sent, and
@@ -513,8 +534,14 @@ if (fleet.refreshDue()) {
   await fleet.applyRefresh(await api.fleetSessions.refresh(fleet.refreshInput()));
 }
 
-// The server's own hub connection, and a call for one player (by user id):
+// The server's own hub connection:
 const hubs = await api.exec.connectAsServer(appId);
+
+// Only where the app requires the player's pass (18.43.0): show the pass before you call for
+// the player. `player.playerPass` came with the app token, when your sign-in call selects it.
+const shown = await hubs.vouch(carry.userId, player.playerPass);
+
+// A call for one player (by user id):
 await hubs.callAs(carry.userId, 'player', playerKey, 'report', { x, y, z });
 
 // The server stops:
@@ -564,6 +591,16 @@ fleet.close();
 - **On any connection that is not a server's, `callAs` is refused locally** with `Denied`, and
   nothing is sent. On Node before 22, pass `{ WebSocket }` from the `ws` package to
   `connectAsServer`, as for `connect`.
+- **`hubs.vouch(player, pass)` shows a player's pass on the hub connection** (CrowdyJS
+  18.43.0, ck-exec 0.27.0), for an app that
+  [requires the player's pass](/exec/operations#an-app-can-require-the-players-pass). It
+  resolves `{ ok: true }`, or `{ ok: false, error }` with `error.passInvalid` true for a pass
+  that was not taken. A `callAs` that is refused because the app requires a pass rejects
+  with `err.passRequired` true. The SDK never vouches by itself, because a host before ck-exec 0.27.0 closes a
+  connection that sends the frame. Vouch again for each player after a reconnect
+  (`hubs.onReconnect`), and after each refresh of the player's token with the pass that
+  refresh answered. `client.portal.playerPass()` answers a pass for the app token a client
+  holds.
 
 ### CrowdyPy
 
@@ -617,6 +654,17 @@ await fleet.close()
   nothing is sent.
 - **The hub connection** is `await api.exec.connect_as_server(app_id)`, with `call` for the
   server and `call_as(user_id, ...)` for a player.
+- **`await hubs.vouch(user_id, pass_)` shows a player's pass on that connection** (0.43.0,
+  ck-exec 0.27.0), for an app that
+  [requires the player's pass](/exec/operations#an-app-can-require-the-players-pass). It
+  returns an `ExecVouchReply`: `reply.ok` is true when the pass was taken, and
+  `reply.pass_invalid()` reads a pass that was not. A `call_as` that is refused because the
+  app requires a pass raises `CrowdyExecError` with `pass_required()` true. The pass is `playerPass` in the
+  answer of your sign-in or refresh call for the player (`AppTokenResponse.player_pass`
+  from the SDK's own token calls), and `client.portal.player_pass()` answers one for the app
+  token a client holds. The SDK never vouches by itself, because a host before ck-exec
+  0.27.0 closes a connection that sends the frame. Vouch again after a reconnect
+  (`hubs.on_reconnect`) and after each refresh of the player's token.
 - **Refusals from the Application API** have readers: `org_token_required_of`,
   `fleet_session_limit_of`, `fleet_session_not_found_of`, and `platform_busy_of`.
 - **The org-token calls are refused locally** on a player's platform (a browser build, iOS,
@@ -773,6 +821,16 @@ calls are the server's own, and a `call-as` frame makes a call for one player. A
 as `Caller::Org`, and decides what a server may do.
 [Your organization's game servers](/exec/operations#your-organizations-game-servers) has the
 frame, the caller, and the limits.
+
+An app can require the player's pass for a call the server makes for a player. A pass is a
+token, signed by Crowded Kingdoms, that says the player is signed in to the app. It comes
+with the player's app token, in `playerPass`, at sign-in and at each refresh. The server
+shows it on the hub connection once for the player, and again after a reconnect and after
+each refresh of the player's token. The requirement is off unless a member with
+`manage_apps` turns it on for the app. It needs Application API v2.96.0 and ck-exec 0.27.0,
+which are on the dev environment since December 2, 2026, and not on test or production yet.
+[An app can require the player's pass](/exec/operations#an-app-can-require-the-players-pass)
+has the frame, the two refusals, and the setting.
 
 ## A carried player is billed as a connected player
 
