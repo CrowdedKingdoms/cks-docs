@@ -238,6 +238,28 @@ viewer function is ever detached.
   sentence in `docs/error-codes.md`; ck-exec's operations and connect pages; and
   `docs-crowdypy/` (replication, world stores, compatibility). An SDK release that
   follows a platform release goes in the same places.
+- **Application API v2.95.1 and the SDKs of December 1 and 2, 2026 are on the pages**
+  (the Minecraft mesh's round 10). Where: `docs-management-api/portals-and-app-tokens.md`
+  (an address is good for its token's life; a refresh answers the address of the server
+  that answered it; a lost refresh answer is sent again), the fleet guide (which carry
+  wins, "End a session a stopped server left open", the org-token table's `fleetSessions`
+  row under the heading **"Five Application API calls take the org token"**, which
+  `org-managed-players.md` links by anchor), `docs-game-api/examples.md` (reading with
+  `since`, counting and removing recorded edits), `docs/organization-limits.md`
+  (`fleetSessionsOpen`), `docs-crowdyjs/overview.md` (18.42.0), and both SDK compatibility
+  pages (CrowdyCPP 0.96.0, CrowdyPy 0.42.0, **on the dev site only until they reach test**).
+  Two things to keep true: **these pages' claims about addresses and refresh are false on
+  a tier without control plane v1.229.0 and Application API v2.95.1**, so promote those
+  first; and **against an Application API before v2.95.1 an SDK that follows a refresh
+  answer can send every request-only client to one server**, which the compatibility
+  pages say with the switch to set.
+- **`test` and `prod` are cut from themselves when `dev` holds pages that are not posted.**
+  On 2026-12-02 `test` took this work as a branch off `test`: the handwritten pages copied
+  from `dev` (after checking they were identical on both branches before the change), the
+  changelog entry inserted, and the SDL and reference regenerated with
+  `CKS_DOCS_GAME_SCHEMA` and `CKS_DOCS_CROWDYJS_SCHEMA` set to `git show origin/test:schema.gql`
+  of each sibling. A `node_modules` symlink in a worktree is enough for `sdl:gen` and
+  `graphql:gen`; remove it before `git add -A` (the ignore rule matches a directory only).
 - **One word: heartbeat** (Craig, cks-biz BIZ-052 A4, 2026-11-30). The message a client sends to
   keep an actor present is a heartbeat in prose, never a keepalive or keep-alive. A name that is
   literally `keepalive` in code (`keepalivesRefused`, `GenericError::keepalive`, `bKeepalive`)

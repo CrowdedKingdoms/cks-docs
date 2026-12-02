@@ -70,6 +70,54 @@ deployments:
   6. It counts on `WorldSession::errors()` holding every refused heartbeat. It now holds the
      first one of each report ([world session](/crowdycpp/world-session)).
 
+- **CrowdyCPP 0.96.0** (on the dev environment since December 2, 2026) keeps a client on an
+  address that answers. It is pinned to CrowdyJS 18.42.0. What each part needs:
+
+  | What | Needs |
+  |---|---|
+  | `fleetSessions().list(orgId, appId)`, an organization admin's `fleetSessions().close`, `voxels().count`, `voxels().remove`, `voxels().removeUntilComplete` | Application API v2.95.0 |
+  | `admin().managedPlayers().settings(orgId)`, which now reads `fleetSessionsOpen` | Application API v2.95.0. An earlier one refuses the call |
+  | A token refresh that is sent again when no answer came | Application API v2.95.0, which answers the same new token to a repeated refresh |
+  | Requests that move to the address a token refresh answers (`ClientConfig::followRefreshAddress`) | Application API v2.95.1. An earlier one names the server with the fewest realtime connections, which can be one server for every request-only client: set the switch to `false` against it |
+  | Re-discovery from the request path, the connect timeout, kept connections, no redirects | Nothing newer |
+
+  Moving from 0.95.0, your code needs a change in seven cases:
+
+  1. It builds a client that only makes requests for an app, and that client should find
+     another address when its Application API server goes away. Set `ClientConfig::appId`
+     and `ClientConfig::discoveryUrl`, or build it with `gameClientConfig(token, base)`,
+     which sets both.
+  2. It counted on a refused realtime-server assignment being asked again at once. The
+     refusal is returned to you. Wait `failure.retryAfterMs`, then connect again
+     ([a refused assignment says why](/crowdycpp/replication-client)).
+  3. It must not move because requests failed. Set
+     `ClientConfig::rediscoverAfterFailures = 0`. To stay put when a token refresh answers
+     another address, set `ClientConfig::followRefreshAddress = false`.
+  4. It reads `admin().managedPlayers().settings()` against an Application API before
+     v2.95.0.
+  5. It relies on the default HTTP transport following a redirect. The transport follows
+     none: every request carries the player's token.
+  6. It injects an HTTP transport of its own. Switch off redirect following in the HTTP
+     stack it wraps.
+  7. It reaches the Application API through something that takes more than 5 seconds to make
+     a connection. Raise `ClientConfig::connectTimeoutMs`, or set it to 0.
+
+  What changes with no change to your code:
+
+  - **Requests that get no answer start a re-discovery.** After three in a row
+    (`rediscoverAfterFailures`) the client asks the shared origin where its app is served
+    and moves there. It does not move onto an address it just failed to reach: it uses the
+    shared origin instead. `rediscoverEndpoint(appId, unreachable)` takes the addresses you
+    could not reach and answers `moved`, `endpoint`, `onSharedOrigin`, and `nowhereElse`.
+  - **A request waits 5 seconds for its connection**, apart from the request's own timeout,
+    so an address where nothing answers counts as no answer sooner.
+  - **The default transport keeps its connections between calls** and stops using one that
+    has been idle for 30 seconds. A call that does not reach its address drops what was
+    kept.
+  - **A token refresh that gets no answer is sent again**, twice at most, with the token the
+    client still holds.
+  - **The client follows an address a server names only inside its own estate**, over TLS
+    when it is on TLS.
 ## CrowdyJS parity
 
 CrowdyCPP mirrors [CrowdyJS](/crowdyjs/intro) — same domains, same

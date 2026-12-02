@@ -412,6 +412,13 @@ fleet.close();
   result is `Carried` with the player's user id, or `NoLiveToken` (1), `OtherOrganization`
   (2), `ProofRefused` (3), or `NoRoom` (4). After you refresh a player's token, call `carry`
   with the new one. Once that carry is confirmed it replaces the entry the same user had.
+- **A client for one carried player's calls finds another address by itself** (0.96.0). Build
+  it with `gameClientConfig(token, base)`, which sets `ClientConfig::appId` and
+  `discoveryUrl`. It sends a refresh again when no answer came, moves its requests to the
+  address a refresh answers, and after three requests in a row with no answer asks the
+  shared origin where to go. `admin().fleetSessions().list(orgId, appId)` answers the
+  organization's open sessions
+  ([compatibility](/crowdycpp/compatibility)).
 - **The session's table has a limit** (0.95.0). `FleetSession::tableLimit()` is `maxPlayers`
   and 32 more rows (`kFleetTableMargin`). A carry for a new player while the table is full
   ends `FleetCarryStatus::TableFull` at the next `poll()`, with nothing sent, and
@@ -614,6 +621,10 @@ await fleet.close()
   `fleet_session_limit_of`, `fleet_session_not_found_of`, and `platform_busy_of`.
 - **The org-token calls are refused locally** on a player's platform (a browser build, iOS,
   or Android), before anything is sent.
+- **`client.fleet_sessions.list(org_id, app_id=None)`** (0.42.0) answers the organization's
+  open sessions, and a client that only makes requests finds another address by itself when
+  it is built with `discovery_url` and given its app token
+  ([compatibility](/crowdypy/compatibility)).
 - **The session's table has a limit** (0.41.0). `fleet.table_limit` is `max_players` and 32
   more rows (`TABLE_MARGIN`). A carry for a new player past it ends
   `FleetCarryOutcome.TABLE_FULL` with nothing sent, and `fleet.stats()` counts it in

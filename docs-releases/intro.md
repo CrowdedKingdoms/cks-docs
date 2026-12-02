@@ -70,6 +70,11 @@ Additions; nothing breaks. Application API v2.95.0 carries all but the third ite
   `voxels.deleteUntilComplete`), sends a refresh again when no answer came, uses the address a refresh
   answers while it holds no realtime connection, and re-discovers after three requests in a row get no answer.
   See [the CrowdyJS overview](/crowdyjs/readme).
+- **CrowdyCPP 0.96.0 and CrowdyPy 0.42.0** (on the dev environment since December 2, 2026) do the same, and
+  three things more: a refused realtime-server assignment is returned to the caller and not asked again at
+  once, a request waits 5 seconds for its connection apart from its own timeout, and CrowdyCPP's default
+  transport keeps its connections between calls and follows no redirect. See
+  [CrowdyCPP compatibility](/crowdycpp/compatibility) and [CrowdyPy compatibility](/crowdypy/compatibility).
 
 ## 2026-12-01 (a saved card from an organization's 31st day)
 
