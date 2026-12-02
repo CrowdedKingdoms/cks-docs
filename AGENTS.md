@@ -254,6 +254,30 @@ viewer function is ever detached.
   first; and **against an Application API before v2.95.1 an SDK that follows a refresh
   answer can send every request-only client to one server**, which the compatibility
   pages say with the switch to set.
+- **The player's pass is on the `dev` pages, and on `dev` only** (2026-12-02; Application API
+  v2.96.0, ck-exec 0.27.0, CrowdyJS 18.43.0, CrowdyCPP 0.97.0, CrowdyPy 0.43.0).
+  `docs-exec/operations.md` ("An app can require the player's pass") is the one full
+  treatment: the pass, the vouch frame (`0x06`), the two refusals (`PASS_REQUIRED`,
+  `PASS_INVALID`), the app's setting, and what is not in the release. The pages that point at
+  it: `docs-exec/intro.md` (the frame table and the `Denied` row), the fleet guide ("One hub
+  connection serves the whole server", the SDK intro, and a note under each SDK),
+  `docs-management-api/portals-and-app-tokens.md` (`playerPass` on every app-token answer),
+  `docs/error-codes.md` (`APP_TOKEN_REQUIRED`, `FEATURE_DISABLED`, "Code on ck-exec"),
+  `docs/organization-limits.md` (a row and a section: the setting is the organization's
+  alone), `docs-crowdyjs/overview.md`, both SDK compatibility pages, and the changelog entry.
+  **Eight of these pages say the release is on the dev environment since December 2, 2026,
+  and four of them that it is not on test or production: change every one when it is
+  promoted, and promote the Application API and ck-exec first.** The phrase wraps across
+  lines, so find the pages by version
+  (`grep -rln "v2\.96\.0\|ck-exec 0\.27\.0" docs* --include=*.md --exclude-dir=reference`)
+  and read each for "dev environment": `docs-exec/operations.md`,
+  `docs/organization-limits.md`, the fleet guide (twice), the app-token page,
+  `docs-crowdyjs/overview.md`, both compatibility pages, and the changelog entry's first
+  line. A pass is opaque on these pages: none prints its claims or how it is signed. They
+  say "host" for a ck-exec server, as the rest of `docs-exec/` does. The CrowdyPy spellings
+  `portal.player_pass()`, `exec.call_as_policy`, `exec.set_call_as_policy` and
+  `AppTokenResponse.player_pass` were written before CrowdyPy's own README carried them:
+  check them against 0.43.0 as released.
 - **`test` and `prod` are cut from themselves when `dev` holds pages that are not posted.**
   On 2026-12-02 `test` took this work as a branch off `test`: the handwritten pages copied
   from `dev` (after checking they were identical on both branches before the change), the
