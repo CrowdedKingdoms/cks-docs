@@ -111,6 +111,16 @@ that carries an app token has it: `mintAppToken`, `refreshAppToken`, `exchangePo
 the id `me` returns, so a server that signs a player in reads the player from the answer and
 makes no `me` call. An API before v2.90.0 refuses the field.
 
+**`playerPass` is the player's pass** (Application API v2.96.0, on the dev and test
+environments since December 2, 2026). Every answer that carries an app token has it too. A pass is a token,
+signed by Crowded Kingdoms, that says this player is signed in to this app. It expires when
+the app token does, and a refresh answers a new one. Your organization's game server shows
+it on its hub connection when the app
+[requires the player's pass](/exec/operations#an-app-can-require-the-players-pass) for the
+hub calls the server makes for a player. Keep a pass on your servers and out of your logs. A
+game that runs on the player's device has no use for it and need not select it. An API
+before v2.96.0 refuses the field.
+
 **Check `runtimeGate`.** A paused app (its organization has no funds, reached a
 spend cap, or its subscription lapsed) still mints, so your client can tell the
 player why: when `runtimeGate.status` is not `ACTIVE`, the world delivers nothing
