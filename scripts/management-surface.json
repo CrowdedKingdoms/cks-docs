@@ -152,6 +152,7 @@
       "developerLegalAcceptance",
       "developerLegalDocuments",
       "effectiveQuota",
+      "fleetSessions",
       "freePlayWindowInfo",
       "graphqlServers",
       "managedPlayer",

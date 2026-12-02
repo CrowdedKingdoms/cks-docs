@@ -39,6 +39,38 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-12-02 (Application API v2.95.1: a lost refresh answer, the address a refresh answers, open fleet sessions, removing recorded edits)
+
+On production since December 2, 2026. Additions; nothing breaks.
+
+- **A token refresh whose answer never arrives can be sent again.** After `refreshAppToken` the old token
+  stays valid for one minute, or until its own `expiresAt` if that is sooner, and a second refresh with it
+  answers the same new token. Until this release the old token ended at once, so a client whose answer was
+  lost had to sign in again. Signing out with either token ends both.
+  See [staying connected](/management-api/portals-and-app-tokens#staying-connected-refresh).
+- **An `applicationApiUrl` is good for the life of the token it came with.** An API server that is about to
+  be removed stops being named in new answers and keeps answering until the tokens that named it have
+  expired or been refreshed.
+- **A refresh answers the address of the server that answered it** while that server stays in service
+  (v2.95.1). Until this release a refresh answer named the server with the fewest clients, usually another
+  one. Now the answered address differs from the one in use only when the server is about to be removed, or
+  the call came through the shared origin: use the address each refresh answers.
+  See [minting an app token](/management-api/portals-and-app-tokens#minting-an-app-token).
+- **An organization can list its open fleet sessions, and an admin can close any of them.**
+  `fleetSessions(orgId, appId)`, `closeFleetSession` for an admin with `manage_players`, and
+  `orgManagedPlayerSettings.fleetSessionsOpen`. They are for the session a killed game server leaves open.
+  See [fleet sessions](/management-api/fleet-sessions#end-a-session-a-stopped-server-left-open).
+- **An app's recorded voxel edits can be counted and removed.** `voxelUpdateCount` and
+  `deleteVoxelUpdates`, for an account with `manage_apps`. The description of `since` on
+  `listVoxelUpdatesByDistance` now says what a reader that keeps a region current can rely on.
+  See [read world data](/application-api/examples#4-read-world-data).
+- **Which of two carries wins.** The fleet sessions guide says it: the carry the realtime servers accepted
+  last, whichever session sent it. No behavior changed.
+- **CrowdyJS 18.42.0** wraps the new calls (`fleetSessions.list`, `voxels.count`, `voxels.delete`,
+  `voxels.deleteUntilComplete`), sends a refresh again when no answer came, uses the address a refresh
+  answers while it holds no realtime connection, and re-discovers after three requests in a row get no answer.
+  See [the CrowdyJS overview](/crowdyjs/readme).
+
 ## 2026-12-01 (a saved card from an organization's 31st day)
 
 On production since December 1, 2026: Application API v2.91.0 and Studio v1.72.0 carry it, and the

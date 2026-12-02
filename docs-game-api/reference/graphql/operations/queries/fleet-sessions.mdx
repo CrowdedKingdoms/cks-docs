@@ -1,0 +1,44 @@
+---
+id: fleet-sessions
+title: fleetSessions
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The organization's open fleet sessions: each with its id, its app, the org token that opened it, when it was opened and last refreshed, and when it expires. Oldest first within an app. For a game server fleet that wants to see, and end, the sessions its stopped servers left: a server that is killed does not close its session, which then counts toward maxFleetSessions until it expires. A session whose refreshedAt is older than your servers' refresh interval belongs to a server that has gone; end it with closeFleetSession. An org token with fleet:session (its own organization; its app list, if it has one, limits what it sees), or an admin of the organization with manage&#x005F;players, or a Crowded Kingdoms operator. No answer carries a session's token.
+
+
+```graphql
+fleetSessions(
+  orgId: BigInt!
+  appId: BigInt
+): [FleetSessionInfo!]!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>fleetSessions.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */} 
+The organization (BigInt as a decimal string). With an org token, the token's own.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>fleetSessions.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+Only the sessions in this app, one of the organization's (BigInt as a decimal string). Left out: every app of the organization.
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>FleetSessionInfo</b></code>](/reference/graphql/types/objects/fleet-session-info.mdx) <Badge class="badge badge--secondary " text="object"/> 
+One of an organization's open fleet sessions, as fleetSessions lists it: which session, in which app, which org token opened it and when it was last kept. It carries no token: the session's token is given once, to the game server that opened it.

@@ -37,6 +37,7 @@ type OrgManagedPlayerSettings {
   termsAcceptedAt: DateTime
   termsAcceptedByUserId: BigInt
   viewerMayAcceptTerms: Boolean!
+  fleetSessionsOpen: Int!
 }
 ```
 
@@ -109,6 +110,10 @@ The user id of the admin who accepted that version.
 
 #### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>viewerMayAcceptTerms</b></code>](#viewer-may-accept-terms)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #viewer-may-accept-terms */} 
 Whether the signed-in user may accept the addendum for this organization: an admin of it, by the organization's own grant (a super admin's or an operator's access does not count).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>fleetSessionsOpen</b></code>](#fleet-sessions-open)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #fleet-sessions-open */} 
+Fleet sessions the organization holds now, over all its apps: what maxFleetSessions is counted against. A session a killed game server left open counts until it expires or is closed (fleetSessions lists them).
 
 
 

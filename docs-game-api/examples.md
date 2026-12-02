@@ -189,6 +189,33 @@ edit recorded at any time still shows over its grid there, as before. Because a 
 write overwrites, a client that saves a grid it read earlier erases the edits other players made
 since that read: read the chunk again, or merge, before writing it back.
 
+**Keep a region current with `since`, read from a few seconds back.** Pass the newest
+`createdAt` you have read, less a few seconds. An edit's `createdAt` is the moment it was
+accepted, and the edit becomes readable a moment after that, so a read from exactly the
+newest time can miss an edit accepted just before it and stored just after. Reading the
+overlap again returns edits you already hold. A read with `since` shows a new edit, a
+position edited again, and an edit reverted by `rollbackVoxelUpdates`, which carries the
+rollback's time. It cannot show an edit that is no longer there: one a whole-chunk write
+replaced (the chunk's `voxelsUpdatedAt` moves instead) or one `deleteVoxelUpdates` removed.
+
+**Count and remove an app's recorded edits** (Application API v2.95.0). Both take an app
+token of an account that holds `manage_apps` on the app.
+
+- `voxelUpdateCount(input: { appId })` answers `edits` and `chunks` for the whole app. Add
+  `lowChunk` and `highChunk` for a box of chunks, `from` and `to` for a time window, or
+  both.
+- `deleteVoxelUpdates(input: { appId, ... })` removes the edits the same selection names,
+  whoever made them. It is a dry run unless you pass `dryRun: false`, and with no box and
+  no window it removes nothing unless you pass `everything: true`.
+- One call removes edits for up to 15 seconds. When `complete` is false, send the same
+  input again until it is true.
+- A removed edit cannot be brought back. Where it was, the chunk reads as it did before
+  the edit: its stored grid if it has one, otherwise whatever your game generates there.
+  Stored chunk grids are not touched, and `voxelUpdateHistory` keeps every edit and
+  records each removal.
+- A read with `since` does not report a removal, so a game server reads its ground again
+  after a delete.
+
 Each voxel state's `updatedAt` (Application API v2.69.0) is when the server recorded that value: the
 edit's time for a recorded edit, and for a state stored with the chunk, its `voxelsUpdatedAt`
 (the chunk's last write when that is null). An edit's `createdAt` in
