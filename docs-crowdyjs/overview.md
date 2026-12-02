@@ -709,7 +709,9 @@ New in 18.42.0, which needs Application API v2.95.0:
   the client still holds. The Application API answers the same new token within a minute.
 - **The client uses the address a refresh answers** while it holds no realtime connection
   (`followRefreshAddress`, on by default; Application API v2.95.1). A live connection moves
-  when its server says it is draining, as before.
+  when its server says it is draining, as before. An Application API before v2.95.1 names
+  the server with the fewest realtime connections, which can be one server for every client
+  that only makes requests: set `followRefreshAddress: false` against it.
 - **Requests that get no answer start a re-discovery.** After three in a row
   (`realtime.rediscoverAfterFailures`) the client asks the shared origin where to go, so a
   client that only makes requests leaves an address that has gone.
