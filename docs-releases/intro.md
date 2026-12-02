@@ -39,9 +39,10 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
-## 2026-12-01 (Application API v2.95.1: a lost refresh answer, the address a refresh answers, open fleet sessions, removing recorded edits)
+## 2026-12-02 (Application API v2.95.1: a lost refresh answer, the address a refresh answers, open fleet sessions, removing recorded edits)
 
-Additions; nothing breaks. Application API v2.95.0 carries all but the third item, which is v2.95.1's.
+On dev, test, and production since December 2, 2026: Application API v2.95.1, CrowdyJS 18.42.0, CrowdyCPP 0.96.1,
+and CrowdyPy 0.42.1. Additions; nothing breaks.
 
 - **A token refresh whose answer never arrives can be sent again.** After `refreshAppToken` the old token
   stays valid for one minute, or until its own `expiresAt` if that is sooner, and a second refresh with it
@@ -70,6 +71,11 @@ Additions; nothing breaks. Application API v2.95.0 carries all but the third ite
   `voxels.deleteUntilComplete`), sends a refresh again when no answer came, uses the address a refresh
   answers while it holds no realtime connection, and re-discovers after three requests in a row get no answer.
   See [the CrowdyJS overview](/crowdyjs/readme).
+- **CrowdyCPP 0.96.1 and CrowdyPy 0.42.1** do the same, and
+  three things more: a refused realtime-server assignment is returned to the caller and not asked again at
+  once, a request waits 5 seconds for its connection apart from its own timeout, and CrowdyCPP's default
+  transport keeps its connections between calls and follows no redirect. See
+  [CrowdyCPP compatibility](/crowdycpp/compatibility) and [CrowdyPy compatibility](/crowdypy/compatibility).
 
 ## 2026-12-01 (a saved card from an organization's 31st day)
 

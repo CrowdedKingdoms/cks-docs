@@ -76,6 +76,36 @@ agent's policy.
 - The full list of what each release needs from the server is in the repository's
   [compatibility notes](https://github.com/CrowdedKingdoms/CrowdyPy/blob/dev/docs/compatibility.md).
 
+- **CrowdyPy 0.42.1** (on every environment since December 2, 2026) keeps a client on an
+  address that answers. It vendors CrowdyCPP 0.96.1. 0.42.0 carried the same changes and stayed
+  on the dev environment. What each part needs:
+
+  | What | Needs |
+  |---|---|
+  | `client.fleet_sessions.list(org_id, app_id=None)`, an organization admin's `fleet_sessions.close`, `client.voxels.count`, `voxels.delete`, `voxels.delete_until_complete` | Application API v2.95.0 |
+  | `client.managed_players.settings(org_id)`, which now reads `fleetSessionsOpen` | Application API v2.95.0. An earlier one refuses the call |
+  | A refresh that is sent again when no answer came | Application API v2.95.0 |
+  | Requests that move to the address a refresh answers (`follow_refresh_address`) | Application API v2.95.1. An earlier one names the server with the fewest realtime connections, which can be one server for every request-only client: set the switch to `False` against it |
+
+  Moving from 0.41.0, your code needs a change in three cases:
+
+  1. It builds a client that only makes requests for an app, and that client should find
+     another address when its Application API server goes away. Build it with
+     `discovery_url`, and give it its token with `client.set_app_token(minted)` or its app
+     with `app_id=`.
+  2. It counted on a refused realtime server assignment being asked again at once. The
+     refusal is raised to you. Wait `failure.retry_after_ms`, then connect again
+     ([a refused connection says why](/crowdypy/replication#a-refused-connection-says-why)).
+  3. It must not move because requests failed. Build the client with
+     `rediscover_after_failures=0`, and with `follow_refresh_address=False` to stay put when
+     a refresh answers another address.
+
+  With no change to your code: a refresh that gets no answer is sent again, twice at most; a
+  refresh waits 10 seconds for its answer; a request waits 5 seconds for its connection
+  (`connect_timeout`); requests that get no answer three times in a row start a
+  re-discovery, which never moves onto an address the client just failed to reach; and the
+  client follows an address a server names only inside its own estate, over TLS when it is
+  on TLS.
 ## Native core
 
 The replication client and the World Stores' native session are
