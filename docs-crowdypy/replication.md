@@ -109,7 +109,9 @@ report = game.udp.connection.not_present(my_uuid)  # the report that stands, or 
 
 From CrowdyPy 0.41.0 a connection keeps the Application API's refusal of a server assignment
 as an `ApiFailure`: `error`, `code`, `retry_after_ms`, `message`, `failed()`, and
-`platform_busy()`.
+`platform_busy()`. From 0.42.0 the SDK does not ask again after a refusal: through 0.41.0 a
+client with a `discovery_url` re-discovered and asked once more at once, a busy answer
+included.
 
 ```python
 from crowdypy.errors import CrowdyReplicationError
