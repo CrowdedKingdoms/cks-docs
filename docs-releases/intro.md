@@ -39,6 +39,55 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-12-02 (Application API v2.96.0 and ck-exec 0.27.0: an app can require the player's pass)
+
+On dev, test, and production since December 2, 2026: Application API v2.96.0, ck-exec 0.27.0, and CrowdyJS
+18.43.0. CrowdyCPP 0.97.0 is on dev. Additions; nothing breaks. The calls of CrowdyJS 18.43.0 that answer an
+app token need Application API v2.96.0.
+
+- **An app can require the player's pass for the hub calls its game server makes for a player.** Until this
+  release a host took the server's word for the player a call-as names, which fits the players an organization
+  signs in itself. A pass is a token, signed by Crowded Kingdoms, that says this player is signed in to this
+  app. With the app's setting on, a call for a player is refused unless the server has shown that player's
+  pass on its hub connection. Use it where people play with their own Crowded Kingdoms accounts.
+  See [an app can require the player's pass](/exec/operations#an-app-can-require-the-players-pass).
+- **Every answer that carries an app token carries the pass.** `playerPass` on `AppTokenResponse`:
+  `mintAppToken`, `mintManagedPlayerToken`, `exchangeManagedPlayerAssertion`, `exchangePortalCode`,
+  `signInWithMinecraft`, and `refreshAppToken`. The pass expires when the token does, 30 minutes at most. The
+  query `playerPass` answers `{ pass, expiresAt }` for the app token sent as the bearer.
+  See [minting an app token](/management-api/portals-and-app-tokens#minting-an-app-token).
+- **A game server shows a pass with a new frame, vouch (`0x06`).** Its layout is rid `u32`, player `u64`, pass
+  `str16`, on a server connection only. The host answers `Ok`, or `Denied` with a message that starts
+  `PASS_INVALID: `. Where the app requires a pass, a call-as for a player with no live pass on that connection
+  is answered `Denied` with a message that starts `PASS_REQUIRED: `, before any handler runs. A vouch counts
+  as 4 calls of the connection's call budget. See [the wire protocol](/exec/intro#the-wire-protocol).
+- **The setting is the app's, and it is off by default.** `setExecCallAsPolicy(input: { appId, requiresPass })`
+  sets it and `execCallAsPolicy(appId)` reads it, with the session of a member who holds `manage_apps` on the
+  app. A change takes effect within about a minute, with no deploy of the app. With the setting off, nothing
+  changes. See
+  [what your organization can change](/overview/organization-limits#you-choose-whether-a-servers-call-for-a-player-needs-the-players-pass).
+- **A pass belongs to the connection it was shown on.** A server vouches again after a reconnect and after
+  each refresh of the player's token. The server's own calls need no pass.
+- **A server vouches only where passes are checked.** A host before ck-exec 0.27.0 closes a connection that
+  sends frame `0x06`, so no SDK vouches by itself: the server's code calls it. The setting can be turned on
+  only where the hosts check passes. Elsewhere, turning it on answers `FEATURE_DISABLED` and changes nothing.
+- **Hubs need no change.** The guest ABI stays 6 and `Caller` is the same. A hub that takes
+  `Caller::Org { player: Some(p) }` can rely on `p` when its app requires a pass.
+- **New error code:** `APP_TOKEN_REQUIRED` (403), for `playerPass` called with a session token. An org token is
+  refused with `ORG_TOKEN_NOT_ALLOWED`. See [Error codes](/overview/error-codes).
+- **Not in this release:** a sign-out does not end a pass before its expiry, 30 minutes at most.
+- **CrowdyJS 18.43.0** reads `playerPass` on every app-token answer and adds `portal.playerPass()`,
+  `hubs.vouch(player, pass)`, `passRequired` and `passInvalid` on `CrowdyExecError`, `exec.callAsPolicy(appId)`,
+  and `exec.setCallAsPolicy({ appId, requiresPass })`. Its calls that answer an app token select `playerPass`,
+  so they need Application API v2.96.0 or later: an earlier API refuses the selection.
+  See [the CrowdyJS overview](/crowdyjs/readme).
+- **CrowdyCPP 0.97.0** adds the same calls: `ExecConnection::vouch`, `ExecReply::passRequired()` and
+  `passInvalid()`, `portal().playerPass()`, and `exec().callAsPolicy` and `setCallAsPolicy`. Its token
+  answers do not carry the pass, so a C++ server asks `portal().playerPass()` with the player's app token.
+  See [CrowdyCPP compatibility](/crowdycpp/compatibility). CrowdyPy does not have these calls.
+- **What you do:** nothing, unless your game servers make hub calls for players who have their own Crowded
+  Kingdoms accounts. Then have the servers vouch, and turn the setting on last.
+
 ## 2026-12-02 (Application API v2.95.1: a lost refresh answer, the address a refresh answers, open fleet sessions, removing recorded edits)
 
 On dev, test, and production since December 2, 2026: Application API v2.95.1, CrowdyJS 18.42.0, CrowdyCPP 0.96.1,
