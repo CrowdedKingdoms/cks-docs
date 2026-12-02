@@ -44,7 +44,7 @@ wait `retryAfterMs` and connect again. `ReplicationClient::ConnectResult::failur
 its attempts when it is longer than `connectRetryDelayMs`. A session provider of your own
 reports the reason through `ISessionProvider::assignServerOrSayWhy`.
 
-**A refused assignment is not asked again by the SDK** (0.96.0). Through 0.95.0 a client with
+**A refused assignment is not asked again by the SDK** (0.96.1). Through 0.95.0 a client with
 a `discoveryUrl` re-discovered after any failed assignment and asked for a server again at
 once, a busy answer included. Now it does that only when the assignment got no answer. A
 refusal is yours to wait out.

@@ -76,8 +76,9 @@ agent's policy.
 - The full list of what each release needs from the server is in the repository's
   [compatibility notes](https://github.com/CrowdedKingdoms/CrowdyPy/blob/dev/docs/compatibility.md).
 
-- **CrowdyPy 0.42.0** (on the dev environment since December 2, 2026) keeps a client on an
-  address that answers. It vendors CrowdyCPP 0.96.0. What each part needs:
+- **CrowdyPy 0.42.1** (on every environment since December 2, 2026) keeps a client on an
+  address that answers. It vendors CrowdyCPP 0.96.1. 0.42.0 carried the same changes and stayed
+  on the dev environment. What each part needs:
 
   | What | Needs |
   |---|---|

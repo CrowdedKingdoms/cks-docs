@@ -412,7 +412,7 @@ fleet.close();
   result is `Carried` with the player's user id, or `NoLiveToken` (1), `OtherOrganization`
   (2), `ProofRefused` (3), or `NoRoom` (4). After you refresh a player's token, call `carry`
   with the new one. Once that carry is confirmed it replaces the entry the same user had.
-- **A client for one carried player's calls finds another address by itself** (0.96.0). Build
+- **A client for one carried player's calls finds another address by itself** (0.96.1). Build
   it with `gameClientConfig(token, base)`, which sets `ClientConfig::appId` and
   `discoveryUrl`. It sends a refresh again when no answer came, moves its requests to the
   address a refresh answers, and after three requests in a row with no answer asks the
@@ -621,7 +621,7 @@ await fleet.close()
   `fleet_session_limit_of`, `fleet_session_not_found_of`, and `platform_busy_of`.
 - **The org-token calls are refused locally** on a player's platform (a browser build, iOS,
   or Android), before anything is sent.
-- **`client.fleet_sessions.list(org_id, app_id=None)`** (0.42.0) answers the organization's
+- **`client.fleet_sessions.list(org_id, app_id=None)`** (0.42.1) answers the organization's
   open sessions, and a client that only makes requests finds another address by itself when
   it is built with `discovery_url` and given its app token
   ([compatibility](/crowdypy/compatibility)).
