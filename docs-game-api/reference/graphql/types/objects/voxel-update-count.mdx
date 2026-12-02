@@ -1,0 +1,43 @@
+---
+id: voxel-update-count
+title: VoxelUpdateCount
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+How many of an app's recorded voxel edits match a selection.
+
+
+```graphql
+type VoxelUpdateCount {
+  edits: BigInt!
+  chunks: Int!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>VoxelUpdateCount.<b>edits</b></code>](#edits)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #edits */} 
+Recorded edits that match (BigInt as a decimal string): one for each voxel position that holds an edit.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>VoxelUpdateCount.<b>chunks</b></code>](#chunks)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #chunks */} 
+Chunks that hold at least one of those edits.
+
+
+
+
+### Returned By
+
+[`voxelUpdateCount`](/reference/graphql/operations/queries/voxel-update-count.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

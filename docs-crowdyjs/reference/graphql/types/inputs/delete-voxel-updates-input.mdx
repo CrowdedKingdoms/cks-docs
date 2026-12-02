@@ -1,0 +1,68 @@
+---
+id: delete-voxel-updates-input
+title: DeleteVoxelUpdatesInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Which of an app's recorded voxel edits to remove. Give a box of chunks (lowChunk and highChunk), a time window (from, to), both, or everything: true for every edit of the app. A dry run by default.
+
+
+```graphql
+input DeleteVoxelUpdatesInput {
+  appId: BigInt!
+  lowChunk: ChunkCoordinatesInput
+  highChunk: ChunkCoordinatesInput
+  from: DateTime
+  to: DateTime
+  everything: Boolean
+  dryRun: Boolean!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+Id of the app whose recorded edits these are (decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesInput.<b>lowChunk</b></code>](#low-chunk)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkCoordinatesInput</b></code>](/reference/graphql/types/inputs/chunk-coordinates-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #low-chunk */} 
+One corner of a box of chunks, with highChunk. Corners are normalized per axis and both are inclusive. Unlike a read, the box may be any size. Leave both out for every chunk.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesInput.<b>highChunk</b></code>](#high-chunk)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkCoordinatesInput</b></code>](/reference/graphql/types/inputs/chunk-coordinates-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #high-chunk */} 
+The opposite corner of the box, with lowChunk.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesInput.<b>from</b></code>](#from)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #from */} 
+Only edits whose createdAt is at or after this time. An edit carries the time of its last write: a position edited twice has the later time, and a reverted edit (rollbackVoxelUpdates) the time of the rollback.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesInput.<b>to</b></code>](#to)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #to */} 
+Only edits whose createdAt is at or before this time.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesInput.<b>everything</b></code>](#everything)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #everything */} 
+Set true to remove EVERY recorded edit of the app. Required when neither a box nor a time window is given, so that leaving the selection out by mistake removes nothing; refused together with a box or a window.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesInput.<b>dryRun</b></code>](#dry-run)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #dry-run */} 
+When true (the DEFAULT), only counts what would be removed and removes nothing; set false to remove the edits (DESTRUCTIVE: they cannot be brought back).
+
+
+
+
+### Member Of
+
+[`deleteVoxelUpdates`](/reference/graphql/operations/mutations/delete-voxel-updates.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>
