@@ -1,0 +1,43 @@
+---
+id: player-pass
+title: PlayerPass
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+A player pass and when it expires. A pass is a signed statement from Crowded Kingdoms that a player is signed in to an app.
+
+
+```graphql
+type PlayerPass {
+  pass: String!
+  expiresAt: DateTime!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerPass.<b>pass</b></code>](#pass)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #pass */} 
+The pass. Your game server shows it on its hub connection, and an app that requires a pass (setExecCallAsPolicy) then accepts the hub calls the server makes for the player. It signs nobody in and opens no connection. Keep it on your servers.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerPass.<b>expiresAt</b></code>](#expires-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #expires-at */} 
+When the pass expires: the expiry of the app token you called with. After a refresh, read playerPass in the answer of refreshAppToken, or call this again with the new token.
+
+
+
+
+### Returned By
+
+[`playerPass`](/reference/graphql/operations/queries/player-pass.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>
