@@ -1,0 +1,53 @@
+---
+id: delete-voxel-updates-result
+title: DeleteVoxelUpdatesResult
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+What a deleteVoxelUpdates call removed, or in a dry run what it would remove.
+
+
+```graphql
+type DeleteVoxelUpdatesResult {
+  dryRun: Boolean!
+  edits: BigInt!
+  chunks: Int!
+  complete: Boolean!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesResult.<b>dryRun</b></code>](#dry-run)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #dry-run */} 
+True when nothing was removed: the numbers are what the same call with dryRun false would remove.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesResult.<b>edits</b></code>](#edits)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #edits */} 
+Edits removed by this call (BigInt as a decimal string), or in a dry run the edits that match.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesResult.<b>chunks</b></code>](#chunks)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #chunks */} 
+Chunks this call removed an edit from, or in a dry run the chunks that hold a matching edit.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>DeleteVoxelUpdatesResult.<b>complete</b></code>](#complete)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #complete */} 
+False when the call stopped with matching edits still left: one call removes for a bounded time, so a large selection takes several. Call again with the same input until it is true. Always true in a dry run.
+
+
+
+
+### Returned By
+
+[`deleteVoxelUpdates`](/reference/graphql/operations/mutations/delete-voxel-updates.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>
