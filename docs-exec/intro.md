@@ -215,12 +215,13 @@ bytes, `str16` a two-byte length and UTF-8 bytes. Payloads are MessagePack.
 | unsubscribe | client → host | `0x03` rid `u32`, type `str8`, key `str16`, topic `str8` |
 | ping | client → host | `0x04` nonce `u32` |
 | call-as | client → host | `0x05` rid `u32`, player `u64`, type `str8`, key `str16`, method `str8`, payload. Only on a [game server's connection](operations#your-organizations-game-servers) |
+| vouch | client → host | `0x06` rid `u32`, player `u64`, pass `str16`. Only on a game server's connection, to show [a player's pass](operations#an-app-can-require-the-players-pass) (ck-exec 0.27.0) |
 | reply | host → client | `0x81` rid `u32`, status `u8`, payload |
 | push | host → client | `0x82` type `str8`, key `str16`, topic `str8`, payload |
 | pong | host → client | `0x84` nonce `u32` |
 
-A subscribe is answered with a reply carrying its rid. The root hub's key is empty, and so is a
-spoke's: the host picks a replica.
+A subscribe is answered with a reply carrying its rid, and so is a vouch. The root hub's key is
+empty, and so is a spoke's: the host picks a replica.
 
 | Status | Value | Meaning |
 |---|---|---|
@@ -230,7 +231,7 @@ spoke's: the host picks a replica.
 | `Moved` | 3 | The instance moved. Retry; a fresh `execConnect` may pick a closer host. |
 | `NotFound` | 4 | No such type in the app's active version. |
 | `DeadlineExceeded` | 5 | No reply in time. If the handler passed the type's `deadline_ms`, the instance restarts from its last snapshot and unsaved changes are lost. If the caller's own wait expired while the call was still queued or the instance was still being placed, the instance keeps running. |
-| `Denied` | 6 | Players may not call that type, the method or topic is reserved, the module was built before its SDK knew the caller (a developer, or an organization's game server), or (from a host before the pause and switch statuses) the app or type is switched off or paused. The message says which. |
+| `Denied` | 6 | Players may not call that type, the method or topic is reserved, the module was built before its SDK knew the caller (a developer, or an organization's game server), a game server's call for a player needs [the player's pass](operations#an-app-can-require-the-players-pass) (the message starts `PASS_REQUIRED: `), a game server's vouch was not taken (`PASS_INVALID: `), or (from a host before the pause and switch statuses) the app or type is switched off or paused. The message says which. |
 | `RateLimited` | 7 | The root hub's rate limit. |
 | `Unavailable` | 8 | The platform could not place or reach the instance, for example the app is at its instance or memory limit, or a new version is not ready on that host yet (the message says why). See below for when it is safe to retry. |
 | `Internal` | 9 | A platform fault. |
