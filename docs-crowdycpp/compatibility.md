@@ -119,6 +119,36 @@ deployments:
     client still holds.
   - **The client follows an address a server names only inside its own estate**, over TLS
     when it is on TLS.
+
+- **CrowdyCPP 0.97.0** (on the dev environment since December 2, 2026) adds
+  [the player's pass](/exec/operations#an-app-can-require-the-players-pass), for an
+  organization's game server that makes hub calls for players. It is pinned to CrowdyJS
+  18.42.0. Your code needs no change, and the SDK sends nothing new unless you call it. What
+  each part needs:
+
+  | What | Needs |
+  |---|---|
+  | `ExecConnection::vouch(player, pass, done)`, and an app that requires a pass | ck-exec 0.27.0. An earlier host closes a connection that sends the vouch frame |
+  | `portal().playerPass()`, `exec().callAsPolicy(appId)`, and `exec().setCallAsPolicy(appId, requiresPass)`, each with an `…Async` twin | Application API v2.96.0. An earlier one refuses them |
+  | Every other call | What 0.96.1 needs |
+
+  - **The SDK never vouches by itself.** Call `vouch` only where the hosts run ck-exec
+    0.27.0. A pass belongs to the connection it was shown on: vouch again for every player
+    after a reconnect, and after each refresh of a player's app token. A vouch that a lost
+    connection caught is not sent again, and `done` gets `Unavailable`.
+  - **The token answers do not carry the pass in 0.97.0.** `mintAppToken`, `refresh`,
+    `exchangeCode`, and the other calls that answer an app token do not select
+    `playerPass`, so they work with an Application API before v2.96.0 as they did. Call
+    `portal().playerPass()` on the player's client after a mint and after each refresh, and
+    vouch with the `PlayerPass { pass, expiresAt }` it answers.
+  - **`ExecReply::passRequired()` and `passInvalid()` read the two refusals.**
+    `passRequired()` is true for a `callAs` that was refused because the app requires a
+    pass: no handler ran, so vouch and call again. `passInvalid()` is true for a vouch whose pass was not
+    taken: get a new pass.
+  - **The setting takes a person's session** with `manage_apps` on the app. Turn it on
+    after the app's servers vouch.
+  - **Not in this release:** a sign-out does not end a pass before its expiry, 30 minutes at
+    most.
 ## CrowdyJS parity
 
 CrowdyCPP mirrors [CrowdyJS](/crowdyjs/intro) — same domains, same

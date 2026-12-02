@@ -1,0 +1,29 @@
+---
+id: player-pass
+title: playerPass
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+APP TOKEN ONLY. A player pass for the app token you call with: for that token's player and app, expiring when the token does. Use it when your game server was given a player's token without the answer the token came in. Every field that answers an app token already answers a pass with it (playerPass on that answer), so a server that keeps those answers does not need this. Send the player's token as the bearer. A session token is refused with APP&#x005F;TOKEN&#x005F;REQUIRED and an org token with ORG&#x005F;TOKEN&#x005F;NOT&#x005F;ALLOWED. A player whose access to the app has ended is refused with the reason, as at sign-in. Read-only.
+
+
+```graphql
+playerPass: PlayerPass!
+```
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>PlayerPass</b></code>](/reference/graphql/types/objects/player-pass.mdx) <Badge class="badge badge--secondary " text="object"/> 
+A player pass and when it expires. A pass is a signed statement from Crowded Kingdoms that a player is signed in to an app.
