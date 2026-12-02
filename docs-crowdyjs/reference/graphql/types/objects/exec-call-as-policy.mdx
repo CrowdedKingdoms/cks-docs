@@ -1,0 +1,43 @@
+---
+id: exec-call-as-policy
+title: ExecCallAsPolicy
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+An app's choice of whether a hub call a game server makes for a player needs that player's pass.
+
+
+```graphql
+type ExecCallAsPolicy {
+  appId: BigInt!
+  requiresPass: Boolean!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecCallAsPolicy.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+The app (BigInt as a decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecCallAsPolicy.<b>requiresPass</b></code>](#requires-pass)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #requires-pass */} 
+True when a hub call a game server makes for a player is refused unless the server has shown that player's pass on its connection. False, the default, when the hubs take the server's word for the player it names.
+
+
+
+
+### Returned By
+
+[`execCallAsPolicy`](/reference/graphql/operations/queries/exec-call-as-policy.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`setExecCallAsPolicy`](/reference/graphql/operations/mutations/set-exec-call-as-policy.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

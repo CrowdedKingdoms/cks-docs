@@ -1113,6 +1113,10 @@ type AppTokenResponse {
   The app's runtime gate when the token was minted. A token is issued for a paused app too, so a client can read status and reason and tell the player the world is paused; realtime sends and hub calls are refused until status is ACTIVE again. Null only when the gate could not be read.
   """
   runtimeGate: AppRuntimeGate
+  """
+  A player pass for the user and app of this token: a signed statement from Crowded Kingdoms that this player is signed in to this app. It expires when the token does, and each refresh answers a new one. Your game server shows it on its hub connection, and an app that requires a pass (setExecCallAsPolicy) then accepts the hub calls the server makes for the player. A pass signs nobody in and opens no connection. Keep it on your servers. Null when hubs are not set up on this tier.
+  """
+  playerPass: String
 }
 
 """
