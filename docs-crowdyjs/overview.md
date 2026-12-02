@@ -187,7 +187,8 @@ The gate's other refusals read with `territoryNotSupportedOf`, `ageRequiredOf`,
   in, as `users.me()` returns it: `mintAppToken`, `exchangeCode`, `refresh`,
   `exchangeManagedPlayerAssertion`, and `signInWithMinecraft`. A game server reads the
   player from the answer and makes no `me` call. These calls select `userId`, so 18.41.0
-  needs Application API v2.90.0 or later: an earlier API refuses the selection.
+  needs Application API v2.90.0 or later: an earlier API refuses the selection. From 18.43.0
+  they select `playerPass` too, and need Application API v2.96.0 or later.
 - `portal.beginEntry(...)` → `portal.handleAuthorizeRequest()` →
   `portal.completeEntry()` — the same PKCE steps without the defaults;
   `handleAuthorizeRequest` is what Studio's `/authorize` page runs. For an
@@ -717,6 +718,31 @@ New in 18.42.0, which needs Application API v2.95.0:
   client that only makes requests leaves an address that has gone.
 - **The client follows an address a server names only inside its own estate**, over TLS when
   it is on TLS. That now covers a `WRONG_DATACENTER` answer too.
+
+New in 18.43.0 (on the dev and test environments since December 2, 2026), which needs
+Application API v2.96.0. It carries [the player's pass](/exec/operations#an-app-can-require-the-players-pass),
+for an organization's game server that makes hub calls for players:
+
+- **Every app-token answer carries `playerPass`**, the pass for the token's player and app:
+  `mintAppToken`, `exchangeCode`, `refresh`, `exchangeManagedPlayerAssertion`, and
+  `signInWithMinecraft`. These calls select the field, so 18.43.0 needs Application API
+  v2.96.0 or later for them: an earlier API refuses the selection. Through 18.42.0 they
+  needed v2.90.0.
+- **`portal.playerPass()`** answers `{ pass, expiresAt }` for the app token the client
+  holds, for a server that was given a token without its answer. A session token is refused
+  with `APP_TOKEN_REQUIRED` (`appTokenRequiredOf(err)`), and an org token with
+  `ORG_TOKEN_NOT_ALLOWED`.
+- **`hubs.vouch(player, pass)`** shows a pass on the connection `client.exec.connectAsServer`
+  opened (ck-exec 0.27.0). It resolves `{ ok: true }`, or `{ ok: false, error }` with the
+  refusal. The SDK never vouches by itself, because a host before ck-exec 0.27.0 closes a
+  connection that sends the frame. Vouch again for each player after a reconnect
+  (`hubs.onReconnect`), and after each refresh of the player's token.
+- **`CrowdyExecError` reads the two refusals.** `passRequired` is true for a `callAs` that
+  was refused because the app requires a pass, before any handler ran. `passInvalid` is true
+  for a vouch whose pass was not taken.
+- **`client.exec.callAsPolicy(appId)` and `client.exec.setCallAsPolicy({ appId, requiresPass })`**
+  read and set whether an app requires a pass. Both need `manage_apps` on the app, with a
+  person's session. Turn the requirement on after your servers vouch.
 
 Driving the Application API or realtime surface with an identity session token instead of an app-scoped token fails with the realtime `RealtimeConnectionEvent` codes `APP_TOKEN_REQUIRED` / `APP_SCOPE_MISMATCH`; an app token whose TTL elapsed mid-session yields the `UdpErrorCode` `TOKEN_EXPIRED`. Minting a portal code for an untrusted app without consent surfaces as `PortalConsentRequiredError` (or a `FORBIDDEN`/`CONSENT_REQUIRED` GraphQL error when calling the API directly). See [Error codes](/overview/error-codes).
 

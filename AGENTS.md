@@ -254,6 +254,31 @@ viewer function is ever detached.
   first; and **against an Application API before v2.95.1 an SDK that follows a refresh
   answer can send every request-only client to one server**, which the compatibility
   pages say with the switch to set.
+- **The player's pass is on the `dev` and `test` pages, and not on `prod`** (2026-12-02;
+  Application API v2.96.0, ck-exec 0.27.0 and CrowdyJS 18.43.0 on dev and test; CrowdyCPP
+  0.97.0 on dev only, because its promotion waits for the published schema; CrowdyPy has no
+  release with the pass). `docs-exec/operations.md` ("An app can require the player's pass")
+  is the one full treatment: the pass, the vouch frame (`0x06`), the two refusals
+  (`PASS_REQUIRED`, `PASS_INVALID`), the app's setting, and what is not in the release. The
+  pages that point at it: `docs-exec/intro.md` (the frame table and the `Denied` row), the
+  fleet guide ("One hub connection serves the whole server" and the SDK intro),
+  `docs-management-api/portals-and-app-tokens.md` (`playerPass` on every app-token answer),
+  `docs/error-codes.md` (`APP_TOKEN_REQUIRED`, `FEATURE_DISABLED`, "Code on ck-exec"),
+  `docs/organization-limits.md` (a row and a section: the setting is the organization's
+  alone), `docs-crowdyjs/overview.md`, CrowdyCPP's compatibility page, and the changelog
+  entry. **Seven of these pages name the environments ("on the dev and test environments
+  since December 2, 2026", "not on production yet", "CrowdyCPP 0.97.0 on dev"): change
+  every one when it is promoted, and promote the Application API and ck-exec first.** The
+  phrase wraps across lines, so find the pages by version
+  (`grep -rln "v2\.96\.0\|ck-exec 0\.27\.0\|0\.97\.0" docs* --include=*.md --exclude-dir=reference`)
+  and read each for "environment". A pass is opaque on these pages: none prints its claims
+  or how it is signed. They say "host" for a ck-exec server, as the rest of `docs-exec/`
+  does. **The CrowdyPy pages say nothing about the pass until CrowdyPy has a release with
+  it** (0.43.0 is built and waits for a CrowdyCPP release pinned to CrowdyJS 18.43.0): its
+  spellings are `hubs.vouch(player, pass_)` returning an `ExecVouchReply`,
+  `CrowdyExecError.pass_required()` / `pass_invalid()`, `portal.player_pass()` returning a
+  `PlayerPass` (`pass_`, `expires_at`), `exec.call_as_policy(app_id)`,
+  `exec.set_call_as_policy(app_id, requires_pass)` and `AppTokenResponse.player_pass`.
 - **`test` and `prod` are cut from themselves when `dev` holds pages that are not posted.**
   On 2026-12-02 `test` took this work as a branch off `test`: the handwritten pages copied
   from `dev` (after checking they were identical on both branches before the change), the
