@@ -346,10 +346,10 @@ heartbeat once, and name the session's server by `ip4` or `ip6` at a refresh. Cr
 0.95.0 and CrowdyPy 0.41.0 also refuse a carry for a new player once the session's table is
 full, as CrowdyJS does. The notes under each SDK say how.
 
-CrowdyCPP 0.97.0, CrowdyJS 18.43.0, and CrowdyPy 0.43.0 show a player's pass on the hub
-connection, for an app that
-[requires it](#one-hub-connection-serves-the-whole-server). They are on the dev environment
-since December 2, 2026.
+CrowdyJS 18.43.0 and CrowdyCPP 0.97.0 show a player's pass on the hub connection, for an
+app that [requires it](#one-hub-connection-serves-the-whole-server). CrowdyJS 18.43.0 is on
+the dev and test environments since December 2, 2026, and CrowdyCPP 0.97.0 on dev. CrowdyPy
+does not have these calls.
 
 ### CrowdyCPP
 
@@ -654,17 +654,6 @@ await fleet.close()
   nothing is sent.
 - **The hub connection** is `await api.exec.connect_as_server(app_id)`, with `call` for the
   server and `call_as(user_id, ...)` for a player.
-- **`await hubs.vouch(user_id, pass_)` shows a player's pass on that connection** (0.43.0,
-  ck-exec 0.27.0), for an app that
-  [requires the player's pass](/exec/operations#an-app-can-require-the-players-pass). It
-  returns an `ExecVouchReply`: `reply.ok` is true when the pass was taken, and
-  `reply.pass_invalid()` reads a pass that was not. A `call_as` that is refused because the
-  app requires a pass raises `CrowdyExecError` with `pass_required()` true. The pass is `playerPass` in the
-  answer of your sign-in or refresh call for the player (`AppTokenResponse.player_pass`
-  from the SDK's own token calls), and `client.portal.player_pass()` answers one for the app
-  token a client holds. The SDK never vouches by itself, because a host before ck-exec
-  0.27.0 closes a connection that sends the frame. Vouch again after a reconnect
-  (`hubs.on_reconnect`) and after each refresh of the player's token.
 - **Refusals from the Application API** have readers: `org_token_required_of`,
   `fleet_session_limit_of`, `fleet_session_not_found_of`, and `platform_busy_of`.
 - **The org-token calls are refused locally** on a player's platform (a browser build, iOS,
@@ -828,7 +817,7 @@ with the player's app token, in `playerPass`, at sign-in and at each refresh. Th
 shows it on the hub connection once for the player, and again after a reconnect and after
 each refresh of the player's token. The requirement is off unless a member with
 `manage_apps` turns it on for the app. It needs Application API v2.96.0 and ck-exec 0.27.0,
-which are on the dev environment since December 2, 2026, and not on test or production yet.
+which are on the dev and test environments since December 2, 2026, and not on production yet.
 [An app can require the player's pass](/exec/operations#an-app-can-require-the-players-pass)
 has the frame, the two refusals, and the setting.
 

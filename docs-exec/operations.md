@@ -395,8 +395,8 @@ A pass is a token, signed by Crowded Kingdoms, that says this player is signed i
 app. The hosts check it. A pass signs nobody in and opens no connection. It expires when the
 app token it came with expires, 30 minutes at most.
 
-Passes need Application API v2.96.0 and ck-exec 0.27.0. Both are on the dev environment since
-December 2, 2026, and are not on test or production yet.
+Passes need Application API v2.96.0 and ck-exec 0.27.0. Both are on the dev and test
+environments since December 2, 2026, and are not on production yet.
 
 Your server gets a player's pass from the Application API in one of two ways:
 
@@ -516,21 +516,21 @@ at most 4 MiB. A connection closed for its queue connects again with a new token
 
 CrowdyPy 0.41.0 has `client.exec.org_compute_ceiling(org_id)`, which returns an
 `OrgComputeCeiling`: `max_instances`, `max_reserved_mb`, `operator_set`, `funded`,
-`default_max_instances`, `default_max_reserved_mb`, `reason`, and `updated_at`. CrowdyPy
-0.43.0 has `client.exec.call_as_policy(app_id)` and
-`client.exec.set_call_as_policy(app_id, requires_pass)`.
+`default_max_instances`, `default_max_reserved_mb`, `reason`, and `updated_at`.
 
 The rest of [the player's pass](#an-app-can-require-the-players-pass) is on the server's
 hub connection and on `client.portal`. No SDK vouches by itself: your server's code calls
 `vouch`.
 
-| What | CrowdyJS 18.43.0 | CrowdyCPP 0.97.0 | CrowdyPy 0.43.0 |
-|---|---|---|---|
-| The pass in a token answer | `AppTokenResponse.playerPass` | Not selected in 0.97.0: ask for the pass after a mint and after each refresh | `AppTokenResponse.player_pass` |
-| Ask for a pass with the player's app token | `portal.playerPass()` | `portal().playerPass()`, with `playerPassAsync` | `portal.player_pass()` |
-| Show a pass on the server's connection | `hubs.vouch(player, pass)`, which resolves `{ ok: true }` or `{ ok: false, error }` | `hub->vouch(player, pass, done)` | `hubs.vouch(player, pass_)`, which returns an `ExecVouchReply` |
-| A call-as refused because the app requires a pass | `err.passRequired` on the `CrowdyExecError` | `ExecReply::passRequired()` | `CrowdyExecError.pass_required()` |
-| A vouch whose pass was not taken | `error.passInvalid` | `ExecReply::passInvalid()` | `reply.pass_invalid()` |
+| What | CrowdyJS 18.43.0 | CrowdyCPP 0.97.0 |
+|---|---|---|
+| The pass in a token answer | `AppTokenResponse.playerPass` | Not selected in 0.97.0: ask for the pass after a mint and after each refresh |
+| Ask for a pass with the player's app token | `portal.playerPass()` | `portal().playerPass()`, with `playerPassAsync` |
+| Show a pass on the server's connection | `hubs.vouch(player, pass)`, which resolves `{ ok: true }` or `{ ok: false, error }` | `hub->vouch(player, pass, done)` |
+| A call-as refused because the app requires a pass | `err.passRequired` on the `CrowdyExecError` | `ExecReply::passRequired()` |
+| A vouch whose pass was not taken | `error.passInvalid` | `ExecReply::passInvalid()` |
+
+CrowdyPy does not have these calls.
 
 Use CrowdyJS 18.1.0 or CrowdyCPP 0.55.0 or later on dev.
 
