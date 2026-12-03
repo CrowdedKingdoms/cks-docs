@@ -463,7 +463,7 @@ sign-ins of new players answer `MANAGED_PLAYER_LIMIT`, and a sign-in past the ra
 |---|---|
 | `FEATURE_DISABLED` | Org-managed players are not available here. |
 | `ORG_LEGAL_ACCEPTANCE_REQUIRED` | Your organization has not accepted the current Org-Managed Players Addendum; an admin of it does, in Studio. Sign-ins, refreshes and provisioning answer it. |
-| `ORG_TOKEN_REQUIRED` | `mintManagedPlayerToken`, or one of the [game-server fields](/management-api/fleet-sessions#five-application-api-calls-take-the-org-token), was called without an org token. |
+| `ORG_TOKEN_REQUIRED` | `mintManagedPlayerToken`, or one of the [game-server fields](/management-api/fleet-sessions#six-application-api-calls-take-the-org-token), was called without an org token. |
 | `ORG_TOKEN_NOT_ALLOWED` | An org token was sent to a field it cannot call, or from a browser (an `Origin` header). |
 | `FLEET_SESSION_LIMIT` | `openFleetSession`: your organization holds as many [fleet sessions](/management-api/fleet-sessions) as it may. |
 | `FORBIDDEN` | Org-managed players are not switched on for your organization (an operator does that), the org token lacks the scope, or the app is another organization's. |

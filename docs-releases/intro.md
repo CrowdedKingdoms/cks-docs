@@ -39,11 +39,60 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-12-02 (Application API v2.97.0 and ck-exec 0.28.0: a hub that cannot start, which players changed, how far a read of edits is complete, calls by operation)
+
+On dev since December 2, 2026: Application API v2.97.0 and ck-exec 0.28.0. Not on test or production yet.
+Additions, and two changes in behavior: starts, snapshots, and stops are metered, and a voxel write that
+cannot be recorded in 5 seconds is refused.
+
+- **Changed: starts, snapshots, and stops are metered like calls** (ck-exec 0.28.0). Until this release a
+  host metered only handlers: calls and platform events. The fuel and the time of every start, snapshot,
+  and stop are now in the same per-minute usage, and are billed as compute at the same rate. A failed start
+  is metered for what it used. See [usage and budgets](/exec/operations#usage-and-budgets).
+- **Changed: a voxel write that cannot be recorded within 5 seconds is refused** (Application API v2.97.0).
+  `updateVoxel`, `updateChunk`, a hub's `world.set_voxels` and `world.set_chunk`, and `rollbackVoxelUpdates`
+  commit within 5 seconds of the edit's `createdAt`, or they write nothing. The refusal is `PLATFORM_BUSY`,
+  and a hub's write fails `Unavailable`. Send the write again.
+  See [read world data](/application-api/examples#4-read-world-data).
+- **A hub that cannot start is held back, longer after each failure.** A start that fails in the hub's own
+  code is tried again after 5 seconds, then 10, 20, 40, and so on, up to an hour by default, whatever asks
+  for the hub. Until this release it was tried again every 5 seconds, without end. A start that works, a
+  deploy that changes the node type, and `execRestartType` end the wait.
+  See [a hub that cannot start](/exec/operations#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you).
+- **The caller and the owner are told.** The caller's reply is still `Unavailable`, and its message now
+  starts `START_FAILED: `. Read a code only at the start of a message. The first failure writes an error
+  line to `execLogs`, then at most one an hour, and an info line when the hub starts again.
+- **One read shows what is held back.** `execAppStatus.heldBack` counts the instances and names the first
+  ten. `execInstances` takes `heldBack`, `nodeType`, and `key`, and each row adds `heldBackSince`,
+  `startFailures`, `nextStartAt`, `erasuresWaiting`, `lastStartFuel`, `lastStartFuelLimit`,
+  `lastSnapshotFuel`, `lastSnapshotBytes`, and `fuelPerCall`.
+- **A start from a snapshot has fuel for the snapshot.** It has one call's fuel plus 256 for each byte of
+  the snapshot. Until this release it had one call's fuel, so a hub could save more state than it could
+  load. A start or a snapshot that uses three quarters of its fuel writes a warning to `execLogs`. Hubs need
+  no rebuild: the guest ABI stays 6. The operations page now lists the fuel and the deadline of each kind
+  of run. See [each kind of run](/exec/operations#each-kind-of-run-has-a-fuel-budget-and-a-deadline).
+- **One query says which of a game server's players changed.** `playerChanges(appId, userIds, since)`
+  answers when each player's teams and channels, contacts and blocks, communication settings, and app state
+  last changed, for up to 1,000 players a call. It takes an org token with `fleet:session`, or an admin's
+  session with `manage_players`. A notice over the realtime session will follow in a later realtime server
+  release. See [fleet sessions](/management-api/fleet-sessions#one-query-says-which-of-your-players-changed).
+- **A read of recorded edits says how far it is complete.** `listVoxelUpdatesByDistance` answers
+  `completeThrough`: pass it as the next read's `since`, with no margin of your own. `voxelUpdateCount`
+  answers `newestCreatedAt`. A removal is still not reported to a reader.
+- **An organization can count its calls by operation.** `orgTokenOperations` counts what its servers called
+  with org tokens, and how many of those calls were answered with an error. `appGraphqlOperations` takes
+  `to` and answers `calls`; its `totalOps` counts each call twice.
+  See [calls by operation](/management-api/shared-environment#two-reads-count-your-calls-by-operation).
+- **What you do:** expect the work your hubs do in `spawn`, `load`, and `persist` on your compute usage. Send
+  a voxel write again when it is refused `PLATFORM_BUSY`, or `Unavailable` in a hub. Pass `completeThrough`
+  as `since` where a reader keeps a region current.
+
 ## 2026-12-02 (Application API v2.96.0 and ck-exec 0.27.0: an app can require the player's pass)
 
-On dev and test since December 2, 2026: Application API v2.96.0, ck-exec 0.27.0, and CrowdyJS 18.43.0.
-CrowdyCPP 0.97.0 is on dev. Not on production yet. Additions; nothing breaks. The calls of CrowdyJS 18.43.0
-that answer an app token need Application API v2.96.0.
+On dev, test, and production since December 2, 2026: Application API v2.96.0, ck-exec 0.27.0, and CrowdyJS
+18.43.0. CrowdyCPP 0.97.1 is on dev since December 2, 2026, and CrowdyPy 0.43.0 since December 3, 2026.
+Additions; nothing breaks. The calls of CrowdyJS 18.43.0, CrowdyCPP 0.97.1, and CrowdyPy 0.43.0 that answer
+an app token need Application API v2.96.0.
 
 - **An app can require the player's pass for the hub calls its game server makes for a player.** Until this
   release a host took the server's word for the player a call-as names, which fits the players an organization
@@ -81,10 +130,16 @@ that answer an app token need Application API v2.96.0.
   and `exec.setCallAsPolicy({ appId, requiresPass })`. Its calls that answer an app token select `playerPass`,
   so they need Application API v2.96.0 or later: an earlier API refuses the selection.
   See [the CrowdyJS overview](/crowdyjs/readme).
-- **CrowdyCPP 0.97.0** adds the same calls: `ExecConnection::vouch`, `ExecReply::passRequired()` and
+- **CrowdyCPP 0.97.1** adds the same calls: `ExecConnection::vouch`, `ExecReply::passRequired()` and
   `passInvalid()`, `portal().playerPass()`, and `exec().callAsPolicy` and `setCallAsPolicy`. Its token
-  answers do not carry the pass, so a C++ server asks `portal().playerPass()` with the player's app token.
-  See [CrowdyCPP compatibility](/crowdycpp/compatibility). CrowdyPy does not have these calls.
+  answers carry the pass in `AppTokenResponse::playerPass`, so its calls that answer an app token need
+  Application API v2.96.0. 0.97.0 had the calls without the pass in its token answers, and stayed on dev.
+  See [CrowdyCPP compatibility](/crowdycpp/compatibility).
+- **CrowdyPy 0.43.0** adds them too: `hubs.vouch(player, pass_)`, which returns an `ExecVouchReply`,
+  `CrowdyExecError.pass_required()` and `pass_invalid()`, `portal.player_pass()`, `exec.call_as_policy(app_id)`,
+  `exec.set_call_as_policy(app_id, requires_pass)`, and `AppTokenResponse.player_pass`. Its calls that answer
+  an app token need Application API v2.96.0.
+  See [CrowdyPy compatibility](/crowdypy/compatibility).
 - **What you do:** nothing, unless your game servers make hub calls for players who have their own Crowded
   Kingdoms accounts. Then have the servers vouch, and turn the setting on last.
 

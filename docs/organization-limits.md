@@ -150,7 +150,7 @@ time for these requests, so ask as early as you can.
   signed by Crowded Kingdoms, that says the player is signed in to the app.
   [An app can require the player's pass](/exec/operations#an-app-can-require-the-players-pass)
   explains it. The setting needs Application API v2.96.0 and ck-exec 0.27.0, which are on
-  the dev and test environments since December 2, 2026, and not on production yet.
+  every environment since December 2, 2026.
 - **Default.** Off, for each app. The hosts then take the server's word for the player a
   call names.
 - **Read your value.** `execCallAsPolicy(appId)`, with the session of a member who holds

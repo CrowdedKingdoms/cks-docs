@@ -111,8 +111,8 @@ that carries an app token has it: `mintAppToken`, `refreshAppToken`, `exchangePo
 the id `me` returns, so a server that signs a player in reads the player from the answer and
 makes no `me` call. An API before v2.90.0 refuses the field.
 
-**`playerPass` is the player's pass** (Application API v2.96.0, on the dev and test
-environments since December 2, 2026). Every answer that carries an app token has it too. A pass is a token,
+**`playerPass` is the player's pass** (Application API v2.96.0, on every environment since
+December 2, 2026). Every answer that carries an app token has it too. A pass is a token,
 signed by Crowded Kingdoms, that says this player is signed in to this app. It expires when
 the app token does, and a refresh answers a new one. Your organization's game server shows
 it on its hub connection when the app

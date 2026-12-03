@@ -242,7 +242,9 @@ agrees to it afresh.
 A mod bills its **owner**, not the app. Its compute is metered per owner and charged to the
 owner's [player wallet](/management-api/player-billing) at the player rate card, once the
 owner's monthly trial is used (250,000 compute units a month: in each app until November 30,
-2026, then one trial across all of an organization's apps). What its realtime streams
+2026, then one trial across all of an organization's apps). From ck-exec 0.28.0 that
+compute includes the mod's starts, snapshots, and stops, as it does for an app's own code
+([Usage and budgets](operations#usage-and-budgets)). What its realtime streams
 send counts as the owner's player egress. The one exception is the memory a mod reserves,
 32 MiB while it runs: it counts toward the app's organization, in its reserved memory
 ([Usage and budgets](operations#usage-and-budgets)). Otherwise the app's organization pays

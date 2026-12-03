@@ -264,7 +264,11 @@ mix of bands scaled to the projected egress.
 
 An app's [ck-exec](/exec/intro) code is metered minute by minute in compute
 units: the greater of the CPU time and the fuel each minute used, so neither a
-host stall nor unusually dense guest instructions under-report work. A
+host stall nor unusually dense guest instructions under-report work. From ck-exec
+0.28.0 that covers every run of the code: its calls and platform events, and
+also the starts, snapshots, and stops of its instances, which were free until
+then. A failed start is metered for what it used. ck-exec 0.28.0 is on the dev
+environment since December 2, 2026, and is not on test or production yet. A
 CPU-hour on the rate card is one core busy for one hour, and the price is the
 rate card in your account and on the
 [pricing page](https://crowdedkingdoms.com/pricing.html). Realtime events the
@@ -442,6 +446,87 @@ Two things a reservation is **not**:
 Billed monthly from the org wallet whether or not the capacity is used; upgrades
 are prorated for the current month, and lowering or clearing a reservation charges
 nothing. Requires `manage_billing` on the app's organization.
+
+## Two reads count your calls by operation
+
+Two queries answer which GraphQL operations were called, and how often. Both take a
+person's session with `view_usage` on the organization. Neither count is billed: you pay
+for bytes and CPU, never for a number of calls.
+
+| Who made the call | Read it with |
+|---|---|
+| Your organization's servers, with an org token | [`orgTokenOperations(orgId, from, to, orgTokenId, appId, perMinute)`](/management-api/reference/graphql/operations/queries/org-token-operations) |
+| A signed-in account whose request names an app: a player's app token, or a member's session with an `appId` | [`appGraphqlOperations(orgId, appId, since, to, limit)`](/management-api/reference/graphql/operations/queries/app-graphql-operations) |
+
+`orgTokenOperations`, and `to` and `calls` on `appGraphqlOperations`, need Application API
+v2.97.0. It is on the dev environment since December 2, 2026, and is not on test or
+production yet.
+
+```graphql
+query($org: BigInt!, $app: BigInt!, $from: DateTime!, $to: DateTime) {
+  orgTokenOperations(orgId: $org, from: $from, to: $to) {
+    from
+    to
+    truncated
+    rows { operationName calls errors }
+  }
+  appGraphqlOperations(orgId: $org, appId: $app, since: $from, to: $to) {
+    operationName
+    calls
+    sendBytes
+    recvBytes
+  }
+}
+```
+
+**`orgTokenOperations` counts what your servers called with their org tokens.**
+
+- **`operationName` is the root field called:** `mintManagedPlayerToken`, `openFleetSession`,
+  `playerChanges`, and so on, whatever your document was named.
+- **`calls` is every call that was answered,** with a result or with an error. `errors` is
+  the part answered with an error: a missing scope, an app outside the token's list,
+  `PLATFORM_BUSY`, or a limit reached.
+- **A call refused before the org token was recognized is not counted:** a revoked or
+  malformed token, a request from a browser, and a field an org token cannot call.
+- **`orgTokenId` narrows the answer to one org token, and `appId` to the calls that name one
+  of your apps.** Each answers `NOT_FOUND` for an id that is not your organization's.
+  Without `appId` the answer is every call, the calls that name no app included.
+- **A call is counted under the app it names when that app is yours.** A call that names
+  another organization's app, or an app that does not exist, is counted with the calls that
+  name no app. The platform checks an app the first time one of your tokens names it, so a
+  server that names many apps new to it within a few seconds has some of those calls
+  counted under no app too.
+- **`perMinute: true` answers a row for each operation in each minute it was called,** with
+  the start of the minute in `minute`.
+- **The window is at most 31 days, and 24 hours with `perMinute`.** A longer one is refused
+  `BAD_REQUEST`. One answer carries at most 5,000 rows, and `truncated` is true when there
+  were more: ask for a shorter window.
+- **Counting began with v2.97.0.** Earlier calls have no rows.
+
+**`appGraphqlOperations` counts what was called with your players' app tokens,** summed over
+every player of the app, the largest by bytes first. The calls a game server makes with a
+player's app token are here too.
+
+- **`calls` is the number of calls that succeeded,** one for each root field resolved.
+  `totalOps` counts each call twice, once as received and once as answered. It is kept as it
+  was, so read `calls` for the number of calls.
+- **`to` is the end of the range,** exclusive. Without it the range runs to now. A `to` that
+  is not after `since` is refused `BAD_REQUEST`.
+- **`operationName` is the name your document gave the operation,** or the root field for a
+  document with no name.
+- **A subscription is one call when it is opened.** Its pushes are rows of their own, named
+  `<operation>:push`, with bytes and no calls.
+- **A call that names no app is not counted,** and a call made with an org token is in
+  `orgTokenOperations`.
+- **`limit` is 20 by default and at most 100.**
+
+**Both counts are kept by the minute.** A read takes the minutes that start in its window,
+so ask for whole minutes. A call shows in the answer within about five seconds, and a
+minute is final a few seconds after it ends.
+
+**A refused call is counted for an org token, and is not counted for a player's token.**
+`orgTokenOperations` counts it in `calls` and in `errors`. `appGraphqlOperations` counts only
+the calls that succeeded.
 
 ## What "access denied" means
 

@@ -185,6 +185,12 @@ Its `platformBusy()` (`platform_busy()`) is true for this code.
 A pool timeout while the API looks up the caller's token is this code too. That is not
 `UNAUTHENTICATED`: the token was not rejected, so do not sign the player out.
 
+From Application API v2.97.0 a write of a recorded voxel edit that cannot be recorded
+within 5 seconds is refused with this code too, and nothing is written: `updateVoxel`,
+`updateChunk`, and a `rollbackVoxelUpdates` too large to finish in time. Send the edit
+again, or roll back a shorter window. See
+[read world data](/application-api/examples#4-read-world-data).
+
 In CrowdyJS, an error that carries `blame` arrives as `CrowdyUserCodeFaultError` (a
 subclass of `CrowdyGraphQLError`, so existing handlers keep working), and
 `playerFaultOf(error)` returns its `{ code, blame, retryable }`.
@@ -211,9 +217,14 @@ sending too often, so slow down rather than retry sooner.
 Code your app runs on [ck-exec](/exec/intro) does not answer through GraphQL errors: a call
 to a hub or spoke gets a status in the gateway's reply (`AppError`, `Busy`, `Denied`, …).
 See [the wire protocol](/exec/intro#the-wire-protocol) for the statuses and which of them
-are safe to retry. Two `Denied` replies to an organization's game server carry a code at the
-start of the message, `PASS_REQUIRED: ` and `PASS_INVALID: ` (ck-exec 0.27.0): see
-[the player's pass](/exec/operations#an-app-can-require-the-players-pass).
+are safe to retry. Three replies carry a code at the start of the message. Two `Denied`
+replies to an organization's game server start `PASS_REQUIRED: ` and `PASS_INVALID: `
+(ck-exec 0.27.0): see
+[the player's pass](/exec/operations#an-app-can-require-the-players-pass). An `Unavailable`
+reply starts `START_FAILED: ` when the hub's start failed in its own code (ck-exec 0.28.0):
+see
+[a hub that cannot start](/exec/operations#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you).
+Read a code only at the start of a message, never further in.
 
 ### Agentic Crowdy Studio stable errors
 
