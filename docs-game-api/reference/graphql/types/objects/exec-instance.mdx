@@ -29,6 +29,15 @@ type ExecInstance {
   epoch: Int!
   sinceMs: Float!
   heldBack: String
+  heldBackSince: DateTime
+  startFailures: Int
+  nextStartAt: DateTime
+  erasuresWaiting: Int
+  lastStartFuel: Float
+  lastStartFuelLimit: Float
+  lastSnapshotFuel: Float
+  lastSnapshotBytes: Int
+  fuelPerCall: Float
   orphaned: Boolean
 }
 ```
@@ -69,7 +78,43 @@ Milliseconds since it entered this phase.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>heldBack</b></code>](#held-back)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #held-back */} 
-Why the manager will not place it right now (a crash loop, a failed start), when it will not.
+Why the platform is holding this instance back, when it is; null when it is not. An instance is held back when its start failed or when it crashed five times in a minute, and no start of it is tried before `nextStartAt`, whatever calls it. A reason that starts with `START_FAILED: ` means the start failed in the app’s own code or saved state (its `spawn` or `load` returned an error, trapped, or ran out of fuel or time, or its module could not be loaded): it stays held back until it has started again, and each failure doubles the wait, from 5 seconds up to an hour by default. Deploying a version that changes the node type, or `execRestartType`, ends the wait at once. Callers of a held-back instance are answered `Unavailable`, with a message that starts with this reason.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>heldBackSince</b></code>](#held-back-since)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #held-back-since */} 
+Since when it has been failing: its first failed start since it last started, or the first crash of the loop. Null when it is not held back, and from a manager older than ck-exec 0.28.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>startFailures</b></code>](#start-failures)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #start-failures */} 
+How many starts of it have failed in a row in the app’s own code since it last started; 0 for an instance that starts. It begins again at 1 after a deploy that changes the node type or an `execRestartType`. Null from a manager older than ck-exec 0.28.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>nextStartAt</b></code>](#next-start-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #next-start-at */} 
+The earliest time its next start is tried, while it is held back. A start is tried when something next asks for the instance at or after this time (a call, a subscription, a deleted player’s erasure); a time in the past means the next such request starts it. Null when it is not held back, and from a manager older than ck-exec 0.28.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>erasuresWaiting</b></code>](#erasures-waiting)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #erasures-waiting */} 
+How many deleted players’ erasures wait on this instance: it holds saved state and cannot be asked about them while it is held back, so those erasures stay open until it starts. Null when none waits, and from a manager older than ck-exec 0.28.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>lastStartFuel</b></code>](#last-start-fuel)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #last-start-fuel */} 
+The fuel its last start used (`spawn`, or `load` from its saved state), whether that start worked or failed. Compare it with `lastStartFuelLimit`: a start that needs more than it is given fails. Null until the instance has started since the execution manager last changed leader, and from a manager or a host older than ck-exec 0.28.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>lastStartFuelLimit</b></code>](#last-start-fuel-limit)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #last-start-fuel-limit */} 
+The fuel that start was given: the node type’s `fuel_per_call`, plus 256 for each byte of the snapshot it loaded. Null where `lastStartFuel` is.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>lastSnapshotFuel</b></code>](#last-snapshot-fuel)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #last-snapshot-fuel */} 
+The fuel its last stored snapshot took to take (`persist`), which has `fuelPerCall` to spend: a snapshot that needs more fails, and the state is then no longer saved. Null until a snapshot of it has been stored since the execution manager last changed leader, and from a manager or a host older than ck-exec 0.28.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>lastSnapshotBytes</b></code>](#last-snapshot-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #last-snapshot-bytes */} 
+The size in bytes of the snapshot stored for it, which its next start loads. Null when none is stored, and from a manager older than ck-exec 0.28.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>fuelPerCall</b></code>](#fuel-per-call)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #fuel-per-call */} 
+The fuel one call into this instance has: its node type’s `fuel_per_call` on the version it runs, or on the active version while it is stopped. Null for a node type the active version does not deploy, and from a manager older than ck-exec 0.28.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>ExecInstance.<b>orphaned</b></code>](#orphaned)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #orphaned */} 
