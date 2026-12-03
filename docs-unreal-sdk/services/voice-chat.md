@@ -182,6 +182,41 @@ All of these carry over across map changes, like the other voice settings; when 
 
 **What it costs.** One 20 ms frame is encoded once and sent once for each channel you talk on, plus once spatially. Every channel you add is another packet per frame, and channel delivery is billed per member. Talking on more than about three channels at once can hide the server's refusals from the log: the connection numbers its sends with one byte, and past about 256 sends a second it can no longer tell which send a refusal is about.
 
+## Play a channel through world speakers
+
+A channel's voice can also be copied to an **Audio Bus**, so speakers placed in the world play it: a public address system, a radio, a stage's loudspeakers. Each speaker is a plain Audio Component playing a **Source Bus** that reads the bus, with the attenuation you give it, so players hear the channel from the speakers near them. The talker's proximity voice is unchanged.
+
+| Blueprint | C++ | Does |
+|---|---|---|
+| **Set Voice Channel Bus Send** (Channel Id, Bus, Send Level, Output To Bus Only) | `SetVoiceChannelBusSend(int64 ChannelId, UAudioBus* Bus, float SendLevel = 1, bool bOutputToBusOnly = false)` | Copies that channel's received voice to **Bus** at **Send Level**, 0 to 1. With **Output To Bus Only** the channel plays only into the bus, not through its usual output. **Bus** set to none clears it. |
+| **Clear Voice Channel Bus Send** (Channel Id) | `ClearVoiceChannelBusSend(int64 ChannelId)` | Stops the copy; the channel plays through its usual output again. |
+| **Get Voice Channel Bus Send** (Channel Id) | `GetVoiceChannelBusSend(int64 ChannelId, float& SendLevel, bool& bOutputToBusOnly)` | The bus set for that channel, with its send level and whether it plays only there; none when there is no send. |
+
+To set one up:
+
+1. In the Content Browser, create an **Audio Bus** asset and a **Source Bus** asset. Use an asset rather than an Audio Bus made at runtime inside a level: the send is kept across map changes, so a bus that belongs to the level would keep that level in memory. Open the Source Bus, set its **Audio Bus Return** to the Audio Bus, and leave **Source Bus Duration** at 0 so it plays for as long as its component does.
+2. On each speaker actor, add an **Audio Component**, set its **Sound** to the Source Bus, give it the **Attenuation** you want, and leave **Auto Activate** on so it plays from the start.
+3. Join the channel's voice with **Start Channel Voice**, usually in **Listen** mode, and call **Set Voice Channel Bus Send** with the channel id and the Audio Bus. Turn on **Output To Bus Only** when listeners should hear the channel only from the speakers.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+`HearVillageOverSpeakers` joins the village channel's voice as a listener and sends it only to `SpeakerBus`, which the square's speakers play.
+
+<CppSnippet id="voice-bus-send" />
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+The **HearVillageOverSpeakers** event calls **Start Channel Voice** with **Mode** set to Listen, then **Set Voice Channel Bus Send** with the **SpeakerBus** variable and **Output To Bus Only** on.
+
+<Blueprint src="voice-bus-send" title="HearVillageOverSpeakers, Crowdy SDK Subsystem, Start Channel Voice, Set Voice Channel Bus Send" />
+
+</TabItem>
+</Tabs>
+
+The copy is taken after the channel's mutes and volumes and before any placement, so the bus carries what the channel would play, centred. **Set Voice Channel Muted**, **Set Voice Channel Volume**, **Set Voice Speaker Muted**, **Set Voice Speaker Volume**, **Set Voice Playback Volume**, **Mute Voice Chat** and **Stop Channel Voice** act on the bus exactly as on the channel's usual output, including voice already waiting to play. The send carries over across map changes, like the other voice settings, and does nothing for a channel whose voice you have not joined. Changing or clearing it while the channel plays restarts that channel's voice, a gap of up to about a fifth of a second, so set it once rather than every frame; a call that changes nothing does nothing. To make the speakers louder, raise **Set Voice Channel Volume** or the speakers' own volume, since the send level stops at 1. A channel sent only to its bus is never placed in the world, even with **Directional Channel Voice** on, and sends nothing to reverb; reverb belongs on the speakers' own Audio Components. On the tagged v2.32.0 plugin these nodes do not exist.
+
 ## Mute or turn down one player
 
 The mute and volume nodes take a **User Id**, not an actor id, so they hold through that player's next sign-in, which gives them a new actor id, and across map changes. To act on a player who is talking, turn their **Speaker Uuid** into a user id first.
@@ -304,6 +339,7 @@ On `UCrowdySDKSubsystem` the Blueprint events have delegate types you can bind f
 | `OnMicStateChanged` | Native multicast delegate (`FOnCrowdyVoiceMicStateChanged`) with the new `ECrowdyVoiceMicState`. Fires on the game thread, and also when the map ends with the microphone open. |
 | `OnSpeakerTalking` | Native multicast delegate (`FOnCrowdyVoiceSpeakerTalking`) with the speaker's actor id as an `FString` and a `bool` for talking. Fires on the game thread, for spatial voice only. |
 | `OnChannelSpeakerTalking` | Native multicast delegate (`FOnCrowdyChannelVoiceTalking`) with the channel id, the speaker's actor id and a `bool` for talking. Fires on the game thread. |
+| `OnLocalVoiceFrame` | Native multicast delegate (`FOnCrowdyLocalVoiceFrame`) with each frame of your own voice that was sent, as a `TConstArrayView<int16>`, and a `bool` that is true on the frame that ends the talk burst. Fires on the game thread. See [Hearing your own voice locally](#hearing-your-own-voice-locally). |
 
 The native delegates are bound with `AddUObject` or `AddLambda`, not `AddDynamic`, and a binding on `UVoiceChatSubsystem` is gone when the map is. The subsystem's start, stop, play, mute, distance, player and channel calls are better made through the nodes, so your settings carry to the next map.
 
@@ -312,6 +348,16 @@ The native delegates are bound with `AddUObject` or `AddLambda`, not `AddDynamic
 `FeedVoicePcm` sends audio your code produces, such as a recorded line, a bot's voice or a test tone, exactly as the microphone's audio is sent. Give it 48 kHz mono 16-bit samples in real time: about 960 samples every 20 ms, for example one 20 ms frame per tick of a ticker. A larger push is cut into frames and sent at once, which a listener hears as a burst. Call `EndVoiceFeed` when the sound ends, so listeners see you stop talking.
 
 The feed and the microphone share one stream, so `FeedVoicePcm` answers false and sends nothing while the microphone is starting or capturing, and **Start Voice Chat** ends a fed burst before it opens the microphone. It also answers false in a map with no voice chat. Silence below the gate is skipped, as it is from the microphone.
+
+### Hearing your own voice locally
+
+`OnLocalVoiceFrame` hands your code your own outgoing voice, so the player can hear themselves through something in the world, such as a PA speaker, with no trip to the server and back. Owner echo cannot do this: the server returns only your spatial voice, it plays from your own character, and your channel voice never comes back to you.
+
+It fires once for each frame that is sent, from the microphone or from `FeedVoicePcm`: 960 samples of 48 kHz mono 16-bit audio, 20 ms. Everything that decides on this client what is sent has already run, so nothing fires from the microphone while it is closed (**Stop Voice Chat**, or push-to-talk released), for silence the gate skips, when your voice has nowhere to go (spatial voice off and no channel you talk on), or before you are signed in and your session has its actor id. A frame handed to the connection fires even if the connection then drops it, for example while it is reconnecting, and a channel can refuse a packet on the server when your role there lacks **Send Voice**; both were sent from this client, so both fire. The `bool` is true on the frame that ends a talk burst: when the gate hears silence, when the microphone closes, reopens or moves to another device, when `EndVoiceFeed` is called, or when **Start Voice Chat** ends a fed burst. If your voice is left with nowhere to go in the middle of a burst (spatial voice turned off, or your last channel switched to listening), the frame that ends it is not sent, so no flagged frame arrives: do not leave a "talking" light waiting for one.
+
+It fires on the game thread at the end of the call or tick that sent the frames, before that call returns, so several frames can arrive together. The view is valid only during the call: copy the samples to keep them. Your handler may start or stop voice chat; any frame that causes is delivered in order after the ones already sent. Do not pass a frame back to `FeedVoicePcm` from the handler: every frame fed is tapped again, without end. Nothing extra is sent to the server, and with nothing bound the frames are not kept.
+
+To play it, queue each frame on a `USoundWaveProcedural` at 48000 Hz with one channel, played by an audio component placed where the player should hear it, or sent to an Audio Bus your speakers read. Bind on the map's `UVoiceChatSubsystem`; the binding ends with the map.
 
 ## Watching activity
 
