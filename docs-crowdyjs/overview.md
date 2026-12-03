@@ -719,8 +719,8 @@ New in 18.42.0, which needs Application API v2.95.0:
 - **The client follows an address a server names only inside its own estate**, over TLS when
   it is on TLS. That now covers a `WRONG_DATACENTER` answer too.
 
-New in 18.43.0 (on the dev and test environments since December 2, 2026), which needs
-Application API v2.96.0. It carries [the player's pass](/exec/operations#an-app-can-require-the-players-pass),
+New in 18.43.0 (on every environment since December 2, 2026), which needs Application API
+v2.96.0. It carries [the player's pass](/exec/operations#an-app-can-require-the-players-pass),
 for an organization's game server that makes hub calls for players:
 
 - **Every app-token answer carries `playerPass`**, the pass for the token's player and app:

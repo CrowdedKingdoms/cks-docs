@@ -41,9 +41,10 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 ## 2026-12-02 (Application API v2.96.0 and ck-exec 0.27.0: an app can require the player's pass)
 
-On dev and test since December 2, 2026: Application API v2.96.0, ck-exec 0.27.0, and CrowdyJS 18.43.0.
-CrowdyCPP 0.97.0 is on dev. Not on production yet. Additions; nothing breaks. The calls of CrowdyJS 18.43.0
-that answer an app token need Application API v2.96.0.
+On dev, test, and production since December 2, 2026: Application API v2.96.0, ck-exec 0.27.0, and CrowdyJS
+18.43.0. CrowdyCPP 0.97.1 is on dev since December 2, 2026, and CrowdyPy 0.43.0 since December 3, 2026.
+Additions; nothing breaks. The calls of CrowdyJS 18.43.0, CrowdyCPP 0.97.1, and CrowdyPy 0.43.0 that answer
+an app token need Application API v2.96.0.
 
 - **An app can require the player's pass for the hub calls its game server makes for a player.** Until this
   release a host took the server's word for the player a call-as names, which fits the players an organization
@@ -81,10 +82,16 @@ that answer an app token need Application API v2.96.0.
   and `exec.setCallAsPolicy({ appId, requiresPass })`. Its calls that answer an app token select `playerPass`,
   so they need Application API v2.96.0 or later: an earlier API refuses the selection.
   See [the CrowdyJS overview](/crowdyjs/readme).
-- **CrowdyCPP 0.97.0** adds the same calls: `ExecConnection::vouch`, `ExecReply::passRequired()` and
+- **CrowdyCPP 0.97.1** adds the same calls: `ExecConnection::vouch`, `ExecReply::passRequired()` and
   `passInvalid()`, `portal().playerPass()`, and `exec().callAsPolicy` and `setCallAsPolicy`. Its token
-  answers do not carry the pass, so a C++ server asks `portal().playerPass()` with the player's app token.
-  See [CrowdyCPP compatibility](/crowdycpp/compatibility). CrowdyPy does not have these calls.
+  answers carry the pass in `AppTokenResponse::playerPass`, so its calls that answer an app token need
+  Application API v2.96.0. 0.97.0 had the calls without the pass in its token answers, and stayed on dev.
+  See [CrowdyCPP compatibility](/crowdycpp/compatibility).
+- **CrowdyPy 0.43.0** adds them too: `hubs.vouch(player, pass_)`, which returns an `ExecVouchReply`,
+  `CrowdyExecError.pass_required()` and `pass_invalid()`, `portal.player_pass()`, `exec.call_as_policy(app_id)`,
+  `exec.set_call_as_policy(app_id, requires_pass)`, and `AppTokenResponse.player_pass`. Its calls that answer
+  an app token need Application API v2.96.0.
+  See [CrowdyPy compatibility](/crowdypy/compatibility).
 - **What you do:** nothing, unless your game servers make hub calls for players who have their own Crowded
   Kingdoms accounts. Then have the servers vouch, and turn the setting on last.
 

@@ -346,10 +346,10 @@ heartbeat once, and name the session's server by `ip4` or `ip6` at a refresh. Cr
 0.95.0 and CrowdyPy 0.41.0 also refuse a carry for a new player once the session's table is
 full, as CrowdyJS does. The notes under each SDK say how.
 
-CrowdyJS 18.43.0 and CrowdyCPP 0.97.0 show a player's pass on the hub connection, for an
-app that [requires it](#one-hub-connection-serves-the-whole-server). CrowdyJS 18.43.0 is on
-the dev and test environments since December 2, 2026, and CrowdyCPP 0.97.0 on dev. CrowdyPy
-does not have these calls.
+CrowdyJS 18.43.0, CrowdyCPP 0.97.1, and CrowdyPy 0.43.0 show a player's pass on the hub
+connection, for an app that [requires it](#one-hub-connection-serves-the-whole-server).
+CrowdyJS 18.43.0 is on every environment since December 2, 2026. CrowdyCPP 0.97.1 is on the
+dev environment since December 2, 2026, and CrowdyPy 0.43.0 since December 3, 2026.
 
 ### CrowdyCPP
 
@@ -404,10 +404,10 @@ if (fleet.refreshDue())
 // The server's own hub connection:
 auto hub = api.exec().connectAsServer(appId);
 
-// Only where the app requires the player's pass (0.97.0): show the pass before you call for
-// the player. `playerClient` is a client whose bearer is that player's app token.
-const crowdy::domains::PlayerPass pass = playerClient.portal().playerPass();
-hub->vouch(playerUserId, pass.pass, onVouched);
+// Only where the app requires the player's pass: show the pass before you call for the
+// player. `token` is the answer the player's app token came in, which carries the pass
+// (0.97.1).
+hub->vouch(playerUserId, token.playerPass.valueOrEmpty(), onVouched);
 
 // A call for one player (by user id):
 hub->callAs(playerUserId, "player", key, "report", args, onReply);
@@ -435,11 +435,14 @@ fleet.close();
   app that
   [requires the player's pass](/exec/operations#an-app-can-require-the-players-pass). The
   SDK never vouches by itself, because a host before ck-exec 0.27.0 closes a connection that
-  sends the frame. The token answers of 0.97.0 do not carry the pass, so call
-  `portal().playerPass()` after a mint and after each refresh, and vouch with what it
-  answers. Vouch again for every player after a reconnect. `ExecReply::passRequired()` is
-  true for a `callAs` that was refused because the app requires a pass, and `passInvalid()`
-  for a vouch whose pass was not taken.
+  sends the frame. From 0.97.1 every call that answers an app token fills
+  `AppTokenResponse::playerPass`, so vouch with the pass of the answer the player's token
+  came in, at sign-in and after each refresh. Those calls need Application API v2.96.0 from
+  0.97.1 on. In 0.97.0 the token answers did not carry the pass. `portal().playerPass()`
+  answers a pass for a token in hand, on a client whose bearer is that player's app token.
+  Vouch again for every player after a reconnect. `ExecReply::passRequired()` is true for a
+  `callAs` that was refused because the app requires a pass, and `passInvalid()` for a vouch
+  whose pass was not taken.
 - **The session's table has a limit** (0.95.0). `FleetSession::tableLimit()` is `maxPlayers`
   and 32 more rows (`kFleetTableMargin`). A carry for a new player while the table is full
   ends `FleetCarryStatus::TableFull` at the next `poll()`, with nothing sent, and
@@ -727,6 +730,16 @@ makes one refresh every 30 minutes.
 When a session ends, its carries end with it and no `FLEET_RELEASED` is sent. Each player's
 actors leave as they do when a player's own session ends.
 
+# The server's own hub connection:
+hubs = await api.exec.connect_as_server(app_id)
+
+# Only where the app requires the player's pass (0.43.0): show the pass before you call for
+# the player. `minted.player_pass` came with the player's app token.
+reply = await hubs.vouch(minted.user_id, minted.player_pass)
+
+# A call for one player (by user id):
+await hubs.call_as(minted.user_id, "player", player_key, "report", {"x": x, "y": y, "z": z})
+
 **Your server learns that a session ended in two ways.** The first is a signed message. The
 realtime server sends the session
 [`COMMAND_SESSION_RELEASED`](/replication-api/wire-formats#session-released--command_session_released-28)
@@ -742,6 +755,18 @@ realtime server sends the session
 The second is silence, because that one message can be lost. Advertise `BOUND_CONTROL` in the
 session's capabilities. The realtime server then answers each capabilities message of a live
 session with a signed `CONTROL_BOUND_ACK` (46), and it never answers an ended session's. Send
+- **`hubs.vouch(player, pass_)` shows a player's pass on the hub connection** (0.43.0,
+  ck-exec 0.27.0), for an app that
+  [requires the player's pass](/exec/operations#an-app-can-require-the-players-pass). It
+  returns an `ExecVouchReply`: `reply.ok` is true when the pass was taken, and
+  `reply.pass_invalid()` is true for a pass that was not. A `call_as` that is refused
+  because the app requires a pass raises a `CrowdyExecError` whose `pass_required()` is
+  true. The pass comes with the player's app token, in `AppTokenResponse.player_pass`, and
+  `portal.player_pass()` answers a `PlayerPass` (`pass_`, `expires_at`) for the app token a
+  client holds. The SDK never vouches by itself, because a host before ck-exec 0.27.0 closes
+  a connection that sends the frame. Vouch again for each player after a reconnect, and
+  after each refresh of the player's token with the pass that refresh answered. From 0.43.0
+  the calls that answer an app token need Application API v2.96.0.
 `CLIENT_CAPABILITIES` every 15 seconds, and treat 45 seconds without an acknowledgement as the
 session being gone.
 
@@ -817,7 +842,7 @@ with the player's app token, in `playerPass`, at sign-in and at each refresh. Th
 shows it on the hub connection once for the player, and again after a reconnect and after
 each refresh of the player's token. The requirement is off unless a member with
 `manage_apps` turns it on for the app. It needs Application API v2.96.0 and ck-exec 0.27.0,
-which are on the dev and test environments since December 2, 2026, and not on production yet.
+which are on every environment since December 2, 2026.
 [An app can require the player's pass](/exec/operations#an-app-can-require-the-players-pass)
 has the frame, the two refusals, and the setting.
 
