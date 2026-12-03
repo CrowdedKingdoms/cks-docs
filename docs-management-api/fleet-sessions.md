@@ -332,6 +332,94 @@ organization's `maxFleetSessions` until then. The id that closes it went with th
 
 `fleetSessions` and an admin's `closeFleetSession` need Application API v2.95.0.
 
+## One query says which of your players changed
+
+A game server keeps a copy of four things for each player it carries, and reads each with
+that player's app token: the player's teams and channels, contacts and blocks,
+communication settings, and app state. Any of them can change away from your server: an
+admin removes the player from a team, or another player blocks them. `playerChanges`
+answers when each of the four last changed, for up to 1,000 players of one app in one call.
+Your server then reads again only what changed.
+
+`playerChanges` needs Application API v2.97.0, which is on the dev environment since
+December 2, 2026, and is not on test or production yet. The SDK releases this page names do
+not wrap it: send it as a GraphQL request.
+
+```graphql
+query($app: BigInt!, $ids: [BigInt!]!, $since: DateTime) {
+  playerChanges(appId: $app, userIds: $ids, since: $since) {
+    asOf
+    players {
+      userId
+      groupsChangedAt
+      contactsChangedAt
+      commChangedAt
+      appStateChangedAt
+    }
+  }
+}
+```
+
+| Field | It moves when | Read again |
+|---|---|---|
+| `groupsChangedAt` | The player joins, leaves, or is removed from a team or channel. A ban is set or lifted. The roles the player holds change, or the name, rank, or rights of one of those roles. A team or channel the player is in is renamed, changed, or deleted. | `myTeams`, `myChannels` |
+| `contactsChangedAt` | A contact is accepted or removed, or a block is set or lifted, by the player or by the other player. A request that is still waiting moves nothing. | `myContacts`, `myBlocks` |
+| `commChangedAt` | The player's choices, a parent's consent, or the player's age bracket changes. | `myCommSettings` |
+| `appStateChangedAt` | The player's app state is written or deleted, by the player's client or by your app's own code. | `userAppState` |
+
+Each time is null until that thing first changes.
+
+**Two callers may ask.** Your game server asks with an org token that holds `fleet:session`
+(`Authorization: Bearer cko_...`), for an app your organization owns. When the token has an
+app list, the app must be on it. An admin of your organization asks with a session that
+holds `manage_players`. A player's app token is refused.
+
+**A game server polls with the last `asOf`:**
+
+1. **At start, ask without `since`.** The answer is every named player that has a time. Keep
+   the four times for each player, and keep `asOf`.
+2. **Every few seconds, ask again with `since` set to the last answer's `asOf`.** Name the
+   players the server carries, at most 1,000 a call, and keep the new `asOf`.
+3. **Compare each time with the one you hold.** When a time differs, read that thing again
+   with the player's app token, and keep the new time.
+4. **Keep a player who is missing from the answer as you have them.** The answer leaves out a
+   player with nothing changed since `since`, a player for whom nothing has changed in this
+   app yet, and an id that is not a player of this app.
+5. **Now and then, ask without `since` again.** A call without `since` is a full check of
+   every named player.
+
+**`asOf` is the time to ask from next.** It is the database's clock when the answer was
+read, less 30 seconds. A change is stamped when it is made and is answered once it is saved,
+so the next call looks back far enough to include a change that was being saved during this
+one. A change made in those 30 seconds is therefore answered more than once: compare each
+time with the one you hold, and do not count answers. The times are the database's clock, to
+the millisecond. Compare them with each other and with `since`, never with your server's
+clock.
+
+**The reads are fields of one query.** One request with the player's app token carries every
+read your server needs. Select only the fields whose time changed:
+
+```graphql
+query($app: BigInt!) {
+  myTeams(appId: $app) { group { groupId name } permissions }
+  myChannels(appId: $app) { group { groupId name } permissions }
+  myContacts(appId: $app) { userId state }
+  myBlocks(appId: $app) { userId }
+  myCommSettings(appId: $app) { voiceSend voiceReceive videoSend videoReceive }
+  userAppState(appId: $app) { state updatedAt }
+}
+```
+
+| `extensions.code` | When |
+|---|---|
+| `FORBIDDEN` | The org token lacks `fleet:session`, or the session lacks `manage_players`. |
+| `SCOPE_MISSING` | The app is not your organization's, or it is outside the org token's app list. |
+| `BAD_USER_INPUT` | The call names more than 1,000 players. |
+
+**A notice over the realtime session will follow.** A later realtime server release will
+tell a fleet session when one of its players changed, so that a server need not poll as
+often. It is not released yet, and this page will describe it when it is. Until then, poll.
+
 ## An SDK does the same steps for you
 
 CrowdyCPP 0.94.1, CrowdyJS 18.40.0, and CrowdyPy 0.40.0 carry fleet sessions. Each takes the
@@ -642,6 +730,16 @@ await fleet.carry(
     FleetPlayerToken(new_token, new_game_token_id, replaces=carry.player_game_token_id)
 )
 
+# The server's own hub connection:
+hubs = await api.exec.connect_as_server(app_id)
+
+# Only where the app requires the player's pass (0.43.0): show the pass before you call for
+# the player. `minted.player_pass` came with the player's app token.
+reply = await hubs.vouch(minted.user_id, minted.player_pass)
+
+# A call for one player (by user id):
+await hubs.call_as(minted.user_id, "player", player_key, "report", {"x": x, "y": y, "z": z})
+
 # In your loop.
 if fleet.refresh_due():
     fleet.apply_refresh(await api.fleet_sessions.refresh(fleet.refresh_input()))
@@ -657,6 +755,18 @@ await fleet.close()
   nothing is sent.
 - **The hub connection** is `await api.exec.connect_as_server(app_id)`, with `call` for the
   server and `call_as(user_id, ...)` for a player.
+- **`hubs.vouch(player, pass_)` shows a player's pass on the hub connection** (0.43.0,
+  ck-exec 0.27.0), for an app that
+  [requires the player's pass](/exec/operations#an-app-can-require-the-players-pass). It
+  returns an `ExecVouchReply`: `reply.ok` is true when the pass was taken, and
+  `reply.pass_invalid()` is true for a pass that was not. A `call_as` that is refused
+  because the app requires a pass raises a `CrowdyExecError` whose `pass_required()` is
+  true. The pass comes with the player's app token, in `AppTokenResponse.player_pass`, and
+  `portal.player_pass()` answers a `PlayerPass` (`pass_`, `expires_at`) for the app token a
+  client holds. The SDK never vouches by itself, because a host before ck-exec 0.27.0 closes
+  a connection that sends the frame. Vouch again for each player after a reconnect, and
+  after each refresh of the player's token with the pass that refresh answered. From 0.43.0
+  the calls that answer an app token need Application API v2.96.0.
 - **Refusals from the Application API** have readers: `org_token_required_of`,
   `fleet_session_limit_of`, `fleet_session_not_found_of`, and `platform_busy_of`.
 - **The org-token calls are refused locally** on a player's platform (a browser build, iOS,
@@ -712,7 +822,11 @@ With fleet sessions, these are the calls a game still makes to the Application A
 - one `refreshAppToken` for each lifetime of a player's app token, 30 minutes today.
 
 The token refresh is the only one of these that grows with the players online: each player
-makes one refresh every 30 minutes.
+makes one refresh every 30 minutes. A server that keeps its players' teams, contacts,
+settings, and app state current adds one
+[`playerChanges`](#one-query-says-which-of-your-players-changed) call every few seconds for
+each 1,000 players it carries. To see what your servers called, read
+[calls by operation](/management-api/shared-environment#two-reads-count-your-calls-by-operation).
 
 ## What ends a session, and what ends a carry
 
@@ -730,16 +844,6 @@ makes one refresh every 30 minutes.
 When a session ends, its carries end with it and no `FLEET_RELEASED` is sent. Each player's
 actors leave as they do when a player's own session ends.
 
-# The server's own hub connection:
-hubs = await api.exec.connect_as_server(app_id)
-
-# Only where the app requires the player's pass (0.43.0): show the pass before you call for
-# the player. `minted.player_pass` came with the player's app token.
-reply = await hubs.vouch(minted.user_id, minted.player_pass)
-
-# A call for one player (by user id):
-await hubs.call_as(minted.user_id, "player", player_key, "report", {"x": x, "y": y, "z": z})
-
 **Your server learns that a session ended in two ways.** The first is a signed message. The
 realtime server sends the session
 [`COMMAND_SESSION_RELEASED`](/replication-api/wire-formats#session-released--command_session_released-28)
@@ -755,18 +859,6 @@ realtime server sends the session
 The second is silence, because that one message can be lost. Advertise `BOUND_CONTROL` in the
 session's capabilities. The realtime server then answers each capabilities message of a live
 session with a signed `CONTROL_BOUND_ACK` (46), and it never answers an ended session's. Send
-- **`hubs.vouch(player, pass_)` shows a player's pass on the hub connection** (0.43.0,
-  ck-exec 0.27.0), for an app that
-  [requires the player's pass](/exec/operations#an-app-can-require-the-players-pass). It
-  returns an `ExecVouchReply`: `reply.ok` is true when the pass was taken, and
-  `reply.pass_invalid()` is true for a pass that was not. A `call_as` that is refused
-  because the app requires a pass raises a `CrowdyExecError` whose `pass_required()` is
-  true. The pass comes with the player's app token, in `AppTokenResponse.player_pass`, and
-  `portal.player_pass()` answers a `PlayerPass` (`pass_`, `expires_at`) for the app token a
-  client holds. The SDK never vouches by itself, because a host before ck-exec 0.27.0 closes
-  a connection that sends the frame. Vouch again for each player after a reconnect, and
-  after each refresh of the player's token with the pass that refresh answered. From 0.43.0
-  the calls that answer an app token need Application API v2.96.0.
 `CLIENT_CAPABILITIES` every 15 seconds, and treat 45 seconds without an acknowledgement as the
 session being gone.
 
@@ -866,11 +958,11 @@ A fleet session is sent a shared update once where 40 sessions were each sent a 
 is not sent its own players' state, so it is billed for fewer bytes. The rates are on the
 [pricing page](https://crowdedkingdoms.com/pricing.html).
 
-## Five Application API calls take the org token
+## Six Application API calls take the org token
 
-All five take an org token with the scope `fleet:session` as the bearer
+All six take an org token with the scope `fleet:session` as the bearer
 (`Authorization: Bearer cko_...`), from your server, on the app's own Application API address.
-`fleetSessions` is a query; the other four are mutations.
+`fleetSessions` and `playerChanges` are queries; the other four are mutations.
 
 | Call | Input | Answer |
 |---|---|---|
@@ -878,6 +970,7 @@ All five take an org token with the scope `fleet:session` as the bearer
 | [`refreshFleetSession`](/management-api/reference/graphql/operations/mutations/refresh-fleet-session) | `input: { appId, gameTokenId, currentServer: { ip4, clientPort } }`, or `ip6` in place of `ip4` (Application API v2.90.0); `currentServer` is optional, and takes exactly one address | `FleetSession`: the same `token` and `gameTokenId`, a new `expiresAt`, and the server to be on |
 | [`closeFleetSession`](/management-api/reference/graphql/operations/mutations/close-fleet-session) | `input: { appId, gameTokenId }` | `true` when a session was ended; `false` when there was none by that id for this org token |
 | [`fleetSessions`](/management-api/reference/graphql/operations/queries/fleet-sessions) (Application API v2.95.0) | `orgId`, and optionally `appId` | Each open session of the organization: `gameTokenId`, `appId`, `orgTokenId`, `maxPlayers`, `openedAt`, `refreshedAt`, `expiresAt`. No token |
+| [`playerChanges`](/management-api/reference/graphql/operations/queries/player-changes) (Application API v2.97.0) | `appId`, `userIds` (at most 1,000), and optionally `since` | `asOf`, and each named player that has a time to answer: `userId`, `groupsChangedAt`, `contactsChangedAt`, `commChangedAt`, `appStateChangedAt` |
 | [`execConnectAsServer`](/application-api/reference/graphql/operations/mutations/exec-connect-as-server) | `appId`, and optionally `nodeType` and `key` | `gatewayUrl`, `token` (good for 60 seconds and one socket), `host`, `expiresAt` |
 
 ```graphql
@@ -898,7 +991,8 @@ mutation {
 | `ORG_TOKEN_REQUIRED` | The bearer is not an org token. 403. | Call from your server with an org token. |
 | `ORG_TOKEN_NOT_ALLOWED` | The request carries an `Origin` header. 403. | Call from your server. A browser cannot use an org token. |
 | `FORBIDDEN` | Fleet sessions or org-managed players are not switched on for your organization, the org token lacks `fleet:session`, the app is another organization's, or the app is archived. | Ask Crowded Kingdoms to switch fleet sessions on, or use a token with the scope. |
-| `SCOPE_MISSING` | The app is outside the org token's app list. | Use a token whose `appIds` include the app. |
+| `SCOPE_MISSING` | The app is outside the org token's app list. `playerChanges` also answers it for an app your organization does not own. | Use a token whose `appIds` include the app. |
+| `BAD_USER_INPUT` | `playerChanges`: the call names more than 1,000 players. | Split the players over several calls. |
 | `FLEET_SESSION_LIMIT` | `openFleetSession`: your organization holds as many sessions as it may (`maxFleetSessions`). 403. | Close the sessions of servers that have stopped, or ask for a higher number. Do not retry until one has closed. |
 | `NOT_FOUND` | `refreshFleetSession`: the session expired, was closed, or was opened with another org token. `openFleetSession`: no such app. 404. | Open a new session. |
 | `ORG_LEGAL_ACCEPTANCE_REQUIRED` | Your organization has not accepted the current Org-Managed Players Addendum. | An admin accepts it in Studio. Do not retry. |
