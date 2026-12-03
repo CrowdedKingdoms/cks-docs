@@ -243,8 +243,8 @@ viewer function is ever detached.
   (an address is good for its token's life; a refresh answers the address of the server
   that answered it; a lost refresh answer is sent again), the fleet guide (which carry
   wins, "End a session a stopped server left open", the org-token table's `fleetSessions`
-  row under the heading **"Five Application API calls take the org token"**, which
-  `org-managed-players.md` links by anchor), `docs-game-api/examples.md` (reading with
+  row under the heading **"Six Application API calls take the org token"** (five until
+  `playerChanges` joined it on 2026-12-03), which `org-managed-players.md` links by anchor), `docs-game-api/examples.md` (reading with
   `since`, counting and removing recorded edits), `docs/organization-limits.md`
   (`fleetSessionsOpen`), `docs-crowdyjs/overview.md` (18.42.0), and both SDK compatibility
   pages (CrowdyCPP 0.96.1, CrowdyPy 0.42.1; 0.96.0 and 0.42.0 stayed on dev). The changelog
@@ -254,31 +254,67 @@ viewer function is ever detached.
   first; and **against an Application API before v2.95.1 an SDK that follows a refresh
   answer can send every request-only client to one server**, which the compatibility
   pages say with the switch to set.
-- **The player's pass is on the `dev` and `test` pages, and not on `prod`** (2026-12-02;
-  Application API v2.96.0, ck-exec 0.27.0 and CrowdyJS 18.43.0 on dev and test; CrowdyCPP
-  0.97.0 on dev only, because its promotion waits for the published schema; CrowdyPy has no
-  release with the pass). `docs-exec/operations.md` ("An app can require the player's pass")
+- **The player's pass is on every tier's pages, and `dev` names the two SDKs that are on dev
+  only** (2026-12-03; Application API v2.96.0, ck-exec 0.27.0 and CrowdyJS 18.43.0 on dev,
+  test and prod since December 2, 2026; CrowdyCPP 0.97.1 on dev since December 2, 2026, whose
+  token answers carry the pass, which 0.97.0 before it did not; CrowdyPy 0.43.0 on dev since
+  December 3, 2026). `docs-exec/operations.md` ("An app can require the player's pass")
   is the one full treatment: the pass, the vouch frame (`0x06`), the two refusals
   (`PASS_REQUIRED`, `PASS_INVALID`), the app's setting, and what is not in the release. The
   pages that point at it: `docs-exec/intro.md` (the frame table and the `Denied` row), the
-  fleet guide ("One hub connection serves the whole server" and the SDK intro),
+  fleet guide ("One hub connection serves the whole server", the SDK intro, and the notes
+  under `### CrowdyCPP`, `### CrowdyJS` and `### CrowdyPy`),
   `docs-management-api/portals-and-app-tokens.md` (`playerPass` on every app-token answer),
   `docs/error-codes.md` (`APP_TOKEN_REQUIRED`, `FEATURE_DISABLED`, "Code on ck-exec"),
   `docs/organization-limits.md` (a row and a section: the setting is the organization's
-  alone), `docs-crowdyjs/overview.md`, CrowdyCPP's compatibility page, and the changelog
-  entry. **Seven of these pages name the environments ("on the dev and test environments
-  since December 2, 2026", "not on production yet", "CrowdyCPP 0.97.0 on dev"): change
-  every one when it is promoted, and promote the Application API and ck-exec first.** The
+  alone), `docs-crowdyjs/overview.md`, CrowdyCPP's and CrowdyPy's compatibility pages, the
+  SDK tables under "From an SDK" in `docs-exec/operations.md` (three columns: CrowdyJS,
+  CrowdyCPP, CrowdyPy), and the changelog entry. **These pages name the environments in two
+  ways. "On every environment since December 2, 2026" is for the Application API, ck-exec
+  and CrowdyJS, and reads the same on `prod`. "CrowdyCPP 0.97.1 is on the dev environment
+  since December 2, 2026" and "CrowdyPy 0.43.0 since December 3, 2026" are in five pages
+  (`docs-exec/operations.md`, the fleet guide, both compatibility pages and the changelog
+  entry): change every one when either SDK is promoted.** The
   phrase wraps across lines, so find the pages by version
-  (`grep -rln "v2\.96\.0\|ck-exec 0\.27\.0\|0\.97\.0" docs* --include=*.md --exclude-dir=reference`)
-  and read each for "environment". A pass is opaque on these pages: none prints its claims
+  (`grep -rln "0\.97\.1\|0\.43\.0" docs* --include=*.md --exclude-dir=reference`)
+  and read each for "environment". `test` and `prod` still say "CrowdyCPP 0.97.0 on dev"
+  and "CrowdyPy does not have these calls": they take these sentences when they are next
+  cut. A pass is opaque on these pages: none prints its claims
   or how it is signed. They say "host" for a ck-exec server, as the rest of `docs-exec/`
-  does. **The CrowdyPy pages say nothing about the pass until CrowdyPy has a release with
-  it** (0.43.0 is built and waits for a CrowdyCPP release pinned to CrowdyJS 18.43.0): its
-  spellings are `hubs.vouch(player, pass_)` returning an `ExecVouchReply`,
+  does. CrowdyPy's spellings are `hubs.vouch(player, pass_)` returning an `ExecVouchReply`,
   `CrowdyExecError.pass_required()` / `pass_invalid()`, `portal.player_pass()` returning a
   `PlayerPass` (`pass_`, `expires_at`), `exec.call_as_policy(app_id)`,
   `exec.set_call_as_policy(app_id, requires_pass)` and `AppTokenResponse.player_pass`.
+- **Application API v2.97.0 and ck-exec 0.28.0 are on the `dev` pages only** (2026-12-03; on
+  dev since December 2, 2026, the Minecraft mesh's round 11; test and prod run v2.96.0 and
+  0.27.0). No SDK release wraps them yet, and the pages name none. Where:
+  `docs-exec/operations.md` has the one full treatment of a hub that cannot start ("A hub
+  that cannot start is held back, and the platform tells you": the wait, what ends it,
+  `START_FAILED: `, `execAppStatus.heldBack`, `execInstances`' three arguments and new
+  fields), the table of what each kind of run has ("Each kind of run has a fuel budget and
+  a deadline"), the platform's own log lines, and under "Usage and budgets" the rule that
+  starts, snapshots and stops are metered. `docs-management-api/shared-environment.md`
+  says the same about metering, and has the two reads of calls by operation ("Two reads
+  count your calls by operation": `orgTokenOperations`, `appGraphqlOperations`). The fleet
+  guide has `playerChanges` ("One query says which of your players changed") and a sixth
+  row in the org-token table. `docs-game-api/examples.md` has `completeThrough`,
+  `newestCreatedAt` and the 5-second rule for a write of a recorded edit, which
+  `docs-exec/world-and-platform-data.md` and `docs/error-codes.md` (`PLATFORM_BUSY`) state
+  for a hub and for a GraphQL caller. `docs-exec/intro.md`, `docs-exec/players-and-safety.md`
+  and `docs-exec/mods.md` point at these. **Each of these pages says "on the dev
+  environment since December 2, 2026, and not on test or production yet": change every
+  one when the release is promoted, and promote the Application API and ck-exec first**
+  The phrase wraps across lines, so find the pages by version
+  (`grep -rln "v2\.97\.0\|0\.28\.0" docs* --include=*.md --exclude-dir=reference`)
+  and read each for "environment". **Three things to keep
+  true.** A code (`START_FAILED: `, `PASS_REQUIRED: `, `PASS_INVALID: `) is read only at
+  the start of a message, and every page that names one says so. The metering sentence
+  is a billing fact: the site's Free Tier and Billing Basis must agree with it before
+  ck-exec 0.28.0 reaches production. The notice that tells a fleet session a player
+  changed is announced as coming and has no wire format on these pages: write it into
+  `docs-udp-api/wire-formats.md` when the realtime server release that sends it is on the
+  tier. `playerChanges` and `orgTokenOperations` are in `scripts/management-surface.json`
+  beside `fleetSessions` and `appGraphqlOperations`.
 - **`test` and `prod` are cut from themselves when `dev` holds pages that are not posted.**
   On 2026-12-02 `test` took this work as a branch off `test`: the handwritten pages copied
   from `dev` (after checking they were identical on both branches before the change), the
