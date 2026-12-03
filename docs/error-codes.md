@@ -185,6 +185,12 @@ Its `platformBusy()` (`platform_busy()`) is true for this code.
 A pool timeout while the API looks up the caller's token is this code too. That is not
 `UNAUTHENTICATED`: the token was not rejected, so do not sign the player out.
 
+From Application API v2.97.0 a write of a recorded voxel edit that cannot be recorded
+within 5 seconds is refused with this code too, and nothing is written: `updateVoxel`,
+`updateChunk`, and a `rollbackVoxelUpdates` too large to finish in time. Send the edit
+again, or roll back a shorter window. See
+[read world data](/application-api/examples#4-read-world-data).
+
 In CrowdyJS, an error that carries `blame` arrives as `CrowdyUserCodeFaultError` (a
 subclass of `CrowdyGraphQLError`, so existing handlers keep working), and
 `playerFaultOf(error)` returns its `{ code, blame, retryable }`.

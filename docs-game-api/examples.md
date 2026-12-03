@@ -189,21 +189,68 @@ edit recorded at any time still shows over its grid there, as before. Because a 
 write overwrites, a client that saves a grid it read earlier erases the edits other players made
 since that read: read the chunk again, or merge, before writing it back.
 
-**Keep a region current with `since`, read from a few seconds back.** Pass the newest
-`createdAt` you have read, less a few seconds. An edit's `createdAt` is the moment it was
-accepted, and the edit becomes readable a moment after that, so a read from exactly the
-newest time can miss an edit accepted just before it and stored just after. Reading the
-overlap again returns edits you already hold. A read with `since` shows a new edit, a
-position edited again, and an edit reverted by `rollbackVoxelUpdates`, which carries the
-rollback's time. It cannot show an edit that is no longer there: one a whole-chunk write
-replaced (the chunk's `voxelsUpdatedAt` moves instead) or one `deleteVoxelUpdates` removed.
+**Keep a region current by passing `completeThrough` as the next `since`** (Application
+API v2.97.0, on the dev environment since December 2, 2026, and not on test or production
+yet). Read the region once without `since`. Each answer of `listVoxelUpdatesByDistance`
+carries `completeThrough`, the time up to which the read is complete. Pass it as `since` on
+the next read, and add no margin of your own.
+
+```graphql
+query Edits($input: ListVoxelUpdatesByDistanceInput!) {
+  listVoxelUpdatesByDistance(input: $input) {
+    completeThrough
+    limit
+    skip
+    chunks {
+      coordinates { x y z }
+      voxels { location { x y z } voxelType state createdAt }
+    }
+  }
+}
+```
+
+- **What `completeThrough` promises.** Every edit of the region whose `createdAt` is earlier
+  was readable when the read began. It is in the answer or in the read's other pages,
+  unless a whole-chunk write superseded it or `deleteVoxelUpdates` removed it.
+- **Do not ask from the newest `createdAt` you have seen.** An edit's `createdAt` is taken before
+  the edit becomes readable, so a read from that time can miss an edit dated a moment
+  before it and stored a moment after.
+- **The next read repeats a few edits.** It returns again the edits dated at or after
+  `completeThrough`, which you already hold. It moves on while nobody edits, so a read of an
+  unchanged region returns nothing.
+- **Pages share the first page's value.** Send every page of one read with the same `since`,
+  and keep the first page's `completeThrough`.
+- **How far behind it is.** `completeThrough` is the platform's clock when the read began,
+  less the time an edit may take to become readable after its `createdAt`: 30 seconds by
+  default. Until v2.97.0 a reader had to choose that margin itself.
+
+**A write of a recorded edit commits within 5 seconds of its `createdAt`, or it is refused**
+(Application API v2.97.0). The rule covers every write the Application API makes:
+`updateVoxel`, `updateChunk`, a hub's `world.set_voxels` and `world.set_chunk`, and
+`rollbackVoxelUpdates`. A write that cannot be recorded in time is answered `PLATFORM_BUSY`
+and writes nothing: send it again. A hub's write fails `Unavailable`, because the hub's node
+API answers HTTP 503
+([world and platform data](/exec/world-and-platform-data#errors-and-limits)). A rollback
+that runs for longer than a few seconds gives its rows the time it finishes. One too large
+for that is refused `PLATFORM_BUSY` and changes nothing: roll back a shorter window. The
+rest of the 30 seconds allows for an edit a player makes over a realtime connection, which
+the realtime servers date when they accept it and store afterwards.
+
+**What a read with `since` shows, and what it cannot.** It shows a new edit, a position
+edited again, and an edit reverted by `rollbackVoxelUpdates`, which carries the rollback's
+time. It cannot show an edit that is no longer there: one a whole-chunk write replaced (the
+chunk's `voxelsUpdatedAt` moves instead) or one `deleteVoxelUpdates` removed. A removal is
+still not reported to a reader, so read the region again after a delete. Pages are cut over
+the chunks that hold edits, so a chunk that loses its last edit while the pages are read
+can move a later chunk past a page.
 
 **Count and remove an app's recorded edits** (Application API v2.95.0). Both take an app
 token of an account that holds `manage_apps` on the app.
 
 - `voxelUpdateCount(input: { appId })` answers `edits` and `chunks` for the whole app. Add
   `lowChunk` and `highChunk` for a box of chunks, `from` and `to` for a time window, or
-  both.
+  both. From Application API v2.97.0 it also answers `newestCreatedAt`, the newest
+  `createdAt` among the edits it counted, or null when none match.
 - `deleteVoxelUpdates(input: { appId, ... })` removes the edits the same selection names,
   whoever made them. It is a dry run unless you pass `dryRun: false`, and with no box and
   no window it removes nothing unless you pass `everything: true`.

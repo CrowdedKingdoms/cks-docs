@@ -110,6 +110,7 @@ A refused operation returns a `CallError` whose `status` says why:
 | `NotFound` | No such player in the app (or none with access, for writes and grants), or no such grid, group or tier in the app. |
 | `AppError` | Bad input: too many writes, a state over its cap, an unknown permission key, a grid your code did not create, a suspension in the past or over a year. The message says which. |
 | `RateLimited` | The app sent more than the platform allows (below). Retry with backoff. |
+| `Unavailable` | The Application API was too busy to start the work, or a voxel write could not be recorded in time (below). Nothing was written. Retry after a second. |
 
 **The budget.** The Application API allows each app, on each of its servers, 200 read and 50 write units a
 second, in a bucket holding two seconds' worth; your app's own code and its players' mods draw on
@@ -121,6 +122,15 @@ started 4 KiB. So a 4,096-voxel batch is 64 writes, about a second of the bucket
 **Fuel.** A mod's call has 20 million fuel. `ckx-sdk` 0.14.1 sends a 4,096-voxel batch in about 10
 million (0.14.0 built each write as a JSON tree and ran out past about 750); a hub's default budget is
 50 million.
+
+**A voxel write is recorded within 5 seconds or refused.** From Application API v2.97.0,
+`world.set_voxels` and `world.set_chunk` either record their edits within 5 seconds of the
+edits' time or write nothing. A write that cannot be recorded in time fails `Unavailable`:
+the node API answers it HTTP 503 with the code `PLATFORM_BUSY`. The platform does not send
+it again for you, so your code sends the same write again. The limit is what lets a reader
+of recorded edits rely on `completeThrough`: see
+[read world data](/application-api/examples#4-read-world-data). Application API v2.97.0 is
+on the dev environment since December 2, 2026, and is not on test or production yet.
 
 `ctx.node(op, json)` sends an operation with a JSON body directly, for anything the typed calls
 do not cover.

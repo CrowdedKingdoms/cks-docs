@@ -273,6 +273,9 @@ The platform resends a call answered `Moved`, or answered `Unavailable` by the h
 relayed to, at most twice before you hear anything; a one-way `send` is never resent. Only the
 message tells the two kinds of `Unavailable` apart. When your code calls the platform's node API
 and the Application API is too busy to start the work (`PLATFORM_BUSY`), the call fails `Unavailable`:
-it did not run, and a retry after a second is safe.
+it did not run, and a retry after a second is safe. From Application API v2.97.0 a
+`world.set_voxels` or `world.set_chunk` that cannot be recorded within 5 seconds fails the
+same way, with nothing written
+([world and platform data](world-and-platform-data#errors-and-limits)).
 
 Next: [timers, subscriptions and presence](timers-and-presence).
