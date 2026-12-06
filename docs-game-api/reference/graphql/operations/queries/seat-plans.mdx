@@ -38,7 +38,7 @@ The account that holds the plans (BigInt as a decimal string). The answer is the
 
 
 #### [<code style={{ fontWeight: 'normal' }}>seatPlans.<b>planKey</b></code>](#plan-key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-key */} 
-The key that manages one plan, as beginSeatCheckout returned it. The answer is that plan, once its payment has arrived. Give this or holderUserId, never both. BAD&#x005F;USER&#x005F;INPUT for a value that is not a plan key.
+The key that manages one plan, as beginSeatCheckout returned it. The answer is that plan, once its payment has arrived. Give this or holderUserId, never both. BAD&#x005F;USER&#x005F;INPUT for a value that does not have a plan key's form. A key that manages no plan in this app is answered with an empty list.
 
 
 
