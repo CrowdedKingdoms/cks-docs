@@ -1,0 +1,39 @@
+---
+id: set-tebex-seat-package
+title: setTebexSeatPackage
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Operator only. Says which Tebex package sells seats: its id in Tebex, the app the seats are for, and the seats one unit grants. A payment for a package that is not mapped changes nothing and is stored, so it can be applied afterwards with reprocessTebexEvent. A plan keeps the seat count it was made with. Recorded in tebex&#x005F;changes with the reason. BAD&#x005F;USER&#x005F;INPUT for seats outside 1 to 100 and for an app that does not exist.
+
+
+```graphql
+setTebexSeatPackage(
+  input: SetTebexSeatPackageInput!
+): TebexSeatPackage!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>setTebexSeatPackage.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SetTebexSeatPackageInput!</b></code>](/reference/graphql/types/inputs/set-tebex-seat-package-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>TebexSeatPackage</b></code>](/reference/graphql/types/objects/tebex-seat-package.mdx) <Badge class="badge badge--secondary " text="object"/> 
+A Tebex package that sells seats.

@@ -1,0 +1,58 @@
+---
+id: set-tebex-seat-package-input
+title: SetTebexSeatPackageInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+No description
+
+
+```graphql
+input SetTebexSeatPackageInput {
+  packageId: BigInt!
+  appId: BigInt!
+  seats: Int!
+  active: Boolean
+  reason: String!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetTebexSeatPackageInput.<b>packageId</b></code>](#package-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #package-id */} 
+The package's id in Tebex.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetTebexSeatPackageInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+The app its seats are for.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetTebexSeatPackageInput.<b>seats</b></code>](#seats)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #seats */} 
+Seats per unit, from 1 to 100.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetTebexSeatPackageInput.<b>active</b></code>](#active)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #active */} 
+False stops new plans from this package. Default true.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetTebexSeatPackageInput.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+
+
+
+
+
+### Member Of
+
+[`setTebexSeatPackage`](/reference/graphql/operations/mutations/set-tebex-seat-package.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>
