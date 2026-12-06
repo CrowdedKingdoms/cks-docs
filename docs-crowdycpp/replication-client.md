@@ -62,7 +62,10 @@ message's **sequence number**:
 - `sendClientEvent` — typed client events (`eventType` + state bytes)
 - `sendGenericSpatial` — generic spatial payloads
 - `sendSingleActorMessage` — direct message to one actor (fire-and-forget,
-  no echo; embed sender identity in the payload if the recipient needs it)
+  no echo; embed sender identity in the payload if the recipient needs it). It reaches
+  the actor anywhere in the app when it names the exact chunk the actor is in. A
+  message that names another chunk or another actor is dropped, and the sender is
+  told nothing ([Single Actor Message](/replication-api/wire-formats#single-actor-message))
 - `sendChannelMessage` — publish to a channel (membership + `send_messages`
   enforced server-side)
 - `sendRangedChannelMessage(channelId, uuid, payload, origin, maxDistance)`

@@ -62,9 +62,34 @@ Lines are kept for 24 hours, within these limits:
 
 When a host drops lines over its rate, the log gets one warning line saying how many.
 
+### The platform writes its own lines about an instance
+
+From ck-exec 0.28.0 the platform writes lines of its own into the same log. Each carries the
+node type and key of the instance it is about, and no flow. They count toward the app's
+limits above.
+
+| Level | When | What the line says |
+|---|---|---|
+| Error | A start failed in your own code. The line is written at the first failure, then at most once an hour while the instance keeps failing. | It starts `START_FAILED: `, then gives the reason, what the start used of the fuel it was given, how many starts have failed in a row, and when the next start is tried. |
+| Info | The instance started after failed starts that were logged. | It starts `started again`, with how many starts failed and over how long. |
+| Error | The instance crashed five times in a minute. Written at most once an hour for the instance. | The crash loop, and that the instance is held back. |
+| Warning | A start or a snapshot used three quarters or more of its fuel. Written at most once an hour for the instance. | What the run used and what it was given. |
+
+[A hub that cannot start](#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you)
+says what the platform does about a failed start.
+
 ## Instances and versions
 
-`execInstances(appId)` lists what the platform has placed for the app:
+`execInstances(appId)` lists what the platform has placed for the app, sorted by node type and
+key. From ck-exec 0.28.0 it takes three optional arguments, and the platform applies them
+before it builds the list, so an app with thousands of instances is not read whole to find
+one:
+
+| Argument | Meaning |
+|---|---|
+| `heldBack` | `true` lists only the instances the platform is holding back. `false` lists only the others. |
+| `nodeType` | Only instances of this node type: a type of the manifest, or a mod as `mod:<name>`. |
+| `key` | Only instances with this key, at most 256 characters. With `nodeType`, it names one instance. The root hub's key is empty. |
 
 | Field | Meaning |
 |---|---|
@@ -74,8 +99,20 @@ When a host drops lines over its rate, the log gets one warning line saying how 
 | `host` | The host it runs on. |
 | `epoch` | Rises each time it's placed. |
 | `sinceMs` | How long it has been in this phase. |
-| `heldBack` | Why it isn't being placed right now, when it isn't. Either it crashed five times within a minute, and is placed again as those crashes age out, or its last start failed, and it's retried after 5 seconds. |
+| `heldBack` | Why the platform is holding the instance back, or null when it is not. An instance is held back when its start failed, or when it crashed five times within a minute. A reason that starts `START_FAILED: ` is a start that failed in your own code or saved state: see [a hub that cannot start](#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you). An instance in a crash loop is placed again as those crashes age out. |
+| `heldBackSince` | Since when it has been failing: its first failed start since it last started, or the first crash of the loop. |
+| `startFailures` | How many starts have failed in a row in your own code since it last started. 0 for an instance that starts. |
+| `nextStartAt` | The earliest time its next start is tried, while it is held back. A start is tried when something next asks for the instance at or after this time. |
+| `erasuresWaiting` | How many deleted players' erasures wait on this instance. Null when none waits. |
+| `lastStartFuel`, `lastStartFuelLimit` | The fuel its last start used, and the fuel that start was given. They are set whether the start worked or failed. |
+| `lastSnapshotFuel`, `lastSnapshotBytes` | The fuel its last stored snapshot took to take, and the size of the snapshot stored for it, which its next start loads. |
+| `fuelPerCall` | The fuel one call into this instance has: its node type's `fuel_per_call`. |
 | `orphaned` | True when the active version doesn't deploy its node type: a deploy or a rollback dropped the type and stopped the instance, which keeps its saved state (see below). Null from a manager older than ck-exec 0.19. |
+
+The fields from `heldBackSince` to `fuelPerCall` need ck-exec 0.28.0 and Application API
+v2.97.0, and are null before. `lastStartFuel`, `lastStartFuelLimit`, and `lastSnapshotFuel`
+are also null until the instance has started, or stored a snapshot, since the execution
+manager last changed leader.
 
 `execVersions(appId)` lists every deploy, newest first, and marks the active one. Its
 `manifestJson` is that version's manifest: each node type's kind, parent, client access, calls,
@@ -110,6 +147,140 @@ from what they saved. While such a snapshot exists, no deleted player's erasure 
 complete, because no code can be asked what the snapshot holds: read
 [before you drop a node type](players-and-safety#an-erasure-is-complete-only-when-every-hub-with-stored-state-has-been-asked). The 10-minute forget applies only to a stopped instance with no snapshot,
 which is how a spoke's replicas go away.
+
+## A hub that cannot start is held back, and the platform tells you
+
+A start fails in your own code when `spawn` or `load` returns an error, traps, or runs out of
+fuel or time, or when the module cannot be loaded. The next start fails the same way until
+your code or the hub's saved state changes. From ck-exec 0.28.0 the platform holds such an
+instance back, tells its callers, and writes to your logs. ck-exec 0.28.0 and Application API
+v2.97.0 are on every environment since December 6, 2026.
+
+**The wait doubles with each failed start.** After the first failure, no start of the
+instance is tried for 5 seconds. Each further failure doubles the wait: 10 seconds, 20, 40,
+and so on, up to an hour by default. During the wait, whatever asks for the instance is
+answered at once and starts nothing: a call, a subscription, a timer, a topic delivery,
+players entering the world, or a deleted player's erasure or export. Before ck-exec 0.28.0
+each of these could start the instance again 5 seconds after the last failure, without end.
+
+**Three things end the wait:**
+
+- A start that works.
+- A deploy or a rollback that changes the node type: its module, its limits, or its seed. A
+  version that leaves the type as it was changes nothing. For a player's mod, a new version
+  of the mod ends the wait.
+- `execRestartType` for the type.
+
+After any of them, the next start is tried as soon as something asks for the instance, and
+the count of failures begins again. A restart starts the hub from the same saved state, so
+restart a type only after you have changed what made its start fail.
+
+**A caller is answered `Unavailable`, with a message that starts `START_FAILED: `.** After
+the code come the app, the type and the key, the reason, how many starts have failed in a
+row, and when the next start is tried:
+
+```text
+START_FAILED: app 7, type `names`, key "index": wasm trap: all fuel consumed by WebAssembly; start failures in a row: 3; the next start is tried in 17 s
+```
+
+- **The code and its colon are the contract.** The words after them can change.
+- **Read a code only at the start of a message.** The text after the code can hold anything,
+  your own error text included, and that text can spell another code. The same rule holds
+  for `PASS_REQUIRED: ` and `PASS_INVALID: `, which come with `Denied`.
+- **Do not call again at once.** The fault is in the app's code or state. A call before the
+  next start is tried gets the same answer, and nothing starts.
+- **Every other `Unavailable` keeps its message, and is worth calling again shortly:** a hub
+  that is being placed, an app at its limit, and no live host.
+- **A start the platform could not make has no code.** When a host could not fetch the
+  module or the snapshot, or did not answer, the message starts `start failed:`. That
+  failure is held for 5 seconds each time, and it does not count toward `startFailures`.
+
+**Your logs get an error line at the first failure,** then at most one an hour while the
+instance keeps failing, and an info line when it starts again. `execLogs` returns them for
+that node type and key: see
+[the platform's own lines](#the-platform-writes-its-own-lines-about-an-instance).
+
+**One read shows every instance that is held back.** `execAppStatus(appId)` answers
+`heldBack`: `count`, `erasuresWaiting`, and `instances`, the first ten with `nodeType`,
+`key`, `reason`, `since`, `startFailures`, and `nextStartAt`. A `count` of 0 means none is
+held back, and `heldBack` is null where the platform runs a ck-exec before 0.28.0.
+`execInstances(appId, heldBack: true)` lists every one, with what its last start used. Read
+`heldBack` at the start of a test run. Both reads need `view_compute_diagnostics`.
+
+```graphql
+query {
+  execAppStatus(appId: "…") {
+    heldBack {
+      count
+      erasuresWaiting
+      instances { nodeType key reason since startFailures nextStartAt }
+    }
+  }
+  execInstances(appId: "…", heldBack: true) {
+    nodeType
+    key
+    heldBack
+    heldBackSince
+    startFailures
+    nextStartAt
+    erasuresWaiting
+    lastStartFuel
+    lastStartFuelLimit
+    lastSnapshotFuel
+    lastSnapshotBytes
+    fuelPerCall
+  }
+}
+```
+
+- **A crash loop is listed the same way.** An instance that crashes five times in a minute is
+  held back until fewer than five crashes are left in the last minute. Its callers are told
+  `instance crashed N times in the last minute`, with no code. A restart of the type, or a
+  version that changes the type, ends that wait too.
+- **An instance whose start failed in your code stays listed until it has started,** whether
+  or not anything asks for it.
+- **A deleted player's erasure waits for the hub.** A hub that holds saved state cannot be
+  asked about a player while it is held back. `erasuresWaiting` counts the erasures that
+  wait on it, and they stay open until it starts
+  ([an erasure is complete only when every hub with stored state has been asked](players-and-safety#an-erasure-is-complete-only-when-every-hub-with-stored-state-has-been-asked)).
+- **Each failed start is metered for the fuel it used** ([usage and budgets](#usage-and-budgets)).
+  The wait bounds how many there are: at most eleven starts in the first hour and a half,
+  then one an hour.
+- **The count is held in memory.** When the execution manager changes leader, the next
+  failure is counted and logged as a first one.
+
+### Each kind of run has a fuel budget and a deadline
+
+Every run of your module has a fuel budget and a deadline, and running out of either ends
+the run. Fuel counts work: about one unit for each WebAssembly instruction your module
+executes. A call to the platform costs nothing beyond the instructions that make it. Both
+numbers come from the type's manifest entry: `fuel_per_call` (50,000,000 by default) and
+`deadline_ms` (2,000 by default). A player's mod has 20,000,000 and 2,000.
+
+| Run | Fuel | Deadline | When it runs out, or fails |
+|---|---|---|---|
+| A start from nothing (`spawn`) | `fuel_per_call` | `deadline_ms` | The instance does not start, and it is held back |
+| A start from a snapshot (`load`) | `fuel_per_call`, plus 256 for each byte of the snapshot (ck-exec 0.28.0; `fuel_per_call` alone before) | `deadline_ms` | The same |
+| A snapshot (`persist`) | `fuel_per_call` | `deadline_ms` | Nothing is stored and the last snapshot stands, with an error line in your logs. Out of fuel or time, the instance also crashes |
+| A stop, after the last snapshot | `fuel_per_call` | `deadline_ms` | The instance stops all the same |
+| A call from a player, a game server, a developer, or another instance | `fuel_per_call` | What is left of the caller's wait when the handler begins, `deadline_ms` at most. A player's call has 5 seconds from where it enters the platform | `Trapped` or `DeadlineExceeded`, and the instance crashes |
+| A timer (`on_timer`) | `fuel_per_call` for the one call, however many timers are due | `deadline_ms` | The instance crashes |
+| A topic, presence, session, or world event | `fuel_per_call` each | `deadline_ms` | The instance crashes |
+| An erasure or an export question (`on_player_erased`, `on_player_export`) | `fuel_per_call` for each player asked about | `deadline_ms` | Recorded as failed for that player, who is asked about again |
+
+- **A start from a snapshot has one call's fuel plus 256 for each byte of the snapshot**
+  (ck-exec 0.28.0). Reading state back costs fuel in proportion to its size. Before 0.28.0 a
+  start had one call's fuel, so a hub could save more state than it could load, and then it
+  never started again. A snapshot is at most 8 MiB.
+- **The deadline did not change.** For a snapshot of megabytes, `deadline_ms` is the limit a
+  start meets first. A type may set it up to 10,000.
+- **A snapshot still has one call's fuel.** A `persist` that needs more fails, and the hub's
+  state is then no longer saved. Watch `lastSnapshotFuel` against `fuelPerCall`.
+- **Loading the module is part of the start.** It runs on the start's fuel and inside the
+  start's deadline, before `spawn` or `load`.
+- **The platform warns before a start or a snapshot fails.** One that uses three quarters or
+  more of its fuel writes a warning to your logs, and `execInstances` shows the figures:
+  `lastStartFuel` against `lastStartFuelLimit`, and `lastSnapshotFuel` against `fuelPerCall`.
 
 ## The kill switch
 
@@ -218,9 +389,12 @@ Since ck-exec 0.11 two more limits keep one player from filling what everyone sh
   `orgReservedMb`). Past either limit nothing new of the app is placed until
   some stop, whoever asks: a call to a hub key that is not running is answered `Unavailable` with
   a message naming the limit, and `execConnect` with a `nodeType` and `key` that would place one
-  fails. Running instances are never stopped for it. When a hub's own start fails, the
-  answer is `Unavailable` with `start failed: app N, type T, key K:` and the reason (ck-exec
-  0.26.0; before, the reason alone). The key is cut at 64 bytes. Within that, **one player's own calls hold
+  fails. Running instances are never stopped for it. When a hub's start fails in its own
+  code, the answer is `Unavailable` with a message that starts `START_FAILED: `, then
+  `app N, type T, key K:` and the reason (ck-exec 0.28.0): see
+  [a hub that cannot start](#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you).
+  From ck-exec 0.26.0 to 0.27.0 that message started `start failed:`, which now marks a
+  start the platform could not make. The key is cut at 64 bytes. Within that, **one player's own calls hold
   at most 64 instances of the app at once** (ck-exec 0.17): hubs their calls or subscriptions
   place at new keys, or an `execConnect` placing one beside them. Past it nothing more starts
   for that player, `Unavailable` naming the bound, while every other player still places; the
@@ -242,6 +416,17 @@ wait as long as the message says. From CrowdyJS 18.41.0, CrowdyCPP 0.95.0, and C
 ck-exec code is metered per minute and billed in compute units, like the WASM engines it
 replaces: the greater of the CPU time and the fuel a minute used. Realtime events count as
 replication egress.
+
+**Starts, snapshots, and stops are metered like calls from ck-exec 0.28.0.** Until 0.28.0 a
+host metered only handlers: the fuel and the time of calls and platform events. A start
+(`spawn`, `load`), a snapshot (`persist`), and a stop were free, however long they ran.
+From 0.28.0 their fuel and time are in the same per-minute usage as the handlers', and are
+billed with them as compute at the same rate. They add nothing to the count of calls. A
+failed start is metered for what it used, and a start that runs out of fuel is metered for
+all the fuel it was given.
+[A hub that cannot start](#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you)
+says how often a failing start is tried. ck-exec 0.28.0 is on every environment since
+December 6, 2026.
 
 An app's code is **paused** (`budgetPaused`) in two cases:
 
@@ -516,21 +701,27 @@ at most 4 MiB. A connection closed for its queue connects again with a new token
 
 CrowdyPy 0.41.0 has `client.exec.org_compute_ceiling(org_id)`, which returns an
 `OrgComputeCeiling`: `max_instances`, `max_reserved_mb`, `operator_set`, `funded`,
-`default_max_instances`, `default_max_reserved_mb`, `reason`, and `updated_at`.
+`default_max_instances`, `default_max_reserved_mb`, `reason`, and `updated_at`. CrowdyPy
+0.43.0 has `client.exec.call_as_policy(app_id)` and
+`client.exec.set_call_as_policy(app_id, requires_pass)`, which answer an `ExecCallAsPolicy`
+(`app_id`, `requires_pass`).
 
 The rest of [the player's pass](#an-app-can-require-the-players-pass) is on the server's
 hub connection and on `client.portal`. No SDK vouches by itself: your server's code calls
-`vouch`.
+`vouch`. CrowdyJS 18.43.0 is on every environment since December 2, 2026. CrowdyCPP 0.97.1
+is on the dev environment since December 2, 2026, and CrowdyPy 0.43.0 since December 3,
+2026.
 
-| What | CrowdyJS 18.43.0 | CrowdyCPP 0.97.0 |
-|---|---|---|
-| The pass in a token answer | `AppTokenResponse.playerPass` | Not selected in 0.97.0: ask for the pass after a mint and after each refresh |
-| Ask for a pass with the player's app token | `portal.playerPass()` | `portal().playerPass()`, with `playerPassAsync` |
-| Show a pass on the server's connection | `hubs.vouch(player, pass)`, which resolves `{ ok: true }` or `{ ok: false, error }` | `hub->vouch(player, pass, done)` |
-| A call-as refused because the app requires a pass | `err.passRequired` on the `CrowdyExecError` | `ExecReply::passRequired()` |
-| A vouch whose pass was not taken | `error.passInvalid` | `ExecReply::passInvalid()` |
+| What | CrowdyJS 18.43.0 | CrowdyCPP 0.97.1 | CrowdyPy 0.43.0 |
+|---|---|---|---|
+| The pass in a token answer | `AppTokenResponse.playerPass` | `AppTokenResponse::playerPass` (0.97.0 did not select it) | `AppTokenResponse.player_pass` |
+| Ask for a pass with the player's app token | `portal.playerPass()` | `portal().playerPass()`, with `playerPassAsync` | `portal.player_pass()`, which returns a `PlayerPass` (`pass_`, `expires_at`) |
+| Show a pass on the server's connection | `hubs.vouch(player, pass)`, which resolves `{ ok: true }` or `{ ok: false, error }` | `hub->vouch(player, pass, done)` | `hubs.vouch(player, pass_)`, which returns an `ExecVouchReply` |
+| A call-as refused because the app requires a pass | `err.passRequired` on the `CrowdyExecError` | `ExecReply::passRequired()` | `CrowdyExecError.pass_required()` |
+| A vouch whose pass was not taken | `error.passInvalid` | `ExecReply::passInvalid()` | `reply.pass_invalid()` on the `ExecVouchReply`, and `CrowdyExecError.pass_invalid()` |
 
-CrowdyPy does not have these calls.
+The calls of CrowdyJS 18.43.0, CrowdyCPP 0.97.1, and CrowdyPy 0.43.0 that answer an app
+token select `playerPass`, so they need Application API v2.96.0 or later.
 
 Use CrowdyJS 18.1.0 or CrowdyCPP 0.55.0 or later on dev.
 

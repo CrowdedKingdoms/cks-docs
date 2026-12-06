@@ -171,7 +171,12 @@ value from 1,000 to 1,999, different for each refusal, so callers refused togeth
 at different moments. From Application API v2.90.0, a managed player's sign-in,
 `provisionManagedPlayers` and `deleteManagedPlayers` take turns in a line, and a refusal from
 that line carries a wait from 200 ms to 10 seconds, worked out from how many are waiting: see
-[sign-ins take turns](/management-api/org-managed-players#administering-your-players). CrowdyJS, CrowdyCPP and CrowdyPy report it on the error, and wait for it
+[sign-ins take turns](/management-api/org-managed-players#administering-your-players). From
+Application API v2.99.0, where [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place) is
+on, a managed player's sign-in that must wait also carries `extensions.queue` (its place, its
+estimated wait, and a ticket), and its `retryAfterMs` runs up to 30 seconds. The line is
+switched off in production as of December 6, 2026, so sign-ins there carry no `queue` and wait
+10 seconds at most. CrowdyJS, CrowdyCPP and CrowdyPy report it on the error, and wait for it
 in the reads they repeat themselves (a build's or a deploy's status). CrowdyJS 18.41.0,
 CrowdyCPP 0.95.0, and CrowdyPy 0.41.0 wait 30 seconds at most on a hint: `retryWaitMs(hint)`
 (`retry_wait_ms` in CrowdyPy) returns the hint up to 30,000 ms, and the SDK's own waits go
@@ -184,6 +189,12 @@ Its `platformBusy()` (`platform_busy()`) is true for this code.
 
 A pool timeout while the API looks up the caller's token is this code too. That is not
 `UNAUTHENTICATED`: the token was not rejected, so do not sign the player out.
+
+From Application API v2.97.0 a write of a recorded voxel edit that cannot be recorded
+within 5 seconds is refused with this code too, and nothing is written: `updateVoxel`,
+`updateChunk`, and a `rollbackVoxelUpdates` too large to finish in time. Send the edit
+again, or roll back a shorter window. See
+[read world data](/application-api/examples#4-read-world-data).
 
 In CrowdyJS, an error that carries `blame` arrives as `CrowdyUserCodeFaultError` (a
 subclass of `CrowdyGraphQLError`, so existing handlers keep working), and
@@ -204,16 +215,25 @@ and the same call will usually succeed a moment later. Retry it:
    retried hit at most once.
 
 Retry only when `retryable` is true. `RATE_LIMITED` is not this: it means the caller is
-sending too often, so slow down rather than retry sooner.
+sending too often, so slow down rather than retry sooner. One case moves between the two: a
+managed player's sign-in past your organization's sign-ins a minute is `RATE_LIMITED` while
+[the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place) is
+off, as it is in production, and `PLATFORM_BUSY` with a place in your organization's own line
+while it is on.
 
 ### Code on ck-exec
 
 Code your app runs on [ck-exec](/exec/intro) does not answer through GraphQL errors: a call
 to a hub or spoke gets a status in the gateway's reply (`AppError`, `Busy`, `Denied`, …).
 See [the wire protocol](/exec/intro#the-wire-protocol) for the statuses and which of them
-are safe to retry. Two `Denied` replies to an organization's game server carry a code at the
-start of the message, `PASS_REQUIRED: ` and `PASS_INVALID: ` (ck-exec 0.27.0): see
-[the player's pass](/exec/operations#an-app-can-require-the-players-pass).
+are safe to retry. Three replies carry a code at the start of the message. Two `Denied`
+replies to an organization's game server start `PASS_REQUIRED: ` and `PASS_INVALID: `
+(ck-exec 0.27.0): see
+[the player's pass](/exec/operations#an-app-can-require-the-players-pass). An `Unavailable`
+reply starts `START_FAILED: ` when the hub's start failed in its own code (ck-exec 0.28.0):
+see
+[a hub that cannot start](/exec/operations#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you).
+Read a code only at the start of a message, never further in.
 
 ### Agentic Crowdy Studio stable errors
 

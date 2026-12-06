@@ -126,7 +126,9 @@ except CrowdyReplicationError as error:
 - `connection.last_assignment_failure()` returns the same `ApiFailure` after the first
   connect, a later one, or a reassignment that failed.
 - `retry_after_ms` is 30,000 at most (`MAX_RETRY_AFTER_WAIT_MS`), whatever the server sent.
-  The platform's own hints run from 200 ms to 10 seconds.
+  The platform's own hints run from 200 ms to 10 seconds, and up to 30 seconds for a
+  sign-in where [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place)
+  is on.
 - `retry_after_ms_of(err)` and `platform_busy_of(err)` still return what the server sent:
   pass it through `retry_wait_ms` before you wait on it.
 - A hub connection keeps its refusal the same way:
