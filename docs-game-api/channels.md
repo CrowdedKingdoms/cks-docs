@@ -24,6 +24,12 @@ subscription used for spatial traffic). Every operation requires an **app-scoped
 token** for this app (send `Authorization: Bearer <token>`; mint one with
 `mintAppToken` — see **[Authentication](/application-api/authentication)**).
 
+**An org token cannot manage channels.** `createChannel`, `addChannelMember`, and every other
+channel call answer `ORG_TOKEN_NOT_ALLOWED` to an org token, also one that holds
+`fleet:session`. A game server that manages channels for its players calls with an app
+token: a player's own, where the channel policy lets players create, or the app token of an
+account that is an admin of the app.
+
 ## Deciding who can create and join channels
 
 Each app has a **channel policy** with two settings:
@@ -33,6 +39,11 @@ Each app has a **channel policy** with two settings:
 - **default membership policy** — how new channels accept members by default:
   `open` (join instantly), `request` (join request awaits approval),
   `invite` (managers add members), or `admin` (app admins only).
+
+**An app starts with creation `admin` and default membership `invite`.** Until an app admin
+sets a policy, a player's `createChannel` answers `FORBIDDEN`, and a new channel takes
+members only when a manager adds them. `channelPolicy(appId)` answers these two values for
+an app that never set one.
 
 App admins set the policy with `setChannelPolicy` (requires `manage_apps`), and
 read it with `channelPolicy(appId)`:

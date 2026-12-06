@@ -1,0 +1,53 @@
+---
+id: sign-in-queue-place
+title: SignInQueuePlace
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Where one ticket stands in the sign-in line: how many are ahead, the wait estimated now, and whether to try the sign-in.
+
+
+```graphql
+type SignInQueuePlace {
+  place: Int!
+  estimatedWaitMs: Int!
+  ready: Boolean!
+  expired: Boolean!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueuePlace.<b>place</b></code>](#place)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #place */} 
+How many are ahead of this sign-in. 0 when its turn has come, and for an expired ticket.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueuePlace.<b>estimatedWaitMs</b></code>](#estimated-wait-ms)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #estimated-wait-ms */} 
+The platform's estimate, now, of the wait until this sign-in's turn, in milliseconds. It can grow: the line moves at what the platform is taking. 0 when the turn has come.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueuePlace.<b>ready</b></code>](#ready)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #ready */} 
+True when the turn has come: try the sign-in now, with the ticket. A turn is kept for one minute.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueuePlace.<b>expired</b></code>](#expired)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #expired */} 
+True when the ticket is no longer good: it was used for a sign-in, its turn passed more than a minute ago, the sign-in holds a newer ticket, or it is not a ticket. Sign in without it: a new one is handed out if there is still a wait.
+
+
+
+
+### Returned By
+
+[`signInQueue`](/reference/graphql/operations/queries/sign-in-queue.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

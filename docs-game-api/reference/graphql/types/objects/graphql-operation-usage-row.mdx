@@ -22,6 +22,7 @@ Usage totals for a single GraphQL operation over the window.
 type GraphqlOperationUsageRow {
   operationName: String!
   totalOps: String!
+  calls: String!
   sendBytes: String!
   recvBytes: String!
 }
@@ -31,11 +32,15 @@ type GraphqlOperationUsageRow {
 ### Fields
 
 #### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>operationName</b></code>](#operation-name)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #operation-name */} 
-GraphQL operation name (or '(anonymous)').
+The operation's name as the caller's document named it, or the root field for a document without a name; '(unknown)' for a count recorded without one.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>totalOps</b></code>](#total-ops)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-ops */} 
-Total invocation count (string counter).
+Operations received plus operations answered (string counter): twice `calls`, since each call that succeeds is counted once each way. Kept as it was; read `calls` for the number of calls.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>calls</b></code>](#calls)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #calls */} 
+Calls of this operation that succeeded (string counter), one for each root field resolved. A call that was refused or failed is not counted here, and neither is one made with an org token (orgTokenOperations) or one that names no app. A subscription's pushes are rows of their own, named `<operation>:push`, with bytes and no calls.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>sendBytes</b></code>](#send-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #send-bytes */} 

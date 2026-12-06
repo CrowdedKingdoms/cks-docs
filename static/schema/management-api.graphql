@@ -898,6 +898,10 @@ type App {
   The most speakers whose webcam video one player's game may name in its speaker list: the app's maxVideoSpeakers, else 32. Video the list leaves out is neither sent nor billed; a player whose game sends no list receives every camera in range.
   """
   effectiveMaxVideoSpeakers: Int!
+  """
+  Whether the fleet session that carries a player is told when that player's app state is written (a player-changed notice with what 8). False unless the app turned it on: a notice does not say who wrote, so a game server would be told of its own saves. playerChanges answers appStateChangedAt either way. Set with updateApp (manage_apps).
+  """
+  appStateNotices: Boolean!
   """Timestamp when the app was created."""
   createdAt: DateTime!
   """Timestamp when the app was last updated."""
@@ -1455,6 +1459,66 @@ type FleetSessionInfo {
   When the session ends unless it is refreshed first: 24 hours after refreshedAt.
   """
   expiresAt: DateTime!
+}
+
+"""
+When the things a game server keeps about one player last changed in an app. Each time is null until that thing first changes. A time that differs from the one you hold means that thing is to be read again, with the player's app token.
+"""
+type PlayerChange {
+  """The player (BigInt as a decimal string)."""
+  userId: BigInt!
+  """
+  When what myTeams and myChannels answer for the player last changed: a team or channel joined, left or removed from, a ban set or lifted, the roles the player holds, the name, rank or rights of one of those roles, or a team or channel the player is in renamed, changed or deleted.
+  """
+  groupsChangedAt: DateTime
+  """
+  When what myContacts and myBlocks answer for the player last changed: a contact accepted or removed, or a block set or lifted, by the player or by the other player. A request that is still waiting moves nothing.
+  """
+  contactsChangedAt: DateTime
+  """
+  When the player's communication settings (myCommSettings) last changed: the player's choices, a parent's consent, or the player's age bracket.
+  """
+  commChangedAt: DateTime
+  """
+  When the player's app state (userAppState) was last written or deleted, by the player's client or by the app's own code.
+  """
+  appStateChangedAt: DateTime
+}
+
+"""
+The answer of playerChanges: the players with something changed, and the time to ask from next.
+"""
+type PlayerChanges {
+  """
+  Pass this as `since` in the next call. It is the database clock when this answer was read, less 30 seconds. A change is stamped when it is made and is answered once it is saved, so the next call looks back far enough to include one that was being saved during this call. A change made in those 30 seconds is therefore answered more than once: compare each time with the one you hold.
+  """
+  asOf: DateTime!
+  """
+  One entry for each player named that has a time to answer, in order of userId. With `since`, only the players with a time at or after it.
+  """
+  players: [PlayerChange!]!
+}
+
+"""
+Where one ticket stands in the sign-in line: how many are ahead, the wait estimated now, and whether to try the sign-in.
+"""
+type SignInQueuePlace {
+  """
+  How many are ahead of this sign-in. 0 when its turn has come, and for an expired ticket.
+  """
+  place: Int!
+  """
+  The platform's estimate, now, of the wait until this sign-in's turn, in milliseconds. It can grow: the line moves at what the platform is taking. 0 when the turn has come.
+  """
+  estimatedWaitMs: Int!
+  """
+  True when the turn has come: try the sign-in now, with the ticket. A turn is kept for one minute.
+  """
+  ready: Boolean!
+  """
+  True when the ticket is no longer good: it was used for a sign-in, its turn passed more than a minute ago, the sign-in holds a newer ticket, or it is not a ticket. Sign in without it: a new one is handed out if there is still a wait.
+  """
+  expired: Boolean!
 }
 
 type OrgWallet {
@@ -3271,14 +3335,64 @@ type CrowdyStudioAgentUsagePage {
 
 """Usage totals for a single GraphQL operation over the window."""
 type GraphqlOperationUsageRow {
-  """GraphQL operation name (or '(anonymous)')."""
+  """
+  The operation's name as the caller's document named it, or the root field for a document without a name; '(unknown)' for a count recorded without one.
+  """
   operationName: String!
-  """Total invocation count (string counter)."""
+  """
+  Operations received plus operations answered (string counter): twice `calls`, since each call that succeeds is counted once each way. Kept as it was; read `calls` for the number of calls.
+  """
   totalOps: String!
+  """
+  Calls of this operation that succeeded (string counter), one for each root field resolved. A call that was refused or failed is not counted here, and neither is one made with an org token (orgTokenOperations) or one that names no app. A subscription's pushes are rows of their own, named `<operation>:push`, with bytes and no calls.
+  """
+  calls: String!
   """Total bytes sent for this operation (string counter)."""
   sendBytes: String!
   """Total bytes received for this operation (string counter)."""
   recvBytes: String!
+}
+
+"""
+The calls an organization's servers made of one operation with its org tokens, over a window or in one minute of it.
+"""
+type OrgTokenOperationRow {
+  """
+  The root field called (mintManagedPlayerToken, openFleetSession, refreshFleetSession, execConnectAsServer, fleetSessions, ...), whatever the document was named.
+  """
+  operationName: String!
+  """
+  With perMinute: the start of the minute this row counts. Otherwise null, and the row counts the whole window.
+  """
+  minute: DateTime
+  """
+  Calls answered, whether with a result or an error (BigInt as a decimal string).
+  """
+  calls: BigInt!
+  """
+  Of those, the calls answered with an error (BigInt as a decimal string): refused for a missing scope or an app outside the token, PLATFORM_BUSY, a limit reached, and so on.
+  """
+  errors: BigInt!
+}
+
+"""
+What an organization's servers called with its org tokens in a window, by operation.
+"""
+type OrgTokenOperations {
+  """Start of the window answered."""
+  from: DateTime!
+  """
+  End of the window answered: the `to` asked for, or the time of the read.
+  """
+  to: DateTime!
+  """
+  One row for each operation called, by name; with perMinute, one for each operation in each minute it was called, by minute and then name. An operation that was not called has no row.
+  """
+  rows: [OrgTokenOperationRow!]!
+  """
+  True when there were more rows than one answer carries (5,000): ask for a shorter window.
+  """
+  truncated: Boolean!
 }
 
 """
@@ -4087,12 +4201,34 @@ type Query {
     appId: BigInt
   ): [FleetSessionInfo!]!
   """
+  What a game server needs to keep its copy of its players current: for up to 1,000 players of one app, when each player's teams and channels (myTeams, myChannels), contacts and blocks (myContacts, myBlocks), communication settings (myCommSettings) and app state (userAppState) last changed. Call it every few seconds for the players a server carries, with `since` set to the last answer's `asOf`. When one of a player's times differs from the one you hold, read that thing again with the player's app token; the reads are fields of one query, so one request carries them all. Left out of the answer: a player with nothing changed since `since`, a player for whom nothing has changed in this app yet, and an id that is not a player of this app. A player who is missing is one to keep as you have them. Without `since` the answer is every named player that has a time, which is how a server starts and a full check to run now and then. Two callers. A GAME SERVER, with an org token holding the scope fleet:session, whose organization owns the app (`Authorization: Bearer cko_...`; the app in the token's app list, if it has one). AN ADMIN of that organization, with a session holding manage_players. Refused FORBIDDEN without the scope or the permission, SCOPE_MISSING for an app the token's organization does not own or that is outside the token's app list, and BAD_USER_INPUT for more than 1,000 ids. The times are the database's clock, to the millisecond: compare them with each other and with `since`, never with your own clock.
+  """
+  playerChanges(
+    """One of the organization's apps (BigInt as a decimal string)."""
+    appId: BigInt!
+    """
+    The players to ask about (BigInt as decimal strings), at most 1,000. Name the players the server carries; a repeated id is asked about once.
+    """
+    userIds: [BigInt!]!
+    """
+    Only players with a time at or after this (ISO-8601). Pass the last answer's `asOf`. Left out: every named player that has a time.
+    """
+    since: DateTime
+  ): PlayerChanges!
+  """
   What each of the organization's apps may run of compute modules in one datacenter once it is funded: instances placed at once and the memory they reserve, and whether an operator set them for this organization. Requires view_compute_diagnostics on the org (super-admins and operators bypass). Read-only.
   """
   orgComputeCeiling(
     """The organization (BigInt as a decimal string)."""
     orgId: BigInt!
   ): OrgComputeCeiling!
+  """
+  Where sign-ins stand in the line, for the tickets a refused sign-in was handed (extensions.queue.ticket of a PLATFORM_BUSY answer from mintManagedPlayerToken, exchangeManagedPlayerAssertion or signInWithMinecraft). Use it to show a player their place and wait without trying the sign-in again: it attempts nothing, and costs the platform far less than a sign-in. Answers in the order asked, for at most 1000 tickets a call (BAD_REQUEST past that). When ready is true, try the sign-in with the ticket. When expired is true, try the sign-in without it. A string that is not a ticket answers as an expired one. Needs no credential: a ticket says nothing about who it is for, and is good only for the sign-in it was handed to. An org token, a session or no bearer at all may call it. Reads are counted by network address, in tickets: a game server can read the places of thousands of waiting players every second, and a string the platform did not sign counts for many tickets. An address past its count is refused RATE_LIMITED with extensions.retryAfterMs, the time to wait before asking again.
+  """
+  signInQueue(
+    """The tickets, at most 1000."""
+    tickets: [String!]!
+  ): [SignInQueuePlace!]!
   """
   The app's safety reports, newest first, with open CHILD_SAFETY reports ahead of the rest; only those with the given status if one is given. At most `first` (default 50, at most 200). Requires 'moderate_safety' on the app (an org role, or the org's admins); super admins bypass. Send the identity session to the app's datacenter.
   """
@@ -4513,7 +4649,7 @@ type Query {
     since: DateTime
   ): OrgUsageSummary! @requiresPermission(scope: "org", permission: "view_usage", scopeArg: "orgId")
   """
-  Top GraphQL operations for an app ranked by bytes over the time range. Read-only reporting; the app must be linked to an environment in the org. Requires the 'view_usage' org permission.
+  An app's GraphQL operations over a time range, the largest by bytes first: what was called with its players' app tokens (and any other token of a signed-in account that names the app), summed over every player. Each row carries the operation's name, its calls (`calls`) and its bytes. The range runs from `since` to `to`, or to now without `to`, and a minute is counted when it starts in the range. Counts are kept by the minute and written every five seconds, so a call is in the answer a few seconds after it is made and a minute is final a few seconds after it ends. Only calls that succeeded are counted. Calls made with an org token are not here: read orgTokenOperations. At most 100 operations. Read-only reporting; the app must be the organization's. Requires the 'view_usage' org permission.
   """
   appGraphqlOperations(
     """Organization id (BigInt) that owns the app."""
@@ -4521,12 +4657,41 @@ type Query {
     """App id (BigInt) to report operations for."""
     appId: BigInt!
     """
-    Start of the time range (ISO-8601 DateTime or relative duration such as 1d, 7d, 1h) up to now.
+    Start of the time range (ISO-8601 DateTime or relative duration such as 1d, 7d, 1h).
     """
     since: DateTime!
-    """Max number of operations to return (default 20)."""
+    """Max number of operations to return (default 20, at most 100)."""
     limit: Int = 20
+    """
+    End of the time range, exclusive (ISO-8601 DateTime). Left out: now. Refused (BAD_REQUEST) when it is not after `since`.
+    """
+    to: DateTime
   ): [GraphqlOperationUsageRow!]! @requiresPermission(scope: "org", permission: "view_usage", scopeArg: "orgId")
+  """
+  What an organization's servers called with its org tokens between two times: for each operation, the calls and how many of them were answered with an error. For an organization that wants to see what its game servers ask of Crowded Kingdoms (sign-ins, fleet sessions, hub connections) without counting on its own side. Narrow it to one org token (`orgTokenId`) or one app (`appId`); `perMinute` answers a row for each minute. Counts are kept by the minute and written every five seconds: a call is in the answer a few seconds after it is made, and a minute is final a few seconds after it ends. A minute is counted when it starts in the window. A call is counted under the app it names when that app is the organization's, answered or refused, from the first call. A call that names another organization's app, or an app that does not exist, is counted with the calls that name no app, so the organization's total is every call and no count is kept under an app that is not its own. The platform checks an app the first time an organization's token names it; a server that names many apps new to it within a few seconds has some of those calls counted under no app too. A call refused before the org token was recognised (a token that is revoked or malformed, a request from a browser, a field an org token cannot call) is not counted. The calls a server makes with a PLAYER'S app token are not here: read appGraphqlOperations for the app. Counting began with this field; earlier calls have no rows. The window is at most 31 days, 24 hours with perMinute (BAD_REQUEST past that). Not a billing meter. Requires the 'view_usage' org permission, with a person's session.
+  """
+  orgTokenOperations(
+    """The organization (BigInt as a decimal string)."""
+    orgId: BigInt!
+    """
+    Start of the window (ISO-8601 DateTime, or a relative duration such as 15m or 1h back from now).
+    """
+    from: DateTime!
+    """End of the window, exclusive (ISO-8601 DateTime). Left out: now."""
+    to: DateTime
+    """
+    Only the calls made with this org token, one of the organization's, revoked or not (BigInt as a decimal string; orgTokens lists them; NOT_FOUND otherwise). Left out: every org token of the organization.
+    """
+    orgTokenId: BigInt
+    """
+    Only the calls that name this app, one of the organization's (BigInt as a decimal string; NOT_FOUND otherwise). Left out: every call, those that name no app, or an app that is not the organization's, included.
+    """
+    appId: BigInt
+    """
+    True for a row for each operation in each minute; the window is then at most 24 hours.
+    """
+    perMinute: Boolean = false
+  ): OrgTokenOperations! @requiresPermission(scope: "org", permission: "view_usage", scopeArg: "orgId")
   """
   Replication and GraphQL byte totals plus the top GraphQL operations for one app over the time range. Read-only reporting; the app must be linked to an environment in the org. Requires the 'view_usage' org permission.
   """
@@ -5010,7 +5175,7 @@ type Mutation {
     input: CreateAppInput!
   ): App! @requiresPermission(scope: "org", permission: "manage_apps", scopeArg: "input.orgId")
   """
-  Update mutable fields of an existing app (name, description, visibility, status, metadata, wildernessWritesOpen, claimOwnerKeys, replayLoggingEnabled, replayLoggingRecordsMedia, replayLoggingRecordsVoice, replayLoggingRecordsVideo, minPlayerAge, idleTimeoutSeconds, maxVoiceSpeakers, maxVideoSpeakers); only fields present in the input are changed. Turning replayLoggingEnabled on is refused with INPUT_LOG_FUNDS_NEEDED unless the org's wallet can spend at least the projected cost of keeping one retention period of the app's recent traffic (extensions.requiredMicrousd and spendableMicrousd say how much), or the org is billing-exempt; recordings already kept go on billing after it is turned off, until they age out. Turning it off is refused with SAFETY_LOG_REQUIRED while the app admits players under 18. Requires the 'manage_apps' permission on the app (resolved via its org); super admins bypass. Use this to publish (status=LIVE), change visibility (PUBLIC lists the app in the marketplace), or restore an archived app (status back to DRAFT/LIVE); a restore counts against the cap of 10 apps for an organization without a funded wallet or auto-billing (APP_LIMIT_REACHED). Throws if the app id does not exist.
+  Update mutable fields of an existing app (name, description, visibility, status, metadata, wildernessWritesOpen, claimOwnerKeys, replayLoggingEnabled, replayLoggingRecordsMedia, replayLoggingRecordsVoice, replayLoggingRecordsVideo, minPlayerAge, idleTimeoutSeconds, maxVoiceSpeakers, maxVideoSpeakers, appStateNotices); only fields present in the input are changed. Turning replayLoggingEnabled on is refused with INPUT_LOG_FUNDS_NEEDED unless the org's wallet can spend at least the projected cost of keeping one retention period of the app's recent traffic (extensions.requiredMicrousd and spendableMicrousd say how much), or the org is billing-exempt; recordings already kept go on billing after it is turned off, until they age out. Turning it off is refused with SAFETY_LOG_REQUIRED while the app admits players under 18. Requires the 'manage_apps' permission on the app (resolved via its org); super admins bypass. Use this to publish (status=LIVE), change visibility (PUBLIC lists the app in the marketplace), or restore an archived app (status back to DRAFT/LIVE); a restore counts against the cap of 10 apps for an organization without a funded wallet or auto-billing (APP_LIMIT_REACHED). Throws if the app id does not exist.
   """
   updateApp(
     """Numeric id of the app to update."""
@@ -5725,7 +5890,7 @@ input CreateOrgTokenInput {
   """Optional expiry timestamp; omit for a non-expiring token."""
   expiresAt: DateTime
   """
-  What the token may do: 'players:mint' and 'players:manage' (org-managed players), 'fleet:session' (its game servers' fleet sessions and hub connections), in any combination. Omit for a token with no scope, which can do nothing.
+  What the token may do: 'players:mint' and 'players:manage' (org-managed players), 'fleet:session' (its game servers' fleet sessions and hub connections, and their read of when the players they carry last changed, playerChanges), 'seats:manage' (seat plans in its apps: the seat check playerSeats, redeemSeatCode, beginSeatCheckout, seatPlans, issueSeatCode and releaseSeat), in any combination. Omit for a token with no scope, which can do nothing.
   """
   scopes: [String!]
   """
@@ -5872,6 +6037,10 @@ input UpdateAppInput {
   The most speakers whose webcam video one player's game may name in its speaker list: 1 to 32. A longer list is refused. null returns the app to 32. The realtime servers apply it within about 15 seconds, to lists already sent too. Omit to leave unchanged.
   """
   maxVideoSpeakers: Int
+  """
+  Tell the fleet session that carries a player when that player's app state is written (true), or do not (false, the default). With it on, every write of a carried player's app state (updateUserAppState, deleteUserAppState, a hub's players.set_state) sends that session a player-changed notice with what 8, at most one a second for a player. A notice does not say who wrote, so a game server that saves the state of the players it carries is told of its own saves: turn it on when something other than that server writes a player's state, and expect a notice for each of the server's own writes too. playerChanges answers appStateChangedAt whatever this says, and changes to teams, channels, contacts, blocks and communication settings notify whatever this says. Takes effect within about 30 seconds. Omit, or send null, to leave unchanged.
+  """
+  appStateNotices: Boolean
 }
 
 input AdmitAppCodeInput {
@@ -5993,6 +6162,10 @@ input MintManagedPlayerTokenInput {
   The region the player lives in, ISO 3166-2 within country (such as UA-30). Required in a country Crowded Kingdoms checks by region (territoryPolicies lists its regions): without it, or in a blocked region, the player is refused TERRITORY_NOT_SUPPORTED. Checked at each sign-in, not stored.
   """
   region: String
+  """
+  The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM_BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
+  """
+  queueTicket: String
 }
 
 input ProvisionManagedPlayersInput {
@@ -6072,6 +6245,10 @@ input ExchangeManagedPlayerAssertionInput {
   The compact JWS your organization signed for this player (header alg EdDSA, ES256 or RS256 with a registered kid; claims iss, aud, sub, iat, exp at most 300 s after iat, a fresh jti, and optionally gamertag). Use each once.
   """
   assertion: String!
+  """
+  The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM_BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
+  """
+  queueTicket: String
 }
 
 """The app to open a fleet session in."""

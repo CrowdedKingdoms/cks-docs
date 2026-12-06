@@ -322,6 +322,18 @@ mutation {
 The payload carries only the target's UUID, not the sender's; if the recipient
 needs to know who sent it, include that in `payload`.
 
+- **It reaches the target anywhere in the app**, at any distance, whichever realtime server
+  or session the target is on.
+- **The chunk must be the one the target's actor is in.** A message that names another
+  chunk, or a UUID that is not there, is dropped.
+- **A miss is silent.** The mutation answers `true` when the message was accepted for
+  sending, which is not delivery. Nothing tells the sender that the message reached nobody,
+  so have the receiver answer where your game needs a receipt.
+- **A block by either player, or a receiver under 18, also drops it** with no refusal to
+  the sender.
+
+[Single Actor Message](/replication-api/wire-formats#single-actor-message) has the same rules for a client that speaks the wire format.
+
 ## Webcam video
 
 `sendVideoPacket` is the video sibling of `sendAudioPacket`: it carries **one

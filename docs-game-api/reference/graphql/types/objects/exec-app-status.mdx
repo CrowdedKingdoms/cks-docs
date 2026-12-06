@@ -34,6 +34,7 @@ type ExecAppStatus {
   instanceLimit: Int
   instances: Int
   reservedMb: Int
+  heldBack: ExecHeldBack
 }
 ```
 
@@ -94,6 +95,10 @@ Instances of the app placed and not yet stopped in this datacenter now, mods inc
 
 #### [<code style={{ fontWeight: 'normal' }}>ExecAppStatus.<b>reservedMb</b></code>](#reserved-mb)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #reserved-mb */} 
 Memory, in MB, those instances reserve now (what maxReservedMb limits). Null from a manager older than ck-exec 0.15.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecAppStatus.<b>heldBack</b></code>](#held-back)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ExecHeldBack</b></code>](/reference/graphql/types/objects/exec-held-back.mdx) <Badge class="badge badge--secondary " text="object"/> {/* #held-back */} 
+The app’s instances that are held back because their start failed or they crash in a loop: how many, and the first few with the reason and since when. A count of 0 means none is. Read it at the start of a run: a hub that cannot start is down until its code or its saved state changes, and calling it again does not help. Null from a manager older than ck-exec 0.28.
 
 
 
