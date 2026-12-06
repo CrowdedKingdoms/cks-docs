@@ -213,12 +213,13 @@ message that names a player the session does not carry is answered `UNAUTHORIZED
   `FLEET_DELIVERY` whose list of players includes the sender. A server that shows a line to
   every listed player shows the sender their own line, so leave the sender out if your game
   already showed it.
-- **A direct message reaches one player anywhere in the app.** A carried player's
-  `SINGLE_ACTOR_MESSAGE` (142) is delivered to the actor it names, on any realtime server and
-  on any fleet session or player's own session, when it names that actor's id and the exact
-  chunk the actor is in. A message that names another chunk, or an actor that is not there,
-  is dropped, and the sender is told nothing. See
-  [Single Actor Message](/replication-api/wire-formats#single-actor-message).
+
+**A direct message reaches one player anywhere in the app.** A carried player's
+`SINGLE_ACTOR_MESSAGE` (142) is delivered to the actor it names, on any realtime server and
+on any fleet session or player's own session, when it names that actor's id and the exact
+chunk the actor is in. A message that names another chunk, or an actor that is not there, is
+dropped, and the sender is told nothing. See
+[Single Actor Message](/replication-api/wire-formats#single-actor-message).
 
 Voice and video do not keep a carried player present. Each player needs gameplay input within
 the app's idle timeout, and an idle actor needs a heartbeat, as on a player's own session.
