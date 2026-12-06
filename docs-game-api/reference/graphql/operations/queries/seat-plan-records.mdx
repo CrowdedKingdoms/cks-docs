@@ -1,0 +1,54 @@
+---
+id: seat-plan-records
+title: seatPlanRecords
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+For support: seat plans in full, with their payments, the accounts in their seats and their audit trail. Find them by planId, by providerRef (the seller's subscription reference or a transaction id, as on the buyer's receipt) or by userId (a player who holds a seat or a plan). Give exactly one. An admin of the app's organization, with a session holding manage&#x005F;players, or a Crowded Kingdoms operator. Refused FORBIDDEN otherwise.
+
+
+```graphql
+seatPlanRecords(
+  appId: BigInt!
+  planId: BigInt
+  providerRef: String
+  userId: BigInt
+): [SeatPlanRecord!]!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>seatPlanRecords.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+The app the plans belong to (BigInt as a decimal string). The answer holds no plan of another app.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>seatPlanRecords.<b>planId</b></code>](#plan-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-id */} 
+The plan to read (BigInt as a decimal string). Give exactly one of planId, providerRef, and userId.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>seatPlanRecords.<b>providerRef</b></code>](#provider-ref)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #provider-ref */} 
+The seller's subscription reference or a transaction id, as on the buyer's receipt. The API compares it whole, without the spaces around it. Give exactly one of planId, providerRef, and userId.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>seatPlanRecords.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */} 
+An account (BigInt as a decimal string). The answer is the plans that account holds and the plans it has a seat in, 50 at most. Give exactly one of planId, providerRef, and userId.
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>SeatPlanRecord</b></code>](/reference/graphql/types/objects/seat-plan-record.mdx) <Badge class="badge badge--secondary " text="object"/> 
+A seat plan in full, for an admin: the purchase, its payments, its seats with the accounts that hold them, and its audit trail (the newest 200 rows).

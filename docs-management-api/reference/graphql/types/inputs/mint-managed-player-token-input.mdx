@@ -27,6 +27,7 @@ input MintManagedPlayerTokenInput {
   ageYears: Int
   country: String
   region: String
+  queueTicket: String
 }
 ```
 
@@ -59,6 +60,10 @@ The country the player lives in, ISO 3166-1 alpha-2 (such as US). A country Crow
 
 #### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>region</b></code>](#region)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #region */} 
 The region the player lives in, ISO 3166-2 within country (such as UA-30). Required in a country Crowded Kingdoms checks by region (territoryPolicies lists its regions): without it, or in a blocked region, the player is refused TERRITORY&#x005F;NOT&#x005F;SUPPORTED. Checked at each sign-in, not stored.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>queueTicket</b></code>](#queue-ticket)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #queue-ticket */} 
+The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM&#x005F;BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
 
 
 

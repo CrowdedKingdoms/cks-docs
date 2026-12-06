@@ -1,0 +1,39 @@
+---
+id: issue-seat-code
+title: issueSeatCode
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Makes a code for a free seat of a plan, to give to a player. The code is returned this once and works for 30 days or until the plan ends. Asking again for the same seat makes a new code and ends the earlier one. Two callers. A SERVER of the organization that owns the app, with an org token holding the scope seats:manage (`Authorization: Bearer cko_...`; the app in the token's app list, if it has one). AN ADMIN of that organization, with a session holding manage&#x005F;players. A player's own token never reaches the field. Refused FORBIDDEN without the scope or the permission, and SCOPE&#x005F;MISSING for an app the token's organization does not own or that is outside the token's app list. A server names the plan's holder (holderUserId) or its planKey; an admin needs neither. NOT&#x005F;FOUND for a plan or seat that is not this app's or that the holder or key does not manage. CONFLICT for a seat that is taken, and for a plan that is not ACTIVE or GRACE.
+
+
+```graphql
+issueSeatCode(
+  input: SeatOfPlanInput!
+): SeatCode!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>issueSeatCode.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SeatOfPlanInput!</b></code>](/reference/graphql/types/inputs/seat-of-plan-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>SeatCode</b></code>](/reference/graphql/types/objects/seat-code.mdx) <Badge class="badge badge--secondary " text="object"/> 
+A new seat code. It is shown this once: asking again for the same seat makes a new code and ends this one.
