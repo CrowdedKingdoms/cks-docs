@@ -379,8 +379,8 @@ organization's sign-ins a minute is answered `RATE_LIMITED` (429).
   "extensions": {
     "code": "PLATFORM_BUSY",
     "retryable": true,
-    "retryAfterMs": 13500,
-    "queue": { "ticket": "ckq1.eyJ3Ijoi...", "place": 1482, "estimatedWaitMs": 15000 }
+    "retryAfterMs": 3600,
+    "queue": { "ticket": "ckq1.eyJ3Ijoi...", "place": 37, "estimatedWaitMs": 4000 }
   }
 }
 ```

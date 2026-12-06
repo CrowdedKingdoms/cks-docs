@@ -285,9 +285,9 @@ viewer function is ever detached.
   `CrowdyExecError.pass_required()` / `pass_invalid()`, `portal.player_pass()` returning a
   `PlayerPass` (`pass_`, `expires_at`), `exec.call_as_policy(app_id)`,
   `exec.set_call_as_policy(app_id, requires_pass)` and `AppTokenResponse.player_pass`.
-- **Application API v2.97.0 and ck-exec 0.28.0 are on the `dev` pages only** (2026-12-03; on
-  dev since December 2, 2026, the Minecraft mesh's round 11; test and prod run v2.96.0 and
-  0.27.0). No SDK release wraps them yet, and the pages name none. Where:
+- **Application API v2.97.0 and ck-exec 0.28.0 are on the pages** (written on `dev` on
+  2026-12-03; on dev since December 2, 2026, the Minecraft mesh's round 11, on test since
+  December 4, and on production since December 6). Where:
   `docs-exec/operations.md` has the one full treatment of a hub that cannot start ("A hub
   that cannot start is held back, and the platform tells you": the wait, what ends it,
   `START_FAILED: `, `execAppStatus.heldBack`, `execInstances`' three arguments and new
@@ -301,20 +301,58 @@ viewer function is ever detached.
   `newestCreatedAt` and the 5-second rule for a write of a recorded edit, which
   `docs-exec/world-and-platform-data.md` and `docs/error-codes.md` (`PLATFORM_BUSY`) state
   for a hub and for a GraphQL caller. `docs-exec/intro.md`, `docs-exec/players-and-safety.md`
-  and `docs-exec/mods.md` point at these. **Each of these pages says "on the dev
-  environment since December 2, 2026, and not on test or production yet": change every
-  one when the release is promoted, and promote the Application API and ck-exec first**
-  The phrase wraps across lines, so find the pages by version
-  (`grep -rln "v2\.97\.0\|0\.28\.0" docs* --include=*.md --exclude-dir=reference`)
-  and read each for "environment". **Three things to keep
+  and `docs-exec/mods.md` point at these. **Each of these pages says "on every environment
+  since December 6, 2026"** since the round of 2026-12-06 (the next bullet); they said "on
+  the dev environment, and not on test or production yet" until then. **Three things to keep
   true.** A code (`START_FAILED: `, `PASS_REQUIRED: `, `PASS_INVALID: `) is read only at
   the start of a message, and every page that names one says so. The metering sentence
   is a billing fact: the site's Free Tier and Billing Basis must agree with it before
   ck-exec 0.28.0 reaches production. The notice that tells a fleet session a player
-  changed is announced as coming and has no wire format on these pages: write it into
-  `docs-udp-api/wire-formats.md` when the realtime server release that sends it is on the
-  tier. `playerChanges` and `orgTokenOperations` are in `scripts/management-surface.json`
+  changed has its wire format in `docs-udp-api/wire-formats.md` since the round of
+  2026-12-06. `playerChanges` and `orgTokenOperations` are in `scripts/management-surface.json`
   beside `fleetSessions` and `appGraphqlOperations`.
+- **The round of 2026-12-06: Application API v2.100.0, realtime servers v0.52.0 and ck-exec
+  0.28.0 are on every environment, and four facts on these pages differ by environment.**
+  The handwritten pages are the same bytes on every branch, so each such fact is written as
+  a dated sentence that is true on all three sites. Change every one when its fact changes:
+  - **The sign-in line is switched off in production** (Application API v2.99.0; on in dev
+    and test). `docs-management-api/org-managed-players.md` has the one full treatment
+    ("The sign-in line tells a waiting player their place", with a "What is switched on"
+    box), and says both cases. The pages that carry the two sentences it changes
+    (`retryAfterMs` from 200 ms to 10 seconds; `RATE_LIMITED` past an organization's
+    sign-ins a minute): that page (three places), `docs/error-codes.md` (two),
+    `docs/organization-limits.md` (two), `docs-crowdyjs/overview.md`,
+    `docs-crowdypy/replication.md`, and the changelog entry of December 6. Find them with
+    `grep -rn "sign-in line" docs* --include=*.md --exclude-dir=reference`. **When
+    production switches the line on, rewrite every one the same day**, and remove the
+    "write your server for both cases" advice once it is on everywhere.
+  - **The SDKs that carry the round are on dev only**: CrowdyJS 18.44.0, CrowdyCPP 0.98.0,
+    CrowdyPy 0.44.0, named in `docs-management-api/fleet-sessions.md` (two places) and the
+    changelog entry. CrowdyCPP 0.98.0 and CrowdyPy 0.44.0 never leave dev: the releases
+    that are promoted are 0.98.1 and 0.44.1. Write the SDK pages (`docs-crowdyjs/overview.md`,
+    both compatibility pages, the notes under `### CrowdyCPP`, `### CrowdyJS` and
+    `### CrowdyPy`) when each SDK is released on a tier, with that release's numbers.
+  - **`completeThrough` is 6 seconds behind** (`docs-game-api/examples.md`), which is the
+    setting of every environment while every realtime server runs v0.52.0. The page tells
+    readers to build no number in.
+  - **App-state notices are off for each app** until its admin turns `appStateNotices` on.
+  Also from this round: a direct message reaches its target anywhere in the app when it
+  names the exact chunk, and a miss is silent (`docs-udp-api/wire-formats.md`, "Single Actor
+  Message", is the one full treatment; the UDP proxy page, both SDK pages, the fleet guide
+  and the input log page point at it); an app starts with the channel and team policy
+  `admin` and `invite`, and an org token is refused by every team and channel call;
+  `applicationApiUrl` is an origin. The wire formats page prints the client messages of
+  realtime servers v0.52.0 only (capability bits 4 and 5, the 11-byte refusal, message 61):
+  the message the Application API sends the realtime servers is not a client's and stays
+  off these pages. **Not written, on purpose:** seat plans (Application API v2.98.0), what
+  a game carries of its players' text itself, and the
+  billing of org-token calls. They wait for decisions.
+- **`lint:schema` refuses the SDL of Application API v2.98.0 and later** (found 2026-12-06):
+  twelve arguments of six root fields that v2.98.0 added (the seat plan calls) have no
+  description. Until an Application API release describes
+  them, no branch here can regenerate its SDL from v2.98.0 or later, so the `dev` site's
+  reference stays at v2.97.0 and `test` and `prod` cannot take the pages that link to
+  reference pages their SDL lacks. Do not add a waiver to the lint: the fix is in the API.
 - **`test` and `prod` are cut from themselves when `dev` holds pages that are not posted.**
   On 2026-12-02 `test` took this work as a branch off `test`: the handwritten pages copied
   from `dev` (after checking they were identical on both branches before the change), the
@@ -322,6 +360,17 @@ viewer function is ever detached.
   `CKS_DOCS_GAME_SCHEMA` and `CKS_DOCS_CROWDYJS_SCHEMA` set to `git show origin/test:schema.gql`
   of each sibling. A `node_modules` symlink in a worktree is enough for `sdl:gen` and
   `graphql:gen`; remove it before `git add -A` (the ignore rule matches a directory only).
+  **What `dev` holds that is not posted (read 2026-12-06):** the Unreal SDK pages of six
+  pull requests by the Unreal SDK's author, #540 (2.28.2), #543 (2.29.0), #544 (sign out
+  before switching accounts), #554 (2.30.0), #564 (2.31.0) and #565 (2.32.0): everything
+  under `docs-unreal-sdk/`, `src/generated/unreal-sdk/`, `static/bp/unreal-sdk/`,
+  `static/helpers/unreal-sdk/`, `static/snippets/unreal-sdk/` and
+  `vendor/klee/plugins/crowdy-names.generated.ts` differs between `dev` and the other two,
+  and those trees are identical on `test` and `prod` (Unreal SDK 2.28.1). Each of those pull
+  requests also added a changelog entry, so `docs-releases/intro.md` is never copied whole:
+  insert the round's own entries. **`test`'s changelog carries the entries of Unreal SDK
+  2.28.2, 2.29.0 and 2.30.0 without their pages** (an earlier cut took them with the
+  changelog), and `prod`'s does not.
 - **One word: heartbeat** (Craig, cks-biz BIZ-052 A4, 2026-11-30). The message a client sends to
   keep an actor present is a heartbeat in prose, never a keepalive or keep-alive. A name that is
   literally `keepalive` in code (`keepalivesRefused`, `GenericError::keepalive`, `bKeepalive`)

@@ -76,7 +76,7 @@ Top up or configure auto-billing from the org **Wallet** tab before heavy testin
 ## Permissions and tokens
 
 - **Org members** manage apps through the UI according to org RBAC.
-- **Org API tokens** (created under the org **Tokens** tab) are for your organization's own servers. They call the [org-managed player](/management-api/org-managed-players) fields (scopes `players:mint` and `players:manage`), a game server's [fleet session](/management-api/fleet-sessions#six-application-api-calls-take-the-org-token) fields (scope `fleet:session`), and the few other fields whose reference page says they take an org token; any other field answers `ORG_TOKEN_NOT_ALLOWED`. For other automation, such as `createApp` or `mintAppToken`, sign in with an account your studio holds — see the [Management API schema reference](/management-api/reference/graphql-overview).
+- **Org API tokens** (created under the org **Tokens** tab) are for your organization's own servers. They call the [org-managed player](/management-api/org-managed-players) fields (scopes `players:mint` and `players:manage`), a game server's [fleet session](/management-api/fleet-sessions#six-application-api-calls-take-the-org-token) fields (scope `fleet:session`), and the few other fields whose reference page says they take an org token; any other field answers `ORG_TOKEN_NOT_ALLOWED`. For other automation, such as `createApp` or `mintAppToken`, sign in with an account your studio holds: see the [Management API schema reference](/management-api/reference/graphql-overview).
 
 Keep org tokens secret: whoever holds one can sign in and manage your organization's managed players, and with `fleet:session` can run a game server for them.
 
