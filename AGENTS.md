@@ -277,9 +277,8 @@ viewer function is ever detached.
   entry): change every one when either SDK is promoted.** The
   phrase wraps across lines, so find the pages by version
   (`grep -rln "0\.97\.1\|0\.43\.0" docs* --include=*.md --exclude-dir=reference`)
-  and read each for "environment". `test` and `prod` still say "CrowdyCPP 0.97.0 on dev"
-  and "CrowdyPy does not have these calls": they take these sentences when they are next
-  cut. A pass is opaque on these pages: none prints its claims
+  and read each for "environment". `test` and `prod` took these
+  sentences with the round of 2026-12-06. A pass is opaque on these pages: none prints its claims
   or how it is signed. They say "host" for a ck-exec server, as the rest of `docs-exec/`
   does. CrowdyPy's spellings are `hubs.vouch(player, pass_)` returning an `ExecVouchReply`,
   `CrowdyExecError.pass_required()` / `pass_invalid()`, `portal.player_pass()` returning a
