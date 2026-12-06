@@ -277,9 +277,8 @@ viewer function is ever detached.
   entry): change every one when either SDK is promoted.** The
   phrase wraps across lines, so find the pages by version
   (`grep -rln "0\.97\.1\|0\.43\.0" docs* --include=*.md --exclude-dir=reference`)
-  and read each for "environment". `test` and `prod` still say "CrowdyCPP 0.97.0 on dev"
-  and "CrowdyPy does not have these calls": they take these sentences when they are next
-  cut. A pass is opaque on these pages: none prints its claims
+  and read each for "environment". `test` and `prod` took these
+  sentences with the round of 2026-12-06. A pass is opaque on these pages: none prints its claims
   or how it is signed. They say "host" for a ck-exec server, as the rest of `docs-exec/`
   does. CrowdyPy's spellings are `hubs.vouch(player, pass_)` returning an `ExecVouchReply`,
   `CrowdyExecError.pass_required()` / `pass_invalid()`, `portal.player_pass()` returning a
@@ -347,12 +346,11 @@ viewer function is ever detached.
   off these pages. **Not written, on purpose:** seat plans (Application API v2.98.0), what
   a game carries of its players' text itself, and the
   billing of org-token calls. They wait for decisions.
-- **`lint:schema` refuses the SDL of Application API v2.98.0 and later** (found 2026-12-06):
-  twelve arguments of six root fields that v2.98.0 added (the seat plan calls) have no
-  description. Until an Application API release describes
-  them, no branch here can regenerate its SDL from v2.98.0 or later, so the `dev` site's
-  reference stays at v2.97.0 and `test` and `prod` cannot take the pages that link to
-  reference pages their SDL lacks. Do not add a waiver to the lint: the fix is in the API.
+- **`lint:schema` refused the SDL of Application API v2.98.0 to v2.100.0** (found
+  2026-12-06): twelve arguments of six root fields that v2.98.0 added (the seat plan calls)
+  had no description. The API described them the same day, as a description-only change on
+  each of its branches, and the SDL here is regenerated from the described schema. Do not
+  add a waiver to the lint: when it refuses, the fix is in the API.
 - **`test` and `prod` are cut from themselves when `dev` holds pages that are not posted.**
   On 2026-12-02 `test` took this work as a branch off `test`: the handwritten pages copied
   from `dev` (after checking they were identical on both branches before the change), the
