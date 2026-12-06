@@ -37,6 +37,13 @@ matters:
 | `applicationApiUrl` | **Your app's own datacenter.** Where its shards are | All gameplay traffic |
 | `applicationApiWsUrl` | The same, for subscriptions and the realtime relay | Realtime |
 
+**All three are origins, with no path.** `applicationApiUrl` reads
+`https://<host>` and `applicationApiWsUrl` reads `wss://<host>`. The GraphQL endpoint is the
+origin followed by `/graphql`, for HTTP and for the WebSocket. CrowdyJS, CrowdyCPP, and
+CrowdyPy add `/graphql` to an address that lacks it, which is why the example below passes
+`applicationApiUrl` as it is. A client that calls the API without an SDK adds the path
+itself: a request to the bare origin is not answered by GraphQL.
+
 `discoveryUrl` is the one that is easy to get wrong. It must stay the shared origin —
 never `applicationApiUrl`, and never a specific instance. A recovery address that dies together
 with the thing it exists to replace is not a recovery address, and this is not theoretical:

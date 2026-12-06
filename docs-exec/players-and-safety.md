@@ -108,8 +108,12 @@ open, for as long as it lasts:
   those hubs with `orphaned: true`
   ([instances and versions](operations#instances-and-versions)).
 - **A hub whose stored state your deployed code cannot load.** Its start fails, so it cannot
-  be asked. A call to it is answered `Unavailable` with `start failed:` and the hub's address
-  ([call limits](operations#call-limits)).
+  be asked. A call to it is answered `Unavailable` with a message that starts
+  `START_FAILED: ` and names the hub's address (ck-exec 0.28.0; `start failed:` before).
+  The platform holds the hub back, longer after each failed start, and
+  `execInstances(appId, heldBack: true)` lists it with `erasuresWaiting`, the number of
+  erasures that wait on it
+  ([a hub that cannot start](operations#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you)).
 
 Both end when you deploy:
 

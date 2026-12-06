@@ -37,6 +37,8 @@ messages** (`SINGLE_ACTOR_MESSAGE`, type `142`) and **channel messages**
 can also be limited by distance (`CHANNEL_MESSAGE_RANGED_REQUEST`, type `32`): it then
 reaches only the members with an actor within a straight-line number of chunks of an
 origin chunk. All three are detailed in **[Wire formats](/replication-api/wire-formats)**.
+A direct message reaches its target anywhere in the app, and only when it names the exact
+chunk the target's actor is in: a miss is dropped with no error to the sender.
 
 ## Receive notifications
 

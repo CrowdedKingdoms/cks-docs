@@ -55,7 +55,7 @@ A deploy is a manifest plus the modules it names:
 | `replicas`, `concurrency` | Spokes: replicas kept running (default 1, at most 64), and calls each serves at once (default 16, at most 256). |
 | `max_replicas` | Spokes: scale between `replicas` and this many, at most 64. The platform adds replicas once calls have waited at them for 2 seconds, and takes one away once they have been nearly idle for 30 seconds; calls go to the replica where the fewest wait. Without it, always `replicas`. |
 | `memory_mb` | Memory per instance in MB: default 64, at most 512. Leaving it out of a later deploy uses 64 again on the next start of that type. An instance already running keeps the previous limit until it restarts. The same is true of the other limits. Each running instance reserves this times its copies, and reserved memory is billed by the GB-hour ([usage and budgets](operations#usage-and-budgets)). |
-| `fuel_per_call` | Fuel for one call: default 50,000,000, from 1,000,000 to 1,000,000,000. |
+| `fuel_per_call` | Fuel for one call: default 50,000,000, from 1,000,000 to 1,000,000,000. A start, a snapshot, and a stop each have a budget too, and a start from a snapshot has more than one call's (ck-exec 0.28.0): see [each kind of run](operations#each-kind-of-run-has-a-fuel-budget-and-a-deadline). |
 | `mailbox` | Calls that may wait at one instance: default 1,024, at most 4,096. Past it, a call is answered `Busy`. |
 | `deadline_ms` | How long the handler itself may run, in milliseconds: default 2,000, from 10 to 10,000. Passing it crashes the instance: it restarts from its last snapshot, and unsaved changes are lost. A player call also has its own wait of 5 seconds, which covers time in the mailbox and time spent placing the instance. If that expires first, the caller gets `DeadlineExceeded` and the instance keeps running. |
 | `seed_b64` | Bytes every new instance of the type is spawned with; the root hub's seed is its app's starting state. |
@@ -147,6 +147,11 @@ bounds besides:
 - **What it saves.** A snapshot is at most 8 MiB. A larger one fails to save and the last one
   stands, so the hub restarts from it after a crash.
 - **What `spawn`, `load` and `persist` say when they fail.** Their error is cut to 4 KiB.
+- **What a start and a snapshot may use.** `spawn`, `persist`, and a stop each have one
+  call's fuel and the type's `deadline_ms`. `load` has one call's fuel plus 256 for each byte
+  of the snapshot it reads (ck-exec 0.28.0). A hub whose start fails in its own code is held
+  back, longer after each failure: see
+  [a hub that cannot start](operations#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you).
 
 These hold for [mods](mods) too, within a mod's own limits.
 
@@ -233,7 +238,7 @@ empty, and so is a spoke's: the host picks a replica.
 | `DeadlineExceeded` | 5 | No reply in time. If the handler passed the type's `deadline_ms`, the instance restarts from its last snapshot and unsaved changes are lost. If the caller's own wait expired while the call was still queued or the instance was still being placed, the instance keeps running. |
 | `Denied` | 6 | Players may not call that type, the method or topic is reserved, the module was built before its SDK knew the caller (a developer, or an organization's game server), a game server's call for a player needs [the player's pass](operations#an-app-can-require-the-players-pass) (the message starts `PASS_REQUIRED: `), a game server's vouch was not taken (`PASS_INVALID: `), or (from a host before the pause and switch statuses) the app or type is switched off or paused. The message says which. |
 | `RateLimited` | 7 | The root hub's rate limit. |
-| `Unavailable` | 8 | The platform could not place or reach the instance, for example the app is at its instance or memory limit, or a new version is not ready on that host yet (the message says why). See below for when it is safe to retry. |
+| `Unavailable` | 8 | The platform could not place or reach the instance, for example the app is at its instance or memory limit, or a new version is not ready on that host yet (the message says why). A message that starts `START_FAILED: ` means the hub's start failed in its own code (ck-exec 0.28.0): calling again does not help until the code or its saved state changes ([a hub that cannot start](operations#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you)). See below for when it is safe to retry. |
 | `Internal` | 9 | A platform fault. |
 | `Trapped` | 10 | The handler crashed; the instance restarts from its last snapshot. |
 | `BadRequest` | 11 | A malformed frame or request. |
@@ -251,8 +256,11 @@ What a status says about whether your handler ran, for a player's call and an in
 - **It did not run:** `Busy`, `RateLimited`, `Denied`, `AppPaused`, `AppDisabled`,
   `TypeDisabled`, `NotFound`, `BadRequest`, and an `Unavailable` refused before the call was
   sent (placement: the app's instance or memory limit, no host free, a start that failed; or a
-  new version not ready on that host yet). These are safe to retry, except a pause or a switch,
-  which stays refused until the cause is gone.
+  new version not ready on that host yet). These are safe to retry, with two exceptions. A
+  pause or a switch stays refused until the cause is gone. An `Unavailable` whose message
+  starts `START_FAILED: ` (ck-exec 0.28.0) stays refused until the hub's next start is
+  tried, and the message says when: a call before then gets the same answer and starts
+  nothing. Read a code only at the start of a message, never further in.
 - **Unknown:** an `Unavailable` after the call was sent (the link to the host running it was
   lost, or that host went away) and a `DeadlineExceeded` from the caller's own wait (the call
   was still queued, or the instance was still being placed). The handler may have run, and the
@@ -265,6 +273,9 @@ The platform resends a call answered `Moved`, or answered `Unavailable` by the h
 relayed to, at most twice before you hear anything; a one-way `send` is never resent. Only the
 message tells the two kinds of `Unavailable` apart. When your code calls the platform's node API
 and the Application API is too busy to start the work (`PLATFORM_BUSY`), the call fails `Unavailable`:
-it did not run, and a retry after a second is safe.
+it did not run, and a retry after a second is safe. From Application API v2.97.0 a
+`world.set_voxels` or `world.set_chunk` that cannot be recorded within 5 seconds fails the
+same way, with nothing written
+([world and platform data](world-and-platform-data#errors-and-limits)).
 
 Next: [timers, subscriptions and presence](timers-and-presence).

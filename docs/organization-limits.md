@@ -77,7 +77,10 @@ time for these requests, so ask as early as you can.
   your players ahead of a launch with `provisionManagedPlayers`.
 - **At the limit.** A sign-in or a provisioning call that would create a player past the cap
   answers `MANAGED_PLAYER_LIMIT` (403); players who already exist still sign in. A sign-in
-  past the rate answers `RATE_LIMITED` (429). While org-managed players are off, sign-ins
+  past the rate answers `RATE_LIMITED` (429) while
+  [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place)
+  is off, as it is in production as of December 6, 2026. While the line is on, that sign-in
+  waits in your organization's own line and is told its place. While org-managed players are off, sign-ins
   answer `FORBIDDEN`, and until the addendum is accepted they answer
   `ORG_LEGAL_ACCEPTANCE_REQUIRED`. See [Error codes](/overview/error-codes#graphql-errors).
 
@@ -150,7 +153,7 @@ time for these requests, so ask as early as you can.
   signed by Crowded Kingdoms, that says the player is signed in to the app.
   [An app can require the player's pass](/exec/operations#an-app-can-require-the-players-pass)
   explains it. The setting needs Application API v2.96.0 and ck-exec 0.27.0, which are on
-  the dev and test environments since December 2, 2026, and not on production yet.
+  every environment since December 2, 2026.
 - **Default.** Off, for each app. The hosts then take the server's word for the player a
   call names.
 - **Read your value.** `execCallAsPolicy(appId)`, with the session of a member who holds
@@ -354,7 +357,10 @@ time for these requests, so ask as early as you can.
   minutes, and the date.
 - **At the limit.** A sign-in that the platform cannot start in time answers
   `PLATFORM_BUSY` (503) with `extensions.retryAfterMs`, from 200 ms to 10 seconds for a
-  sign-in (Application API v2.90.0): wait that long, then send it again.
+  sign-in (Application API v2.90.0): wait that long, then send it again. Where
+  [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place)
+  is on (Application API v2.99.0; off in production as of December 6, 2026), the answer also
+  carries the sign-in's place, and the wait can be up to 30 seconds.
   See [Error codes](/overview/error-codes#platform_busy-we-could-not-start-the-work).
 
 ## Report a security problem by email

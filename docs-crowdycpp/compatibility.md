@@ -120,27 +120,38 @@ deployments:
   - **The client follows an address a server names only inside its own estate**, over TLS
     when it is on TLS.
 
-- **CrowdyCPP 0.97.0** (on the dev environment since December 2, 2026) adds
+- **CrowdyCPP 0.97.1** (on the dev environment since December 2, 2026) carries
   [the player's pass](/exec/operations#an-app-can-require-the-players-pass), for an
   organization's game server that makes hub calls for players. It is pinned to CrowdyJS
-  18.42.0. Your code needs no change, and the SDK sends nothing new unless you call it. What
-  each part needs:
+  18.43.0. 0.97.0 had the same calls without the pass in its token answers, and stayed on
+  the dev environment. Application API v2.96.0 and ck-exec 0.27.0 are on every environment
+  since December 2, 2026. What each part needs:
 
   | What | Needs |
   |---|---|
+  | Every call that answers an app token: `portal().mintAppToken`, `exchangeCode`, `completeEntry`, `refresh` (and `refreshGameplayToken`, which calls it), `exchangeManagedPlayerAssertion`, and `signInWithMinecraft` | Application API v2.96.0 from 0.97.1 on. These calls select `playerPass`, and an earlier Application API refuses the selection. Through 0.97.0 they needed v2.90.0 |
   | `ExecConnection::vouch(player, pass, done)`, and an app that requires a pass | ck-exec 0.27.0. An earlier host closes a connection that sends the vouch frame |
   | `portal().playerPass()`, `exec().callAsPolicy(appId)`, and `exec().setCallAsPolicy(appId, requiresPass)`, each with an `…Async` twin | Application API v2.96.0. An earlier one refuses them |
   | Every other call | What 0.96.1 needs |
+
+  Your code needs a change in one case: it runs against an Application API before v2.96.0.
+  Stay on 0.97.0 there. With 0.97.1 every sign-in and every token refresh is refused until
+  that Application API is v2.96.0.
 
   - **The SDK never vouches by itself.** Call `vouch` only where the hosts run ck-exec
     0.27.0. A pass belongs to the connection it was shown on: vouch again for every player
     after a reconnect, and after each refresh of a player's app token. A vouch that a lost
     connection caught is not sent again, and `done` gets `Unavailable`.
-  - **The token answers do not carry the pass in 0.97.0.** `mintAppToken`, `refresh`,
-    `exchangeCode`, and the other calls that answer an app token do not select
-    `playerPass`, so they work with an Application API before v2.96.0 as they did. Call
-    `portal().playerPass()` on the player's client after a mint and after each refresh, and
-    vouch with the `PlayerPass { pass, expiresAt }` it answers.
+  - **The token answers carry the pass from 0.97.1.** Every call that answers an app token
+    fills `AppTokenResponse::playerPass`. A game server takes the pass from the answer the
+    player's token came in, at sign-in and at each refresh, and shows it with `vouch`. The
+    field is null where hubs are not set up. A value that is not a string of 1 to 2,048
+    bytes is read as no pass, so `playerPass.has_value()` means there is a pass a host can
+    read. `portal().playerPass()` stays, for a server that was given a player's token
+    without the answer it came in: it answers a `PlayerPass { pass, expiresAt }`.
+  - **`graphql::appTokenRequiredOf(errors)`** (0.97.1) reads the refusal
+    `portal().playerPass()` answers when the client's bearer is a session token
+    (`APP_TOKEN_REQUIRED`).
   - **`ExecReply::passRequired()` and `passInvalid()` read the two refusals.**
     `passRequired()` is true for a `callAs` that was refused because the app requires a
     pass: no handler ran, so vouch and call again. `passInvalid()` is true for a vouch whose pass was not
