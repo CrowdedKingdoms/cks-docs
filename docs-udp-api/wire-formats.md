@@ -51,6 +51,7 @@ FLEET_RELEASE = 50;                // client -> server: a fleet session stops ca
 FLEET_CARRY_RESULT = 51;           // server -> client: the answer to FLEET_CARRY; server v0.50.3+
 FLEET_RELEASED = 52;               // server -> client: the server ended a carry; server v0.50.3+
 FLEET_DELIVERY = 53;               // server -> client: one notification and the carried players who may receive it; server v0.50.3+
+FLEET_PLAYER_CHANGED = 61;         // server -> client: something about a carried player changed (see "Fleet sessions"); server v0.52.0+
 // other values in 19–127 are unused / reserved or internal server-to-server
 ```
 
@@ -343,6 +344,11 @@ chunk `(0,0,0)`, distance 0 and no actor UUID, like `CLIENT_CAPABILITIES`. The a
 
 ## Fleet sessions (messages 49 to 53)
 
+Message 61 and two capability bits joined these in replication server v0.52.0: see
+[a refusal that names its player](#a-refusal-that-names-its-player) and
+[`FLEET_PLAYER_CHANGED`](#fleet_player_changed-61-something-about-a-carried-player-changed)
+below. The heading keeps its first numbers, because other pages link to it.
+
 From replication server v0.50.3 an organization's own game server can hold one session and
 *carry* its players on it: it sends and receives for each of them on that session.
 [Run your own game servers with a fleet session](/management-api/fleet-sessions) explains the
@@ -378,8 +384,9 @@ the operating system drops datagrams from anywhere else.
   `UNAUTHORIZED` (`[3][seq][7]`). `CLIENT_CAPABILITIES` under a player's `gameTokenId` is
   answered `INVALID_REQUEST`. A heartbeat (26) that names a chunk of an app the session is not
   in is answered `INVALID_APP_ID` (18) and registers nothing.
-- The sequence number is one byte for the whole session, so an error frame does not say which
-  player a refusal was for.
+- The sequence number is one byte for the whole session, so a three-byte error frame does not
+  say which player a refusal was for. From v0.52.0 a session can ask for
+  [a refusal that names its player](#a-refusal-that-names-its-player).
 - **How an error frame arrives.** To a fleet session that advertised `BUNDLE_SIGNED`, an error
   frame is a member of the session's `MESSAGE_BUNDLE_SIGNED`, so it is verified like every
   other member. To a fleet session that did not, it arrives alone and unsigned: treat it as a
@@ -571,6 +578,98 @@ frame's length (without the frame's own HMAC in the first form) minus `2 + 8 × 
 one player, alone, with its own HMAC. Nothing else the server sends a client is above 1232. Size receive buffers
 for 1,242.
 
+### A refusal that names its player
+
+From replication server v0.52.0 a fleet session can ask for every refusal in a form that
+carries the player it was for. The session sets bit 4 of its `CLIENT_CAPABILITIES` flags
+(`FLEET_NAMED_REFUSAL`, value 16).
+
+```
+three-byte form    [1B 3][1B sequence][1B errorCode]                                    3 bytes
+named form         [1B 3][1B sequence][1B errorCode][8B playerGameTokenId i64 LE]      11 bytes
+```
+
+- **Who is sent which.** A fleet session whose capabilities carry the bit is sent every
+  `GENERIC_ERROR_MESSAGE` in the named form, whatever the error code. Every other session is
+  sent the three-byte form, byte for byte as before. A player's own session that sets the bit
+  is served as if it had not.
+- **`playerGameTokenId`** is the game token ID in the tail of the refused message, when that
+  ID is not the session's own. It is 0 when the refused message was sent under the session's
+  own game token ID.
+- **The server copies the ID out of the refused message**, after that message's HMAC verified
+  with the session's fleet token. A refusal therefore names only an ID the session itself
+  sent. A send for a player the session does not carry is answered `UNAUTHORIZED` with the ID
+  the session wrote, whoever that ID belongs to.
+- **`sequence`** is the refused message's sequence byte, as before.
+- **How the length is known.** To a session that advertised `BUNDLE_SIGNED`, a refusal is a
+  member of a `MESSAGE_BUNDLE_SIGNED`, and its member length is 3 or 11. To a session that
+  did not, the refusal is the whole datagram, unsigned, of 3 or 11 bytes. A reader accepts
+  both lengths and nothing else for type 3.
+- **Read both lengths always.** A server before v0.52.0 sends three bytes. So does any
+  server between an assignment, a reassignment, or a refresh and the first
+  `CLIENT_CAPABILITIES` that arrives after it.
+
+Test vectors, with `playerGameTokenId` `0x0102030405060708`, sequence 9, and error code 7:
+
+```
+named, a player        03 09 07 08 07 06 05 04 03 02 01
+named, no player       03 09 07 00 00 00 00 00 00 00 00
+three-byte             03 09 07
+```
+
+### `FLEET_PLAYER_CHANGED` (61): something about a carried player changed
+
+Server to client, from replication server v0.52.0. It is sent only to a fleet session whose
+capabilities carry bit 5 (`FLEET_PLAYER_NOTICES`, value 32), and only to the session that
+carries the player at that moment.
+
+```
+[1B 61][8B playerGameTokenId i64 LE][1B what]                                          10 bytes
+```
+
+- **`playerGameTokenId`** is the carried player, the ID that `FLEET_CARRY_RESULT` and
+  `FLEET_RELEASED` carry.
+- **`what`** is a set of bits and is never 0. Several bits may be set. A reader ignores a bit
+  it does not know.
+
+| Bit | Value | The player's ... changed |
+| --- | --- | --- |
+| 0 | 1 | Teams and channels: memberships and roles |
+| 1 | 2 | Contacts and blocks |
+| 2 | 4 | Communication settings |
+| 3 | 8 | App state |
+| 4 to 7 | | Reserved |
+
+- **Envelope and signing are those of `FLEET_RELEASED` (52).** To a session that advertised
+  `BUNDLE_SIGNED`, the 10 bytes are a member of a `MESSAGE_BUNDLE_SIGNED` with no HMAC of
+  their own. To a session that did not, the frame is followed by its own HMAC, 42 bytes in
+  all: `HMAC-SHA256(key = fleet token, message = the 10 bytes || fleet token)`. It then
+  arrives alone in its datagram, or as a member of a plain `MESSAGE_BUNDLE` whose length
+  prefix counts all 42 bytes.
+- **At most one a second for one carried player.** The first change is a notice at once.
+  Changes of that player within a second of a notice are merged into one following notice,
+  whose `what` holds all their bits.
+- **The same change can be two notices.** A change of contacts, blocks, or communication
+  settings is told twice, two seconds apart, with `what` 6.
+- **It is a hint and can be lost.** It is one datagram with no acknowledgement and no resend.
+  It is not sent for a change that lands while the player is between two sessions, before the
+  new session's `CLIENT_CAPABILITIES` has arrived, or in the second a carry ends.
+- **A notice is not a release.** A player who is disabled, deleted, or signed out is still
+  told with `FLEET_RELEASED`.
+- **A notice is data out**, metered as every other datagram the session is sent.
+
+[One query says which of your players changed](/management-api/fleet-sessions#one-query-says-which-of-your-players-changed)
+says what a game server reads again for each bit, and which changes an app must ask for.
+
+Test vectors, with `playerGameTokenId` `0x0102030405060708`, `what` 3, and a fleet token of
+64 bytes `0x46`:
+
+```
+the frame (a signed bundle's member)   3d 0807060504030201 03
+with its own HMAC, 42 bytes            3d 0807060504030201 03
+                                       f4aa5dc7f24328489ab780c5783867bb6e7e87a936b52a331f4194c411b82812
+```
+
 ### What arrives plain and what arrives inside `FLEET_DELIVERY`
 
 | What | How a fleet session receives it |
@@ -676,7 +775,12 @@ client the `CLIENT_AUDIO_PACKET_2` and `CLIENT_VIDEO_PACKET_2` it sent itself un
 set. Send the message again to turn the bit on or off; an older server ignores it and always
 sends the copy. Bit 3 (`FLEET_OWN_STATE = 8`, server v0.50.3+) is for a
 [fleet session](#fleet-sessions-messages-49-to-53): "send me the state my own carried players
-sent, when another of my carried players is in range". It is off by default. The
+sent, when another of my carried players is in range". It is off by default. Bit 4
+(`FLEET_NAMED_REFUSAL = 16`, server v0.52.0+) asks for
+[a refusal that names its player](#a-refusal-that-names-its-player), and bit 5
+(`FLEET_PLAYER_NOTICES = 32`, server v0.52.0+) asks for
+[`FLEET_PLAYER_CHANGED`](#fleet_player_changed-61-something-about-a-carried-player-changed).
+Both work only on a fleet session; an older server stores them and ignores them. The
 server binds the flags to the worker that serves this client's flow and forgets them
 when the session goes, so a client sends the message **after every assignment,
 reassignment and token refresh, and again every ~15 s** (the SDKs do). Until it lands
@@ -762,6 +866,11 @@ All error responses use `GENERIC_ERROR_MESSAGE` (3) as the message type. The cli
 | messageType     | 8    | 1     | enum  | Always `GENERIC_ERROR_MESSAGE` (3).                         |
 | sequence number | 8    | 1     | uint8 | Client's sequence number from the original request. Wraps.  |
 | errorCode       | 8    | 1     | enum  | See [Operations → common error codes](/replication-api/operations#common-error-codes) |
+
+A fleet session that asks for it is sent an 11-byte form, with the player the refused message
+was for after these three bytes: see
+[a refusal that names its player](#a-refusal-that-names-its-player). Every other session is
+sent three bytes.
 
 ## Long Form Spatial Message
 
@@ -1149,3 +1258,23 @@ It **reuses the [Long Form Spatial Message](#long-form-spatial-message) layout b
 - The `distance` and `decay rate` fields are **ignored** by the server (set them to 0).
 
 The server delivers the message only to the single client that owns the destination actor, replicating it with the same opcode (142). There is no separate notification opcode and the sender receives no echo. The message carries only the target's UUID, not the sender's — if the recipient needs to know who sent it, include that in the `payload`.
+
+What the address reaches, and what it does not:
+
+- **It reaches the actor anywhere in the app.** Distance plays no part. The target can be on
+  another realtime server, on its own session, or carried by a
+  [fleet session](#fleet-sessions-messages-49-to-53), and the sender needs no actor of its
+  own.
+- **The chunk must be exact.** The message is delivered only when it names the target's UUID
+  and the chunk the target's actor is in at that moment. The chunk next to it, or the chunk
+  the actor left, is a miss.
+- **A miss is silent.** A message that names a wrong chunk or a wrong UUID is dropped. The
+  sender gets no error and no receipt, so a game that needs to know a message arrived has the
+  receiver answer.
+- **Blocks and age rules also drop it without a refusal to the sender.** A block set by
+  either player stops the message, and so does a receiver under 18. A sender under 18 is
+  refused `UNAUTHORIZED`.
+- **The sender needs `use_direct_messages`**, and a session without it is refused
+  `UNAUTHORIZED`.
+- **A dropped message is still recorded** where the app's
+  [input log](/replication-api/input-logging) is on.

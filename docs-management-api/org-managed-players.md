@@ -310,6 +310,8 @@ where v2.89.1 refused part of it.
   checked or stored, with `extensions.retryAfterMs`.
 - **`retryAfterMs` is from 200 ms to 10 seconds**, worked out from how many sign-ins are
   waiting. Callers refused together are told different waits, so they come back in order.
+  Where [the sign-in line](#the-sign-in-line-tells-a-waiting-player-their-place) is on, a
+  sign-in's wait can be up to 30 seconds.
 - **Wait that long, then send the same call again.** Do not send sooner.
 - `provisionManagedPlayers` and `deleteManagedPlayers` take their turn with new players'
   first sign-ins, and are answered the same way.
@@ -328,6 +330,81 @@ the times are that machine's that hour.
 | 120 joins inside 0.4 seconds, every 5 seconds, 40 times: 9,600 sign-ins | 2,525 sign-ins refused (26%) | None refused. 775 ms and 1,775 ms |
 | 240 new players at one instant, each waiting its `retryAfterMs` and asking again | `PLATFORM_BUSY` answered 353 times. The last player was signed in after 6.3 seconds | 204 times. 5.8 seconds |
 | 360 new players at one instant | 704 times. 7.9 seconds | 397 times. 7.5 seconds |
+
+### The sign-in line tells a waiting player their place
+
+From Application API v2.99.0 the platform can keep one line for an environment's sign-ins. A
+sign-in that must wait is told its place and its wait, and it is let in when its turn comes.
+The line covers `mintManagedPlayerToken` and `exchangeManagedPlayerAssertion`.
+
+:::note[What is switched on]
+Crowded Kingdoms switches the line on or off for a whole environment. **In production the
+line is switched off as of December 6, 2026**, and sign-ins there behave as the list above
+says. The line is on in the internal dev and test environments. This page will say when
+production has it on. Write your server for both cases now.
+:::
+
+**While the line is off**, a sign-in the platform cannot take is answered `PLATFORM_BUSY` with
+a `retryAfterMs` from 200 ms to 10 seconds and nothing else, and a sign-in past your
+organization's sign-ins a minute is answered `RATE_LIMITED` (429).
+
+**While the line is on:**
+
+- **A sign-in that must wait is answered `PLATFORM_BUSY` with `extensions.queue`.** `place`
+  is how many sign-ins are ahead of this one. `estimatedWaitMs` is the wait until its turn,
+  estimated at that moment: it can grow or shrink. `ticket` is an opaque string of at most
+  512 characters.
+- **`retryAfterMs` says when to try again, from 200 ms to 30 seconds.** It is a little
+  before the estimated wait ends, so each try hears how the place has moved.
+- **Send the ticket as `queueTicket` with the next try of the same sign-in**: the same
+  organization, app, and player. The platform also keeps the place itself, so a try without
+  the ticket stands in the same place. A server that never sends a ticket is served in its
+  turn.
+- **A turn lasts one minute.** A sign-in that comes back more than 60 seconds after its turn
+  came takes a new place at the back of the line.
+- **A place is used once.** The sign-in it lets in uses it. A sign-in that fails for a reason
+  of its own, such as an assertion that does not verify, keeps its place while its turn lasts.
+- **A sign-in past your organization's sign-ins a minute waits in your organization's own
+  line**, which moves at that rate. It is answered `PLATFORM_BUSY` with `queue` and no longer
+  `RATE_LIMITED`. No other organization waits in that line.
+- **`RATE_LIMITED` stays where waiting cannot help**: your organization's sign-ins a minute
+  are set to 0, your organization's own line is full, or one network address is past its
+  limit for `exchangeManagedPlayerAssertion`.
+- **A `PLATFORM_BUSY` without `queue` still happens**, when a line is full or the platform
+  cannot reach the line. Wait `retryAfterMs`, then try again.
+
+```json
+{
+  "message": "The service is busy. Please try again in a moment.",
+  "extensions": {
+    "code": "PLATFORM_BUSY",
+    "retryable": true,
+    "retryAfterMs": 3600,
+    "queue": { "ticket": "ckq1.eyJ3Ijoi...", "place": 37, "estimatedWaitMs": 4000 }
+  }
+}
+```
+
+**`signInQueue` reads places without trying a sign-in.** A game server that holds many
+waiting players shows each their place from one call:
+
+```graphql
+query($tickets: [String!]!) {
+  signInQueue(tickets: $tickets) { place estimatedWaitMs ready expired }
+}
+```
+
+- It takes up to 1,000 tickets and answers them in the order asked. It needs no credential:
+  a ticket says nothing about the player it is for.
+- **Try the sign-in with the ticket when `ready` is true**, and without it when `expired` is
+  true. A string that is not a ticket answers as an expired one.
+- Read once a second at most. An address that reads far more than that is answered
+  `RATE_LIMITED` with `extensions.retryAfterMs`.
+- While the line is off, every ticket answers `ready`.
+
+The SDK releases this page names do not read `queue` and do not send `queueTicket`. Their
+callers are served in their turn. Read `extensions.queue` from the error they report, and
+send the two GraphQL fields yourself, until an SDK release does.
 
 ## Mods paid by your organization
 
@@ -453,8 +530,11 @@ on and the tier keys above.
 A Crowded Kingdoms operator can change your organization's first three:
 [What your organization can change](/overview/organization-limits#crowded-kingdoms-switches-org-managed-players-on-and-sets-their-limits)
 says how to read your values and what to send when you ask. Over the player cap,
-sign-ins of new players answer `MANAGED_PLAYER_LIMIT`, and a sign-in past the rate answers
-`RATE_LIMITED` (429). A game server's fleet session has
+sign-ins of new players answer `MANAGED_PLAYER_LIMIT`. A sign-in past the rate answers
+`RATE_LIMITED` (429) while
+[the sign-in line](#the-sign-in-line-tells-a-waiting-player-their-place) is off, as it is in
+production, and waits in your organization's own line while it is on. A game server's fleet
+session has
 [limits of its own](/management-api/fleet-sessions#each-session-has-a-known-limit-and-you-grow-by-adding-servers).
 
 ## Errors
@@ -472,7 +552,7 @@ sign-ins of new players answer `MANAGED_PLAYER_LIMIT`, and a sign-in past the ra
 | `MANAGED_PLAYER_LIMIT` | Your organization is at its player cap. |
 | `MANAGED_PLAYER_NOT_ALLOWED` | A managed player asked for a wallet, or for mods where your organization has not switched them on. |
 | `ACCOUNT_BLOCKED` | The player is disabled. |
-| `PLATFORM_BUSY` | The platform could not start the sign-in, the provisioning or the deletion in time, most often because many players arrived at once. Nothing was stored or deleted. Wait `extensions.retryAfterMs` (200 ms to 10 seconds from Application API v2.90.0), then send it again. 503. |
+| `PLATFORM_BUSY` | The platform could not start the sign-in, the provisioning or the deletion in time, most often because many players arrived at once. Nothing was stored or deleted. Wait `extensions.retryAfterMs` (200 ms to 10 seconds from Application API v2.90.0; up to 30 seconds for a sign-in where [the sign-in line](#the-sign-in-line-tells-a-waiting-player-their-place) is on, with `extensions.queue`), then send it again. 503. |
 | `LEGAL_HOLD` | A legal hold covers your organization or the player, so `deleteManagedPlayer` is refused (409). Disable the player instead. An open or escalated [safety report](/application-api/safety-reports) about the player sets one. |
 | `TERRITORY_NOT_SUPPORTED` | The country or region you sent (`extensions.country`, `extensions.region`) is one Crowded Kingdoms does not serve, or the country is checked by region and you sent no `region`. |
 | `AGE_REQUIREMENT_NOT_MET` | The player is under 13, or under the app's or the country's minimum age, or was refused so in the last 24 hours. Tell the player, without a reason or an age; do not retry with another age. |
