@@ -563,7 +563,7 @@ console.log(response.__typename, response.sequenceNumber);
 
 The `AndWait` variants allocate a `sequenceNumber` when missing and wait for a matching notification or `GenericErrorResponse`, timing the wait from when the send was accepted. The first awaited send of each session (the first connect, a reconnect, or a move to another server) is retried once with a fresh `sequenceNumber` if it is refused `UNAUTHORIZED` or, for actor and voxel updates, times out: how a replication server older than v0.42.0 answers a session's first message. A send whose `sequenceNumber` you chose is not retried, and neither is the timeout of an audio, text or event send, which is how those succeed (CrowdyJS 18.20.0). An actor or voxel update still waiting when the client reconnects or moves to another server is resent as soon as the new session is up, rather than at its timeout, because its echo went to the session it left; that is its one retry (CrowdyJS 18.21.0).
 
-To message a single actor directly (delivered only to that actor, not broadcast), use `sendSingleActorMessage`. It is fire-and-forget -- the sender gets no echo, so there is no `AndWait` variant:
+To message a single actor directly (delivered only to that actor, not broadcast), use `sendSingleActorMessage`. It is fire-and-forget -- the sender gets no echo, so there is no `AndWait` variant. It reaches the target anywhere in the app when `chunk` is the exact chunk the target's actor is in. A message that names another chunk or another UUID is dropped, and the sender is told nothing ([Single Actor Message](/replication-api/wire-formats#single-actor-message)):
 
 ```ts
 await client.udp.sendSingleActorMessage({
@@ -675,7 +675,9 @@ An `ExecConnection` whose player's access or session ends is closed for good wit
 
 `platformBusyOf(err).retryAfterMs` holds the wait the API sent with a `PLATFORM_BUSY`. From
 CrowdyJS 18.41.0, `retryWaitMs(hint)` bounds a wait at 30 seconds
-(`MAX_RETRY_AFTER_WAIT_MS`); the platform's hints run from 200 ms to 10 seconds. Pass the
+(`MAX_RETRY_AFTER_WAIT_MS`); the platform's hints run from 200 ms to 10 seconds, and up to
+30 seconds for a sign-in where [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place)
+is on. Pass the
 hint through it before you wait. The SDK bounds its own waits the same way, and
 `CrowdyExecError.retryAfterMs` too.
 

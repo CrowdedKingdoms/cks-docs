@@ -154,8 +154,7 @@ A start fails in your own code when `spawn` or `load` returns an error, traps, o
 fuel or time, or when the module cannot be loaded. The next start fails the same way until
 your code or the hub's saved state changes. From ck-exec 0.28.0 the platform holds such an
 instance back, tells its callers, and writes to your logs. ck-exec 0.28.0 and Application API
-v2.97.0 are on the dev environment since December 2, 2026, and are not on test or production
-yet.
+v2.97.0 are on every environment since December 6, 2026.
 
 **The wait doubles with each failed start.** After the first failure, no start of the
 instance is tried for 5 seconds. Each further failure doubles the wait: 10 seconds, 20, 40,
@@ -426,8 +425,8 @@ billed with them as compute at the same rate. They add nothing to the count of c
 failed start is metered for what it used, and a start that runs out of fuel is metered for
 all the fuel it was given.
 [A hub that cannot start](#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you)
-says how often a failing start is tried. ck-exec 0.28.0 is on the dev environment since
-December 2, 2026, and is not on test or production yet.
+says how often a failing start is tried. ck-exec 0.28.0 is on every environment since
+December 6, 2026.
 
 An app's code is **paused** (`budgetPaused`) in two cases:
 

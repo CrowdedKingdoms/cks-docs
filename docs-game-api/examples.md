@@ -190,8 +190,8 @@ write overwrites, a client that saves a grid it read earlier erases the edits ot
 since that read: read the chunk again, or merge, before writing it back.
 
 **Keep a region current by passing `completeThrough` as the next `since`** (Application
-API v2.97.0, on the dev environment since December 2, 2026, and not on test or production
-yet). Read the region once without `since`. Each answer of `listVoxelUpdatesByDistance`
+API v2.97.0, on every environment since December 6, 2026). Read the region once without
+`since`. Each answer of `listVoxelUpdatesByDistance`
 carries `completeThrough`, the time up to which the read is complete. Pass it as `since` on
 the next read, and add no margin of your own.
 
@@ -221,8 +221,10 @@ query Edits($input: ListVoxelUpdatesByDistanceInput!) {
 - **Pages share the first page's value.** Send every page of one read with the same `since`,
   and keep the first page's `completeThrough`.
 - **How far behind it is.** `completeThrough` is the platform's clock when the read began,
-  less the time an edit may take to become readable after its `createdAt`: 30 seconds by
-  default. Until v2.97.0 a reader had to choose that margin itself.
+  less the time an edit may take to become readable after its `createdAt`. That is 6 seconds
+  on every environment since December 6, 2026, where every realtime server runs v0.52.0. It
+  was 30 seconds before, and it can change: use the value the answer carries and build no
+  number into your reader. Until v2.97.0 a reader had to choose that margin itself.
 
 **A write of a recorded edit commits within 5 seconds of its `createdAt`, or it is refused**
 (Application API v2.97.0). The rule covers every write the Application API makes:
@@ -232,9 +234,15 @@ and writes nothing: send it again. A hub's write fails `Unavailable`, because th
 API answers HTTP 503
 ([world and platform data](/exec/world-and-platform-data#errors-and-limits)). A rollback
 that runs for longer than a few seconds gives its rows the time it finishes. One too large
-for that is refused `PLATFORM_BUSY` and changes nothing: roll back a shorter window. The
-rest of the 30 seconds allows for an edit a player makes over a realtime connection, which
-the realtime servers date when they accept it and store afterwards.
+for that is refused `PLATFORM_BUSY` and changes nothing: roll back a shorter window.
+
+**An edit a player makes over a realtime connection is held to the same 5 seconds** (realtime
+servers v0.52.0, on every environment since December 6, 2026). The realtime servers date an
+edit when they accept it and store it afterwards. A stored edit is committed within 5 seconds
+of the `createdAt` it carries. An edit whose write is delayed is stored under a later
+`createdAt`, so a reader that keeps `completeThrough` reads it once. Its `createdAt` is then
+later than the time its notification carried, by 30 seconds at most. Only an edit that could
+not be written for 30 seconds is not stored, and the players in range still saw it.
 
 **What a read with `since` shows, and what it cannot.** It shows a new edit, a position
 edited again, and an edit reverted by `rollbackVoxelUpdates`, which carries the rollback's

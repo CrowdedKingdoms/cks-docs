@@ -130,7 +130,7 @@ the node API answers it HTTP 503 with the code `PLATFORM_BUSY`. The platform doe
 it again for you, so your code sends the same write again. The limit is what lets a reader
 of recorded edits rely on `completeThrough`: see
 [read world data](/application-api/examples#4-read-world-data). Application API v2.97.0 is
-on the dev environment since December 2, 2026, and is not on test or production yet.
+on every environment since December 6, 2026.
 
 `ctx.node(op, json)` sends an operation with a JSON body directly, for anything the typed calls
 do not cover.
