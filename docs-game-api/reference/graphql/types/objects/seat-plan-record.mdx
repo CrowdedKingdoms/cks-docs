@@ -1,0 +1,148 @@
+---
+id: seat-plan-record
+title: SeatPlanRecord
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+A seat plan in full, for an admin: the purchase, its payments, its seats with the accounts that hold them, and its audit trail (the newest 200 rows).
+
+
+```graphql
+type SeatPlanRecord {
+  appId: BigInt!
+  planId: BigInt!
+  provider: String!
+  providerRef: String!
+  packageId: BigInt
+  state: SeatState!
+  seatCount: Int!
+  recurring: Boolean!
+  holderUserId: BigInt
+  checkoutRef: String
+  paidThrough: DateTime
+  accessUntil: DateTime
+  endReason: String
+  cancelRequestedAt: DateTime
+  cancelAbortedAt: DateTime
+  providerEndedAt: DateTime
+  revokedAt: DateTime
+  revokedReason: String
+  testPayment: Boolean!
+  createdAt: DateTime!
+  payments: [SeatPlanPayment!]!
+  seats: [SeatPlanSeatRecord!]!
+  events: [SeatPlanEvent!]!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>planId</b></code>](#plan-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>provider</b></code>](#provider)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #provider */} 
+tebex or manual.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>providerRef</b></code>](#provider-ref)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #provider-ref */} 
+The seller's subscription reference, or the transaction id of a single payment.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>packageId</b></code>](#package-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #package-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>state</b></code>](#state)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SeatState!</b></code>](/reference/graphql/types/enums/seat-state.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #state */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>seatCount</b></code>](#seat-count)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #seat-count */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>recurring</b></code>](#recurring)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #recurring */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>holderUserId</b></code>](#holder-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #holder-user-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>checkoutRef</b></code>](#checkout-ref)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #checkout-ref */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>paidThrough</b></code>](#paid-through)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #paid-through */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>accessUntil</b></code>](#access-until)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #access-until */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>endReason</b></code>](#end-reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #end-reason */} 
+ended, refunded or chargeback, once one of them applies.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>cancelRequestedAt</b></code>](#cancel-requested-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #cancel-requested-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>cancelAbortedAt</b></code>](#cancel-aborted-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #cancel-aborted-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>providerEndedAt</b></code>](#provider-ended-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #provider-ended-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>revokedAt</b></code>](#revoked-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #revoked-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>revokedReason</b></code>](#revoked-reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #revoked-reason */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>testPayment</b></code>](#test-payment)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #test-payment */} 
+Whether it was bought with the seller's test payment method.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>payments</b></code>](#payments)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[SeatPlanPayment!]!</b></code>](/reference/graphql/types/objects/seat-plan-payment.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #payments */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>seats</b></code>](#seats)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[SeatPlanSeatRecord!]!</b></code>](/reference/graphql/types/objects/seat-plan-seat-record.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #seats */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanRecord.<b>events</b></code>](#events)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[SeatPlanEvent!]!</b></code>](/reference/graphql/types/objects/seat-plan-event.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #events */} 
+
+
+
+
+
+### Returned By
+
+[`assignSeat`](/reference/graphql/operations/mutations/assign-seat.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`grantSeatPlan`](/reference/graphql/operations/mutations/grant-seat-plan.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`seatPlanRecords`](/reference/graphql/operations/queries/seat-plan-records.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`setSeatPlanRevoked`](/reference/graphql/operations/mutations/set-seat-plan-revoked.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

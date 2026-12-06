@@ -15,13 +15,14 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-How many of an app's recorded voxel edits match a selection.
+How many of an app's recorded voxel edits match a selection, and how recent the newest is.
 
 
 ```graphql
 type VoxelUpdateCount {
   edits: BigInt!
   chunks: Int!
+  newestCreatedAt: DateTime
 }
 ```
 
@@ -34,6 +35,10 @@ Recorded edits that match (BigInt as a decimal string): one for each voxel posit
 
 #### [<code style={{ fontWeight: 'normal' }}>VoxelUpdateCount.<b>chunks</b></code>](#chunks)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #chunks */} 
 Chunks that hold at least one of those edits.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>VoxelUpdateCount.<b>newestCreatedAt</b></code>](#newest-created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #newest-created-at */} 
+The newest createdAt among those edits, or null when none match. An edit carries the time of its last write.
 
 
 

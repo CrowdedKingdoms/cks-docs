@@ -146,7 +146,9 @@ Each recorded input is one client message, as the client sent it:
 - **Its message type and sequence byte**, whether it arrived inside a `MESSAGE_BUNDLE`, and
   whether its type is one accepted without a signature.
 - For spatial messages, **the chunk and the actor uuid**; for channel messages, **the
-  channel**.
+  channel**. For a direct message (`SINGLE_ACTOR_MESSAGE`, 142) the chunk and the actor uuid
+  are the **target's**, as the message carries them. The sender is the user and game token
+  the input is recorded under.
 
 **Every message the server accepts is recorded, heartbeats included.** The actor heartbeat
 (type 26) and the capabilities message (type 29) are accepted messages, so they are recorded
@@ -160,6 +162,12 @@ token, a rate limit, a chunk the player may not act in, a channel they are not a
 may not send to. **One exception:** a voxel edit that passed the session and permission
 checks is recorded, and billed, even when it is then not applied, because a more specific
 grid's rule refuses it or the state-size cap does. A replay sees it refused again.
+
+**A direct message that is accepted and then not delivered is recorded too.** A direct
+message that the sender may send is recorded like any other input, also when it is then
+dropped: a message that names a wrong chunk or actor, one a block stops, and one to a
+receiver under 18. The record does not say whether the message arrived, so a moderator who
+reads a session can be reading messages that the other player never received.
 
 A **session** is one game token's inputs: it starts with the first recorded input and ends
 when the token's session ends. Its end reason is one of these:

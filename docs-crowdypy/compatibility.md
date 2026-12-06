@@ -106,6 +106,49 @@ agent's policy.
   re-discovery, which never moves onto an address the client just failed to reach; and the
   client follows an address a server names only inside its own estate, over TLS when it is
   on TLS.
+
+- **CrowdyPy 0.43.0** (on the dev environment since December 3, 2026) carries
+  [the player's pass](/exec/operations#an-app-can-require-the-players-pass), for an
+  organization's game server that makes hub calls for players. It vendors CrowdyCPP 0.97.1.
+  Application API v2.96.0 and ck-exec 0.27.0 are on every environment since December 2,
+  2026. What each part needs:
+
+  | What | Needs |
+  |---|---|
+  | Every call that answers an app token: `portal.mint_app_token`, `exchange_code`, `refresh`, `exchange_managed_player_assertion`, and `sign_in_with_minecraft` | Application API v2.96.0. These calls select `playerPass` (`AppTokenResponse.player_pass`), and an earlier Application API answers them with a GraphQL validation error. Through 0.42.1 they needed v2.90.0 |
+  | `hubs.vouch(player, pass_)`, and an app that requires a pass | ck-exec 0.27.0. An earlier host closes a connection that sends the vouch frame |
+  | `portal.player_pass()`, `exec.call_as_policy(app_id)`, and `exec.set_call_as_policy(app_id, requires_pass)` | Application API v2.96.0 |
+
+  Your code needs no change, and nothing else behaves differently until you call `vouch`.
+
+  - **`hubs.vouch(player, pass_)`** shows a player's pass on a server connection
+    (`exec.connect_as_server`), on the async connection and on the blocking one. It returns
+    an `ExecVouchReply`: `ok` when the pass was taken, otherwise the refusal, with `status`,
+    `message`, `pass_invalid()`, and `error`. The SDK never vouches by itself.
+  - **A pass belongs to the connection it was shown on.** Vouch again after a reconnect
+    (`on_reconnect`), and after each refresh of the player's token, which answers a new
+    pass. A vouch costs 4 calls of the connection's call limit.
+  - **`CrowdyExecError.pass_required()` and `pass_invalid()`** read the two refusals.
+    `pass_required()` is true for a `call_as` that was refused because the app requires a
+    pass and the connection holds no live one for the player: vouch, then call again.
+    `pass_invalid()` is true for a pass that was not taken.
+  - **`AppTokenResponse.player_pass`** is the pass for the token's player and app. It is
+    `None` where hubs are not set up, and for an answer that did not select it.
+  - **`portal.player_pass()`** answers a `PlayerPass` (`pass_`, `expires_at`) for the app
+    token the client holds. `pass` is a Python keyword, so the attribute is `pass_`. A
+    session token is refused with `APP_TOKEN_REQUIRED` (`app_token_required_of`), and an org
+    token with `ORG_TOKEN_NOT_ALLOWED`.
+  - **`exec.call_as_policy(app_id)` and `exec.set_call_as_policy(app_id, requires_pass)`**
+    read and set whether an app requires a pass. Both answer an `ExecCallAsPolicy` (`app_id`,
+    `requires_pass`) and need `manage_apps` on the app, with a person's session. Turn the
+    requirement on after your servers vouch.
+  - **No repr and no message shows a pass,** and from 0.43.0 a pretty printer is shown no
+    token either. Until 0.43.0 a pretty printer such as `rich` showed the token of an
+    `AppTokenResponse`, an `AuthResponse`, a `FleetSessionAnswer`, and an `ExecEndpoint`. If
+    you printed these values with one, or logged tracebacks that show locals, check what
+    your earlier logs hold.
+  - **Not in this release:** a sign-out does not end a pass before its expiry, 30 minutes at
+    most.
 ## Native core
 
 The replication client and the World Stores' native session are

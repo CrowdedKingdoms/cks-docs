@@ -1,0 +1,39 @@
+---
+id: sign-in-queue
+title: signInQueue
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Where sign-ins stand in the line, for the tickets a refused sign-in was handed (extensions.queue.ticket of a PLATFORM&#x005F;BUSY answer from mintManagedPlayerToken, exchangeManagedPlayerAssertion or signInWithMinecraft). Use it to show a player their place and wait without trying the sign-in again: it attempts nothing, and costs the platform far less than a sign-in. Answers in the order asked, for at most 1000 tickets a call (BAD&#x005F;REQUEST past that). When ready is true, try the sign-in with the ticket. When expired is true, try the sign-in without it. A string that is not a ticket answers as an expired one. Needs no credential: a ticket says nothing about who it is for, and is good only for the sign-in it was handed to. An org token, a session or no bearer at all may call it. Reads are counted by network address, in tickets: a game server can read the places of thousands of waiting players every second, and a string the platform did not sign counts for many tickets. An address past its count is refused RATE&#x005F;LIMITED with extensions.retryAfterMs, the time to wait before asking again.
+
+
+```graphql
+signInQueue(
+  tickets: [String!]!
+): [SignInQueuePlace!]!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>signInQueue.<b>tickets</b></code>](#tickets)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #tickets */} 
+The tickets, at most 1000.
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>SignInQueuePlace</b></code>](/reference/graphql/types/objects/sign-in-queue-place.mdx) <Badge class="badge badge--secondary " text="object"/> 
+Where one ticket stands in the sign-in line: how many are ahead, the wait estimated now, and whether to try the sign-in.
