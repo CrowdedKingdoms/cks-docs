@@ -27,6 +27,7 @@ input SignInWithMinecraftInput {
   country: String!
   parentalConfirmation: Boolean
   acceptedDocuments: [AcceptedDocumentInput!]!
+  queueTicket: String
 }
 ```
 
@@ -59,6 +60,10 @@ True when a player under 18 confirms that a parent or guardian agreed. Required 
 
 #### [<code style={{ fontWeight: 'normal' }}>SignInWithMinecraftInput.<b>acceptedDocuments</b></code>](#accepted-documents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[AcceptedDocumentInput!]!</b></code>](/reference/graphql/types/inputs/accepted-document-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #accepted-documents */} 
 The documents the player accepted in game: every one playerLegalDocuments and appRequiredDocuments(appId) name, at those versions. They are recorded with method IN&#x005F;GAME.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInWithMinecraftInput.<b>queueTicket</b></code>](#queue-ticket)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #queue-ticket */} 
+The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM&#x005F;BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
 
 
 

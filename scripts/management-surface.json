@@ -189,6 +189,7 @@
       "platformConfig",
       "playerAutoBilling",
       "playerChanges",
+      "signInQueue",
       "playerLegalAcceptance",
       "playerLegalDocuments",
       "playerPulse",

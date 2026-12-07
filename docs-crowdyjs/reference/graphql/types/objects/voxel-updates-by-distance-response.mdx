@@ -24,6 +24,7 @@ type VoxelUpdatesByDistanceResponse {
   centerCoordinate: ChunkCoordinates!
   limit: Int
   skip: Int
+  completeThrough: DateTime!
 }
 ```
 
@@ -44,6 +45,10 @@ The chunk `limit` applied to this page: the one asked for, or 1000 when none (or
 
 #### [<code style={{ fontWeight: 'normal' }}>VoxelUpdatesByDistanceResponse.<b>skip</b></code>](#skip)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #skip */} 
 The chunk `skip` applied to this page: the one asked for, or 0.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>VoxelUpdatesByDistanceResponse.<b>completeThrough</b></code>](#complete-through)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #complete-through */} 
+The time up to which this read is complete. Every edit of the region whose createdAt is earlier was readable when the read began, so it is in this answer or in the read's other pages, unless a whole-chunk write superseded it or deleteVoxelUpdates removed it. Pass it as `since` on the next read and add no margin of your own: an edit that becomes readable later carries a createdAt at or after it. That read returns again the edits dated at or after this time, which the reader already holds. For a read of several pages, send every page with the same `since` and keep the FIRST page's completeThrough. It is the platform's clock when the read began, less the time an edit may take to become readable after its createdAt, 30 seconds by default. An edit recorded through this API (updateVoxel, updateChunk, a hub's world.set&#x005F;voxels and world.set&#x005F;chunk, rollbackVoxelUpdates) is readable within 5 seconds of its createdAt, or it is refused and nothing is written. The rest of that time allows for an edit a player makes over a realtime connection, which the realtime servers date when they accept it and store afterwards. It moves on while nobody edits, so a read of an unchanged region returns nothing.
 
 
 
