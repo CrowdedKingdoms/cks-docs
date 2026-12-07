@@ -15,7 +15,7 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-Moves one node type's running instances to the app's active version: each is persisted and stopped, and starts again on the active version at its next call. A deploy (execDeploy, execActivateVersion) changes which version NEW instances run but leaves the running instances of the types it keeps on theirs until they stop (it stops those of a type it drops itself); this is how to move them without switching the type off. Requires the org 'manage&#x005F;compute' permission.
+Moves one node type's running instances to the app's active version: each is persisted and stopped, and starts again on the active version at its next call. A deploy (execDeploy, execActivateVersion) changes which version NEW instances run but leaves the running instances of the types it keeps on theirs until they stop (it stops those of a type it drops itself); this is how to move them without switching the type off. It also ends the wait of the type's instances that are held back (`ExecInstance.heldBack`): each is started at its next call, from the same saved state, so restart a type whose start failed only once what made it fail has changed. Requires the org 'manage&#x005F;compute' permission.
 
 
 ```graphql

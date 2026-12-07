@@ -1,0 +1,63 @@
+---
+id: grant-seat-plan-input
+title: GrantSeatPlanInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+No description
+
+
+```graphql
+input GrantSeatPlanInput {
+  appId: BigInt!
+  planId: BigInt
+  seats: Int!
+  paidThrough: DateTime!
+  holderUserId: BigInt
+  reason: String!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantSeatPlanInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantSeatPlanInput.<b>planId</b></code>](#plan-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-id */} 
+An earlier plan granted by hand, to give it more time. Left out: a new plan.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantSeatPlanInput.<b>seats</b></code>](#seats)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #seats */} 
+How many seats a new plan holds, from 1 to 100.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantSeatPlanInput.<b>paidThrough</b></code>](#paid-through)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #paid-through */} 
+The plan is paid through this instant (ISO-8601, in the future).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantSeatPlanInput.<b>holderUserId</b></code>](#holder-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #holder-user-id */} 
+The account that manages a new plan, if a player does.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantSeatPlanInput.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why, for the audit trail.
+
+
+
+
+### Member Of
+
+[`grantSeatPlan`](/reference/graphql/operations/mutations/grant-seat-plan.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

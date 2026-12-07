@@ -1,0 +1,48 @@
+---
+id: seat-checkout
+title: SeatCheckout
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+What a checkout for a seat plan starts with. Put `checkoutRef` in the `custom` data of the seat package when you add it to the seller's basket, under the key `customKey`. Keep `planKey` for a buyer who has no account: it is the only way that buyer manages the plan, and it is returned this once.
+
+
+```graphql
+type SeatCheckout {
+  checkoutRef: String!
+  customKey: String!
+  planKey: String!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatCheckout.<b>checkoutRef</b></code>](#checkout-ref)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #checkout-ref */} 
+The reference the seller returns with its payment events. It is not a secret. Send it as the package's custom data: `{ "ck_checkout": "<checkoutRef>" }`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatCheckout.<b>customKey</b></code>](#custom-key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #custom-key */} 
+The key of the basket's custom data that carries `checkoutRef`: ck&#x005F;checkout.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatCheckout.<b>planKey</b></code>](#plan-key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-key */} 
+The secret that manages the plan this checkout pays for (seatPlans, issueSeatCode, releaseSeat). Never send it to the seller or put it in a URL the seller sees. Not needed when the checkout named a holder.
+
+
+
+
+### Returned By
+
+[`beginSeatCheckout`](/reference/graphql/operations/mutations/begin-seat-checkout.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>
