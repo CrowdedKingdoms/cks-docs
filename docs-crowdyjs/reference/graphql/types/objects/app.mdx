@@ -61,6 +61,7 @@ type App {
   effectiveMaxVoiceSpeakers: Int!
   maxVideoSpeakers: Int
   effectiveMaxVideoSpeakers: Int!
+  appStateNotices: Boolean!
   createdAt: DateTime!
   updatedAt: DateTime!
   org: Organization
@@ -246,6 +247,10 @@ The most speakers whose webcam video one player's game may name in its speaker l
 
 #### [<code style={{ fontWeight: 'normal' }}>App.<b>effectiveMaxVideoSpeakers</b></code>](#effective-max-video-speakers)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #effective-max-video-speakers */} 
 The most speakers whose webcam video one player's game may name in its speaker list: the app's maxVideoSpeakers, else 32. Video the list leaves out is neither sent nor billed; a player whose game sends no list receives every camera in range.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>App.<b>appStateNotices</b></code>](#app-state-notices)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-state-notices */} 
+Whether the fleet session that carries a player is told when that player's app state is written (a player-changed notice with what 8). False unless the app turned it on: a notice does not say who wrote, so a game server would be told of its own saves. playerChanges answers appStateChangedAt either way. Set with updateApp (manage&#x005F;apps).
 
 
 #### [<code style={{ fontWeight: 'normal' }}>App.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */} 
