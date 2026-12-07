@@ -106,7 +106,8 @@ signs for every player its session carries, and an org token signs your players 
 
 - **The org token** opens, refreshes, and closes fleet sessions and connects your server to
   your app's hubs. The Application API refuses an org token sent with an `Origin` header
-  (`ORG_TOKEN_NOT_ALLOWED`), so a browser cannot use one.
+  (`ORG_TOKEN_NOT_ALLOWED`), so a browser cannot use one. It takes an org token only in an
+  HTTPS request, and refuses one sent over the GraphQL WebSocket the same way.
 - **The fleet token** signs one session's messages. The Application API does not accept it as a
   bearer, so it signs nobody in and cannot renew itself.
 - **A player's app token** comes from that player's sign-in: your server calls
@@ -1056,7 +1057,7 @@ mutation {
 | `extensions.code` | When | What to do |
 |---|---|---|
 | `ORG_TOKEN_REQUIRED` | The bearer is not an org token. 403. | Call from your server with an org token. |
-| `ORG_TOKEN_NOT_ALLOWED` | The request carries an `Origin` header. 403. | Call from your server. A browser cannot use an org token. |
+| `ORG_TOKEN_NOT_ALLOWED` | The request carries an `Origin` header, or the call was sent over the GraphQL WebSocket. 403. | Call from your server, over HTTPS. A browser cannot use an org token. |
 | `FORBIDDEN` | Fleet sessions or org-managed players are not switched on for your organization, the org token lacks `fleet:session`, the app is another organization's, or the app is archived. | Ask Crowded Kingdoms to switch fleet sessions on, or use a token with the scope. |
 | `SCOPE_MISSING` | The app is outside the org token's app list. `playerChanges` also answers it for an app your organization does not own. | Use a token whose `appIds` include the app. |
 | `BAD_USER_INPUT` | `playerChanges`: the call names more than 1,000 players. | Split the players over several calls. |
