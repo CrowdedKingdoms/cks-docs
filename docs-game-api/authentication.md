@@ -20,7 +20,10 @@ The Application API and realtime/UDP surface accept only an **app-scoped token**
 
 ## Using a token on the Application API
 
-Send the app-scoped token on every GraphQL request (and in the realtime `connection_init` payload):
+Send the app-scoped token on every GraphQL request (and in the realtime `connection_init` payload).
+Getting and refreshing the token are HTTPS requests: `mintAppToken`, `exchangePortalCode`,
+and `refreshAppToken` are refused over the WebSocket with `HTTPS_REQUIRED`
+([what the WebSocket answers](/application-api/graphql-udp-proxy-api#what-the-websocket-answers-and-what-goes-over-https)).
 
 ```http
 Authorization: Bearer <64-character-hex-token>

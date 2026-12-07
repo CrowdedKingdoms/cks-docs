@@ -39,6 +39,31 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-12-07 (Application API v2.100.1: what the GraphQL WebSocket answers, and what goes over HTTPS)
+
+On test and production since December 7, 2026: Application API v2.100.1. The dev environment has the same
+rules in v2.101.1. No field, argument or type changed.
+
+- **Sign-in, sign-up, token and age calls are answered only over HTTPS.** Sent over the GraphQL WebSocket,
+  each of 20 calls is refused with the new code `HTTPS_REQUIRED` (403). Among them are `login`, `register`,
+  `mintAppToken`, `refreshAppToken`, `exchangePortalCode`, `exchangeManagedPlayerAssertion`, `signInQueue`
+  and `recordPlayerAge`. Over HTTPS nothing changed.
+- **An org token is taken over HTTPS only.** Over the WebSocket every call with one is refused with
+  `ORG_TOKEN_NOT_ALLOWED`.
+- **The acknowledgement of a WebSocket connection has no payload**: `{"type":"connection_ack"}`.
+- **An error over the WebSocket carries its `extensions`**, as the same refusal does over HTTPS: `code`,
+  `httpStatus`, `remediation`, and where they apply `requiredPermission`, `retryAfterMs` and `queue`.
+- **A document no operation can be picked from** is answered `OPERATION_RESOLUTION_FAILURE` over the
+  WebSocket, as over HTTPS.
+- **A WebSocket frame larger than 1 MiB closes the connection with code 1009.** A `connection_init` whose
+  `Authorization` is not text, or is longer than 4,096 characters, closes it with code 4403.
+- See [what the WebSocket answers](/application-api/graphql-udp-proxy-api#what-the-websocket-answers-and-what-goes-over-https)
+  for the full list, and [error codes](/overview/error-codes) for the two codes.
+- **What you do:** nothing, if you use CrowdyJS, CrowdyCPP or CrowdyPy. They send these calls over HTTPS,
+  send no org token over the socket, and read nothing from the acknowledgement. A client of your own sends
+  sign-in and token calls, and every call made with an org token, as HTTPS requests, and reads only the
+  `type` of the acknowledgement.
+
 ## 2026-12-06 (Application API v2.100.0 and realtime servers v0.52.0: a fleet session hears which player changed and which player a refusal was for; the sign-in line)
 
 On dev, test, and production since December 6, 2026: Application API v2.100.0, realtime servers v0.52.0, and
