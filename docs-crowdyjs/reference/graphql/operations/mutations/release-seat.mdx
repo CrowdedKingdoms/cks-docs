@@ -1,0 +1,39 @@
+---
+id: release-seat
+title: releaseSeat
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Frees a seat, so its plan's holder can give it to another player. The player who held it keeps their account and loses the seat at once. A holder may free the same seat again 30 days later; an admin at any time. Two callers. A SERVER of the organization that owns the app, with an org token holding the scope seats:manage (`Authorization: Bearer cko_...`; the app in the token's app list, if it has one). AN ADMIN of that organization, with a session holding manage&#x005F;players. A player's own token never reaches the field. Refused FORBIDDEN without the scope or the permission, and SCOPE&#x005F;MISSING for an app the token's organization does not own or that is outside the token's app list. A server names the plan's holder (holderUserId) or its planKey. NOT&#x005F;FOUND for a plan or seat the caller does not manage. CONFLICT for a seat that is already free, and for one moved less than 30 days ago (the message gives the date).
+
+
+```graphql
+releaseSeat(
+  input: SeatOfPlanInput!
+): SeatPlan!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>releaseSeat.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SeatOfPlanInput!</b></code>](/reference/graphql/types/inputs/seat-of-plan-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>SeatPlan</b></code>](/reference/graphql/types/objects/seat-plan.mdx) <Badge class="badge badge--secondary " text="object"/> 
+A seat plan as its holder sees it: its state, its dates and its seats.

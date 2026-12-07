@@ -15,12 +15,15 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-What the execution manager has placed for an app: every instance, its phase and host. Requires the org 'view&#x005F;compute&#x005F;diagnostics' permission.
+What the execution manager has placed for an app: its instances, each with its phase and host, whether the platform is holding it back and why, and what its last start and its last snapshot used of their fuel. Without arguments it lists every instance; `heldBack: true` lists only what is wrong (an instance whose start failed, or that crashes in a loop), and `nodeType` and `key` narrow it to one node type or one instance, so an app with thousands of instances is not read whole to find one. Sorted by node type and key. Requires the org 'view&#x005F;compute&#x005F;diagnostics' permission.
 
 
 ```graphql
 execInstances(
   appId: BigInt!
+  heldBack: Boolean
+  nodeType: String
+  key: String
 ): [ExecInstance!]!
 ```
 
@@ -29,6 +32,18 @@ execInstances(
 
 #### [<code style={{ fontWeight: 'normal' }}>execInstances.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
 The app whose ck-exec code this is about.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>execInstances.<b>heldBack</b></code>](#held-back)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #held-back */} 
+true: only the instances the platform is holding back (`heldBack` is not null). false: only those it is not. Omitted: both.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>execInstances.<b>nodeType</b></code>](#node-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #node-type */} 
+Only instances of this node type: a type of the manifest, or a mod as `mod:<name>`.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>execInstances.<b>key</b></code>](#key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #key */} 
+Only instances with this key (at most 256 characters); with `nodeType`, the one instance at that address. The root hub’s key is empty.
 
 
 

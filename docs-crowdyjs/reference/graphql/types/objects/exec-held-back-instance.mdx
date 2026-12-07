@@ -1,0 +1,68 @@
+---
+id: exec-held-back-instance
+title: ExecHeldBackInstance
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+An instance of an app that the platform is holding back, in the summary `execAppStatus` gives. `execInstances(heldBack: true)` lists every one, with what its last start used.
+
+
+```graphql
+type ExecHeldBackInstance {
+  instanceId: String!
+  nodeType: String!
+  key: String!
+  reason: String!
+  since: DateTime!
+  startFailures: Int!
+  nextStartAt: DateTime
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBackInstance.<b>instanceId</b></code>](#instance-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #instance-id */} 
+The instance id.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBackInstance.<b>nodeType</b></code>](#node-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #node-type */} 
+Its node type.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBackInstance.<b>key</b></code>](#key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #key */} 
+Its key; empty for the root hub.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBackInstance.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why it is held back, as `ExecInstance.heldBack` says it. A reason that starts with `START_FAILED: ` is a start that failed in the app’s own code or saved state.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBackInstance.<b>since</b></code>](#since)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #since */} 
+Since when it has been failing.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBackInstance.<b>startFailures</b></code>](#start-failures)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #start-failures */} 
+How many starts of it have failed in a row in the app’s own code; 0 for a crash loop.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBackInstance.<b>nextStartAt</b></code>](#next-start-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #next-start-at */} 
+The earliest time its next start is tried.
+
+
+
+
+### Member Of
+
+[`ExecHeldBack`](/reference/graphql/types/objects/exec-held-back.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

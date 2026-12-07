@@ -1,0 +1,78 @@
+---
+id: tebex-webhook-event
+title: TebexWebhookEvent
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+One stored Tebex webhook event. Nothing about the buyer is kept.
+
+
+```graphql
+type TebexWebhookEvent {
+  eventId: String!
+  eventType: String!
+  eventAt: DateTime
+  receivedAt: DateTime!
+  outcome: String!
+  transactionId: String
+  recurringReference: String
+  appId: BigInt
+  planId: BigInt
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexWebhookEvent.<b>eventId</b></code>](#event-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #event-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexWebhookEvent.<b>eventType</b></code>](#event-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #event-type */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexWebhookEvent.<b>eventAt</b></code>](#event-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #event-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexWebhookEvent.<b>receivedAt</b></code>](#received-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #received-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexWebhookEvent.<b>outcome</b></code>](#outcome)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #outcome */} 
+received (being applied), then applied, ignored or failed, with the reason.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexWebhookEvent.<b>transactionId</b></code>](#transaction-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #transaction-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexWebhookEvent.<b>recurringReference</b></code>](#recurring-reference)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #recurring-reference */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexWebhookEvent.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexWebhookEvent.<b>planId</b></code>](#plan-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-id */} 
+
+
+
+
+
+### Returned By
+
+[`tebexWebhookEvents`](/reference/graphql/operations/queries/tebex-webhook-events.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

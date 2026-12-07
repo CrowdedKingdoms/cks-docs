@@ -1,0 +1,78 @@
+---
+id: tebex-seats-status
+title: TebexSeatsStatus
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Operator only. The Tebex webhook's state in this environment.
+
+
+```graphql
+type TebexSeatsStatus {
+  configured: Boolean!
+  webhookEnabled: Boolean!
+  acceptTestPayments: Boolean!
+  addressCheck: String!
+  allowedAddresses: [String!]!
+  packages: [TebexSeatPackage!]!
+  eventsLast24Hours: Int!
+  failedLast7Days: Int!
+  lastEventAt: DateTime
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexSeatsStatus.<b>configured</b></code>](#configured)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #configured */} 
+Whether a webhook secret is configured. Without one every delivery is refused.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexSeatsStatus.<b>webhookEnabled</b></code>](#webhook-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #webhook-enabled */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexSeatsStatus.<b>acceptTestPayments</b></code>](#accept-test-payments)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #accept-test-payments */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexSeatsStatus.<b>addressCheck</b></code>](#address-check)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #address-check */} 
+What is done with a sender address that is not one of Tebex: off, log or enforce.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexSeatsStatus.<b>allowedAddresses</b></code>](#allowed-addresses)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #allowed-addresses */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexSeatsStatus.<b>packages</b></code>](#packages)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[TebexSeatPackage!]!</b></code>](/reference/graphql/types/objects/tebex-seat-package.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #packages */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexSeatsStatus.<b>eventsLast24Hours</b></code>](#events-last-24-hours)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #events-last-24-hours */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexSeatsStatus.<b>failedLast7Days</b></code>](#failed-last-7-days)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #failed-last-7-days */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>TebexSeatsStatus.<b>lastEventAt</b></code>](#last-event-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #last-event-at */} 
+
+
+
+
+
+### Returned By
+
+[`setTebexSeats`](/reference/graphql/operations/mutations/set-tebex-seats.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`tebexSeatsStatus`](/reference/graphql/operations/queries/tebex-seats-status.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>
