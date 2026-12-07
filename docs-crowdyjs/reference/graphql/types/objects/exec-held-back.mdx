@@ -1,0 +1,48 @@
+---
+id: exec-held-back
+title: ExecHeldBack
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The instances of an app that the platform is holding back because their start failed or they crash in a loop: one read that says whether any hub of the app is down in its own code.
+
+
+```graphql
+type ExecHeldBack {
+  count: Int!
+  erasuresWaiting: Int!
+  instances: [ExecHeldBackInstance!]!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBack.<b>count</b></code>](#count)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #count */} 
+How many of the app’s instances are held back now.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBack.<b>erasuresWaiting</b></code>](#erasures-waiting)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #erasures-waiting */} 
+How many deleted players’ erasures wait on a held-back instance. They stay open until the instance starts.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExecHeldBack.<b>instances</b></code>](#instances)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[ExecHeldBackInstance!]!</b></code>](/reference/graphql/types/objects/exec-held-back-instance.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #instances */} 
+Up to ten of them, by node type and key.
+
+
+
+
+### Member Of
+
+[`ExecAppStatus`](/reference/graphql/types/objects/exec-app-status.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>
