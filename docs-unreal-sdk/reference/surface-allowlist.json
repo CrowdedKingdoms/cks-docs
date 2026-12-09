@@ -3434,6 +3434,11 @@
     "note": "Namespace helper behind crowdy.sdk.trace, documented on console-cvars."
   },
   {
+    "id": "UCrowdySDKSubsystem::AddReferencedObjects",
+    "reason": "internal",
+    "note": "The engine's garbage collector calls it to keep the audio buses a voice channel bus send holds; a game never calls it."
+  },
+  {
     "id": "UCrowdySDKSubsystem::SetGameSessionInfo",
     "reason": "internal",
     "note": "Installs the signed-in session's ids and tokens; UCrowdyAuthentication calls it after sign-in. A game never hand-feeds tokens here."
