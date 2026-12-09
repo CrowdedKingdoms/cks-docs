@@ -5,7 +5,7 @@ Source: https://docs.crowdedkingdoms.com/unreal-sdk/intro
 
 The Crowdy Unreal SDK is an Unreal Engine plugin that connects your game to the Crowded Kingdoms platform. It gives you a small surface you can drive from C++ or Blueprint: real-time networking for large numbers of players, voice chat, teams, channels, and avatars.
 
-This guide describes **SDK 2.32**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
+This guide describes **SDK 2.33**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
 
 ## What 2.27 changes
 
@@ -84,12 +84,12 @@ Add a C++ class to a Blueprint project once (File, New C++ Class) and it becomes
 
 Download the plugin from its public repository on GitHub, [CrowdedKingdoms/CrowdySDK-Unreal](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal):
 
-- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.32.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.32.0`; rename that folder to `CrowdySDK`.
-- **Or with git:** `git clone --branch v2.32.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
+- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.33.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.33.0`; rename that folder to `CrowdySDK`.
+- **Or with git:** `git clone --branch v2.33.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
 
 The repository's root is the plugin root: the folder you download is the one that goes at `Plugins/CrowdySDK` in Step 2.
 
-:::note[The release you install must match the version this guide describes (2.32).]
+:::note[The release you install must match the version this guide describes (2.33).]
 :::
 
 From 2.24.0 the plugin root also carries a `MIGRATION.md` that lists, per release, what changed and the exact steps to migrate; read it when you update an existing project. The packaged zip of 2.24.0 is the first to include the plugin's `Config/` folder (see [What's Changed](./guides/whats-changed.md#2026-11-02-sdk-v2240)).
@@ -18425,6 +18425,8 @@ Everything lives on the **Crowdy SDK Subsystem** (`UCrowdySDKSubsystem`, a Game 
 | **Get Voice Chat Distance** | `GetVoiceChatDistance()` | The distance in use: the one you set, or else the map's **Voice Distance**. |
 | **Set Voice Speaker Muted** | `SetVoiceSpeakerMuted(int64 UserId, bool bMuted)` | Stops you hearing one player, by user id. |
 | **Is Voice Speaker Muted** | `IsVoiceSpeakerMuted(int64 UserId)` | Whether that player is muted. |
+| **Set Voice Speaker Spatial Muted** | `SetVoiceSpeakerSpatialMuted(int64 UserId, bool bMuted)` | Stops you hearing one player's spatial voice, by user id; their channel voice still plays. |
+| **Is Voice Speaker Spatial Muted** | `IsVoiceSpeakerSpatialMuted(int64 UserId)` | Whether that player's spatial voice is muted. |
 | **Set Voice Speaker Volume** | `SetVoiceSpeakerVolume(int64 UserId, float Volume)` | How loud one player is: 0 to 4, 1 is as received. |
 | **Get Voice Speaker Volume** | `GetVoiceSpeakerVolume(int64 UserId)` | The volume set for that player. |
 | **Set Voice Playback Volume** | `SetVoicePlaybackVolume(float Volume)` | How loud every other player's voice plays, spatial and channel alike: 0 is silent, 1 is as received. See [Turn all voices down](#turn-all-voices-down). |
@@ -18588,6 +18590,18 @@ Event BeginPlay calls **Set Voice Chat Distance** with **Chunks** set to 1.
 
 Nearby text has a distance of its own on every line; see [Nearby Text Chat](./nearby-text-chat.md). Who a player hears and who hears them is theirs to choose; see [Player Safety](./player-safety.md).
 
+### Raising your voice
+
+A shout is your voice sent farther for a moment: call **Set Voice Chat Distance** with more chunks than the map's **Voice Distance** while the player shouts, and **Reset Voice Chat Distance** when they stop. With spatial playback, the players the extra chunks reach are also farther away than the **Attenuation** carries a voice, so they would hear nothing. Set **Raised Voice Attenuation** (see [Flat or spatial playback](#flat-or-spatial-playback)) to a **Sound Attenuation** asset with a longer falloff, and the players the shout adds hear it.
+
+A listener knows a voice is raised when it arrives from more chunks away than the map's **Voice Distance**, since the map's distance alone would not have reached them. While it keeps arriving from that far, that speaker plays with the raised attenuation, and with the usual one again a second after it last did, so a speaker walking along a chunk border does not keep switching. Distance is measured from the chunk the local player's pawn stands in; with no pawn, such as while respawning or spectating, every voice plays with the usual attenuation within a second.
+
+:::note[Players within the map's voice distance cannot tell a shout yet.]
+A listener the map's **Voice Distance** already reaches hears a shout with the usual **Attenuation**, like normal speech. Within that ring, a player farther away than the **Attenuation** carries hears neither. The test counts chunks, not metres, so it changes where either player crosses a chunk border.
+:::
+
+Your own distance does not change how you hear others. Switching a speaker to the raised attenuation restarts their voice, a gap too short to notice in most speech, and the switch can come up to the **Playout Delay** before the shouted words play. Any voice sent farther than the map's distance plays with the raised attenuation, including one a game sends farther for a stage or a podium. The listener's SDK makes the switch, so listeners need this version; the speaker's does not matter.
+
 ## Flat or spatial playback
 
 By default every voice plays flat (2D), at the volume it was sent. Open **Project Settings > Plugins > Crowdy Voice** (`UCrowdyVoiceDeveloperSettings`) to change that. The settings are read when a map's voice chat starts, so a change takes effect on the next map.
@@ -18597,6 +18611,7 @@ By default every voice plays flat (2D), at the volume it was sent. Open **Projec
 | **Playback Mode** (`PlaybackMode`, an `ECrowdyVoicePlaybackMode`) | Flat (2D) | **Spatial (3D)** plays each voice from where its speaker's character is drawn on this client, every frame, on the actor pool and on Mass crowd rows. |
 | **Max Speakers** (`MaxSpeakers`) | 16 | How many players are heard at once, 1 to 64. See [The nearest speakers are heard](#the-nearest-speakers-are-heard). |
 | **Attenuation** (`Attenuation`) | `SA_CrowdyVoice` | Spatial only. How a voice fades, pans and muffles. The SDK's `/CrowdySDK/Data/Voice/SA_CrowdyVoice` follows real hearing: full volume within 2 m, then 6 dB quieter each time the distance doubles, eased to silence by 40 m; duller with distance; a little quieter behind you; muffled and half as loud behind a wall (anything that blocks the Visibility channel); binaural where your project has a spatialization plugin. Pick your own **Sound Attenuation** asset to change it. |
+| **Raised Voice Attenuation** (`RaisedVoiceAttenuation`) | None | Spatial only. An optional **Sound Attenuation** asset for a raised voice: one sent farther than the map's **Voice Distance**, such as a shout. Give it a longer falloff than the **Attenuation** so the players a shout reaches can hear it. Only listeners beyond the map's **Voice Distance** can tell a voice is raised. Empty plays every voice with the **Attenuation**. See [Raising your voice](#raising-your-voice). |
 | **Directional Channel Voice** (`bDirectionalChannelVoice`) | Off | Spatial only. On: voice on a channel, such as a room, comes from where each speaker's character is drawn on this client, at full volume however far away. Off plays channel voice centred. See [Talk to a channel](#talk-to-a-channel). |
 | **Channel Attenuation** (`ChannelAttenuation`) | None | Only with **Directional Channel Voice**. An optional **Sound Attenuation** asset for how a drawn speaker's channel voice fades and pans. Empty keeps full volume at any distance, panned only. |
 | **Occlusion Checks Per Second** (`OcclusionChecksPerSecond`) | 10 | Spatial only, where the attenuation muffles voices behind walls: how often each heard voice traces for a wall, 1 to 30. One trace each time, off the game thread. |
@@ -18638,12 +18653,66 @@ All of these carry over across map changes, like the other voice settings; when 
 
 **How it plays.** Channel voice plays centred (2D) unless **Playback Mode** is Spatial and **Directional Channel Voice** is on (see [Flat or spatial playback](#flat-or-spatial-playback)). With both, each speaker's channel voice comes from where their character is drawn on this client, at full volume however far away, so a room's voices still point at the people in it. A speaker who is not drawn on this client (not yet spawned, or out of replication range) plays centred at full volume until they are drawn. Each switch between panned and centred restarts that speaker's voice, a gap of a few tens of milliseconds, at most once a second per speaker. **Channel Attenuation** names a **Sound Attenuation** asset that sets how a drawn speaker's channel voice fades and pans; empty keeps full volume at any distance. A speaker who is not drawn plays centred at full volume whatever the asset fades. If the asset does not load, the log warns and channel voice keeps full volume. Proximity voice is unchanged. Channel voice takes speaker places like spatial voice, up to **Max Speakers**. A channel speaker whose player is known ranks ahead of every spatial speaker, so a nearer spatial speaker never displaces them. Their player is known usually a moment after they first speak; until then, and for an actor id that belongs to no known player, they rank behind every spatial speaker, so made-up ids cannot hold places. With every place taken by nearby speakers, a party member's first words can be lost while that happens. A player you muted with **Set Voice Speaker Muted** is muted on channels too. Each channel a player talks on is its own stream, so a player who talks on two channels is heard on both, once each.
 
-**You can hear someone twice.** A listener who shares a channel with a speaker standing nearby hears that speaker spatially and on the channel. This is deliberate, and it is how CrowdyJS behaves. If your game does not want it, the speaker can turn spatial voice off with **Set Spatial Voice Enabled** while talking on the channel (then nobody near them hears them spatially), or a listener can mute the channel with **Set Voice Channel Muted**.
+**You can hear someone twice.** A listener who shares a channel with a speaker standing nearby hears that speaker spatially and on the channel. This is deliberate, and it is how CrowdyJS behaves. If your game does not want it, the speaker can turn spatial voice off with **Set Spatial Voice Enabled** while talking on the channel (then nobody near them hears them spatially), or a listener can mute the channel with **Set Voice Channel Muted**, or mute only that speaker's spatial voice with **Set Voice Speaker Spatial Muted** (see [Mute or turn down one player](#mute-or-turn-down-one-player)).
 
 **Whose voice it is.** The server checks that channel voice comes from the player whose actor id it carries and drops voice sent under another player's id, so the player a talking event names is the one who spoke.
 
 **What it costs.** One 20 ms frame is encoded once and sent once for each channel you talk on, plus once spatially. Every channel you add is another packet per frame, and channel delivery is billed per member. Talking on more than about three channels at once can hide the server's refusals from the log: the connection numbers its sends with one byte, and past about 256 sends a second it can no longer tell which send a refusal is about.
 
+## Play a channel through world speakers
+
+A channel's voice can also be copied to an **Audio Bus**, so speakers placed in the world play it: a public address system, a radio, a stage's loudspeakers. Each speaker is a plain Audio Component playing a **Source Bus** that reads the bus, with the attenuation you give it, so players hear the channel from the speakers near them. The talker's proximity voice is unchanged.
+
+| Blueprint | C++ | Does |
+|---|---|---|
+| **Set Voice Channel Bus Send** (Channel Id, Bus, Send Level, Output To Bus Only) | `SetVoiceChannelBusSend(int64 ChannelId, UAudioBus* Bus, float SendLevel = 1, bool bOutputToBusOnly = false)` | Copies that channel's received voice to **Bus** at **Send Level**, 0 to 1. With **Output To Bus Only** the channel plays only into the bus, not through its usual output. **Bus** set to none clears it. |
+| **Clear Voice Channel Bus Send** (Channel Id) | `ClearVoiceChannelBusSend(int64 ChannelId)` | Stops the copy; the channel plays through its usual output again. |
+| **Get Voice Channel Bus Send** (Channel Id) | `GetVoiceChannelBusSend(int64 ChannelId, float& SendLevel, bool& bOutputToBusOnly)` | The bus set for that channel, with its send level and whether it plays only there; none when there is no send. |
+
+To set one up:
+
+1. In the Content Browser, create an **Audio Bus** asset and a **Source Bus** asset. Use an asset rather than an Audio Bus made at runtime inside a level: the send is kept across map changes, so a bus that belongs to the level would keep that level in memory. Open the Source Bus, set its **Audio Bus Return** to the Audio Bus, and leave **Source Bus Duration** at 0 so it plays for as long as its component does.
+2. On each speaker actor, add an **Audio Component**, set its **Sound** to the Source Bus, give it the **Attenuation** you want, and leave **Auto Activate** on so it plays from the start.
+3. Join the channel's voice with **Start Channel Voice**, usually in **Listen** mode, and call **Set Voice Channel Bus Send** with the channel id and the Audio Bus. Turn on **Output To Bus Only** when listeners should hear the channel only from the speakers.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+`HearVillageOverSpeakers` joins the village channel's voice as a listener and sends it only to `SpeakerBus`, which the square's speakers play.
+
+```cpp
+// LanternPlayer.h
+UPROPERTY(EditDefaultsOnly, Category = "Lantern")
+TObjectPtr<UAudioBus> SpeakerBus;
+
+UFUNCTION(BlueprintCallable, Category = "Lantern")
+void HearVillageOverSpeakers();
+
+// LanternPlayer.cpp
+#include "Subsystem/CrowdySDKSubsystem.h"
+#include "LanternGameInstance.h"
+
+void ALanternPlayer::HearVillageOverSpeakers()
+{
+	// The square's speakers are Audio Components playing a Source Bus that reads SpeakerBus; the village plays only there.
+	const int64 Village = GetGameInstance<ULanternGameInstance>()->GetVillageChannelId();
+	UCrowdySDKSubsystem* Sdk = GetGameInstance()->GetSubsystem<UCrowdySDKSubsystem>();
+	Sdk->StartChannelVoice(Village, ECrowdyChannelVoiceMode::Listen);
+	Sdk->SetVoiceChannelBusSend(Village, SpeakerBus, 1.f, true);
+}
+```
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+The **HearVillageOverSpeakers** event calls **Start Channel Voice** with **Mode** set to Listen, then **Set Voice Channel Bus Send** with the **SpeakerBus** variable and **Output To Bus Only** on.
+
+[Blueprint snippet: voice-bus-send, see /bp/unreal-sdk/voice-bus-send.txt]
+
+</TabItem>
+</Tabs>
+
+The copy is taken after the channel's mutes and volumes and before any placement, so the bus carries what the channel would play, centred. **Set Voice Channel Muted**, **Set Voice Channel Volume**, **Set Voice Speaker Muted**, **Set Voice Speaker Volume**, **Set Voice Playback Volume**, **Mute Voice Chat** and **Stop Channel Voice** act on the bus exactly as on the channel's usual output, including voice already waiting to play. The send carries over across map changes, like the other voice settings, and does nothing for a channel whose voice you have not joined. Changing or clearing it while the channel plays restarts that channel's voice, a gap of up to about a fifth of a second, so set it once rather than every frame; a call that changes nothing does nothing. To make the speakers louder, raise **Set Voice Channel Volume** or the speakers' own volume, since the send level stops at 1. A channel sent only to its bus is never placed in the world, even with **Directional Channel Voice** on, and sends nothing to reverb; reverb belongs on the speakers' own Audio Components.
 ## Mute or turn down one player
 
 The mute and volume nodes take a **User Id**, not an actor id, so they hold through that player's next sign-in, which gives them a new actor id, and across map changes. To act on a player who is talking, turn their **Speaker Uuid** into a user id first.
@@ -18663,6 +18732,7 @@ Bind `OnVoiceSpeakerTalking`. In the handler, call `GetVoiceSpeakerUserId(Speake
 
 **Get Voice Speaker User Id** answers 0 until the user is known, usually a moment after they first speak, and 0 for a speaker not heard on this map in the last minute, so check for 0 before you use it. A lookup that finds no user is tried again every 10 seconds. A muted player's voice is not decoded and takes no speaker place. While anyone is muted, a new speaker is held silent for up to 1.5 seconds until their user is known, so a muted player is not heard for a moment after they sign in again. Muting is yours to offer; blocking, which the platform enforces, is stronger and is covered in [Player Safety](./player-safety.md#what-a-block-covers).
 
+**Set Voice Speaker Spatial Muted** mutes only a player's spatial voice, the voice of players near you, and leaves their voice on every channel playing. Use it so a party member you hear on a channel is not heard a second time when they stand nearby. It takes the same user id, holds across map changes and their next sign-in in the same way, and works the same way: their spatial voice is not decoded and takes no speaker place, and while anyone is spatially muted, a new nearby speaker is held silent for up to 1.5 seconds until their user is known. **Set Voice Speaker Muted** still mutes both, whatever the spatial mute says.
 ## Turn all voices down
 
 **Set Voice Playback Volume** sets how loud every other player's voice plays, from 0 (silent) to 1 (as received), for example for a Voice Volume slider in a settings menu. It covers spatial and channel voice alike. It multiplies each speaker's own volume from **Set Voice Speaker Volume** and each channel's from **Set Voice Channel Volume**, so their levels relative to each other stay as they were. It applies at once, to voices already playing too, and it is kept across map changes. **Get Voice Playback Volume** reads it back, 1 until you set one. It does not change what your microphone sends.
@@ -18697,7 +18767,7 @@ By default voice chat captures from the OS default microphone. **Get Voice Input
 | **Name** (`Name`) | The name the OS shows for it. |
 | **Is Default** (`bIsDefault`) | Whether it is the OS default microphone right now. |
 
-**Set Voice Input Device** takes an **Id** from that list. An empty one goes back to following the OS default. A microphone that is already open moves to the new device at once, and the choice is kept across map changes. **Get Voice Input Device** returns the **Id** you chose, empty while following the default. A game that saves the **Id** can pass it to **Set Voice Input Device** at startup, and the choice then holds across sessions.
+**Set Voice Input Device** takes an **Id** from that list. An empty one goes back to following the OS default. A microphone that is already open moves to the new device at once, and the choice is kept across map changes. **Get Voice Input Device** returns the **Id** you chose, empty while following the default. A game that saves the **Id** can pass it to **Set Voice Input Device** at startup, and the choice then holds across sessions. **On Voice Mic State Changed**, and any pending **On Voice Speaker Talking** and **On Voice Channel Speaker Talking**, fire before **Set Voice Input Device** returns, so a handler of those events that changes the microphone runs inside that call.
 
 Voice chat never opens a different microphone in place of the one you chose. If it is unplugged, the state reads **No Device**, and it opens again once the microphone is plugged back in; choosing it again also retries it. A microphone you chose no longer follows a change of the OS default.
 
@@ -18758,14 +18828,18 @@ On `UCrowdySDKSubsystem` the Blueprint events have delegate types you can bind f
 | `IsPlaying()` | True while other players' voices are being played, after `PlayVoiceChat()` and before `MuteVoiceChat()`. |
 | `SetOwnerEcho(bool bEnable)` | Plays your own voice back to you, as **Toggle Owner Echo** does. |
 | `SetDistance(int32 Chunks)`, `GetDistance()` | How far your voice reaches in this map: the map's **Voice Distance** until set. **Set Voice Chat Distance** sets it for every map. |
+| `SetMapDistance(int32 Chunks)`, `GetMapDistance()` | This map's own **Voice Distance**, which the Crowdy SDK subsystem sets when the map loads. A speaker heard from more chunks away plays with the **Raised Voice Attenuation**. See [Raising your voice](#raising-your-voice). |
 | `SetUserMuted`, `IsUserMuted`, `SetUserVolume`, `GetUserVolume`, `GetSpeakerUserId` | One player's mute and volume by user id in this map, as the **Set Voice Speaker** nodes set them for every map. |
+| `SetUserSpatialMuted`, `IsUserSpatialMuted` | One player's spatial-only mute by user id in this map, as **Set Voice Speaker Spatial Muted** sets it for every map. |
 | `SetChannelVoice(int64 ChannelId, bool bOn, ECrowdyChannelVoiceMode Mode)`, `GetChannelVoiceMode`, `SetSpatialVoiceEnabled`, `SetChannelMuted`, `IsChannelMuted`, `SetChannelVolume`, `GetChannelVolume` | Channel voice in this map, as the nodes under [Talk to a channel](#talk-to-a-channel) set it for every map. |
+| `SetChannelBusSend(int64 ChannelId, UAudioBus* Bus, float SendLevel, bool bOutputToBusOnly)`, `FindChannelBusSend(int64 ChannelId)` | A channel's bus send in this map, as **Set Voice Channel Bus Send** sets it for every map. `FindChannelBusSend` returns the `FCrowdyVoiceBusSend` (**Bus**, **Send Level**, **Output To Bus Only**), or null with none. See [Play a channel through world speakers](#play-a-channel-through-world-speakers). |
 | `FeedVoicePcm(TConstArrayView<int16> Samples)` | Sends 48 kHz mono samples as your voice, through the same silence gate, encoder and send path as the microphone. See [Sending audio that is not the microphone](#sending-audio-that-is-not-the-microphone). |
 | `EndVoiceFeed()` | Ends the talk burst `FeedVoicePcm` started, so listeners see you stop talking. |
 | `GetStats()` | Returns an `FCrowdyVoiceStats` of running counters for this map; see [Watching activity](#watching-activity). |
 | `OnMicStateChanged` | Native multicast delegate (`FOnCrowdyVoiceMicStateChanged`) with the new `ECrowdyVoiceMicState`. Fires on the game thread, and also when the map ends with the microphone open. |
 | `OnSpeakerTalking` | Native multicast delegate (`FOnCrowdyVoiceSpeakerTalking`) with the speaker's actor id as an `FString` and a `bool` for talking. Fires on the game thread, for spatial voice only. |
 | `OnChannelSpeakerTalking` | Native multicast delegate (`FOnCrowdyChannelVoiceTalking`) with the channel id, the speaker's actor id and a `bool` for talking. Fires on the game thread. |
+| `OnLocalVoiceFrame` | Native multicast delegate (`FOnCrowdyLocalVoiceFrame`) with each frame of your own voice that was sent, as a `TConstArrayView<int16>`, and a `bool` that is true on the frame that ends the talk burst. Fires on the game thread. See [Hearing your own voice locally](#hearing-your-own-voice-locally). |
 
 The native delegates are bound with `AddUObject` or `AddLambda`, not `AddDynamic`, and a binding on `UVoiceChatSubsystem` is gone when the map is. The subsystem's start, stop, play, mute, distance, player and channel calls are better made through the nodes, so your settings carry to the next map.
 
@@ -18774,6 +18848,16 @@ The native delegates are bound with `AddUObject` or `AddLambda`, not `AddDynamic
 `FeedVoicePcm` sends audio your code produces, such as a recorded line, a bot's voice or a test tone, exactly as the microphone's audio is sent. Give it 48 kHz mono 16-bit samples in real time: about 960 samples every 20 ms, for example one 20 ms frame per tick of a ticker. A larger push is cut into frames and sent at once, which a listener hears as a burst. Call `EndVoiceFeed` when the sound ends, so listeners see you stop talking.
 
 The feed and the microphone share one stream, so `FeedVoicePcm` answers false and sends nothing while the microphone is starting or capturing, and **Start Voice Chat** ends a fed burst before it opens the microphone. It also answers false in a map with no voice chat. Silence below the gate is skipped, as it is from the microphone.
+
+### Hearing your own voice locally
+
+`OnLocalVoiceFrame` hands your code your own outgoing voice, so the player can hear themselves through something in the world, such as a PA speaker, with no trip to the server and back. Owner echo cannot do this: the server returns only your spatial voice, it plays from your own character, and your channel voice never comes back to you.
+
+It fires once for each frame that is sent, from the microphone or from `FeedVoicePcm`: 960 samples of 48 kHz mono 16-bit audio, 20 ms. Everything that decides on this client what is sent has already run, so nothing fires from the microphone while it is closed (**Stop Voice Chat**, or push-to-talk released), for silence the gate skips, when your voice has nowhere to go (spatial voice off and no channel you talk on), or before you are signed in and your session has its actor id. A frame handed to the connection fires even if the connection then drops it, for example while it is reconnecting, and a channel can refuse a packet on the server when your role there lacks **Send Voice**; both were sent from this client, so both fire. The `bool` is true on the frame that ends a talk burst: when the gate hears silence, when the microphone closes, reopens or moves to another device, when `EndVoiceFeed` is called, or when **Start Voice Chat** ends a fed burst. If your voice is left with nowhere to go in the middle of a burst (spatial voice turned off, or your last channel switched to listening), the frame that ends it is not sent, so no flagged frame arrives: do not leave a "talking" light waiting for one.
+
+It fires on the game thread at the end of the call or tick that sent the frames, before that call returns, so several frames can arrive together. The view is valid only during the call: copy the samples to keep them. Your handler may start or stop voice chat; any frame that causes is delivered in order after the ones already sent. Do not pass a frame back to `FeedVoicePcm` from the handler: every frame fed is tapped again, without end. Nothing extra is sent to the server, and with nothing bound the frames are not kept.
+
+To play it, queue each frame on a `USoundWaveProcedural` at 48000 Hz with one channel, played by an audio component placed where the player should hear it, or sent to an Audio Bus your speakers read. Bind on the map's `UVoiceChatSubsystem`; the binding ends with the map.
 
 ## Watching activity
 
@@ -20328,11 +20412,22 @@ The customer-visible changes to the Unreal SDK since 2.0 / 2.1, newest first, ea
 
 ## When you come here
 
-You built against the SDK in July, you are updating the plugin to 2.15 or later (2.32.0 is current), and you want the list of things that compile differently, behave differently, or no longer exist, before you open the editor. Read top to bottom once. The entries that can break a C++ build are the teams rename (between 2.1.0 and 2.12.0), the removed `DevLogin` (2026-08-30), in 2.15.0 the array delegates, in 2.19.0 the removal of the Game Model API (see [its entry](#2026-10-12-sdk-v2190)), and in 2.20.0 the renamed pin delegates of the Channels, Teams, Avatars and sign-in nodes, which a C++ `AddDynamic` handler binds to (see [On Error](#2026-10-16-sdk-v2200)). In 2.21.0, a C++ `AddDynamic` handler bound to the **Call Server Function** action's **On Success** or **On Failed** needs one more parameter, `FName Code` (see [its entry](#2026-10-26-sdk-v2210)). In 2.22.0, voice chat changes its packet format, so every player needs the new SDK version for voice, and a C++ handler bound to `OnAudioNotify` or the other old voice delegates no longer compiles (see [Voice chat](#voice-chat)). In 2.26.0, the host surface and everything deprecated are deleted and the owner id is renamed the writer id (see [its entry](#2026-11-19-sdk-v2260)).
+You built against the SDK in July, you are updating the plugin to 2.15 or later (2.33.0 is current), and you want the list of things that compile differently, behave differently, or no longer exist, before you open the editor. Read top to bottom once. The entries that can break a C++ build are the teams rename (between 2.1.0 and 2.12.0), the removed `DevLogin` (2026-08-30), in 2.15.0 the array delegates, in 2.19.0 the removal of the Game Model API (see [its entry](#2026-10-12-sdk-v2190)), and in 2.20.0 the renamed pin delegates of the Channels, Teams, Avatars and sign-in nodes, which a C++ `AddDynamic` handler binds to (see [On Error](#2026-10-16-sdk-v2200)). In 2.21.0, a C++ `AddDynamic` handler bound to the **Call Server Function** action's **On Success** or **On Failed** needs one more parameter, `FName Code` (see [its entry](#2026-10-26-sdk-v2210)). In 2.22.0, voice chat changes its packet format, so every player needs the new SDK version for voice, and a C++ handler bound to `OnAudioNotify` or the other old voice delegates no longer compiles (see [Voice chat](#voice-chat)). In 2.26.0, the host surface and everything deprecated are deleted and the owner id is renamed the writer id (see [its entry](#2026-11-19-sdk-v2260)).
 
 :::caution[The Game Model entries below no longer reach a server, and the API is removed.]
 The SDK's Game Model API (containers and attributes, Effects, sessions, pre-seeding) was built on the Application API's legacy game-model engine, which ck-exec replaced; the Application API no longer serves it. The entries that describe it are kept as history. Do not adopt it: v2.18.0, the release that adds Server Objects, deprecates it, and v2.19.0 removes it, as described under [2026-10-12 (SDK v2.19.0)](#2026-10-12-sdk-v2190). Its replacement is [Server Objects](../exec/overview.md), described under [2026-10-07 (SDK v2.18.0)](#2026-10-07-sdk-v2180); [Move from Game Models](../exec/move-from-game-models.md) says what to change.
 :::
+
+## 2026-12-09 (SDK v2.33.0)
+
+Six changes: four voice additions, one voice event that fires sooner, and CrowdyCPP 0.98.1. Nothing breaks on the hosted tiers; a stack of your own needs Application API v2.96.0.
+
+- **Play a channel through world speakers.** **Set Voice Channel Bus Send** on the Crowdy SDK Subsystem copies a channel's received voice to an Audio Bus at a send level, after the channel's mutes and volumes, so Audio Components playing a Source Bus that reads it act as speakers; **Output To Bus Only** keeps the channel off its usual output. **Clear Voice Channel Bus Send** stops it and **Get Voice Channel Bus Send** reads it back. **What you do:** nothing is required. See [Play a channel through world speakers](../services/voice-chat.md#play-a-channel-through-world-speakers).
+- **Hear your own voice locally.** `OnLocalVoiceFrame` on `UVoiceChatSubsystem` (C++) hands you each frame of your voice that is sent, from the microphone or `FeedVoicePcm`, after push-to-talk and the silence gate, with a flag on the frame that ends a talk burst. It fires on the game thread and sends nothing extra to the server, so a player can hear themselves through a speaker in the world with no round trip and no echo from their own character. **What you do:** nothing is required. If you capture the microphone yourself and push it through `FeedVoicePcm` only so the player hears it locally, bind this instead and let the SDK keep the microphone. See [Hearing your own voice locally](../services/voice-chat.md#hearing-your-own-voice-locally).
+- **Mute one player's nearby voice only.** **Set Voice Speaker Spatial Muted** on the Crowdy SDK Subsystem stops you hearing one player's spatial voice, by user id, while their voice on channels still plays, and **Is Voice Speaker Spatial Muted** reads it back. It holds across map changes and their next sign-in, like **Set Voice Speaker Muted**, which still mutes both. On C++, `UVoiceChatSubsystem` gains `SetUserSpatialMuted` and `IsUserSpatialMuted`. **What you do:** nothing is required; to stop hearing a party member twice when they stand near you, spatially mute them. See [Mute or turn down one player](../services/voice-chat.md#mute-or-turn-down-one-player).
+- **A shout can carry.** **Raised Voice Attenuation** in **Project Settings, Plugins, Crowdy Voice** (Spatial only, empty by default) is an optional **Sound Attenuation** asset that a listener plays a speaker with while that speaker's voice arrives from more chunks away than the map's **Voice Distance**, which happens only when it was sent farther, for example by a shout through **Set Voice Chat Distance**; it switches back when they stop. Without it, a listener the shout reached was farther away than the **Attenuation** carries a voice and heard nothing. Listeners within the map's **Voice Distance** cannot tell a shout yet and keep the **Attenuation**. On C++, `UVoiceChatSubsystem` gains `SetMapDistance` and `GetMapDistance`, which the Crowdy SDK subsystem sets for you. **What you do:** nothing is required; for a shout that carries, set the asset with a longer falloff than your **Attenuation**. See [Raising your voice](../services/voice-chat.md#raising-your-voice).
+- **Choosing a microphone reports at once.** **Set Voice Input Device** now fires **On Voice Mic State Changed**, and any pending **On Voice Speaker Talking** and **On Voice Channel Speaker Talking**, before it returns, rather than on the next tick. **What you do:** if a handler of those events changes the microphone, expect it to run inside your **Set Voice Input Device** call. See [Choose the microphone](../services/voice-chat.md#choose-the-microphone).
+- **CrowdyCPP 0.98.1.** Sign-in and token refresh now need Application API v2.96.0 or later, which every hosted tier runs. A token refresh that gets no answer is sent again, twice at most, and an address a server names is followed only within the same estate and never from https to http. An SDK request the server answers with a redirect fails. Unreal follows the redirect before the SDK sees the answer, and on macOS and iOS a 307 or 308 sends the request body to the new address. CrowdyCPP's 5 second connect timeout cannot be set for one request in Unreal, so SDK requests keep the engine's `HttpConnectionTimeout`, 30 seconds by default. A Game Kit call sent once that reaches a Server Object whose own start failed (**Unavailable**, a message starting `START_FAILED: `) fails at once instead of being sent twice more. **What you do:** nothing on the hosted tiers; on a stack of your own, update its Application API to v2.96.0 first, and to v2.97.0 for the Server Compute panel's app status and instance list in the editor. To give up on an unreachable server sooner on Windows, Linux and Android, set `HttpConnectionTimeout=5` under `[HTTP]` in that platform's engine config, such as `Config/Windows/WindowsEngine.ini`; it applies to every HTTP request your game makes. Leave it alone on macOS and iOS, where it ends any request that goes quiet for that long.
 
 ## 2026-11-30 (SDK v2.32.0)
 

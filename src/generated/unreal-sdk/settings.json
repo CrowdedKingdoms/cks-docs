@@ -1,6 +1,6 @@
 {
-  "generated_from": "2026-11-30T05:35:57Z",
-  "sdk_version": "2.32.0",
+  "generated_from": "2026-12-09T06:06:20Z",
+  "sdk_version": "2.33.0",
   "table": "settings",
   "columns": [
     {
@@ -596,6 +596,18 @@
       "id": "UCrowdyVoiceDeveloperSettings::Attenuation",
       "class": "UCrowdyVoiceDeveloperSettings",
       "property": "Attenuation",
+      "type": "TSoftObjectPtr<USoundAttenuation>",
+      "category": "Playback",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyVoice",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoiceDeveloperSettings::RaisedVoiceAttenuation",
+      "class": "UCrowdyVoiceDeveloperSettings",
+      "property": "RaisedVoiceAttenuation",
       "type": "TSoftObjectPtr<USoundAttenuation>",
       "category": "Playback",
       "config": true,

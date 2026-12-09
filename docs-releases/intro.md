@@ -39,6 +39,20 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-12-09 (Unreal SDK v2.33.0: world speakers for a channel, a shout that carries, a spatial-only mute)
+
+Voice additions; nothing breaks on the hosted tiers. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-12-09-sdk-v2330).
+
+- **Play a channel through world speakers.** **Set Voice Channel Bus Send** copies a channel's received voice to an
+  Audio Bus that Audio Components in the world can play.
+- **Hear your own voice locally.** `OnLocalVoiceFrame` (C++) hands you each frame of your own sent voice, with no
+  round trip.
+- **A shout can carry.** **Raised Voice Attenuation** plays a speaker whose voice arrives from farther than the map's
+  **Voice Distance** with an attenuation of its own.
+- **Mute one player's nearby voice only.** **Set Voice Speaker Spatial Muted** keeps their channel voice playing.
+- **CrowdyCPP 0.98.1.** Sign-in and token refresh need Application API v2.96.0 or later, which every hosted tier runs.
+
 ## 2026-12-07 (Application API v2.100.1: what the GraphQL WebSocket answers, and what goes over HTTPS)
 
 On test and production since December 7, 2026: Application API v2.100.1. The dev environment has the same
