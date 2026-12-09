@@ -42,6 +42,7 @@ GraphQL responses carry errors in the top-level `errors` array. Each entry has a
 | `BAD_USER_INPUT` | An argument failed validation (wrong type, out of range, missing required field). | Check the argument descriptions in the SDL; `BigInt` must be a string, enums must be exact names. |
 | `BAD_REQUEST` | The request was rejected by the resolver (e.g. a disabled feature, a precondition not met). | Read `message`; it states the precondition. |
 | `GRAPHQL_VALIDATION_FAILED` | The query/mutation document is invalid against the schema. | Validate against the [published SDL](pathname:///schema/management-api.graphql) or introspection. |
+| `OPERATION_RESOLUTION_FAILURE` | No operation can be picked from the document: it holds two named operations and the request names none, or the request names one the document does not hold. 400 over HTTPS; over the [GraphQL WebSocket](/application-api/graphql-udp-proxy-api#what-the-websocket-answers-and-what-goes-over-https) it arrives in an `error` frame (Application API v2.100.1). | Send one operation, or name the one to run in `operationName`. |
 | `NOT_FOUND` | The referenced entity does not exist or is not visible to you. | Verify the ID and that your token can see it. |
 | `CONFLICT` | The request conflicts with current state (incl. an idempotency key still processing). | Refetch and retry if appropriate. |
 | `IDEMPOTENCY_CONFLICT` | An `idempotencyKey` was reused with **different** request parameters. | Use a new key, or resend the byte-identical request to replay the first result. See [pagination/idempotency notes](/overview/for-ai-agents#agent-gotchas). |
@@ -69,7 +70,8 @@ GraphQL responses carry errors in the top-level `errors` array. Each entry has a
 | `TIER_ACCESS_REQUIRED` | The request reached one of Crowded Kingdoms' internal environments (`dev` or `test`) with an account that may not use it. They are open to Crowded Kingdoms staff and approved partners only: a new account outside that list is refused before it exists, and an existing one may sign in, read `me` and `myTierAccess`, and sign out, nothing else. An org token is refused this way only when none of its organization's members may use the environment; an organization whose managed players are switched off gets `FORBIDDEN` instead. 403. Production never returns it. | Build against production ([Connecting game clients](/management-ui/client-integration)). If the message says the email is not verified, follow the confirmation link (`resendConfirmationEmail` sends a new one). Do not retry. |
 | `FEATURE_DISABLED` | The feature is not available on this environment. `setExecCallAsPolicy` answers it when asked to require [the player's pass](/exec/operations#an-app-can-require-the-players-pass) where the hosts do not check passes yet (Application API v2.96.0). 403. | Do not retry. |
 | `ORG_TOKEN_REQUIRED` | `mintManagedPlayerToken`, or a game-server field (`openFleetSession`, `refreshFleetSession`, `closeFleetSession`, `execConnectAsServer`), was called without an org token. 403. | Call it from your organization's server with an org token: one holding `players:mint` to sign players in, or `fleet:session` for the game-server fields. See [Org-managed players](/management-api/org-managed-players) and [fleet sessions](/management-api/fleet-sessions). |
-| `ORG_TOKEN_NOT_ALLOWED` | An org token was sent to a field outside the managed-player and game-server fields, or from a browser (the request carries an `Origin` header). 403. | Keep org tokens on your server and use them only for those fields; a player's device uses the app token you mint for it. |
+| `ORG_TOKEN_NOT_ALLOWED` | An org token was sent to a field outside the managed-player and game-server fields, from a browser (the request carries an `Origin` header), or over a WebSocket connection (Application API v2.100.1: an org token is taken only in the `Authorization` header of an HTTPS request). 403. | Keep org tokens on your server and use them only for those fields; a player's device uses the app token you mint for it. |
+| `HTTPS_REQUIRED` | A sign-in, sign-up, token or age call was sent over the GraphQL WebSocket. These calls are answered only as HTTPS requests; [the list](/application-api/graphql-udp-proxy-api#what-the-websocket-answers-and-what-goes-over-https) names them. 403. Application API v2.100.1. | Send the call to the GraphQL endpoint over HTTPS. Keep the WebSocket for the `udpNotifications` subscription and the `send*` mutations. |
 | `APP_TOKEN_REQUIRED` | `playerPass` was called with a session token. It answers a pass for the app token it is called with. 403. Application API v2.96.0. The realtime connection event of the same name is [below](#realtimeconnectioneventcode). | Send the player's app token as the bearer: the one `mintAppToken`, `mintManagedPlayerToken`, `exchangePortalCode`, or `refreshAppToken` answered. An org token is refused with `ORG_TOKEN_NOT_ALLOWED`. See [the player's pass](/exec/operations#an-app-can-require-the-players-pass). |
 | `ASSERTION_REJECTED` | `exchangeManagedPlayerAssertion` refused your organization's signed assertion; `extensions.reason` names the check (`malformed`, `algorithm`, `unknown_key`, `app_scope`, `signature`, `issuer`, `audience`, `subject`, `expired`, `not_yet_valid`, `lifetime`, `replayed`). 401. | Sign a new assertion (never resend one) with a registered key: `iss` and `aud` as registered, `exp` at most 300 seconds after `iat`, a fresh `jti`. See [Org-managed players](/management-api/org-managed-players#option-2-a-signed-assertion). |
 | `MINECRAFT_VERIFICATION_FAILED` | `signInWithMinecraft`, open only to Crowded Kingdoms' own apps, could not confirm the Minecraft account: `extensions.reason` is `malformed`, `forged`, `expired`, `not_joined` or `replayed`. 401. Application API v2.60.0. | Ask `minecraftChallenge` for a new server id, join it through Mojang's session service as the account signed in to the game, and sign in within two minutes. Never resend a server id. |
@@ -171,7 +173,12 @@ value from 1,000 to 1,999, different for each refusal, so callers refused togeth
 at different moments. From Application API v2.90.0, a managed player's sign-in,
 `provisionManagedPlayers` and `deleteManagedPlayers` take turns in a line, and a refusal from
 that line carries a wait from 200 ms to 10 seconds, worked out from how many are waiting: see
-[sign-ins take turns](/management-api/org-managed-players#administering-your-players). CrowdyJS, CrowdyCPP and CrowdyPy report it on the error, and wait for it
+[sign-ins take turns](/management-api/org-managed-players#administering-your-players). From
+Application API v2.99.0, where [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place) is
+on, a managed player's sign-in that must wait also carries `extensions.queue` (its place, its
+estimated wait, and a ticket), and its `retryAfterMs` runs up to 30 seconds. The line is
+switched off in production as of December 6, 2026, so sign-ins there carry no `queue` and wait
+10 seconds at most. CrowdyJS, CrowdyCPP and CrowdyPy report it on the error, and wait for it
 in the reads they repeat themselves (a build's or a deploy's status). CrowdyJS 18.41.0,
 CrowdyCPP 0.95.0, and CrowdyPy 0.41.0 wait 30 seconds at most on a hint: `retryWaitMs(hint)`
 (`retry_wait_ms` in CrowdyPy) returns the hint up to 30,000 ms, and the SDK's own waits go
@@ -210,7 +217,11 @@ and the same call will usually succeed a moment later. Retry it:
    retried hit at most once.
 
 Retry only when `retryable` is true. `RATE_LIMITED` is not this: it means the caller is
-sending too often, so slow down rather than retry sooner.
+sending too often, so slow down rather than retry sooner. One case moves between the two: a
+managed player's sign-in past your organization's sign-ins a minute is `RATE_LIMITED` while
+[the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place) is
+off, as it is in production, and `PLATFORM_BUSY` with a place in your organization's own line
+while it is on.
 
 ### Code on ck-exec
 

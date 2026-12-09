@@ -108,6 +108,61 @@ Subscribing automatically opens a UDP proxy session to the game server if one
 does not already exist.  The server picks the game server with the fewest
 clients.
 
+#### What the WebSocket answers, and what goes over HTTPS
+
+These rules hold on every environment since Application API v2.100.1 (December 7, 2026).
+The schema did not change.
+
+- **The acknowledgement has no payload.** The server answers `connection_init` with
+  `{"type":"connection_ack"}`. Read the frame's `type` and nothing else.
+- **The bearer is checked on each operation.** A connection whose token is wrong is still
+  acknowledged. Each operation on it is then refused as the same call is refused over HTTPS,
+  and the subscription reports it as a
+  [realtime connection event](#realtime-connection-events).
+- **A `connection_init` without a usable `Authorization` closes the socket with code
+  4403**: none at all, an empty one, a single word, a value that is not text, or one longer
+  than 4,096 characters. The form is `<scheme> <token>`, as in the example above.
+- **A frame larger than 1 MiB closes the socket with code 1009**, the first frame included.
+  No valid operation comes near that size.
+- **An app token is answered as over HTTPS**: queries, mutations (the `send*` mutations
+  below) and the `udpNotifications` subscription, apart from the calls in the next table.
+- **An org token is taken over HTTPS only.** The connection is acknowledged, and every call
+  on it is refused with `ORG_TOKEN_NOT_ALLOWED`. Send an org token in the `Authorization`
+  header of an HTTPS request from your server.
+- **A cookie session does not work over the socket.** Operations on a socket carry no cookie.
+
+**Sign-in, sign-up, token and age calls are answered only over HTTPS.** Over the WebSocket
+each is refused with `HTTPS_REQUIRED` (403), whatever the bearer: "This call is answered
+only as an HTTPS request. Send it to the GraphQL endpoint over HTTPS, not over a WebSocket
+connection." The API checks these calls against the request's origin and network address,
+and an operation on a socket has neither. Over HTTPS nothing changed.
+
+| Calls refused over the WebSocket | What they are |
+|---|---|
+| `checkAuthMethod`, `login`, `register`, `requestLoginLink`, `completeLoginLink`, `socialLoginStart`, `socialLoginComplete`, `confirmEmail`, `requestPasswordReset`, `resetPassword`, `resendConfirmationEmail` | Sign-in and sign-up |
+| `exchangeManagedPlayerAssertion`, `minecraftChallenge`, `signInWithMinecraft`, `signInQueue` | An org-managed player's sign-in, and its place in the sign-in line |
+| `exchangePortalCode`, `mintAppToken`, `createPortalAuthorizationCode`, `refreshAppToken` | Getting and refreshing an app token |
+| `recordPlayerAge` | The player's age |
+
+So a game refreshes its app token with an HTTPS request, then sends the new token in the
+`connection_init` of its next connection. CrowdyJS, CrowdyCPP, and CrowdyPy already send
+every one of these calls over HTTPS, send no org token over the socket, and read nothing
+from the acknowledgement.
+
+**An error over the socket carries the `extensions` it carries over HTTPS**: `code`,
+`httpStatus`, `remediation`, and where they apply `requiredPermission`, `retryAfterMs` and
+`queue`. Branch on `extensions.code` on both transports. Four things differ from HTTPS:
+
+| What you sent | Over HTTPS | Over the WebSocket |
+|---|---|---|
+| An operation that ran and was refused | A response with `errors` | A `next` frame with `errors`, then `complete` |
+| A document that is invalid against the schema | `GRAPHQL_VALIDATION_FAILED` | An `error` frame whose payload is the list of errors, with `GRAPHQL_VALIDATION_FAILED` |
+| A document no operation can be picked from: two named operations and no `operationName`, or a name the document does not hold | `OPERATION_RESOLUTION_FAILURE` (400) | An `error` frame with `OPERATION_RESOLUTION_FAILURE` |
+| A document that does not parse | `GRAPHQL_PARSE_FAILED` | The socket is closed with code 4500 |
+
+An error's `message` is always text over the socket. Where HTTPS answers an input that
+fails validation with a list of sentences, the socket joins them with "; ".
+
 #### Realtime connection events
 
 `RealtimeConnectionEvent` reports session-level problems (it carries no spatial
@@ -321,6 +376,18 @@ mutation {
 
 The payload carries only the target's UUID, not the sender's; if the recipient
 needs to know who sent it, include that in `payload`.
+
+- **It reaches the target anywhere in the app**, at any distance, whichever realtime server
+  or session the target is on.
+- **The chunk must be the one the target's actor is in.** A message that names another
+  chunk, or a UUID that is not there, is dropped.
+- **A miss is silent.** The mutation answers `true` when the message was accepted for
+  sending, which is not delivery. Nothing tells the sender that the message reached nobody,
+  so have the receiver answer where your game needs a receipt.
+- **A block by either player, or a receiver under 18, also drops it** with no refusal to
+  the sender.
+
+[Single Actor Message](/replication-api/wire-formats#single-actor-message) has the same rules for a client that speaks the wire format.
 
 ## Webcam video
 

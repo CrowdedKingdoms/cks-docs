@@ -1,0 +1,64 @@
+---
+id: org-token-operations
+title: orgTokenOperations
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+What an organization's servers called with its org tokens between two times: for each operation, the calls and how many of them were answered with an error. For an organization that wants to see what its game servers ask of Crowded Kingdoms (sign-ins, fleet sessions, hub connections) without counting on its own side. Narrow it to one org token (`orgTokenId`) or one app (`appId`); `perMinute` answers a row for each minute. Counts are kept by the minute and written every five seconds: a call is in the answer a few seconds after it is made, and a minute is final a few seconds after it ends. A minute is counted when it starts in the window. A call is counted under the app it names when that app is the organization's, answered or refused, from the first call. A call that names another organization's app, or an app that does not exist, is counted with the calls that name no app, so the organization's total is every call and no count is kept under an app that is not its own. The platform checks an app the first time an organization's token names it; a server that names many apps new to it within a few seconds has some of those calls counted under no app too. A call refused before the org token was recognised (a token that is revoked or malformed, a request from a browser, a field an org token cannot call) is not counted. The calls a server makes with a PLAYER'S app token are not here: read appGraphqlOperations for the app. Counting began with this field; earlier calls have no rows. The window is at most 31 days, 24 hours with perMinute (BAD&#x005F;REQUEST past that). Not a billing meter. Requires the 'view&#x005F;usage' org permission, with a person's session.
+
+
+```graphql
+orgTokenOperations(
+  orgId: BigInt!
+  from: DateTime!
+  to: DateTime
+  orgTokenId: BigInt
+  appId: BigInt
+  perMinute: Boolean = false
+): OrgTokenOperations!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>orgTokenOperations.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */} 
+The organization (BigInt as a decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>orgTokenOperations.<b>from</b></code>](#from)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #from */} 
+Start of the window (ISO-8601 DateTime, or a relative duration such as 15m or 1h back from now).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>orgTokenOperations.<b>to</b></code>](#to)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #to */} 
+End of the window, exclusive (ISO-8601 DateTime). Left out: now.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>orgTokenOperations.<b>orgTokenId</b></code>](#org-token-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #org-token-id */} 
+Only the calls made with this org token, one of the organization's, revoked or not (BigInt as a decimal string; orgTokens lists them; NOT&#x005F;FOUND otherwise). Left out: every org token of the organization.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>orgTokenOperations.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+Only the calls that name this app, one of the organization's (BigInt as a decimal string; NOT&#x005F;FOUND otherwise). Left out: every call, those that name no app, or an app that is not the organization's, included.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>orgTokenOperations.<b>perMinute</b></code>](#per-minute)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #per-minute */} 
+True for a row for each operation in each minute; the window is then at most 24 hours.
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>OrgTokenOperations</b></code>](/reference/graphql/types/objects/org-token-operations.mdx) <Badge class="badge badge--secondary " text="object"/> 
+What an organization's servers called with its org tokens in a window, by operation.

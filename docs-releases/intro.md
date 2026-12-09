@@ -39,10 +39,79 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-12-07 (Application API v2.100.1: what the GraphQL WebSocket answers, and what goes over HTTPS)
+
+On test and production since December 7, 2026: Application API v2.100.1. The dev environment has the same
+rules in v2.101.1. No field, argument or type changed.
+
+- **Sign-in, sign-up, token and age calls are answered only over HTTPS.** Sent over the GraphQL WebSocket,
+  each of 20 calls is refused with the new code `HTTPS_REQUIRED` (403). Among them are `login`, `register`,
+  `mintAppToken`, `refreshAppToken`, `exchangePortalCode`, `exchangeManagedPlayerAssertion`, `signInQueue`
+  and `recordPlayerAge`. Over HTTPS nothing changed.
+- **An org token is taken over HTTPS only.** Over the WebSocket every call with one is refused with
+  `ORG_TOKEN_NOT_ALLOWED`.
+- **The acknowledgement of a WebSocket connection has no payload**: `{"type":"connection_ack"}`.
+- **An error over the WebSocket carries its `extensions`**, as the same refusal does over HTTPS: `code`,
+  `httpStatus`, `remediation`, and where they apply `requiredPermission`, `retryAfterMs` and `queue`.
+- **A document no operation can be picked from** is answered `OPERATION_RESOLUTION_FAILURE` over the
+  WebSocket, as over HTTPS.
+- **A WebSocket frame larger than 1 MiB closes the connection with code 1009.** A `connection_init` whose
+  `Authorization` is not text, or is longer than 4,096 characters, closes it with code 4403.
+- See [what the WebSocket answers](/application-api/graphql-udp-proxy-api#what-the-websocket-answers-and-what-goes-over-https)
+  for the full list, and [error codes](/overview/error-codes) for the two codes.
+- **What you do:** nothing, if you use CrowdyJS, CrowdyCPP or CrowdyPy. They send these calls over HTTPS,
+  send no org token over the socket, and read nothing from the acknowledgement. A client of your own sends
+  sign-in and token calls, and every call made with an org token, as HTTPS requests, and reads only the
+  `type` of the acknowledgement.
+
+## 2026-12-06 (Application API v2.100.0 and realtime servers v0.52.0: a fleet session hears which player changed and which player a refusal was for; the sign-in line)
+
+On dev, test, and production since December 6, 2026: Application API v2.100.0, realtime servers v0.52.0, and
+ck-exec 0.28.0. The entry of December 2 below describes Application API v2.97.0 and ck-exec 0.28.0, which
+reached production the same day. CrowdyJS 18.44.0, CrowdyCPP 0.98.0, and CrowdyPy 0.44.0 carry the fleet
+session's additions. They are on dev, and are not on test or production yet.
+
+- **A refusal can name its player** (realtime servers v0.52.0). A fleet session that sets capability bit 4
+  (`FLEET_NAMED_REFUSAL`) is sent every refusal in 11 bytes, with the `gameTokenId` of the player the refused
+  message was for. Every other session is sent the same three bytes as before.
+  See [why a send is refused](/management-api/fleet-sessions#why-a-send-is-refused-and-what-your-server-does).
+- **A notice tells a fleet session that a carried player changed** (realtime servers v0.52.0, Application API
+  v2.100.0). A session that sets capability bit 5 (`FLEET_PLAYER_NOTICES`) is sent `FLEET_PLAYER_CHANGED` (61)
+  when a carried player's teams and channels, contacts and blocks, or communication settings change. App
+  state is told only in an app that turned `appStateNotices` on with `updateApp`. A notice is a hint: keep
+  polling `playerChanges`, less often.
+  See [a notice tells the session](/management-api/fleet-sessions#a-notice-tells-the-session-when-a-carried-player-changed).
+- **An edit made over a realtime connection is stored within 5 seconds of its `createdAt`** (realtime servers
+  v0.52.0). A delayed edit is stored under a later `createdAt`. `completeThrough` is therefore 6 seconds behind
+  the platform's clock, where it was 30.
+  See [read world data](/application-api/examples#4-read-world-data).
+- **The sign-in line** (Application API v2.99.0). A managed player's sign-in that must wait can be told its
+  place and its wait (`extensions.queue`), and `signInQueue` reads places without trying a sign-in. **The line
+  is switched off in production**, where sign-ins are answered as before. It is on in the internal dev and
+  test environments. With the line on, `retryAfterMs` for a sign-in runs up to 30 seconds, and a sign-in past
+  your organization's sign-ins a minute waits in your organization's own line and is no longer answered
+  `RATE_LIMITED`.
+  See [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place).
+- **Corrected on these pages:**
+  - A direct message (`SINGLE_ACTOR_MESSAGE`, `sendSingleActorMessage`) reaches its target anywhere in the
+    app, on any realtime server or session, when it names the exact chunk the target's actor is in. A miss
+    is dropped and the sender is told nothing. The fleet sessions page said a direct message could not reach
+    a player elsewhere in the app.
+  - An app starts with the channel and team policy `admin` and `invite`, so a player's `createChannel` is
+    `FORBIDDEN` until an admin sets a policy. Channel and team calls answer `ORG_TOKEN_NOT_ALLOWED` to an org
+    token.
+  - The input log records a direct message that was accepted and then dropped, and records the target's
+    chunk and actor for it.
+  - `applicationApiUrl` and `applicationApiWsUrl` are origins. The GraphQL endpoint is the origin followed by
+    `/graphql`, which the SDKs add.
+- **What you do:** set capability bits 4 and 5 on a fleet session, or take the SDK release that does when it
+  reaches production. Read both refusal lengths. Read `extensions.queue` on a `PLATFORM_BUSY` from a sign-in
+  and send `queueTicket`, so that your server is ready when the line is switched on in production.
+
 ## 2026-12-02 (Application API v2.97.0 and ck-exec 0.28.0: a hub that cannot start, which players changed, how far a read of edits is complete, calls by operation)
 
-On dev since December 2, 2026: Application API v2.97.0 and ck-exec 0.28.0. Not on test or production yet.
-Additions, and two changes in behavior: starts, snapshots, and stops are metered, and a voxel write that
+On dev since December 2, 2026, on test since December 4, and on production since December 6: Application
+API v2.97.0 and ck-exec 0.28.0. Additions, and two changes in behavior: starts, snapshots, and stops are metered, and a voxel write that
 cannot be recorded in 5 seconds is refused.
 
 - **Changed: starts, snapshots, and stops are metered like calls** (ck-exec 0.28.0). Until this release a
@@ -74,8 +143,8 @@ cannot be recorded in 5 seconds is refused.
 - **One query says which of a game server's players changed.** `playerChanges(appId, userIds, since)`
   answers when each player's teams and channels, contacts and blocks, communication settings, and app state
   last changed, for up to 1,000 players a call. It takes an org token with `fleet:session`, or an admin's
-  session with `manage_players`. A notice over the realtime session will follow in a later realtime server
-  release. See [fleet sessions](/management-api/fleet-sessions#one-query-says-which-of-your-players-changed).
+  session with `manage_players`. The notice over the realtime session followed with realtime servers
+  v0.52.0: see the entry of December 6. See [fleet sessions](/management-api/fleet-sessions#one-query-says-which-of-your-players-changed).
 - **A read of recorded edits says how far it is complete.** `listVoxelUpdatesByDistance` answers
   `completeThrough`: pass it as the next read's `since`, with no margin of your own. `voxelUpdateCount`
   answers `newestCreatedAt`. A removal is still not reported to a reader.

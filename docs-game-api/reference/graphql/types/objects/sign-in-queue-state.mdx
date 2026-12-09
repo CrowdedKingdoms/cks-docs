@@ -1,0 +1,73 @@
+---
+id: sign-in-queue-state
+title: SignInQueueState
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The sign-in line of this tier, for an operator: whether it is on, how long it is, how fast it moves, and who is heard from.
+
+
+```graphql
+type SignInQueueState {
+  enabled: Boolean!
+  reachable: Boolean!
+  length: Int!
+  ratePerSecond: Float!
+  mojangLength: Int!
+  mojangRatePerSecond: Float!
+  instances: [SignInQueueInstance!]!
+  organizations: [SignInQueueOrganization!]!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>enabled</b></code>](#enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #enabled */} 
+Whether the line is switched on (setSignInQueue). Off, sign-in behaves as it did before there was a line.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>reachable</b></code>](#reachable)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reachable */} 
+Whether the instance that answered reaches the shared store. False, that instance signs players in without a line until it does.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>length</b></code>](#length)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #length */} 
+How many sign-ins wait in the line for the tier.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>ratePerSecond</b></code>](#rate-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #rate-per-second */} 
+Sign-ins a second the line moves at: the sum of what the instances heard from in the last five seconds say they can take.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>mojangLength</b></code>](#mojang-length)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #mojang-length */} 
+How many Minecraft sign-ins wait for Mojang's check.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>mojangRatePerSecond</b></code>](#mojang-rate-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #mojang-rate-per-second */} 
+Checks a second the instances may ask of Mojang between them. 0 while every instance is backing off.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>instances</b></code>](#instances)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[SignInQueueInstance!]!</b></code>](/reference/graphql/types/objects/sign-in-queue-instance.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #instances */} 
+The instances heard from in the last five seconds.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>organizations</b></code>](#organizations)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[SignInQueueOrganization!]!</b></code>](/reference/graphql/types/objects/sign-in-queue-organization.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #organizations */} 
+The organizations whose own line somebody waits in, at most 256 of them.
+
+
+
+
+### Returned By
+
+[`setSignInQueue`](/reference/graphql/operations/mutations/set-sign-in-queue.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`signInQueueState`](/reference/graphql/operations/queries/sign-in-queue-state.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

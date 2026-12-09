@@ -1,0 +1,63 @@
+---
+id: seat-plan
+title: SeatPlan
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+A seat plan as its holder sees it: its state, its dates and its seats.
+
+
+```graphql
+type SeatPlan {
+  planId: BigInt!
+  state: SeatState!
+  paidThrough: DateTime
+  accessUntil: DateTime
+  cancelPending: Boolean!
+  seats: [SeatPlanSeat!]!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlan.<b>planId</b></code>](#plan-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-id */} 
+The plan (BigInt as a decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlan.<b>state</b></code>](#state)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SeatState!</b></code>](/reference/graphql/types/enums/seat-state.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #state */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlan.<b>paidThrough</b></code>](#paid-through)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #paid-through */} 
+The end of the period paid for.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlan.<b>accessUntil</b></code>](#access-until)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #access-until */} 
+When the seats stop admitting their players unless it renews.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlan.<b>cancelPending</b></code>](#cancel-pending)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #cancel-pending */} 
+Whether the buyer has asked the seller to cancel. The seats stay to the end of the period paid for.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlan.<b>seats</b></code>](#seats)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[SeatPlanSeat!]!</b></code>](/reference/graphql/types/objects/seat-plan-seat.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #seats */} 
+
+
+
+
+
+### Returned By
+
+[`releaseSeat`](/reference/graphql/operations/mutations/release-seat.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`seatPlans`](/reference/graphql/operations/queries/seat-plans.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

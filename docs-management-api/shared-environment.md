@@ -267,8 +267,8 @@ units: the greater of the CPU time and the fuel each minute used, so neither a
 host stall nor unusually dense guest instructions under-report work. From ck-exec
 0.28.0 that covers every run of the code: its calls and platform events, and
 also the starts, snapshots, and stops of its instances, which were free until
-then. A failed start is metered for what it used. ck-exec 0.28.0 is on the dev
-environment since December 2, 2026, and is not on test or production yet. A
+then. A failed start is metered for what it used. ck-exec 0.28.0 is on every
+environment since December 6, 2026. A
 CPU-hour on the rate card is one core busy for one hour, and the price is the
 rate card in your account and on the
 [pricing page](https://crowdedkingdoms.com/pricing.html). Realtime events the
@@ -459,8 +459,7 @@ for bytes and CPU, never for a number of calls.
 | A signed-in account whose request names an app: a player's app token, or a member's session with an `appId` | [`appGraphqlOperations(orgId, appId, since, to, limit)`](/management-api/reference/graphql/operations/queries/app-graphql-operations) |
 
 `orgTokenOperations`, and `to` and `calls` on `appGraphqlOperations`, need Application API
-v2.97.0. It is on the dev environment since December 2, 2026, and is not on test or
-production yet.
+v2.97.0. It is on every environment since December 6, 2026.
 
 ```graphql
 query($org: BigInt!, $app: BigInt!, $from: DateTime!, $to: DateTime) {

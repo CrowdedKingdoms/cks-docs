@@ -21,7 +21,10 @@ All three are in production since November 26, 2026. Crowded Kingdoms switches f
 on for one organization at a time
 ([below](#what-you-need-before-the-first-session)). CrowdyCPP 0.94.1, CrowdyJS 18.40.0, and
 CrowdyPy 0.40.0 carry them. CrowdyCPP 0.95.0, CrowdyJS 18.41.0, and CrowdyPy 0.41.0 add what
-Application API v2.90.0 and realtime servers v0.51.0 brought. A server written in another
+Application API v2.90.0 and realtime servers v0.51.0 brought. Application API v2.100.0 and
+realtime servers v0.52.0, on every environment since December 6, 2026, add
+[`playerChanges`](#one-query-says-which-of-your-players-changed), a notice when a carried
+player changes, and a refusal that names its player. A server written in another
 language calls the Application API
 and speaks the
 [wire formats](/replication-api/wire-formats#fleet-sessions-messages-49-to-53) itself.
@@ -103,7 +106,8 @@ signs for every player its session carries, and an org token signs your players 
 
 - **The org token** opens, refreshes, and closes fleet sessions and connects your server to
   your app's hubs. The Application API refuses an org token sent with an `Origin` header
-  (`ORG_TOKEN_NOT_ALLOWED`), so a browser cannot use one.
+  (`ORG_TOKEN_NOT_ALLOWED`), so a browser cannot use one. It takes an org token only in an
+  HTTPS request, and refuses one sent over the GraphQL WebSocket the same way.
 - **The fleet token** signs one session's messages. The Application API does not accept it as a
   bearer, so it signs nobody in and cannot renew itself.
 - **A player's app token** comes from that player's sign-in: your server calls
@@ -206,6 +210,17 @@ message that names a player the session does not carry is answered `UNAUTHORIZED
   players. Set capability bit 3 (`FLEET_OWN_STATE`) if you want it. Two things come back with
   the bit off: a voxel edit the session sent, and the departure of one of its own players'
   actors.
+- **A carried player's own nearby text does come back.** It arrives inside a
+  `FLEET_DELIVERY` whose list of players includes the sender. A server that shows a line to
+  every listed player shows the sender their own line, so leave the sender out if your game
+  already showed it.
+
+**A direct message reaches one player anywhere in the app.** A carried player's
+`SINGLE_ACTOR_MESSAGE` (142) is delivered to the actor it names, on any realtime server and
+on any fleet session or player's own session, when it names that actor's id and the exact
+chunk the actor is in. A message that names another chunk, or an actor that is not there, is
+dropped, and the sender is told nothing. See
+[Single Actor Message](/replication-api/wire-formats#single-actor-message).
 
 Voice and video do not keep a carried player present. Each player needs gameplay input within
 the app's idle timeout, and an idle actor needs a heartbeat, as on a player's own session.
@@ -341,9 +356,10 @@ admin removes the player from a team, or another player blocks them. `playerChan
 answers when each of the four last changed, for up to 1,000 players of one app in one call.
 Your server then reads again only what changed.
 
-`playerChanges` needs Application API v2.97.0, which is on the dev environment since
-December 2, 2026, and is not on test or production yet. The SDK releases this page names do
-not wrap it: send it as a GraphQL request.
+`playerChanges` needs Application API v2.97.0, which is on every environment since
+December 6, 2026. CrowdyJS 18.44.0, CrowdyCPP 0.98.0, and CrowdyPy 0.44.0 wrap it. Those
+three releases are on the dev environment and are not on test or production yet: until they
+are, send it as a GraphQL request.
 
 ```graphql
 query($app: BigInt!, $ids: [BigInt!]!, $since: DateTime) {
@@ -416,9 +432,45 @@ query($app: BigInt!) {
 | `SCOPE_MISSING` | The app is not your organization's, or it is outside the org token's app list. |
 | `BAD_USER_INPUT` | The call names more than 1,000 players. |
 
-**A notice over the realtime session will follow.** A later realtime server release will
-tell a fleet session when one of its players changed, so that a server need not poll as
-often. It is not released yet, and this page will describe it when it is. Until then, poll.
+### A notice tells the session when a carried player changed
+
+From realtime servers v0.52.0 and Application API v2.100.0, on every environment since
+December 6, 2026, a fleet session can be told as a change happens, so that your server reads
+early and polls less often.
+
+- **Ask for notices with capability bit 5** (`FLEET_PLAYER_NOTICES`, value 32) in the
+  session's `CLIENT_CAPABILITIES`. A session that does not set the bit is sent none.
+- **The notice is `FLEET_PLAYER_CHANGED` (61)**: the carried player's `gameTokenId` and one
+  byte, `what`, a set of bits. The bytes are in
+  [the wire formats](/replication-api/wire-formats#fleet_player_changed-61-something-about-a-carried-player-changed).
+
+| Bit of `what` | Value | What changed | Read again |
+|---|---|---|---|
+| 0 | 1 | Teams and channels | `myTeams`, `myChannels` |
+| 1 | 2 | Contacts and blocks | `myContacts`, `myBlocks` |
+| 2 | 4 | Communication settings | `myCommSettings` |
+| 3 | 8 | App state | `userAppState` |
+
+- **A notice says that something changed, and nothing more.** It does not say who made the
+  change or what the new value is. Read what the bits name again with the player's app
+  token. Ignore a bit you do not know.
+- **At most one notice a second arrives for one player.** Changes within that second are
+  merged into the next notice, with their bits together.
+- **A change of contacts, blocks, or communication settings arrives as two notices**, two
+  seconds apart, each with `what` 6. The notice does not say which of the two changed. Read
+  both again; reading twice is harmless.
+- **App state is told only in an app that asked.** A notice does not say who wrote the
+  state, so a server would be told of its own saves. An admin with `manage_apps` turns it on
+  with `updateApp(appId, input: { appStateNotices: true })` and reads it as
+  `App.appStateNotices`. It is off by default. A change of the setting can take 30 seconds to
+  reach every notice. `playerChanges` answers `appStateChangedAt` either way.
+- **A notice is a hint and can be lost.** It is one datagram with no acknowledgement. None is
+  sent for a change that lands while the player is between two sessions, or before the new
+  session's capabilities have arrived. Keep the poll above as the backstop, at a slower
+  cadence.
+- **A notice is not a release.** A player who is disabled, deleted, or signed out is still
+  told with `FLEET_RELEASED`.
+- **A notice counts as data out**, as every datagram the session is sent.
 
 ## An SDK does the same steps for you
 
@@ -438,6 +490,10 @@ CrowdyJS 18.43.0, CrowdyCPP 0.97.1, and CrowdyPy 0.43.0 show a player's pass on 
 connection, for an app that [requires it](#one-hub-connection-serves-the-whole-server).
 CrowdyJS 18.43.0 is on every environment since December 2, 2026. CrowdyCPP 0.97.1 is on the
 dev environment since December 2, 2026, and CrowdyPy 0.43.0 since December 3, 2026.
+
+CrowdyJS 18.44.0, CrowdyCPP 0.98.0, and CrowdyPy 0.44.0 ask for the named refusal and the
+notices, and wrap `playerChanges`. They are on the dev environment and are not on test or
+production yet.
 
 ### CrowdyCPP
 
@@ -884,8 +940,20 @@ realtime server answers that carry, and its answer says where the player stands.
 
 ## Why a send is refused, and what your server does
 
-A refusal is a `GENERIC_ERROR_MESSAGE`: three bytes, `[3][seq][code]`. It names no player. Its
-sequence number is one byte that the whole session shares, so match it to your recent sends.
+A refusal is a `GENERIC_ERROR_MESSAGE`. Its short form is three bytes, `[3][seq][code]`,
+and names no player. Its sequence number is one byte that the whole session shares, so match
+it to your recent sends.
+
+**Ask for the refusal that names its player** (realtime servers v0.52.0). A session whose
+`CLIENT_CAPABILITIES` carry bit 4 (`FLEET_NAMED_REFUSAL`, value 16) is sent every refusal in
+11 bytes: the same three, then the `gameTokenId` the refused message carried, or 0 when the
+message went under the session's own id. An `UNAUTHORIZED` that names a player for a send
+your server believed it could make most often means the session no longer carries that
+player. Read both lengths always: an older server, and any server before the session's
+capabilities have arrived, sends three bytes. The bytes are in
+[the wire formats](/replication-api/wire-formats#a-refusal-that-names-its-player). Carrying a
+player again changes nothing when the refusal was for an actor of another player or a place
+the player may not enter, so carry a player again no more than once every few seconds.
 
 - **To a session that advertised `BUNDLE_SIGNED`**, a refusal arrives inside the session's
   signed bundle and is verified like everything else in it.
@@ -989,7 +1057,7 @@ mutation {
 | `extensions.code` | When | What to do |
 |---|---|---|
 | `ORG_TOKEN_REQUIRED` | The bearer is not an org token. 403. | Call from your server with an org token. |
-| `ORG_TOKEN_NOT_ALLOWED` | The request carries an `Origin` header. 403. | Call from your server. A browser cannot use an org token. |
+| `ORG_TOKEN_NOT_ALLOWED` | The request carries an `Origin` header, or the call was sent over the GraphQL WebSocket. 403. | Call from your server, over HTTPS. A browser cannot use an org token. |
 | `FORBIDDEN` | Fleet sessions or org-managed players are not switched on for your organization, the org token lacks `fleet:session`, the app is another organization's, or the app is archived. | Ask Crowded Kingdoms to switch fleet sessions on, or use a token with the scope. |
 | `SCOPE_MISSING` | The app is outside the org token's app list. `playerChanges` also answers it for an app your organization does not own. | Use a token whose `appIds` include the app. |
 | `BAD_USER_INPUT` | `playerChanges`: the call names more than 1,000 players. | Split the players over several calls. |
@@ -1009,11 +1077,20 @@ places a player, so its datacenter answers apply to them: see
 - **It does not change a player who runs their own client.** A player with their own session
   sees carried players as any other actors, and carried players see them the same way.
 - **It sends only for players it carries.** Under its own `gameTokenId` a session sends its
-  capabilities, carries, releases, and a heartbeat. It has no voxel writes of its own, no
-  direct message to a player elsewhere in the app, and no channel of its own.
-- **It does not name the player a refusal was for.** An `UNAUTHORIZED` answer carries the
-  one-byte sequence number of the send, which the whole session shares. Match it to your
-  recent sends, and see [why a send is refused](#why-a-send-is-refused-and-what-your-server-does).
+  capabilities, carries, releases, and a heartbeat. Under that id it has no voxel writes, no
+  direct message, and no channel. A carried player's direct message is the player's own, and
+  it reaches the player it names anywhere in the app
+  ([above](#send-and-receive-for-the-players-you-carry)).
+- **It does not name the player a refusal was for unless the session asks.** The three-byte
+  refusal carries the one-byte sequence number of the send, which the whole session shares.
+  Set capability bit 4 for the refusal that names its player, and see
+  [why a send is refused](#why-a-send-is-refused-and-what-your-server-does).
+- **It does not send a direct message without the receiver's place.** A direct message names
+  the receiver's actor id and exact chunk, and a miss is silent. Your server needs both for
+  the player it writes to.
+- **An org token manages no team or channel.** `createChannel`, `addChannelMember`, and the
+  other team and channel calls take a player's or an admin's app token, and answer
+  `ORG_TOKEN_NOT_ALLOWED` to an org token ([channels](/application-api/channels)).
 - **It does not keep its carries across a move.** After the session connects to another
   realtime server, carry every player again.
 - **It does not raise your app's compute limit.** Hubs your server places count toward your

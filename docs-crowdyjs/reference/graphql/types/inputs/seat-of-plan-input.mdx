@@ -1,0 +1,58 @@
+---
+id: seat-of-plan-input
+title: SeatOfPlanInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Names a seat of a plan and shows the caller may manage it: `holderUserId`, the account that holds the plan, or `planKey`, the plan's secret. An admin's session needs neither.
+
+
+```graphql
+input SeatOfPlanInput {
+  appId: BigInt!
+  planId: BigInt!
+  seatNo: Int!
+  holderUserId: BigInt
+  planKey: String
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatOfPlanInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+One of the organization's apps (BigInt as a decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatOfPlanInput.<b>planId</b></code>](#plan-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatOfPlanInput.<b>seatNo</b></code>](#seat-no)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #seat-no */} 
+The seat within the plan, from 1.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatOfPlanInput.<b>holderUserId</b></code>](#holder-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #holder-user-id */} 
+The player on whose behalf a game server acts. It must be the account that holds the plan.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatOfPlanInput.<b>planKey</b></code>](#plan-key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-key */} 
+The plan's key, from beginSeatCheckout.
+
+
+
+
+### Member Of
+
+[`issueSeatCode`](/reference/graphql/operations/mutations/issue-seat-code.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`releaseSeat`](/reference/graphql/operations/mutations/release-seat.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

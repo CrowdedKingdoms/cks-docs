@@ -1,0 +1,53 @@
+---
+id: seat-state
+title: SeatState
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The state of a seat plan, and so of every seat in it. A seat admits its player while the plan is ACTIVE or GRACE. Ending a plan never changes the player's account or sign-in.
+
+
+```graphql
+enum SeatState {
+  ACTIVE
+  GRACE
+  ENDED
+  REVOKED
+}
+```
+
+
+### Values
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatState.<b>ACTIVE</b></code>](#active) {/* #active */} 
+Paid for now.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatState.<b>GRACE</b></code>](#grace) {/* #grace */} 
+The renewal date has passed and the seller is still retrying the payment. Seats still admit their players.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatState.<b>ENDED</b></code>](#ended) {/* #ended */} 
+The plan is over: it was cancelled and its paid period ran out, a renewal failed for good, or the seller ended it.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatState.<b>REVOKED</b></code>](#revoked) {/* #revoked */} 
+The payment was refunded or lost in a dispute, or an admin revoked the plan.
+
+
+
+
+### Member Of
+
+[`PlayerSeat`](/reference/graphql/types/objects/player-seat.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`SeatPlan`](/reference/graphql/types/objects/seat-plan.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`SeatPlanRecord`](/reference/graphql/types/objects/seat-plan-record.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

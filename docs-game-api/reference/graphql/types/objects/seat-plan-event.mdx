@@ -1,0 +1,63 @@
+---
+id: seat-plan-event
+title: SeatPlanEvent
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+One row of a seat plan's audit trail.
+
+
+```graphql
+type SeatPlanEvent {
+  at: DateTime!
+  kind: String!
+  seatNo: Int
+  userId: BigInt
+  actor: String!
+  detail: String
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanEvent.<b>at</b></code>](#at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanEvent.<b>kind</b></code>](#kind)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #kind */} 
+What happened: the seller's event type, or seat&#x005F;redeemed, seat&#x005F;code&#x005F;issued, seat&#x005F;released, plan&#x005F;granted&#x005F;by&#x005F;hand and the like.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanEvent.<b>seatNo</b></code>](#seat-no)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #seat-no */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanEvent.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanEvent.<b>actor</b></code>](#actor)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #actor */} 
+Who did it: tebex, org&#x005F;token:&#x003C;id&#x003E; or user:&#x003C;id&#x003E;.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanEvent.<b>detail</b></code>](#detail)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #detail */} 
+
+
+
+
+
+### Member Of
+
+[`SeatPlanRecord`](/reference/graphql/types/objects/seat-plan-record.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

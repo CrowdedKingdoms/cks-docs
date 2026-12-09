@@ -15,7 +15,7 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-An app's GraphQL operations over a time range, the largest by bytes first: what was called with its players' app tokens (and any other token of a signed-in account that names the app), summed over every player. Each row carries the operation's name, its calls (`calls`) and its bytes. The range runs from `since` to `to`, or to now without `to`, and a minute is counted when it starts in the range. Counts are kept by the minute and written every five seconds, so a call is in the answer a few seconds after it is made and a minute is final a few seconds after it ends. Only calls that succeeded are counted. Calls made with an org token are not here: read orgTokenOperations. At most 100 operations. Read-only reporting; the app must be the organization's. Requires the 'view&#x005F;usage' org permission.
+An app's GraphQL operations over a time range, the largest by bytes first: what was called with its players' app tokens (and any other token of a signed-in account that names the app), summed over every player, and the metered calls the organization's game servers made with an org token, which are their reads of the app's stored voxel edits (listVoxelUpdatesByDistance, voxelUpdateCount). Each row carries the operation's name, its calls (`calls`) and its bytes, and the part of each that org tokens made (`orgTokenCalls`, `orgTokenSendBytes`, `orgTokenRecvBytes`). The range runs from `since` to `to`, or to now without `to`, and a minute is counted when it starts in the range. Counts are kept by the minute and written every five seconds, so a call is in the answer a few seconds after it is made and a minute is final a few seconds after it ends. Only calls that succeeded are counted. Every other call made with an org token is not metered and is not here: read orgTokenOperations, which counts all of them. At most 100 operations. Read-only reporting; the app must be the organization's. Requires the 'view&#x005F;usage' org permission.
 
 
 ```graphql
@@ -56,4 +56,4 @@ End of the time range, exclusive (ISO-8601 DateTime). Left out: now. Refused (BA
 ### Type
 
 #### [<code style={{ fontWeight: 'normal' }}><b>GraphqlOperationUsageRow</b></code>](/reference/graphql/types/objects/graphql-operation-usage-row.mdx) <Badge class="badge badge--secondary " text="object"/> 
-Usage totals for a single GraphQL operation over the window.
+Usage totals for a single GraphQL operation over the window: what was called with accounts' tokens and, for the reads of stored voxel edits, with the organization's org tokens, with the org tokens' part answered beside the totals.
