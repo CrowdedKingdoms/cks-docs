@@ -5,7 +5,7 @@ Source: https://docs.crowdedkingdoms.com/unreal-sdk/intro
 
 The Crowdy Unreal SDK is an Unreal Engine plugin that connects your game to the Crowded Kingdoms platform. It gives you a small surface you can drive from C++ or Blueprint: real-time networking for large numbers of players, voice chat, teams, channels, and avatars.
 
-This guide describes **SDK 2.32**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
+This guide describes **SDK 2.33**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
 
 ## What 2.27 changes
 
@@ -84,12 +84,12 @@ Add a C++ class to a Blueprint project once (File, New C++ Class) and it becomes
 
 Download the plugin from its public repository on GitHub, [CrowdedKingdoms/CrowdySDK-Unreal](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal):
 
-- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.32.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.32.0`; rename that folder to `CrowdySDK`.
-- **Or with git:** `git clone --branch v2.32.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
+- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.33.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.33.0`; rename that folder to `CrowdySDK`.
+- **Or with git:** `git clone --branch v2.33.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
 
 The repository's root is the plugin root: the folder you download is the one that goes at `Plugins/CrowdySDK` in Step 2.
 
-:::note[The release you install must match the version this guide describes (2.32).]
+:::note[The release you install must match the version this guide describes (2.33).]
 :::
 
 From 2.24.0 the plugin root also carries a `MIGRATION.md` that lists, per release, what changed and the exact steps to migrate; read it when you update an existing project. The packaged zip of 2.24.0 is the first to include the plugin's `Config/` folder (see [What's Changed](./guides/whats-changed.md#2026-11-02-sdk-v2240)).
@@ -18712,8 +18712,7 @@ The **HearVillageOverSpeakers** event calls **Start Channel Voice** with **Mode*
 </TabItem>
 </Tabs>
 
-The copy is taken after the channel's mutes and volumes and before any placement, so the bus carries what the channel would play, centred. **Set Voice Channel Muted**, **Set Voice Channel Volume**, **Set Voice Speaker Muted**, **Set Voice Speaker Volume**, **Set Voice Playback Volume**, **Mute Voice Chat** and **Stop Channel Voice** act on the bus exactly as on the channel's usual output, including voice already waiting to play. The send carries over across map changes, like the other voice settings, and does nothing for a channel whose voice you have not joined. Changing or clearing it while the channel plays restarts that channel's voice, a gap of up to about a fifth of a second, so set it once rather than every frame; a call that changes nothing does nothing. To make the speakers louder, raise **Set Voice Channel Volume** or the speakers' own volume, since the send level stops at 1. A channel sent only to its bus is never placed in the world, even with **Directional Channel Voice** on, and sends nothing to reverb; reverb belongs on the speakers' own Audio Components. On the tagged v2.32.0 plugin these nodes do not exist.
-
+The copy is taken after the channel's mutes and volumes and before any placement, so the bus carries what the channel would play, centred. **Set Voice Channel Muted**, **Set Voice Channel Volume**, **Set Voice Speaker Muted**, **Set Voice Speaker Volume**, **Set Voice Playback Volume**, **Mute Voice Chat** and **Stop Channel Voice** act on the bus exactly as on the channel's usual output, including voice already waiting to play. The send carries over across map changes, like the other voice settings, and does nothing for a channel whose voice you have not joined. Changing or clearing it while the channel plays restarts that channel's voice, a gap of up to about a fifth of a second, so set it once rather than every frame; a call that changes nothing does nothing. To make the speakers louder, raise **Set Voice Channel Volume** or the speakers' own volume, since the send level stops at 1. A channel sent only to its bus is never placed in the world, even with **Directional Channel Voice** on, and sends nothing to reverb; reverb belongs on the speakers' own Audio Components.
 ## Mute or turn down one player
 
 The mute and volume nodes take a **User Id**, not an actor id, so they hold through that player's next sign-in, which gives them a new actor id, and across map changes. To act on a player who is talking, turn their **Speaker Uuid** into a user id first.
@@ -18733,8 +18732,7 @@ Bind `OnVoiceSpeakerTalking`. In the handler, call `GetVoiceSpeakerUserId(Speake
 
 **Get Voice Speaker User Id** answers 0 until the user is known, usually a moment after they first speak, and 0 for a speaker not heard on this map in the last minute, so check for 0 before you use it. A lookup that finds no user is tried again every 10 seconds. A muted player's voice is not decoded and takes no speaker place. While anyone is muted, a new speaker is held silent for up to 1.5 seconds until their user is known, so a muted player is not heard for a moment after they sign in again. Muting is yours to offer; blocking, which the platform enforces, is stronger and is covered in [Player Safety](./player-safety.md#what-a-block-covers).
 
-**Set Voice Speaker Spatial Muted** mutes only a player's spatial voice, the voice of players near you, and leaves their voice on every channel playing. Use it so a party member you hear on a channel is not heard a second time when they stand nearby. It takes the same user id, holds across map changes and their next sign-in in the same way, and works the same way: their spatial voice is not decoded and takes no speaker place, and while anyone is spatially muted, a new nearby speaker is held silent for up to 1.5 seconds until their user is known. **Set Voice Speaker Muted** still mutes both, whatever the spatial mute says. On the tagged v2.32.0 plugin these nodes do not exist.
-
+**Set Voice Speaker Spatial Muted** mutes only a player's spatial voice, the voice of players near you, and leaves their voice on every channel playing. Use it so a party member you hear on a channel is not heard a second time when they stand nearby. It takes the same user id, holds across map changes and their next sign-in in the same way, and works the same way: their spatial voice is not decoded and takes no speaker place, and while anyone is spatially muted, a new nearby speaker is held silent for up to 1.5 seconds until their user is known. **Set Voice Speaker Muted** still mutes both, whatever the spatial mute says.
 ## Turn all voices down
 
 **Set Voice Playback Volume** sets how loud every other player's voice plays, from 0 (silent) to 1 (as received), for example for a Voice Volume slider in a settings menu. It covers spatial and channel voice alike. It multiplies each speaker's own volume from **Set Voice Speaker Volume** and each channel's from **Set Voice Channel Volume**, so their levels relative to each other stay as they were. It applies at once, to voices already playing too, and it is kept across map changes. **Get Voice Playback Volume** reads it back, 1 until you set one. It does not change what your microphone sends.
@@ -20420,7 +20418,9 @@ You built against the SDK in July, you are updating the plugin to 2.15 or later 
 The SDK's Game Model API (containers and attributes, Effects, sessions, pre-seeding) was built on the Application API's legacy game-model engine, which ck-exec replaced; the Application API no longer serves it. The entries that describe it are kept as history. Do not adopt it: v2.18.0, the release that adds Server Objects, deprecates it, and v2.19.0 removes it, as described under [2026-10-12 (SDK v2.19.0)](#2026-10-12-sdk-v2190). Its replacement is [Server Objects](../exec/overview.md), described under [2026-10-07 (SDK v2.18.0)](#2026-10-07-sdk-v2180); [Move from Game Models](../exec/move-from-game-models.md) says what to change.
 :::
 
-## Unreleased (after v2.32.0)
+## 2026-12-09 (SDK v2.33.0)
+
+Five changes, four of them voice additions. Nothing breaks on the hosted tiers; a stack of your own needs Application API v2.96.0.
 
 - **Play a channel through world speakers.** **Set Voice Channel Bus Send** on the Crowdy SDK Subsystem copies a channel's received voice to an Audio Bus at a send level, after the channel's mutes and volumes, so Audio Components playing a Source Bus that reads it act as speakers; **Output To Bus Only** keeps the channel off its usual output. **Clear Voice Channel Bus Send** stops it and **Get Voice Channel Bus Send** reads it back. **What you do:** nothing is required. See [Play a channel through world speakers](../services/voice-chat.md#play-a-channel-through-world-speakers).
 - **Hear your own voice locally.** `OnLocalVoiceFrame` on `UVoiceChatSubsystem` (C++) hands you each frame of your voice that is sent, from the microphone or `FeedVoicePcm`, after push-to-talk and the silence gate, with a flag on the frame that ends a talk burst. It fires on the game thread and sends nothing extra to the server, so a player can hear themselves through a speaker in the world with no round trip and no echo from their own character. **What you do:** nothing is required. If you capture the microphone yourself and push it through `FeedVoicePcm` only so the player hears it locally, bind this instead and let the SDK keep the microphone. See [Hearing your own voice locally](../services/voice-chat.md#hearing-your-own-voice-locally).
