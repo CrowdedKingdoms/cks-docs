@@ -285,7 +285,7 @@ By default voice chat captures from the OS default microphone. **Get Voice Input
 | **Name** (`Name`) | The name the OS shows for it. |
 | **Is Default** (`bIsDefault`) | Whether it is the OS default microphone right now. |
 
-**Set Voice Input Device** takes an **Id** from that list. An empty one goes back to following the OS default. A microphone that is already open moves to the new device at once, and the choice is kept across map changes. **Get Voice Input Device** returns the **Id** you chose, empty while following the default. A game that saves the **Id** can pass it to **Set Voice Input Device** at startup, and the choice then holds across sessions.
+**Set Voice Input Device** takes an **Id** from that list. An empty one goes back to following the OS default. A microphone that is already open moves to the new device at once, and the choice is kept across map changes. **Get Voice Input Device** returns the **Id** you chose, empty while following the default. A game that saves the **Id** can pass it to **Set Voice Input Device** at startup, and the choice then holds across sessions. **On Voice Mic State Changed**, and any pending **On Voice Speaker Talking** and **On Voice Channel Speaker Talking**, fire before **Set Voice Input Device** returns, so a handler of those events that changes the microphone runs inside that call.
 
 Voice chat never opens a different microphone in place of the one you chose. If it is unplugged, the state reads **No Device**, and it opens again once the microphone is plugged back in; choosing it again also retries it. A microphone you chose no longer follows a change of the OS default.
 
