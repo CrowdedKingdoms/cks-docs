@@ -121,9 +121,9 @@ So in practice there is one model, and this page describes it.
   on 2026-10-12).
 - Within the quota your apps run at no cost. Above it, usage is billed from your
   organization wallet at the published rate card **as it arrives**: each
-  dimension's month-to-date total is rounded up to the next whole cent once, and
-  the wallet is debited as the total crosses each cent, within about a minute of
-  the usage. The hourly rows on the Plan and Usage tab itemise what was used and
+  dimension is priced on its month-to-date total in millionths of a US dollar
+  (micro-USD), and the wallet is debited within about a minute of the usage.
+  Charges are not rounded up to a cent. The hourly rows on the Plan and Usage tab itemise what was used and
   what was charged during each hour; they are a statement, not a separate charge.
 - **Nothing slows an app for being free.** CK does not rate-limit any app's
   egress, funded or not. An app past a free allowance whose organization cannot be
@@ -238,8 +238,8 @@ re-prices the bytes below. The first band pays for the connection; above it a
 gigabyte costs the same however the traffic is spread, batched or connected.
 Egress that is not delivered over a client connection, such as API responses,
 is charged at the first band's rate, and what an app uses of the free quota comes
-off its first band first. The month's total is still rounded up to the cent
-once. A minute recorded in parts, because the client reconnected or moved to
+off its first band first. The month's total is charged in micro-USD, not rounded
+up to a cent. A minute recorded in parts, because the client reconnected or moved to
 another server during it, is banded part by part. A game server's
 [fleet session](#data-out-for-a-fleet-session) has one first band for each
 player it carries. An app's bands for the month

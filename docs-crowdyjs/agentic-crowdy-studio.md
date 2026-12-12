@@ -238,11 +238,9 @@ ceiling and a player-day budget; the wallet (player or org) must cover each
 request's worst-case reservation. Who pays is decided in two layers: the
 platform sets the billing mode (platform-funded absorbs the cost; metered
 charges), and the app's billing admin chooses the payer in Studio — the
-**player** by default, or the **org** wallet. The two payers settle
-differently: player usage accumulates in micro-USD and is billed by the
-hourly player tick, so sub-cent requests add up before rounding; org usage is
-debited from the org wallet per request, rounded **up** to the cent, so each
-request is its own auditable ledger line. The spend line in the pane names
+**player** by default, or the **org** wallet. Both settle the same way: each
+request is charged to the wallet in micro-USD when it finishes, with no rounding
+up to a cent, so each request is its own auditable ledger line. The spend line in the pane names
 which wallet is paying. When the feature, app, model, permission,
 policy replica or provider is unavailable the agent fails closed and the pane
 shows the platform error code (`AGENT_DISABLED`, `AGENT_PERMISSION_DENIED`,
