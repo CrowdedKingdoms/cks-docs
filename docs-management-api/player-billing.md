@@ -72,9 +72,9 @@ wallet fully active.
 There is **no hourly free allowance**: a monthly budget lets a player
 experiment freely and asks sustained use to pay.
 
-Charges below one cent are **carried forward** rather than rounded up, so a
-player running something tiny is billed what they actually used over the month
-instead of a rounded-up cent every hour.
+Charges are drawn in millionths of a US dollar (micro-USD) and are not rounded up
+to a cent, so a player running something tiny is billed what they actually used
+over the month.
 
 ## Spend caps and the player gate
 
@@ -100,8 +100,8 @@ switch the app's developers set.
 
 Auto-recharge honours the threshold you set: with billable usage in the last
 two hours and a balance at or below `lowWaterThresholdCents`, the saved card is
-charged `rechargeAmountCents` before the balance can reach zero. Sub-cent usage
-is carried forward in micro-cents and charged once it reaches a whole cent, and
+charged `rechargeAmountCents` before the balance can reach zero. Usage is
+charged in micro-USD, with no rounding up to a cent, and
 a refund of a top-up (`refund`) or a card dispute (`adjustment`) leaves the
 wallet the same way it arrived.
 
