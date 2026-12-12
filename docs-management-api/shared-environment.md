@@ -527,6 +527,9 @@ minute is final a few seconds after it ends.
 `orgTokenOperations` counts it in `calls` and in `errors`. `appGraphqlOperations` counts only
 the calls that succeeded.
 
+**Server calls and credential-free sign-ins before billing starts (Application API v2.103.0, on dev and test).**
+Calls that your game servers make with an org token naming one of your apps, together with credential-free sign-in calls (`signInWithMinecraft` and `exchangeManagedPlayerAssertion`), appear under the app in `appGraphqlOperations` and in Studio's usage page with `0` bytes and `0` compute time until server-call billing takes effect. Seeing `0`-byte rows for those operations is expected and carries no charge. The public query `apiUsageMeasure` reports the two effective dates (`sentFrom` and `serverCallsFrom`, both currently null).
+
 ## What "access denied" means
 
 When an app can't serve traffic, `appRuntimeState` reports a `runtimeStatus`

@@ -1,0 +1,48 @@
+---
+id: set-api-call-limit-input
+title: SetApiCallLimitInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The tier's limit on calls that are not metered: its switch, its number, or both.
+
+
+```graphql
+input SetApiCallLimitInput {
+  enabled: Boolean
+  callsPerMinute: Int
+  reason: String!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetApiCallLimitInput.<b>enabled</b></code>](#enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #enabled */} 
+True to switch the limit on, false to switch it off. Left out: as it is.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetApiCallLimitInput.<b>callsPerMinute</b></code>](#calls-per-minute)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #calls-per-minute */} 
+Calls a minute for an organization's servers, for its people and for a person, where the organization has no number of its own, 1 to 1,000,000. Left out: as it is.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetApiCallLimitInput.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why, kept with the setting.
+
+
+
+
+### Member Of
+
+[`setApiCallLimit`](/reference/graphql/operations/mutations/set-api-call-limit.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

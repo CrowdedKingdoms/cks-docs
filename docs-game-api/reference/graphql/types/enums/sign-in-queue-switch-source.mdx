@@ -1,0 +1,43 @@
+---
+id: sign-in-queue-switch-source
+title: SignInQueueSwitchSource
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Where the answer to "is the sign-in line on" came from, on the instance that answered.
+
+
+```graphql
+enum SignInQueueSwitchSource {
+  ROW
+  FALLBACK
+}
+```
+
+
+### Values
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueSwitchSource.<b>ROW</b></code>](#row) {/* #row */} 
+The row an operator set with setSignInQueue. It is kept in the database, so it stays as set across a restart of the shared store.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueSwitchSource.<b>FALLBACK</b></code>](#fallback) {/* #fallback */} 
+No operator has set the switch on this tier, or the instance could not read it. sourceDetail says which, and what the instance does meanwhile.
+
+
+
+
+### Member Of
+
+[`SignInQueueState`](/reference/graphql/types/objects/sign-in-queue-state.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

@@ -38,7 +38,7 @@ Avatar whose per-app state to write; must be owned by the caller. Required. BigI
 
 
 #### [<code style={{ fontWeight: 'normal' }}>UpdateAvatarAppStateInput.<b>state</b></code>](#state)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #state */} 
-Per-app avatar state as base64-encoded binary. Send null (or omit) to clear it.
+Per-app avatar state as base64-encoded binary, at most 1,048,576 base64 characters (about 768 KiB of binary). Send null (or omit) to clear it.
 
 
 

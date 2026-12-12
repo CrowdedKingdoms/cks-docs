@@ -1,0 +1,39 @@
+---
+id: app-tebex-seats
+title: appTebexSeats
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The state of the Tebex seat store for one app: whether this environment holds a Tebex webhook secret and takes deliveries, whether it makes plans from Tebex test payments, and the Tebex packages that sell seats for this app with the seats each grants. Read it to check that your package is mapped to your app before you send a buyer to checkout. Crowded Kingdoms sets the mapping and the switches: ask Crowded Kingdoms to change one. The answer holds nothing of any other app. Two callers. A SERVER of the organization that owns the app, with an org token holding the scope seats:manage (`Authorization: Bearer cko_...`; the app in the token's app list, if it has one). AN ADMIN of that organization, with a session holding manage&#x005F;players. A player's own token never reaches the field. Refused FORBIDDEN without the scope or the permission, and SCOPE&#x005F;MISSING for an app the token's organization does not own or that is outside the token's app list. An admin of another organization is refused in the same words as for an app that does not exist. An archived app can still be read.
+
+
+```graphql
+appTebexSeats(
+  appId: BigInt!
+): AppTebexSeats!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>appTebexSeats.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+The app to read, one of the organization's apps (BigInt as a decimal string).
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AppTebexSeats</b></code>](/reference/graphql/types/objects/app-tebex-seats.mdx) <Badge class="badge badge--secondary " text="object"/> 
+The state of the Tebex seat store for one app, as the app's organization reads it: whether this environment takes Tebex's deliveries and test payments, and the packages that sell seats for this app. It holds nothing of any other app.

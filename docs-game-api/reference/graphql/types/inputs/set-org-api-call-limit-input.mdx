@@ -1,0 +1,53 @@
+---
+id: set-org-api-call-limit-input
+title: SetOrgApiCallLimitInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+An organization's own number of calls a minute that are not metered, or its return to the tier's.
+
+
+```graphql
+input SetOrgApiCallLimitInput {
+  orgId: BigInt!
+  callsPerMinute: Int
+  clear: Boolean
+  reason: String!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgApiCallLimitInput.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */} 
+The organization (BigInt as a decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgApiCallLimitInput.<b>callsPerMinute</b></code>](#calls-per-minute)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #calls-per-minute */} 
+Calls a minute, 1 to 1,000,000. Required unless clear is true.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgApiCallLimitInput.<b>clear</b></code>](#clear)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #clear */} 
+True to remove the organization's own number, so it has the tier's again and its servers are counted against its owner as well.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgApiCallLimitInput.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why, kept with the number.
+
+
+
+
+### Member Of
+
+[`setOrgApiCallLimit`](/reference/graphql/operations/mutations/set-org-api-call-limit.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

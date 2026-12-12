@@ -1,0 +1,48 @@
+---
+id: sign-in-queue-bound
+title: SignInQueueBound
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The instance whose offer bounds how fast the sign-in line moves: the one that can take the least for each sign-in it is sent.
+
+
+```graphql
+type SignInQueueBound {
+  instance: String!
+  ratePerSecond: Float!
+  share: Float!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueBound.<b>instance</b></code>](#instance)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #instance */} 
+The instance, as in instances.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueBound.<b>ratePerSecond</b></code>](#rate-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #rate-per-second */} 
+Sign-ins a second it says it can take.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueBound.<b>share</b></code>](#share)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #share */} 
+Its share of the tier's sign-ins, from 0 to 1. Near 1 beside other instances, the sign-ins are reaching it alone.
+
+
+
+
+### Member Of
+
+[`SignInQueueState`](/reference/graphql/types/objects/sign-in-queue-state.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

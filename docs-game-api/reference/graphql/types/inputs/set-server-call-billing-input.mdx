@@ -1,0 +1,48 @@
+---
+id: set-server-call-billing-input
+title: SetServerCallBillingInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The date from which the calls an organization's own servers make, naming an app, are billed.
+
+
+```graphql
+input SetServerCallBillingInput {
+  from: DateTime
+  off: Boolean
+  reason: String!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetServerCallBillingInput.<b>from</b></code>](#from)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #from */} 
+The first instant billed, at least five minutes from now. Omit with off: true to remove the date.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetServerCallBillingInput.<b>off</b></code>](#off)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #off */} 
+True to remove the date: such calls are then recorded and not billed again, from a few seconds after the change.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetServerCallBillingInput.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why, for the audit (billing&#x005F;rate&#x005F;changes).
+
+
+
+
+### Member Of
+
+[`setServerCallBilling`](/reference/graphql/operations/mutations/set-server-call-billing.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

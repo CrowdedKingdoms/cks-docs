@@ -15,7 +15,7 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-Creates a new avatar owned by the authenticated user and returns it. Requires a valid game token; the new avatar is always owned by the caller. `input.name` is optional and defaults to "Default Avatar".
+Creates a new avatar owned by the authenticated user and returns it. Requires a valid game token; the new avatar is always owned by the caller. `input.name` is optional, at most 64 characters, and defaults to "Default Avatar". An account may have 100 avatars: one more is refused AVATAR&#x005F;LIMIT&#x005F;REACHED (409, `extensions.max`) until one is deleted; an account that already has more keeps them and can read, change and delete them.
 
 
 ```graphql

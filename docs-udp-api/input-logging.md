@@ -108,6 +108,11 @@ to 18.
 - **What it records** is what this page describes: every message a player's client sends, text
   chat, channel messages and direct messages included. Voice and video are recorded only where the
   app's admins leave them on, each on its own ([Voice and video](#voice-and-video)).
+- **Text carried outside Crowded Kingdoms is not recorded.** The safety log covers only messages
+  sent through the platform. On an app that admits players under 18, player-to-player text must
+  pass through Crowded Kingdoms whenever either player is under 18 or of unknown age; only text
+  between two confirmed adults may travel on your own game servers, under your own block
+  enforcement ([Player text carried outside Crowded Kingdoms](/application-api/communication#player-text-carried-outside-crowded-kingdoms)).
 - **The notice and the indicator.** While the app records voice or video, your game tells players
   before they speak or appear on camera, and shows them while it records. This is required.
   `App.recording` says what is recorded now; read it with the player's app-scoped token:

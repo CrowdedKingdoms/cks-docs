@@ -3301,11 +3301,29 @@ type SignInQueueInstance {
   """Sign-ins a second it says it can take."""
   ratePerSecond: Float!
   """
+  Sign-ins a second it says it is sending on to its sign-in lane: where the balancer sends sign-ins, seen from this instance.
+  """
+  takingPerSecond: Float!
+  """
   Checks of a Minecraft account a second it may ask of Mojang. 0 while it is backing off after Mojang refused it.
   """
   mojangRatePerSecond: Float!
   """Milliseconds since it was last heard from."""
   heardMsAgo: Int!
+}
+
+"""
+The instance whose offer bounds how fast the sign-in line moves: the one that can take the least for each sign-in it is sent.
+"""
+type SignInQueueBound {
+  """The instance, as in instances."""
+  instance: String!
+  """Sign-ins a second it says it can take."""
+  ratePerSecond: Float!
+  """
+  Its share of the tier's sign-ins, from 0 to 1. Near 1 beside other instances, the sign-ins are reaching it alone.
+  """
+  share: Float!
 }
 
 """
@@ -3323,13 +3341,35 @@ type SignInQueueOrganization {
 }
 
 """
-The sign-in line of this tier, for an operator: whether it is on, how long it is, how fast it moves, and who is heard from.
+The sign-in line of this tier, for an operator: whether it is on and where that answer came from, how long it is, how fast it moves, and who is heard from.
 """
 type SignInQueueState {
   """
-  Whether the line is switched on (setSignInQueue). Off, sign-in behaves as it did before there was a line.
+  Whether the line is switched on (setSignInQueue), as the instance that answered acts on it. Off, sign-in behaves as it did before there was a line.
   """
   enabled: Boolean!
+  """
+  Where enabled came from: the row an operator set, or a fallback because there is no row to go by.
+  """
+  source: SignInQueueSwitchSource!
+  """
+  A sentence on where enabled came from and, for a fallback, what to do about it.
+  """
+  sourceDetail: String!
+  """
+  The operator who last set the switch. Null when no operator has set it.
+  """
+  setBy: BigInt
+  """When the switch was last set. Null when no operator has."""
+  setAt: DateTime
+  """
+  The reason given when the switch was last set. Null when no operator has set it.
+  """
+  reason: String
+  """
+  Whether the copy of the switch in the shared store says the same as enabled. Null when the instance that answered cannot reach the store. False for a moment after the store restarted or after the switch was set: each instance puts the copy right within a second, and enabled is what the instances act on meanwhile.
+  """
+  storeAgrees: Boolean
   """
   Whether the instance that answered reaches the shared store. False, that instance signs players in without a line until it does.
   """
@@ -3337,9 +3377,21 @@ type SignInQueueState {
   """How many sign-ins wait in the line for the tier."""
   length: Int!
   """
-  Sign-ins a second the line moves at: the sum of what the instances heard from in the last five seconds say they can take.
+  Sign-ins a second the line moves at: what the instances that are sent sign-ins can take. It is the sum of what the instances say they can take when each is sent its share, and less when the sign-ins reach few of them.
   """
   ratePerSecond: Float!
+  """
+  Sign-ins a second the instances heard from in the last five seconds say they can take between them. ratePerSecond well under this, while somebody waits, means the sign-ins are reaching few of the instances: boundBy says which.
+  """
+  offeredPerSecond: Float!
+  """
+  The instance whose offer bounds ratePerSecond, with its share of the sign-ins. Null when the rate is the sum of the offers because no instance is being sent a sign-in.
+  """
+  boundBy: SignInQueueBound
+  """
+  For how many seconds, without a break, the instance that answered has seen somebody waiting in the line while it moved at under six tenths of offeredPerSecond. 0 when that is not so.
+  """
+  heldBackSeconds: Int!
   """How many Minecraft sign-ins wait for Mojang's check."""
   mojangLength: Int!
   """
@@ -3352,6 +3404,66 @@ type SignInQueueState {
   The organizations whose own line somebody waits in, at most 256 of them.
   """
   organizations: [SignInQueueOrganization!]!
+}
+
+"""
+Where the answer to "is the sign-in line on" came from, on the instance that answered.
+"""
+enum SignInQueueSwitchSource {
+  """
+  The row an operator set with setSignInQueue. It is kept in the database, so it stays as set across a restart of the shared store.
+  """
+  ROW
+  """
+  No operator has set the switch on this tier, or the instance could not read it. sourceDetail says which, and what the instance does meanwhile.
+  """
+  FALLBACK
+}
+
+"""
+The tier's limit on calls that are not metered: an organization's server's calls that name no app, and a person's organization and account calls. Metered calls are never limited by it.
+"""
+type ApiCallLimit {
+  """Whether the limit is on. Off, no call is counted or refused by it."""
+  enabled: Boolean!
+  """
+  Calls a minute that are not metered, for an organization's servers, for its people and for a person, where an operator has not given the organization its own number.
+  """
+  callsPerMinute: Int!
+  """
+  Whether the tier's shared store answered this instance the last time it counted. False: this instance counts in its own memory, so the tier lets through the number once for each instance.
+  """
+  sharedStore: Boolean!
+  """Why it was last changed. Null when it never was."""
+  reason: String
+  """When it was last changed."""
+  updatedAt: DateTime!
+}
+
+"""
+What an organization may make of calls that are not metered in a minute: the tier's number, or one an operator set for this organization.
+"""
+type OrgApiCallLimit {
+  """The organization (BigInt as a decimal string)."""
+  orgId: BigInt!
+  """
+  Calls a minute that are not metered. The organization's servers have this many between them, whatever org token they call with, and its people have this many between them. Past it a call is refused RATE_LIMITED with retryAfterMs, the time until the minute's count ends.
+  """
+  callsPerMinute: Int!
+  """
+  True when an operator set the number for this organization; false when it is the tier's. The servers of an organization with its own number are not counted against its owner as well.
+  """
+  operatorSet: Boolean!
+  """
+  Whether the limit is on for the tier. Off, nothing is refused whatever the number.
+  """
+  enabled: Boolean!
+  """
+  Why the operator set it, to an operator. Null to anyone else, and for the tier's number.
+  """
+  reason: String
+  """When the operator set it. Null for the tier's number."""
+  updatedAt: DateTime
 }
 
 """
@@ -3589,7 +3701,7 @@ type Checkout {
   """
   currency: String
   """
-  Identifier of the session/order in the provider (e.g. Stripe Checkout Session id, PayPal Order id).
+  Identifier of the session/order in the provider (e.g. Stripe Checkout Session id, PayPal Order id). `pending:<checkoutId>` until the provider has answered, and for a checkout the provider never opened.
   """
   externalId: String!
   """
@@ -3608,7 +3720,9 @@ type Checkout {
   Access tier being purchased (BigInt as a decimal string); set for APP_ACCESS_PURCHASE, otherwise null.
   """
   tierId: BigInt
-  """Failure reason when `status` is FAILED; null otherwise."""
+  """
+  Why the checkout failed, when `status` is FAILED; null otherwise. A fixed sentence when the provider would not open the checkout or when the payment was not applied; the provider’s reason for the decline when it declined the payment.
+  """
   error: String
   """When the checkout was created (ISO-8601 UTC timestamp)."""
   createdAt: DateTime!
@@ -4177,6 +4291,28 @@ type AllowancePoolSettings {
   Whether the current calendar month is pooled on this tier (its start is on or after effectiveFrom).
   """
   pooledNow: Boolean!
+}
+
+"""
+How a call to the Application API is measured for billing on this tier. From sentFrom, data out is the body of each answer as it was sent, data in is the body of each request as it arrived, and compute time is the time a resolver ran without the time it waited for a turn or for a database connection. Before sentFrom, and while it is null, an answer is measured from the value its resolver returned, which is fewer bytes than were sent for many answers and more for some.
+"""
+type ApiUsageMeasure {
+  """
+  Calls recorded in a minute that starts on or after this instant are billed as they were sent. Null: no date is set.
+  """
+  sentFrom: DateTime
+  """
+  Whether a call made now is billed as it was sent (sentFrom is set and has come).
+  """
+  billedAsSentNow: Boolean!
+  """
+  A call that one of an organization's own servers makes with an org token, and that names an app, is that app's usage. Such calls recorded in a minute that starts on or after this instant are billed like a player's call, as they were sent. Before it, and while it is null, they are recorded and not billed. Reads of an app's stored voxel edits are billed whatever this says.
+  """
+  serverCallsFrom: DateTime
+  """
+  Whether a call an organization's server makes now, naming an app, is billed (serverCallsFrom is set and has come).
+  """
+  serverCallsBilledNow: Boolean!
 }
 
 """
@@ -4843,6 +4979,96 @@ type SeatPlanRecord {
   payments: [SeatPlanPayment!]!
   seats: [SeatPlanSeatRecord!]!
   events: [SeatPlanEvent!]!
+}
+
+"""
+A Tebex package that sells seats for one app, as the app's organization reads it.
+"""
+type AppTebexSeatPackage {
+  """
+  The package's id in Tebex (BigInt as a decimal string), as Tebex Creator shows it.
+  """
+  packageId: BigInt!
+  """
+  The seats one unit of the package grants. A plan keeps the seat count it was made with.
+  """
+  seats: Int!
+  """
+  Whether a payment for the package makes a new plan. While it is off, a first payment makes none and its event is not in appTebexWebhookEvents. A plan made earlier still follows its later events.
+  """
+  active: Boolean!
+  """
+  When Crowded Kingdoms last set this row: the app, the seats or the switch.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+The state of the Tebex seat store for one app, as the app's organization reads it: whether this environment takes Tebex's deliveries and test payments, and the packages that sell seats for this app. It holds nothing of any other app.
+"""
+type AppTebexSeats {
+  """The app asked about (BigInt as a decimal string)."""
+  appId: BigInt!
+  """
+  Whether this environment holds a Tebex webhook secret. Without one it refuses every delivery, and no payment reaches a plan.
+  """
+  configured: Boolean!
+  """
+  Whether this environment takes deliveries. While it is off, a delivery is refused and Tebex sends it again later.
+  """
+  webhookEnabled: Boolean!
+  """
+  Whether this environment makes plans from payments made with Tebex's Test Payments method. A production environment does not: such a payment is stored and ignored.
+  """
+  acceptTestPayments: Boolean!
+  """
+  The Tebex packages that sell seats for this app, switched on or off, by package id. Empty when no package is mapped to this app. Crowded Kingdoms sets the mapping.
+  """
+  packages: [AppTebexSeatPackage!]!
+}
+
+"""
+One stored Tebex webhook event that Crowded Kingdoms tied to an app, as the app's organization reads it. Nothing about the buyer is kept, and the event's body is not returned.
+"""
+type AppTebexWebhookEvent {
+  """
+  Tebex's id of the event. Quote it when you ask Crowded Kingdoms about an event.
+  """
+  eventId: String!
+  """
+  Tebex's event type, for example payment.completed or recurring-payment.renewed.
+  """
+  eventType: String!
+  """When Tebex made the event, by its own date. Null when it sent none."""
+  eventAt: DateTime
+  """When Crowded Kingdoms received the event."""
+  receivedAt: DateTime!
+  """
+  What Crowded Kingdoms made of the event: received while it is being applied, then applied or ignored with the reason, or failed. A failed event is applied when Tebex sends it again.
+  """
+  outcome: String!
+  """The transaction id of the event's payment, as on the buyer's receipt."""
+  transactionId: String
+  """
+  Tebex's reference of the subscription the event belongs to, when it names one.
+  """
+  recurringReference: String
+  """
+  The seat plan the event made or changed (BigInt as a decimal string); seatPlanRecords reads it in full. Null when the event reached no plan.
+  """
+  planId: BigInt
+  """
+  Whether the event's payment was made with Tebex's Test Payments method.
+  """
+  testPayment: Boolean!
+}
+
+"""One page of an app's stored Tebex webhook events."""
+type AppTebexWebhookEventsPage {
+  """The events of this page, newest first."""
+  events: [AppTebexWebhookEvent!]!
+  """Pass it as after to read the next page. Null on the last page."""
+  nextCursor: String
 }
 
 """A Tebex package that sells seats."""
@@ -7013,7 +7239,7 @@ type GraphqlOperationUsageRow {
   """
   totalOps: String!
   """
-  Calls of this operation that succeeded (string counter), one for each root field resolved. A call that was refused or failed is not counted here, and neither is one that names no app. A call made with an org token is counted here only when it is metered, which is a game server's read of stored voxel edits (listVoxelUpdatesByDistance, voxelUpdateCount); every call an org token makes is counted in orgTokenOperations. A subscription's pushes are rows of their own, named `<operation>:push`, with bytes and no calls.
+  Calls of this operation that succeeded (string counter), one for each root field resolved. A call that was refused or failed is not counted here, and neither is one that names no app. A call made with an org token is counted here when it names the app; every call an org token makes, with an app or without, is counted in orgTokenOperations. A subscription's pushes are rows of their own, named `<operation>:push`, with bytes and no calls.
   """
   calls: String!
   """Total bytes sent for this operation (string counter)."""
@@ -7021,15 +7247,15 @@ type GraphqlOperationUsageRow {
   """Total bytes received for this operation (string counter)."""
   recvBytes: String!
   """
-  The part of `calls` made by the organization's game servers with an org token (string counter). Not zero only for the reads of stored voxel edits, the calls an org token is metered for.
+  The part of `calls` made by the organization's game servers with an org token (string counter).
   """
   orgTokenCalls: String!
   """
-  The part of `sendBytes` sent in answer to the organization's game servers' org tokens (string counter). It is billed as data out under the app, as the rest of `sendBytes` is.
+  The part of `sendBytes` sent in answer to the organization's game servers' org tokens (string counter). It is billed as data out under the app, as the rest of `sendBytes` is. A server's call made before the date its calls are billed from (apiUsageMeasure, serverCallsFrom) adds 0 here; its reads of stored voxel edits are billed already.
   """
   orgTokenSendBytes: String!
   """
-  The part of `recvBytes` received from the organization's game servers' org tokens (string counter). It is billed as data in under the app, as the rest of `recvBytes` is.
+  The part of `recvBytes` received from the organization's game servers' org tokens (string counter). It is billed as data in under the app, as the rest of `recvBytes` is. A server's call made before the date its calls are billed from (apiUsageMeasure, serverCallsFrom) adds 0 here; its reads of stored voxel edits are billed already.
   """
   orgTokenRecvBytes: String!
 }
@@ -9585,9 +9811,20 @@ type Query {
     tickets: [String!]!
   ): [SignInQueuePlace!]!
   """
-  OPERATOR ONLY. The sign-in line of this tier: whether it is on, how many wait, how fast it moves, the instances heard from, and the organizations whose own line somebody waits in.
+  OPERATOR ONLY. The sign-in line of this tier: whether it is on and where that answer came from (source), how many wait, how fast it moves beside what the instances offer and which instance bounds it, the instances heard from, and the organizations whose own line somebody waits in. The switch is read from the database for this answer.
   """
   signInQueueState: SignInQueueState! @requiresPermission(scope: "operator", permission: "is_operator")
+  """
+  Operator only. The tier's limit on calls that are not metered: whether it is on, its number, and whether this instance is counting in the tier's shared store. Read-only.
+  """
+  apiCallLimit: ApiCallLimit! @requiresPermission(scope: "operator", permission: "is_operator")
+  """
+  What an organization may make of calls that are not metered in a minute, and whether an operator set that number for it. Such calls are its servers' calls with an org token that name no app, and its people's organization calls with a session; a call that names an app is metered and is not limited by this. Requires the 'view_usage' org permission (operators bypass). Read-only.
+  """
+  orgApiCallLimit(
+    """The organization (BigInt as a decimal string)."""
+    orgId: BigInt!
+  ): OrgApiCallLimit!
   """
   OPERATOR: where the erasure of a deleted account stands (what deleting it erases, app by app), or null if none was asked for. While a legal hold defers it, preservedIdentity carries what the account row said before it was blanked.
   """
@@ -9778,6 +10015,10 @@ type Query {
   PUBLIC: no authentication required. When this tier pools an organization's free allowance across its apps, and how large each pool is. Read-only.
   """
   allowancePool: AllowancePoolSettings!
+  """
+  PUBLIC: no authentication required. How a call to the Application API is measured for billing on this tier, and from when. Read-only.
+  """
+  apiUsageMeasure: ApiUsageMeasure!
   """
   PUBLIC: no authentication required. The player compute trial on this tier: its monthly budget, and from when it is one trial per player across an organization's apps. Read-only.
   """
@@ -9982,6 +10223,32 @@ type Query {
     """
     planKey: String
   ): [SeatPlan!]!
+  """
+  The state of the Tebex seat store for one app: whether this environment holds a Tebex webhook secret and takes deliveries, whether it makes plans from Tebex test payments, and the Tebex packages that sell seats for this app with the seats each grants. Read it to check that your package is mapped to your app before you send a buyer to checkout. Crowded Kingdoms sets the mapping and the switches: ask Crowded Kingdoms to change one. The answer holds nothing of any other app. Two callers. A SERVER of the organization that owns the app, with an org token holding the scope seats:manage (`Authorization: Bearer cko_...`; the app in the token's app list, if it has one). AN ADMIN of that organization, with a session holding manage_players. A player's own token never reaches the field. Refused FORBIDDEN without the scope or the permission, and SCOPE_MISSING for an app the token's organization does not own or that is outside the token's app list. An admin of another organization is refused in the same words as for an app that does not exist. An archived app can still be read.
+  """
+  appTebexSeats(
+    """
+    The app to read, one of the organization's apps (BigInt as a decimal string).
+    """
+    appId: BigInt!
+  ): AppTebexSeats!
+  """
+  The stored Tebex webhook events that Crowded Kingdoms tied to one app, newest first, a page at a time: each event's type, when it arrived, what was made of it, its transaction id and subscription reference, and the seat plan it made or changed. Read it to see what became of a payment. An event is tied to an app when it is applied, by the package it paid for or by an earlier event of the same payment. An event tied to no app is not in the list: a payment for a package that is not mapped to an app or is switched off, a declined payment, an event type Crowded Kingdoms does not handle, and an event that failed before it reached a plan. So a payment that is missing from the list often means that its package is not mapped: check appTebexSeats, then ask Crowded Kingdoms. Nothing about the buyer is stored, and the event's body is not returned. For a person only: an admin of the app's organization, with a session holding manage_players, or a Crowded Kingdoms operator. An org token is refused (ORG_TOKEN_NOT_ALLOWED), because the list holds the transaction ids of the app's store, and a player's own token never reaches the field. Refused FORBIDDEN without the permission, and an admin of another organization is refused in the same words as for an app that does not exist. BAD_USER_INPUT for an after that is not a cursor of this field.
+  """
+  appTebexWebhookEvents(
+    """
+    The app whose events to read, one of the organization's apps (BigInt as a decimal string). The answer holds no event of another app.
+    """
+    appId: BigInt!
+    """
+    The most events to return. 50 when left out. The API reads a number below 1 as 1 and a number above 200 as 200.
+    """
+    first: Int
+    """
+    The nextCursor of the page before, to read the events older than that page. Leave it out for the newest events.
+    """
+    after: String
+  ): AppTebexWebhookEventsPage!
   """
   For support: seat plans in full, with their payments, the accounts in their seats and their audit trail. Find them by planId, by providerRef (the seller's subscription reference or a transaction id, as on the buyer's receipt) or by userId (a player who holds a seat or a plan). Give exactly one. An admin of the app's organization, with a session holding manage_players, or a Crowded Kingdoms operator. Refused FORBIDDEN otherwise.
   """
@@ -10275,7 +10542,7 @@ type Query {
     since: DateTime
   ): OrgUsageSummary! @requiresPermission(scope: "org", permission: "view_usage", scopeArg: "orgId")
   """
-  An app's GraphQL operations over a time range, the largest by bytes first: what was called with its players' app tokens (and any other token of a signed-in account that names the app), summed over every player, and the metered calls the organization's game servers made with an org token, which are their reads of the app's stored voxel edits (listVoxelUpdatesByDistance, voxelUpdateCount). Each row carries the operation's name, its calls (`calls`) and its bytes, and the part of each that org tokens made (`orgTokenCalls`, `orgTokenSendBytes`, `orgTokenRecvBytes`). The range runs from `since` to `to`, or to now without `to`, and a minute is counted when it starts in the range. Counts are kept by the minute and written every five seconds, so a call is in the answer a few seconds after it is made and a minute is final a few seconds after it ends. Only calls that succeeded are counted. Every other call made with an org token is not metered and is not here: read orgTokenOperations, which counts all of them. At most 100 operations. Read-only reporting; the app must be the organization's. Requires the 'view_usage' org permission.
+  An app's GraphQL operations over a time range, the largest by bytes first: what was called with its players' app tokens (and any other token of a signed-in account that names the app), summed over every player, and the calls the organization's game servers made with an org token that name the app: a sign-in of a player, their fleet session and seat calls, and their reads of what changed and of the app's stored voxel edits. Each row carries the operation's name, its calls (`calls`) and its bytes, and the part of each that org tokens made (`orgTokenCalls`, `orgTokenSendBytes`, `orgTokenRecvBytes`). The range runs from `since` to `to`, or to now without `to`, and a minute is counted when it starts in the range. Counts are kept by the minute and written every five seconds, so a call is in the answer a few seconds after it is made and a minute is final a few seconds after it ends. Only calls that succeeded are counted. A server's call is billed from the date apiUsageMeasure answers as serverCallsFrom: a call made before it is here with its calls and 0 bytes (its reads of stored voxel edits are billed already). A call made with an org token that names no app is not metered and is not here: read orgTokenOperations, which counts every call an org token makes. At most 100 operations. Read-only reporting; the app must be the organization's. Requires the 'view_usage' org permission.
   """
   appGraphqlOperations(
     """Organization id (BigInt) that owns the app."""
@@ -10943,7 +11210,7 @@ type Mutation {
   """
   deleteMyAccount: Boolean!
   """
-  Creates a new avatar owned by the authenticated user and returns it. Requires a valid game token; the new avatar is always owned by the caller. `input.name` is optional and defaults to "Default Avatar".
+  Creates a new avatar owned by the authenticated user and returns it. Requires a valid game token; the new avatar is always owned by the caller. `input.name` is optional, at most 64 characters, and defaults to "Default Avatar". An account may have 100 avatars: one more is refused AVATAR_LIMIT_REACHED (409, `extensions.max`) until one is deleted; an account that already has more keeps them and can read, change and delete them.
   """
   createAvatar(
     """Avatar creation fields (see CreateAvatarInput)."""
@@ -11008,7 +11275,7 @@ type Mutation {
     input: UpdateUserStateInput!
   ): User!
   """
-  Replaces an avatar’s `publicState` and/or `privateState` blobs (fields omitted from `input` are left unchanged). OWNER-EXCLUSIVE: only the owner may write (throws Unauthorized otherwise). Requires a valid game token. Both blobs are base64-encoded binary.
+  Replaces an avatar’s `publicState` and/or `privateState` blobs (fields omitted from `input` are left unchanged). OWNER-EXCLUSIVE: only the owner may write (throws Unauthorized otherwise). Requires a valid game token. Both blobs are base64-encoded binary, each at most 1,048,576 base64 characters (about 768 KiB of binary); a larger one is refused BAD_USER_INPUT and what is stored stays.
   """
   updateAvatarState(
     """Avatar id to update (BigInt as a decimal string)."""
@@ -11017,7 +11284,7 @@ type Mutation {
     input: UpdateAvatarStateInput!
   ): Avatar!
   """
-  Creates or replaces one avatar’s per-app state (upsert keyed by appId+avatarId; bumps updatedAt). OWNER-EXCLUSIVE: only the avatar’s owner may write (throws Unauthorized otherwise); every authenticated user can read it via `avatarAppState`/`avatarAppStates`. Requires a valid game token. `input.state` is base64-encoded binary (null clears it).
+  Creates or replaces one avatar’s per-app state (upsert keyed by appId+avatarId; bumps updatedAt). OWNER-EXCLUSIVE: only the avatar’s owner may write (throws Unauthorized otherwise); every authenticated user can read it via `avatarAppState`/`avatarAppStates`. Requires a valid game token. The app must exist and the caller must hold usable access to it (an active grant that has not lapsed and is not suspended; every app token has one): otherwise the write is refused ACCESS_NOT_GRANTED (403), except that a state already stored can still be cleared. `input.state` is base64-encoded binary (null clears it).
   """
   updateAvatarAppState(
     """
@@ -11140,7 +11407,7 @@ type Mutation {
     appId: BigInt!
   ): Boolean! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "appId")
   """
-  Self-service: the authenticated caller claims access to an app via its free, open-by-default tier. Requires authentication only (no org membership needed). ENTITLEMENT CHANGE: grants the free default tier as a 'system' grant and notifies the Application API. Idempotent: returns the existing row if already granted, and never overrides a prior revoke. Errors if the app has no free default tier or is archived.
+  Self-service: the signed-in caller claims access to an app through its free default tier. Requires an identity session token (an app token is refused), sent as an HTTPS request (HTTPS_REQUIRED over a WebSocket connection); no org membership is needed. Makes the checks of a sign-in (mintAppToken), in the same order and before anything is written: refused with TERRITORY_NOT_SUPPORTED, AGE_REQUIRED, AGE_REQUIREMENT_NOT_MET, LEGAL_ACCEPTANCE_REQUIRED (extensions.missingDocuments) or EMAIL_CONFIRMATION_REQUIRED, with the messages and extensions mintAppToken gives, so an account that cannot sign in to the app cannot claim it. ENTITLEMENT CHANGE: grants the free default tier as a 'system' grant. Idempotent: returns the existing row if the caller already has access, and never restores access that was revoked, suspended or has expired (ACCESS_REVOKED, ACCESS_SUSPENDED, ACCESS_NOT_GRANTED). BAD_REQUEST if the app has no free default tier or is archived. A sign-in to an app with a free default tier grants the same access, so a client that signs in needs no claim first.
   """
   claimFreeAppAccess(
     """Numeric id of the app to claim free access to."""
@@ -11372,7 +11639,7 @@ type Mutation {
     input: UpdateOrgTokenInput!
   ): OrgToken!
   """
-  Permanently deactivates an org token so it can no longer authenticate. With `endSessions: true` it also signs out every managed player session the token signed in (their app tokens, realtime and ck-exec connections end now); without it those sessions run until they lapse. Requires the 'manage_tokens' permission on the token's org (super admins bypass). DESTRUCTIVE and irreversible; the secret cannot be reactivated. Returns false if the token does not exist.
+  Permanently deactivates an org token so it can no longer authenticate. With `endSessions: true` it also ends every managed player session the token signed in. From that moment the API refuses each of those sessions and refreshes no app token from it. It then ends the players' app tokens and their realtime and ck-exec connections in batches. The mutation waits a few seconds for the batches and answers, and the ones still to do go on after the answer. A player whose batch has not been reached holds an app token that works until it is. That token can no longer be refreshed, so it ends at its own `expiresAt` at the latest. Without `endSessions` those sessions run until they lapse. Requires the 'manage_tokens' permission on the token's org (super admins bypass). DESTRUCTIVE and irreversible; the secret cannot be reactivated. Returns false if the token does not exist.
   """
   revokeOrgToken(
     """Org token id (BigInt as string)."""
@@ -12317,12 +12584,24 @@ type Mutation {
   """
   signInWithMinecraft(input: SignInWithMinecraftInput!): AppTokenResponse!
   """
-  OPERATOR ONLY. Switch the sign-in line of this tier on or off, at once and without a deploy. Off, a sign-in that cannot be taken is refused PLATFORM_BUSY with retryAfterMs and no queue, and an organization over its sign-ins a minute is refused RATE_LIMITED: what happened before there was a line. The places held when it is switched off are not kept. The switch stays as set until it is set again. Refused with SERVICE_UNAVAILABLE on an instance that has no shared store.
+  OPERATOR ONLY. Switch the sign-in line of this tier on or off, at once and without a deploy. Off, a sign-in that cannot be taken is refused PLATFORM_BUSY with retryAfterMs and no queue, and an organization over its sign-ins a minute is refused RATE_LIMITED: what happened before there was a line. The places held when it is switched off are not kept. The switch is kept in the database with who set it and why, and every change is recorded: it stays as set until it is set again, whatever happens to the shared store. Refused with BAD_REQUEST without a reason, and with an error when the database cannot be written, in which case nothing changed.
   """
   setSignInQueue(
     """True switches the line on, false off."""
     enabled: Boolean!
+    """
+    Why, for the record of the change. Required. At most 300 characters are kept.
+    """
+    reason: String!
   ): SignInQueueState! @requiresPermission(scope: "operator", permission: "is_operator")
+  """
+  Operator only. Switch the limit on calls that are not metered on or off for the tier, or change the number an organization's servers, its people and a person have when the organization has none of its own. The instance that answers acts on it at once and every other within 30 seconds, with no deploy. Give enabled, callsPerMinute or both, with a reason.
+  """
+  setApiCallLimit(input: SetApiCallLimitInput!): ApiCallLimit! @requiresPermission(scope: "operator", permission: "is_operator")
+  """
+  Operator only. Give an organization its own number of calls a minute that are not metered, in place of the tier's, or remove it with clear: true: its servers have that many between them and its people have that many between them. The instance that answers acts on it at once and every other within 30 seconds. The servers of an organization with its own number are bounded by it alone: they are no longer counted against its owner as well.
+  """
+  setOrgApiCallLimit(input: SetOrgApiCallLimitInput!): OrgApiCallLimit! @requiresPermission(scope: "operator", permission: "is_operator")
   """
   OPERATOR: erase the player-side content of a deleted account, as a deletion does: one deleted before account erasure existed (2026-10-23), or one whose erasure stopped after its retries (its attempts start again). Refused for an account that is not deleted. A legal hold defers it.
   """
@@ -12559,6 +12838,14 @@ type Mutation {
   """
   setAllowancePool(input: SetAllowancePoolInput!): AllowancePoolSettings! @requiresPermission(scope: "operator", permission: "is_operator")
   """
+  Operator only. Sets or removes the date from which calls to the Application API are billed as they were sent, and records the change in billing_rate_changes (scope SHARED, metric api_usage_measure). A call already recorded keeps the measure it was recorded with. Refuses a date less than five minutes away, so that every API instance has read it before it comes. While serverCallsFrom is set, refuses to remove the date or to move it later than serverCallsFrom.
+  """
+  setApiUsageMeasure(input: SetApiUsageMeasureInput!): ApiUsageMeasure! @requiresPermission(scope: "operator", permission: "is_operator")
+  """
+  Operator only. Sets or removes the date from which the calls an organization's own servers make with an org token, naming an app, are billed like a player's call, and records the change in billing_rate_changes (scope SHARED, metric api_usage_measure). Until the date such calls are recorded and not billed. A call already recorded keeps what it was recorded with. Refuses a date less than five minutes away, so that every API instance has read it before it comes, and a date while sentFrom (setApiUsageMeasure) is not set or is later than it: these calls are billed as they were sent, never on the earlier measure.
+  """
+  setServerCallBilling(input: SetServerCallBillingInput!): ApiUsageMeasure! @requiresPermission(scope: "operator", permission: "is_operator")
+  """
   Operator only. Sets (or switches off) the first calendar month whose player trial is one per player across an organization's apps on this tier, and records the change in billing_rate_changes (scope PLAYER, metric player_trial_pool). A month already settled keeps the trial it was settled with.
   """
   setPlayerTrialPool(input: SetPlayerTrialPoolInput!): PlayerTrialPoolSettings! @requiresPermission(scope: "operator", permission: "is_operator")
@@ -12713,7 +13000,7 @@ type Mutation {
     idempotencyKey: String
   ): Boolean!
   """
-  Creates a Checkout row, opens a hosted payment session with the selected provider, and returns the row with `externalUrl` set — redirect the user there to pay. Status starts PENDING and is reconciled to COMPLETED/FAILED later via provider webhooks (this call does not itself capture funds). The side effect applied on completion depends on `purpose` (e.g. ORG_WALLET_TOPUP credits the org wallet, APP_ACCESS_PURCHASE grants app access). Requires an authenticated user; ORG_WALLET_TOPUP additionally requires the 'manage_billing' org permission. A wallet top-up below the wallet's smallest top-up ($10 for ORG_WALLET_TOPUP, $5 for PLAYER_WALLET_TOPUP; walletTopUpMinimums) is refused with TOP_UP_BELOW_MINIMUM. Purposes DONATION and PROPERTY_TOKENS are rejected. Pass `input.idempotencyKey` to make retries safe (a replay returns the first checkout instead of opening a second provider session).
+  Creates a Checkout row, opens a hosted payment session with the selected provider, and returns the row with `externalUrl` set — redirect the user there to pay. Status starts PENDING and is reconciled to COMPLETED/FAILED later via provider webhooks (this call does not itself capture funds). The side effect applied on completion depends on `purpose` (e.g. ORG_WALLET_TOPUP credits the org wallet, APP_ACCESS_PURCHASE grants app access). Requires an authenticated user; ORG_WALLET_TOPUP additionally requires the 'manage_billing' org permission. A wallet top-up below the wallet's smallest top-up ($10 for ORG_WALLET_TOPUP, $5 for PLAYER_WALLET_TOPUP; walletTopUpMinimums) is refused with TOP_UP_BELOW_MINIMUM, and one above $999,999.99 with TOP_UP_ABOVE_MAXIMUM. An APP_ACCESS_PURCHASE is charged in its tier's currency whatever `input.currency` says, and carries the organization that owns the app whatever `input.orgId` says; the ids a purpose does not use (`orgId`, `appId`, `tierId`) are not kept. PayPal is refused with PAYMENT_CURRENCY_NOT_SUPPORTED (400) for a currency outside its two-decimal list, such as a tier priced in yen: use STRIPE. An APP_ACCESS_PURCHASE is refused with BAD_REQUEST for a tier that is free, archived or has no price the provider can charge, before a checkout is created. Purposes DONATION and PROPERTY_TOKENS are rejected. When the provider does not open the session the answer is CHECKOUT_FAILED (502) with a fixed message: nothing was charged, and the call can be made again. A payment that completes but is not the payment asked for (another currency, less than the price, a top-up of another amount, or access the app has since revoked) grants nothing: the checkout becomes FAILED, its `error` says why, and Crowded Kingdoms reviews it. Pass `input.idempotencyKey` to make retries safe (a replay returns the first checkout instead of opening a second provider session).
   """
   createCheckout(
     """
@@ -12722,7 +13009,7 @@ type Mutation {
     input: CreateCheckoutInput!
   ): Checkout!
   """
-  Captures an approved PayPal order after the hosted checkout redirects back, completes the checkout (wallet credit / access grant), and returns the updated Checkout. PayPal webhooks remain a backup for idempotent reconciliation if they arrive later. Requires an authenticated user who owns the checkout.
+  Captures an approved PayPal order after the hosted checkout redirects back and returns the updated Checkout. The checkout completes (wallet credit / access grant) when PayPal reports the capture COMPLETED; while PayPal holds the capture pending the checkout stays PENDING and completes from PayPal’s webhook. A capture PayPal refuses is CHECKOUT_FAILED (502) with a fixed message, and so is one PayPal completed that could not be applied yet: its message says PayPal took the payment and not to pay again, and the same call again applies it. PayPal webhooks remain a backup for idempotent reconciliation if they arrive later. Requires an authenticated user who owns the checkout.
   """
   capturePaypalCheckout(
     """
@@ -13276,7 +13563,7 @@ type Mutation {
     input: SingleActorMessageInput!
   ): Boolean! @requiresPermission(scope: "runtime", permission: "use_direct_messages", scopeArg: "input.appId")
   """
-  Publish a message to a channel, delivered to every active member of the channel (not chunk-routed) as a ChannelMessageNotification on udpNotifications. Requires a bearer game token, the channel send_messages permission and the use_text_chat runtime permission on the channel’s app; lacking either the game server answers asynchronously with a GenericErrorResponse (errorCode UNAUTHORIZED). Opens a UDP proxy session automatically if none exists. The sender receives no echo. Returns Boolean! that is true only when the datagram was ACCEPTED FOR SENDING — NOT confirmation of delivery; failures arrive ASYNCHRONOUSLY as GenericErrorResponse on udpNotifications, correlated by the request sequenceNumber (correlation only — not an idempotency key; the server does not dedupe replays).
+  Publish a message to a channel, delivered to every active member of the channel (not chunk-routed) as a ChannelMessageNotification on udpNotifications. Requires an app token (a session token is refused with FORBIDDEN, as on connectUdpProxy), the channel send_messages permission and the use_text_chat runtime permission on the channel’s app; lacking either the game server answers asynchronously with a GenericErrorResponse (errorCode UNAUTHORIZED). Opens a UDP proxy session automatically if none exists. The sender receives no echo. Returns Boolean! that is true only when the datagram was ACCEPTED FOR SENDING — NOT confirmation of delivery; failures arrive ASYNCHRONOUSLY as GenericErrorResponse on udpNotifications, correlated by the request sequenceNumber (correlation only — not an idempotency key; the server does not dedupe replays).
   """
   sendChannelMessage(
     """
@@ -13285,7 +13572,7 @@ type Mutation {
     input: ChannelMessageInput!
   ): Boolean!
   """
-  Send audio to a channel: delivered to every active member of the channel, wherever they are (party or guild voice), as a ChannelAudioNotification on udpNotifications. The payload is opaque (at most 1024 bytes): your app or an SDK voice helper defines the format and codec. Requires a bearer game token, the channel send_voice permission and the player’s use_voice_chat; without either the server refuses it with UNAUTHORIZED (asynchronously, on udpNotifications). Opens a UDP proxy session automatically if none exists. The sender receives no echo. Every member’s downlink is billed as egress, so keep voice channels small. Returns Boolean! that is true only when the datagram was ACCEPTED FOR SENDING, not delivered; correlate failures by sequenceNumber (correlation only, not an idempotency key).
+  Send audio to a channel: delivered to every active member of the channel, wherever they are (party or guild voice), as a ChannelAudioNotification on udpNotifications. The payload is opaque (at most 1024 bytes): your app or an SDK voice helper defines the format and codec. Requires an app token (a session token is refused with FORBIDDEN, as on connectUdpProxy), the channel send_voice permission and the player’s use_voice_chat; without either the server refuses it with UNAUTHORIZED (asynchronously, on udpNotifications). Opens a UDP proxy session automatically if none exists. The sender receives no echo. Every member’s downlink is billed as egress, so keep voice channels small. Returns Boolean! that is true only when the datagram was ACCEPTED FOR SENDING, not delivered; correlate failures by sequenceNumber (correlation only, not an idempotency key).
   """
   sendChannelAudio(
     """
@@ -13316,12 +13603,14 @@ input UpdateGamertagInput {
 }
 
 input CreateAvatarInput {
-  """Optional avatar name; defaults to "Default Avatar" when omitted."""
+  """
+  Optional avatar name, at most 64 characters; defaults to "Default Avatar" when omitted.
+  """
   name: String
 }
 
 input UpdateAvatarInput {
-  """New avatar name, or omit to leave unchanged."""
+  """New avatar name, at most 64 characters, or omit to leave unchanged."""
   name: String
 }
 
@@ -13380,11 +13669,11 @@ input UpdateUserStateInput {
 
 input UpdateAvatarStateInput {
   """
-  New public state blob (base64-encoded binary), or omit to leave unchanged.
+  New public state blob (base64-encoded binary, at most 1,048,576 base64 characters, about 768 KiB of binary), or omit to leave unchanged.
   """
   publicState: String
   """
-  New owner-only private state blob (base64-encoded binary), or omit to leave unchanged.
+  New owner-only private state blob (base64-encoded binary, at most 1,048,576 base64 characters, about 768 KiB of binary), or omit to leave unchanged.
   """
   privateState: String
 }
@@ -13399,7 +13688,7 @@ input UpdateAvatarAppStateInput {
   """
   avatarId: BigInt!
   """
-  Per-app avatar state as base64-encoded binary. Send null (or omit) to clear it.
+  Per-app avatar state as base64-encoded binary, at most 1,048,576 base64 characters (about 768 KiB of binary). Send null (or omit) to clear it.
   """
   state: String
 }
@@ -13759,7 +14048,7 @@ input CreateOrgTokenInput {
   """Optional expiry timestamp; omit for a non-expiring token."""
   expiresAt: DateTime
   """
-  What the token may do: 'players:mint' and 'players:manage' (org-managed players), 'fleet:session' (its game servers' fleet sessions and hub connections, their read of when the players they carry last changed, playerChanges, and their reads of an app's stored voxel edits, listVoxelUpdatesByDistance and voxelUpdateCount), 'seats:manage' (seat plans in its apps: the seat check playerSeats, redeemSeatCode, beginSeatCheckout, seatPlans, issueSeatCode and releaseSeat), in any combination. Omit for a token with no scope, which can do nothing.
+  What the token may do: 'players:mint' and 'players:manage' (org-managed players), 'fleet:session' (its game servers' fleet sessions and hub connections, their read of when the players they carry last changed, playerChanges, and their reads of an app's stored voxel edits, listVoxelUpdatesByDistance and voxelUpdateCount), 'seats:manage' (seat plans in its apps: the seat check playerSeats, redeemSeatCode, beginSeatCheckout, seatPlans, issueSeatCode and releaseSeat, and the read of an app's Tebex package mapping, appTebexSeats), in any combination. Omit for a token with no scope, which can do nothing.
   """
   scopes: [String!]
   """
@@ -14744,6 +15033,38 @@ input AcceptedDocumentInput {
 }
 
 """
+The tier's limit on calls that are not metered: its switch, its number, or both.
+"""
+input SetApiCallLimitInput {
+  """
+  True to switch the limit on, false to switch it off. Left out: as it is.
+  """
+  enabled: Boolean
+  """
+  Calls a minute for an organization's servers, for its people and for a person, where the organization has no number of its own, 1 to 1,000,000. Left out: as it is.
+  """
+  callsPerMinute: Int
+  """Why, kept with the setting."""
+  reason: String!
+}
+
+"""
+An organization's own number of calls a minute that are not metered, or its return to the tier's.
+"""
+input SetOrgApiCallLimitInput {
+  """The organization (BigInt as a decimal string)."""
+  orgId: BigInt!
+  """Calls a minute, 1 to 1,000,000. Required unless clear is true."""
+  callsPerMinute: Int
+  """
+  True to remove the organization's own number, so it has the tier's again and its servers are counted against its owner as well.
+  """
+  clear: Boolean
+  """Why, kept with the number."""
+  reason: String!
+}
+
+"""
 A legal hold to set: exactly one of orgId (an organization and its managed players) and userId (one account), and why.
 """
 input SetLegalHoldInput {
@@ -14918,6 +15239,38 @@ input SetAllowancePoolInput {
   How many apps' allowances each pool is worth, at least 1. Applies to pools first claimed from after the change. Omit to leave unchanged.
   """
   factor: Int
+  """Why, for the audit (billing_rate_changes)."""
+  reason: String!
+}
+
+"""
+The date from which calls to the Application API are billed as they were sent.
+"""
+input SetApiUsageMeasureInput {
+  """
+  The first instant billed as sent, at least five minutes from now. Omit with off: true to remove the date.
+  """
+  sentFrom: DateTime
+  """
+  True to remove the date: calls are then billed on the earlier measure again, from a few seconds after the change.
+  """
+  off: Boolean
+  """Why, for the audit (billing_rate_changes)."""
+  reason: String!
+}
+
+"""
+The date from which the calls an organization's own servers make, naming an app, are billed.
+"""
+input SetServerCallBillingInput {
+  """
+  The first instant billed, at least five minutes from now. Omit with off: true to remove the date.
+  """
+  from: DateTime
+  """
+  True to remove the date: such calls are then recorded and not billed again, from a few seconds after the change.
+  """
+  off: Boolean
   """Why, for the audit (billing_rate_changes)."""
   reason: String!
 }

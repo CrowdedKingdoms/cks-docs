@@ -43,7 +43,7 @@ Operations received plus operations answered (string counter): twice `calls`, si
 
 
 #### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>calls</b></code>](#calls)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #calls */} 
-Calls of this operation that succeeded (string counter), one for each root field resolved. A call that was refused or failed is not counted here, and neither is one that names no app. A call made with an org token is counted here only when it is metered, which is a game server's read of stored voxel edits (listVoxelUpdatesByDistance, voxelUpdateCount); every call an org token makes is counted in orgTokenOperations. A subscription's pushes are rows of their own, named `<operation>:push`, with bytes and no calls.
+Calls of this operation that succeeded (string counter), one for each root field resolved. A call that was refused or failed is not counted here, and neither is one that names no app. A call made with an org token is counted here when it names the app; every call an org token makes, with an app or without, is counted in orgTokenOperations. A subscription's pushes are rows of their own, named `<operation>:push`, with bytes and no calls.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>sendBytes</b></code>](#send-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #send-bytes */} 
@@ -55,15 +55,15 @@ Total bytes received for this operation (string counter).
 
 
 #### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>orgTokenCalls</b></code>](#org-token-calls)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-token-calls */} 
-The part of `calls` made by the organization's game servers with an org token (string counter). Not zero only for the reads of stored voxel edits, the calls an org token is metered for.
+The part of `calls` made by the organization's game servers with an org token (string counter).
 
 
 #### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>orgTokenSendBytes</b></code>](#org-token-send-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-token-send-bytes */} 
-The part of `sendBytes` sent in answer to the organization's game servers' org tokens (string counter). It is billed as data out under the app, as the rest of `sendBytes` is.
+The part of `sendBytes` sent in answer to the organization's game servers' org tokens (string counter). It is billed as data out under the app, as the rest of `sendBytes` is. A server's call made before the date its calls are billed from (apiUsageMeasure, serverCallsFrom) adds 0 here; its reads of stored voxel edits are billed already.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>orgTokenRecvBytes</b></code>](#org-token-recv-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-token-recv-bytes */} 
-The part of `recvBytes` received from the organization's game servers' org tokens (string counter). It is billed as data in under the app, as the rest of `recvBytes` is.
+The part of `recvBytes` received from the organization's game servers' org tokens (string counter). It is billed as data in under the app, as the rest of `recvBytes` is. A server's call made before the date its calls are billed from (apiUsageMeasure, serverCallsFrom) adds 0 here; its reads of stored voxel edits are billed already.
 
 
 

@@ -181,11 +181,16 @@ session's `gameTokenId`, the player's `gameTokenId`, and the time. The realtime 
 | 1 | No live token by that id, or the token is for another app. | Send the carry once more about 250 ms later, with a new time and proof. If the answer is 1 again, sign the player in again, or refresh their token, then carry. |
 | 2 | The player belongs to another organization. | You cannot carry this player. |
 | 3 | The proof failed, the time is more than 30 seconds from the realtime server's, or the message was a replay. | Check your server's clock, then send a new carry. |
-| 4 | The session already carries as many players as it may. | Open a second session, or ask for a higher `maxFleetPlayers`. |
+| 4 | The session already carries as many players as it may, or (from realtime server v0.53.0 on dev) the server cannot accept this carry right now. | If the session is below `maxFleetPlayers`, retry with backoff using a new timestamp and proof; if the session is at `maxFleetPlayers`, open a second session or ask for a higher `maxFleetPlayers`. |
 
 A carry can go unanswered: the realtime servers drop a session's carries past 64 a second,
-and a carry can go unanswered for other reasons too. Send it again with a new time and a new
-proof until the result arrives. The SDKs do.
+and a carry can go unanswered for other reasons too. From realtime server v0.53.0 (on dev),
+a `FLEET_CARRY` is answered within 2 seconds or not at all. Send it again with a new time and
+a new proof until the result arrives. The SDKs do.
+
+From realtime server v0.53.0 (on dev), a carried player's message targeting a region that the
+realtime server has not loaded yet may go unanswered briefly rather than returning an error;
+once the region finishes loading, subsequent updates and heartbeats proceed normally.
 
 ### Send and receive for the players you carry
 
@@ -221,6 +226,12 @@ on any fleet session or player's own session, when it names that actor's id and 
 chunk the actor is in. A message that names another chunk, or an actor that is not there, is
 dropped, and the sender is told nothing. See
 [Single Actor Message](/replication-api/wire-formats#single-actor-message).
+
+**Player text carried on your own server link.** Crowded Kingdoms applies blocks, minor rules,
+and the safety log only to text sent through the platform. In an app that admits players under
+18, route every text message involving a player under 18 or of unknown age through Crowded
+Kingdoms; only text between two confirmed adults may travel on your own servers, under your own
+block enforcement ([Player text carried outside Crowded Kingdoms](/application-api/communication#player-text-carried-outside-crowded-kingdoms)).
 
 Voice and video do not keep a carried player present. Each player needs gameplay input within
 the app's idle timeout, and an idle actor needs a heartbeat, as on a player's own session.
