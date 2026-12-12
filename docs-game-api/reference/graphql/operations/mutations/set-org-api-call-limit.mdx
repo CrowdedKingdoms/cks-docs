@@ -1,0 +1,39 @@
+---
+id: set-org-api-call-limit
+title: setOrgApiCallLimit
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Operator only. Give an organization its own number of calls a minute that are not metered, in place of the tier's, or remove it with clear: true: its servers have that many between them and its people have that many between them. The instance that answers acts on it at once and every other within 30 seconds. The servers of an organization with its own number are bounded by it alone: they are no longer counted against its owner as well.
+
+
+```graphql
+setOrgApiCallLimit(
+  input: SetOrgApiCallLimitInput!
+): OrgApiCallLimit!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>setOrgApiCallLimit.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SetOrgApiCallLimitInput!</b></code>](/reference/graphql/types/inputs/set-org-api-call-limit-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>OrgApiCallLimit</b></code>](/reference/graphql/types/objects/org-api-call-limit.mdx) <Badge class="badge badge--secondary " text="object"/> 
+What an organization may make of calls that are not metered in a minute: the tier's number, or one an operator set for this organization.

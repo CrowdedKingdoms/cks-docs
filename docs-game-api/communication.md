@@ -80,6 +80,14 @@ and a direct message from a player to them is dropped. A direct message your app
 passes, so a hub must never pass one player's direct message to a minor as its own
 ([players' data, blocks and reports](/exec/players-and-safety#blocks)).
 
+## Player text carried outside Crowded Kingdoms
+
+Crowded Kingdoms enforces blocks, minor communication rules, and the safety log only on messages that pass through the platform. Under API Terms of Service Section 6.11:
+
+- **Apps that admit players under 18:** Player-to-player text (nearby chat, channel chat, team chat, and direct messages) must pass through Crowded Kingdoms whenever either player is under 18 or of an age the app does not know.
+- **Text between two confirmed adults:** A game may carry text between two players confirmed to be 18 or older on its own servers. The developer bears sole responsibility for that off-platform text, including enforcing both players' block lists in both directions.
+- **Safety log coverage:** Text carried directly between your own game servers never reaches Crowded Kingdoms and is not recorded in the safety log ([Input logging](/replication-api/input-logging#the-safety-log)).
+
 ## What the realtime servers do
 
 From replication server v0.43.0:

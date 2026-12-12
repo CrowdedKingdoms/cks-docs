@@ -15,7 +15,7 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-Permanently deactivates an org token so it can no longer authenticate. With `endSessions: true` it also signs out every managed player session the token signed in (their app tokens, realtime and ck-exec connections end now); without it those sessions run until they lapse. Requires the 'manage&#x005F;tokens' permission on the token's org (super admins bypass). DESTRUCTIVE and irreversible; the secret cannot be reactivated. Returns false if the token does not exist.
+Permanently deactivates an org token so it can no longer authenticate. With `endSessions: true` it also ends every managed player session the token signed in. From that moment the API refuses each of those sessions and refreshes no app token from it. It then ends the players' app tokens and their realtime and ck-exec connections in batches. The mutation waits a few seconds for the batches and answers, and the ones still to do go on after the answer. A player whose batch has not been reached holds an app token that works until it is. That token can no longer be refreshed, so it ends at its own `expiresAt` at the latest. Without `endSessions` those sessions run until they lapse. Requires the 'manage&#x005F;tokens' permission on the token's org (super admins bypass). DESTRUCTIVE and irreversible; the secret cannot be reactivated. Returns false if the token does not exist.
 
 
 ```graphql

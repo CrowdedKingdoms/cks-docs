@@ -9,8 +9,13 @@ title: Rate limits and query cost
 
 The public GraphQL APIs do **not** currently enforce a published per-key rate limit, and
 they do **not** return rate-limit headers or an `extensions.cost` budget on responses.
-There is no documented max query depth or complexity today. If limits are introduced,
-this page and the [changelog](/releases/intro) will describe them.
+If per-key call limits are switched on for an environment, this page, [Organization limits](/overview/organization-limits), and the [changelog](/releases/intro) will state them.
+
+From Application API v2.103.0 and v2.104.0 (on dev and test; rolling to production), the API enforces structural ceilings on GraphQL and REST requests:
+
+- **GraphQL structural ceilings.** Requests with excessive JSON value counts, excessive nesting depth, or oversized object keys are refused with `BAD_USER_INPUT`, carrying `extensions.limit` (`requestValues`, `requestDepth`, or `requestKeyLength`) and `extensions.max`. Send large collections in smaller batches across multiple requests.
+- **UTF-8 bodies and REST bounds.** GraphQL and REST request bodies must be valid UTF-8 (other charsets return HTTP `415`). REST sign-in and account routes accept UTF-8 JSON bodies, reject oversized bodies with HTTP `413`, and cap email addresses at 254 characters.
+- **Org-token request spreading.** HTTPS requests that carry an org token (without cookies, and outside WebSocket upgrades) are distributed across API instances automatically. Any caller may request the same distribution with the header `X-CK-Affinity: none` (never send `X-CK-Affinity: none` with a player's app token).
 
 Some limits are set for each organization: managed-player sign-ins a minute, fleet sessions,
 compute instances, and the number of apps.
@@ -92,7 +97,7 @@ rather than a request quota:
   unanswered. One session carries at most **256 players** at once and an organization holds at
   most **512 sessions** at once; Crowded Kingdoms can set either for an organization. An
   `openFleetSession` past the session limit answers
-  `FLEET_SESSION_LIMIT`, and a carry past the player limit answers status 4. A session lasts
+  `FLEET_SESSION_LIMIT`, and a carry past the player limit answers status 4 (from realtime server v0.53.0 on dev, status 4 also indicates that the server cannot accept the carry right now; retry with backoff). A session lasts
   24 hours from when it was opened or last refreshed.
 
 ## Quotas (a different concept)

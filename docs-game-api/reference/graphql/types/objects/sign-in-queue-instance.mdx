@@ -22,6 +22,7 @@ An API instance, as the sign-in line hears from it.
 type SignInQueueInstance {
   id: String!
   ratePerSecond: Float!
+  takingPerSecond: Float!
   mojangRatePerSecond: Float!
   heardMsAgo: Int!
 }
@@ -36,6 +37,10 @@ The instance: its host, process and a random tag.
 
 #### [<code style={{ fontWeight: 'normal' }}>SignInQueueInstance.<b>ratePerSecond</b></code>](#rate-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #rate-per-second */} 
 Sign-ins a second it says it can take.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueInstance.<b>takingPerSecond</b></code>](#taking-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #taking-per-second */} 
+Sign-ins a second it says it is sending on to its sign-in lane: where the balancer sends sign-ins, seen from this instance.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>SignInQueueInstance.<b>mojangRatePerSecond</b></code>](#mojang-rate-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #mojang-rate-per-second */} 
