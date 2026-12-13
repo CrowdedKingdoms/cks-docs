@@ -15,15 +15,24 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-The sign-in line of this tier, for an operator: whether it is on, how long it is, how fast it moves, and who is heard from.
+The sign-in line of this tier, for an operator: whether it is on and where that answer came from, how long it is, how fast it moves, and who is heard from.
 
 
 ```graphql
 type SignInQueueState {
   enabled: Boolean!
+  source: SignInQueueSwitchSource!
+  sourceDetail: String!
+  setBy: BigInt
+  setAt: DateTime
+  reason: String
+  storeAgrees: Boolean
   reachable: Boolean!
   length: Int!
   ratePerSecond: Float!
+  offeredPerSecond: Float!
+  boundBy: SignInQueueBound
+  heldBackSeconds: Int!
   mojangLength: Int!
   mojangRatePerSecond: Float!
   instances: [SignInQueueInstance!]!
@@ -35,7 +44,31 @@ type SignInQueueState {
 ### Fields
 
 #### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>enabled</b></code>](#enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #enabled */} 
-Whether the line is switched on (setSignInQueue). Off, sign-in behaves as it did before there was a line.
+Whether the line is switched on (setSignInQueue), as the instance that answered acts on it. Off, sign-in behaves as it did before there was a line.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>source</b></code>](#source)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SignInQueueSwitchSource!</b></code>](/reference/graphql/types/enums/sign-in-queue-switch-source.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #source */} 
+Where enabled came from: the row an operator set, or a fallback because there is no row to go by.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>sourceDetail</b></code>](#source-detail)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #source-detail */} 
+A sentence on where enabled came from and, for a fallback, what to do about it.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>setBy</b></code>](#set-by)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #set-by */} 
+The operator who last set the switch. Null when no operator has set it.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>setAt</b></code>](#set-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #set-at */} 
+When the switch was last set. Null when no operator has.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+The reason given when the switch was last set. Null when no operator has set it.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>storeAgrees</b></code>](#store-agrees)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #store-agrees */} 
+Whether the copy of the switch in the shared store says the same as enabled. Null when the instance that answered cannot reach the store. False for a moment after the store restarted or after the switch was set: each instance puts the copy right within a second, and enabled is what the instances act on meanwhile.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>reachable</b></code>](#reachable)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reachable */} 
@@ -47,7 +80,19 @@ How many sign-ins wait in the line for the tier.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>ratePerSecond</b></code>](#rate-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #rate-per-second */} 
-Sign-ins a second the line moves at: the sum of what the instances heard from in the last five seconds say they can take.
+Sign-ins a second the line moves at: what the instances that are sent sign-ins can take. It is the sum of what the instances say they can take when each is sent its share, and less when the sign-ins reach few of them.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>offeredPerSecond</b></code>](#offered-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #offered-per-second */} 
+Sign-ins a second the instances heard from in the last five seconds say they can take between them. ratePerSecond well under this, while somebody waits, means the sign-ins are reaching few of the instances: boundBy says which.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>boundBy</b></code>](#bound-by)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SignInQueueBound</b></code>](/reference/graphql/types/objects/sign-in-queue-bound.mdx) <Badge class="badge badge--secondary " text="object"/> {/* #bound-by */} 
+The instance whose offer bounds ratePerSecond, with its share of the sign-ins. Null when the rate is the sum of the offers because no instance is being sent a sign-in.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>heldBackSeconds</b></code>](#held-back-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #held-back-seconds */} 
+For how many seconds, without a break, the instance that answered has seen somebody waiting in the line while it moved at under six tenths of offeredPerSecond. 0 when that is not so.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>SignInQueueState.<b>mojangLength</b></code>](#mojang-length)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #mojang-length */} 

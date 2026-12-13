@@ -15,7 +15,7 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-OPERATOR ONLY. The sign-in line of this tier: whether it is on, how many wait, how fast it moves, the instances heard from, and the organizations whose own line somebody waits in.
+OPERATOR ONLY. The sign-in line of this tier: whether it is on and where that answer came from (source), how many wait, how fast it moves beside what the instances offer and which instance bounds it, the instances heard from, and the organizations whose own line somebody waits in. The switch is read from the database for this answer.
 
 
 ```graphql
@@ -26,4 +26,4 @@ signInQueueState: SignInQueueState!
 ### Type
 
 #### [<code style={{ fontWeight: 'normal' }}><b>SignInQueueState</b></code>](/reference/graphql/types/objects/sign-in-queue-state.mdx) <Badge class="badge badge--secondary " text="object"/> 
-The sign-in line of this tier, for an operator: whether it is on, how long it is, how fast it moves, and who is heard from.
+The sign-in line of this tier, for an operator: whether it is on and where that answer came from, how long it is, how fast it moves, and who is heard from.

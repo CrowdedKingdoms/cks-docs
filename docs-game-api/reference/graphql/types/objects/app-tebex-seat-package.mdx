@@ -1,0 +1,53 @@
+---
+id: app-tebex-seat-package
+title: AppTebexSeatPackage
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+A Tebex package that sells seats for one app, as the app's organization reads it.
+
+
+```graphql
+type AppTebexSeatPackage {
+  packageId: BigInt!
+  seats: Int!
+  active: Boolean!
+  updatedAt: DateTime!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexSeatPackage.<b>packageId</b></code>](#package-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #package-id */} 
+The package's id in Tebex (BigInt as a decimal string), as Tebex Creator shows it.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexSeatPackage.<b>seats</b></code>](#seats)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #seats */} 
+The seats one unit of the package grants. A plan keeps the seat count it was made with.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexSeatPackage.<b>active</b></code>](#active)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #active */} 
+Whether a payment for the package makes a new plan. While it is off, a first payment makes none and its event is not in appTebexWebhookEvents. A plan made earlier still follows its later events.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexSeatPackage.<b>updatedAt</b></code>](#updated-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #updated-at */} 
+When Crowded Kingdoms last set this row: the app, the seats or the switch.
+
+
+
+
+### Member Of
+
+[`AppTebexSeats`](/reference/graphql/types/objects/app-tebex-seats.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

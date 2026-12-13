@@ -52,6 +52,15 @@ fn on_timer(&mut self, ctx: &Ctx, name: &str) -> Result<()> {
   call's fuel and deadline.
 - An error returned from `on_timer` is logged; the timer stays as scheduled.
 
+### Clock source (`ctx.now_ms()`)
+
+`ctx.now_ms()` returns the wall clock (milliseconds since the Unix epoch) of the execution host
+currently running the hub instance, synchronized to UTC with `chrony`. It is a host clock rather
+than a single shared datacenter clock: if a hub restarts or moves to another execution host, the
+next call reads the new host's clock, and `chrony` slewing means consecutive readings have no
+strict monotonic guarantee across hosts. Under healthy NTP sync, hosts stay within single-digit
+milliseconds of UTC.
+
 ### Cron schedules
 
 `ckx_sdk::cron` (`ckx-sdk` 0.7.0) reads the legacy automations' cron syntax. Parse the

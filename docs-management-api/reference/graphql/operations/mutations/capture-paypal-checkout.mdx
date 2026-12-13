@@ -15,7 +15,7 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-Captures an approved PayPal order after the hosted checkout redirects back, completes the checkout (wallet credit / access grant), and returns the updated Checkout. PayPal webhooks remain a backup for idempotent reconciliation if they arrive later. Requires an authenticated user who owns the checkout.
+Captures an approved PayPal order after the hosted checkout redirects back and returns the updated Checkout. The checkout completes (wallet credit / access grant) when PayPal reports the capture COMPLETED; while PayPal holds the capture pending the checkout stays PENDING and completes from PayPal’s webhook. A capture PayPal refuses is CHECKOUT&#x005F;FAILED (502) with a fixed message, and so is one PayPal completed that could not be applied yet: its message says PayPal took the payment and not to pay again, and the same call again applies it. PayPal webhooks remain a backup for idempotent reconciliation if they arrive later. Requires an authenticated user who owns the checkout.
 
 
 ```graphql
