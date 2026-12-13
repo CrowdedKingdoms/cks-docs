@@ -1,0 +1,58 @@
+---
+id: api-call-limit
+title: ApiCallLimit
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The tier's limit on calls that are not metered: an organization's server's calls that name no app, and a person's organization and account calls. Metered calls are never limited by it.
+
+
+```graphql
+type ApiCallLimit {
+  enabled: Boolean!
+  callsPerMinute: Int!
+  sharedStore: Boolean!
+  reason: String
+  updatedAt: DateTime!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>ApiCallLimit.<b>enabled</b></code>](#enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #enabled */} 
+Whether the limit is on. Off, no call is counted or refused by it.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ApiCallLimit.<b>callsPerMinute</b></code>](#calls-per-minute)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #calls-per-minute */} 
+Calls a minute that are not metered, for an organization's servers, for its people and for a person, where an operator has not given the organization its own number.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ApiCallLimit.<b>sharedStore</b></code>](#shared-store)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #shared-store */} 
+Whether the tier's shared store answered this instance the last time it counted. False: this instance counts in its own memory, so the tier lets through the number once for each instance.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ApiCallLimit.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why it was last changed. Null when it never was.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ApiCallLimit.<b>updatedAt</b></code>](#updated-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #updated-at */} 
+When it was last changed.
+
+
+
+
+### Returned By
+
+[`apiCallLimit`](/reference/graphql/operations/queries/api-call-limit.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`setApiCallLimit`](/reference/graphql/operations/mutations/set-api-call-limit.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>
