@@ -1,0 +1,58 @@
+---
+id: app-tebex-seats
+title: AppTebexSeats
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The state of the Tebex seat store for one app, as the app's organization reads it: whether this environment takes Tebex's deliveries and test payments, and the packages that sell seats for this app. It holds nothing of any other app.
+
+
+```graphql
+type AppTebexSeats {
+  appId: BigInt!
+  configured: Boolean!
+  webhookEnabled: Boolean!
+  acceptTestPayments: Boolean!
+  packages: [AppTebexSeatPackage!]!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexSeats.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+The app asked about (BigInt as a decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexSeats.<b>configured</b></code>](#configured)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #configured */} 
+Whether this environment holds a Tebex webhook secret. Without one it refuses every delivery, and no payment reaches a plan.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexSeats.<b>webhookEnabled</b></code>](#webhook-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #webhook-enabled */} 
+Whether this environment takes deliveries. While it is off, a delivery is refused and Tebex sends it again later.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexSeats.<b>acceptTestPayments</b></code>](#accept-test-payments)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #accept-test-payments */} 
+Whether this environment makes plans from payments made with Tebex's Test Payments method. A production environment does not: such a payment is stored and ignored.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexSeats.<b>packages</b></code>](#packages)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[AppTebexSeatPackage!]!</b></code>](/reference/graphql/types/objects/app-tebex-seat-package.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #packages */} 
+The Tebex packages that sell seats for this app, switched on or off, by package id. Empty when no package is mapped to this app. Crowded Kingdoms sets the mapping.
+
+
+
+
+### Returned By
+
+[`appTebexSeats`](/reference/graphql/operations/queries/app-tebex-seats.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

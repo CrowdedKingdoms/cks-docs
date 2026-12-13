@@ -15,12 +15,13 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-OPERATOR ONLY. Switch the sign-in line of this tier on or off, at once and without a deploy. Off, a sign-in that cannot be taken is refused PLATFORM&#x005F;BUSY with retryAfterMs and no queue, and an organization over its sign-ins a minute is refused RATE&#x005F;LIMITED: what happened before there was a line. The places held when it is switched off are not kept. The switch stays as set until it is set again. Refused with SERVICE&#x005F;UNAVAILABLE on an instance that has no shared store.
+OPERATOR ONLY. Switch the sign-in line of this tier on or off, at once and without a deploy. Off, a sign-in that cannot be taken is refused PLATFORM&#x005F;BUSY with retryAfterMs and no queue, and an organization over its sign-ins a minute is refused RATE&#x005F;LIMITED: what happened before there was a line. The places held when it is switched off are not kept. The switch is kept in the database with who set it and why, and every change is recorded: it stays as set until it is set again, whatever happens to the shared store. Refused with BAD&#x005F;REQUEST without a reason, and with an error when the database cannot be written, in which case nothing changed.
 
 
 ```graphql
 setSignInQueue(
   enabled: Boolean!
+  reason: String!
 ): SignInQueueState!
 ```
 
@@ -31,9 +32,13 @@ setSignInQueue(
 True switches the line on, false off.
 
 
+#### [<code style={{ fontWeight: 'normal' }}>setSignInQueue.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why, for the record of the change. Required. At most 300 characters are kept.
+
+
 
 
 ### Type
 
 #### [<code style={{ fontWeight: 'normal' }}><b>SignInQueueState</b></code>](/reference/graphql/types/objects/sign-in-queue-state.mdx) <Badge class="badge badge--secondary " text="object"/> 
-The sign-in line of this tier, for an operator: whether it is on, how long it is, how fast it moves, and who is heard from.
+The sign-in line of this tier, for an operator: whether it is on and where that answer came from, how long it is, how fast it moves, and who is heard from.

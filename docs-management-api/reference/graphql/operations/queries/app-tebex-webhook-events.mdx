@@ -1,0 +1,49 @@
+---
+id: app-tebex-webhook-events
+title: appTebexWebhookEvents
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The stored Tebex webhook events that Crowded Kingdoms tied to one app, newest first, a page at a time: each event's type, when it arrived, what was made of it, its transaction id and subscription reference, and the seat plan it made or changed. Read it to see what became of a payment. An event is tied to an app when it is applied, by the package it paid for or by an earlier event of the same payment. An event tied to no app is not in the list: a payment for a package that is not mapped to an app or is switched off, a declined payment, an event type Crowded Kingdoms does not handle, and an event that failed before it reached a plan. So a payment that is missing from the list often means that its package is not mapped: check appTebexSeats, then ask Crowded Kingdoms. Nothing about the buyer is stored, and the event's body is not returned. For a person only: an admin of the app's organization, with a session holding manage&#x005F;players, or a Crowded Kingdoms operator. An org token is refused (ORG&#x005F;TOKEN&#x005F;NOT&#x005F;ALLOWED), because the list holds the transaction ids of the app's store, and a player's own token never reaches the field. Refused FORBIDDEN without the permission, and an admin of another organization is refused in the same words as for an app that does not exist. BAD&#x005F;USER&#x005F;INPUT for an after that is not a cursor of this field.
+
+
+```graphql
+appTebexWebhookEvents(
+  appId: BigInt!
+  first: Int
+  after: String
+): AppTebexWebhookEventsPage!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>appTebexWebhookEvents.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+The app whose events to read, one of the organization's apps (BigInt as a decimal string). The answer holds no event of another app.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>appTebexWebhookEvents.<b>first</b></code>](#first)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #first */} 
+The most events to return. 50 when left out. The API reads a number below 1 as 1 and a number above 200 as 200.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>appTebexWebhookEvents.<b>after</b></code>](#after)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #after */} 
+The nextCursor of the page before, to read the events older than that page. Leave it out for the newest events.
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AppTebexWebhookEventsPage</b></code>](/reference/graphql/types/objects/app-tebex-webhook-events-page.mdx) <Badge class="badge badge--secondary " text="object"/> 
+One page of an app's stored Tebex webhook events.

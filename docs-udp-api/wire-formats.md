@@ -446,9 +446,13 @@ proof = HMAC-SHA256(key     = the player's 64-octet token,
 - **Sending the same carry again.** While its carry stands, the same 49 is answered as it was.
   After that carry ended, or when it is older than the session's last accepted carry of that
   player, it is a replay and is answered status 3.
-- **Rate.** A session may send 64 carries a second, with a burst of its `maxPlayers` + 32. A 49
-  past that is dropped unanswered. A 49 can go unanswered for other reasons too: send it again
-  with a new `epochMillis` and proof, as the SDKs do.
+- **Rate and timing.** A session may send 64 carries a second, with a burst of its `maxPlayers` + 32. A 49
+  past that is dropped unanswered. A 49 can go unanswered for other reasons too: from replication
+  server v0.53.0 (on dev), a carry is answered within 2 seconds or not at all. Send it again with
+  a new `epochMillis` and proof, as the SDKs do.
+- **Unread regions (replication server v0.53.0, on dev).** A carried player's message for a region
+  the server has not loaded yet may go unanswered briefly rather than returning an error; subsequent
+  updates and heartbeats proceed normally once the region is loaded.
 - **`FLEET_RELEASE` has no answer** and may be sent twice. After it, the player's actors leave
   as a session's do: `ACTOR_LEFT_NOTIFICATION_2` five seconds after their last message, unless
   they continue elsewhere. A lost 50 leaves the carry in place until the player is carried
@@ -496,7 +500,7 @@ the fleet token and fails with the player's.
 | 1      | No live token has that `gameTokenId`, or the token is for another app. |
 | 2      | The token belongs to another organization's player. |
 | 3      | The proof or its time failed, or the carry was a replay. |
-| 4      | The session carries as many players as it may, or the server has no room for the carry. |
+| 4      | The session carries as many players as it may, or the server has no room for the carry. From replication server v0.53.0 (on dev), status 4 also means the server cannot accept the carry right now; retry with backoff using a new `epochMillis` and proof. |
 
 `FLEET_RELEASED` (10 bytes):
 

@@ -39,7 +39,7 @@ GraphQL responses carry errors in the top-level `errors` array. Each entry has a
 | `UNAUTHENTICATED` | No bearer token, or it is invalid/expired. | For Management API calls, sign in again (password, magic link, or social) for the **session token** — see [Sign in](/management-api/authentication). For the **Application API + realtime subscriptions**, send an **app-scoped token** (`mintAppToken` / portal flow) as the Bearer (and in the ws `connection_init` payload) — the session token is rejected there. |
 | `FORBIDDEN` | Authenticated, but the token lacks the required permission for this field. | Each operation's description and its `@requiresPermission` directive name the permission; `extensions.requiredPermission` carries the key. Use a token/role that holds it. |
 | `SCOPE_MISSING` | The token is scoped to a different org/app than the request targets. | Use a token minted for the requested org/app, or a full-scope org token. |
-| `BAD_USER_INPUT` | An argument failed validation (wrong type, out of range, missing required field). | Check the argument descriptions in the SDL; `BigInt` must be a string, enums must be exact names. |
+| `BAD_USER_INPUT` | An argument failed validation (wrong type, out of range, missing required field), or a request exceeded a structural ceiling (Application API v2.103.0). For structural ceilings, `extensions.limit` names `requestValues`, `requestDepth`, or `requestKeyLength`, and `extensions.max` gives the bound. | Check the argument descriptions in the SDL (`BigInt` must be a string, enums must be exact names). For structural ceilings, split large lists across multiple requests or reduce nesting depth. |
 | `BAD_REQUEST` | The request was rejected by the resolver (e.g. a disabled feature, a precondition not met). | Read `message`; it states the precondition. |
 | `GRAPHQL_VALIDATION_FAILED` | The query/mutation document is invalid against the schema. | Validate against the [published SDL](pathname:///schema/management-api.graphql) or introspection. |
 | `OPERATION_RESOLUTION_FAILURE` | No operation can be picked from the document: it holds two named operations and the request names none, or the request names one the document does not hold. 400 over HTTPS; over the [GraphQL WebSocket](/application-api/graphql-udp-proxy-api#what-the-websocket-answers-and-what-goes-over-https) it arrives in an `error` frame (Application API v2.100.1). | Send one operation, or name the one to run in `operationName`. |
@@ -96,7 +96,7 @@ GraphQL responses carry errors in the top-level `errors` array. Each entry has a
 | `CSRF_MISMATCH` | `X-CSRF-Token` does not match any presented `ck_csrf`. 403. Duplicate cookies (parent-zone leftover + tier cookie) are accepted when the header matches either one (ck-api v1.98.0). | Refresh to pick up a new CSRF cookie, or send `Authorization: Bearer`. |
 | `COOKIE_AUTH_ORIGIN_REFUSED` | A cookie session was offered from a browser origin that is not first-party. 403. | From a customer origin, use a Bearer app token from hosted `/authorize`. Do not send `ck_session`. |
 | `INVALID_CURRENT_PASSWORD` | `changePassword` was given the wrong current password. | Ask again, or offer `requestPasswordReset`. The session is valid — do not sign the user out. |
-| `RATE_LIMITED` | A rate/usage limit was exceeded. | Back off and retry with exponential backoff. |
+| `RATE_LIMITED` | A rate or usage limit was exceeded. When an API call limit applies (Application API v2.103.0), `extensions.limitScope` names the scope and `extensions.limitCallsPerMinute` gives the per-minute budget. | Back off and retry with exponential backoff; honor `extensions.retryAfterMs` when present. |
 | `CONTENT_HOSTING_DISABLED` | A hosting mutation (`claimGameHosting`, `beginGamePublish`, `completeGamePublish`, `abandonGamePublish`, `setHostedGameEnabled`) was called. Crowdy Games hosting was retired on 2026-10-29, and every environment answers this code. 503. | Do not retry. Host the build yourself: see [Host your game](/build-a-game/host-your-game). |
 | `HOSTED_SLUG_UNAVAILABLE` | **Retired** with Crowdy Games hosting on 2026-10-29; the hosting API answers `CONTENT_HOSTING_DISABLED` instead. It meant the hosting slug was not a DNS label, was reserved, or was claimed by another app. 409. | — |
 | `HOSTED_MANIFEST_INVALID` | **Retired** with Crowdy Games hosting on 2026-10-29. It meant the publish manifest was refused. 400. | — |
@@ -222,6 +222,14 @@ managed player's sign-in past your organization's sign-ins a minute is `RATE_LIM
 [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place) is
 off, as it is in production, and `PLATFORM_BUSY` with a place in your organization's own line
 while it is on.
+
+### Request limits, body encodings, and truncated error lists
+
+From Application API v2.103.0 and v2.104.0 (on dev and test; rolling to production):
+
+- **Truncated error lists.** A single response caps validation errors at 20 variable errors and 100 errors in total. When additional errors are omitted, the final error entry carries `extensions.truncated: true`, `extensions.errorsNotShown` (the count omitted), and `extensions.errorsTotal` (the full count). For capped variable validation errors, that final entry carries `extensions.code: "BAD_USER_INPUT"`.
+- **Structural request ceilings.** GraphQL requests that exceed structural bounds on value count, JSON nesting depth, or object key length are refused with `BAD_USER_INPUT`, `extensions.limit` (`requestValues`, `requestDepth`, or `requestKeyLength`), and `extensions.max`. Split large lists across multiple requests rather than sending one oversized payload.
+- **Character encoding and REST body bounds.** Both GraphQL and REST endpoints require UTF-8 request bodies and answer HTTP `415 Unsupported Media Type` for other charsets. REST routes enforce body-size bounds (answering HTTP `413 Payload Too Large` when exceeded) and accept email addresses of at most 254 characters.
 
 ### Code on ck-exec
 

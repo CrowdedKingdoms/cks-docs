@@ -192,7 +192,7 @@ mutation {
     chunk: { x: 0, y: 0, z: 0 }
     distance: 8
     uuid: "<your-32-byte-uuid>"
-    state: ""                     # empty state for registration
+    state: "AA=="                 # non-empty base64 state (empty string is refused with BAD_REQUEST)
     sequenceNumber: 1
   })
 }
