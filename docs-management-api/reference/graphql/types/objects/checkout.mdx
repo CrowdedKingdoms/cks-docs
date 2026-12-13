@@ -71,7 +71,7 @@ ISO-4217 currency code for `amountCents`, lowercase (e.g. "usd"); null when no a
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Checkout.<b>externalId</b></code>](#external-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #external-id */} 
-Identifier of the session/order in the provider (e.g. Stripe Checkout Session id, PayPal Order id).
+Identifier of the session/order in the provider (e.g. Stripe Checkout Session id, PayPal Order id). `pending:<checkoutId>` until the provider has answered, and for a checkout the provider never opened.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Checkout.<b>externalUrl</b></code>](#external-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #external-url */} 
@@ -91,7 +91,7 @@ Access tier being purchased (BigInt as a decimal string); set for APP&#x005F;ACC
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Checkout.<b>error</b></code>](#error)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #error */} 
-Failure reason when `status` is FAILED; null otherwise.
+Why the checkout failed, when `status` is FAILED; null otherwise. A fixed sentence when the provider would not open the checkout or when the payment was not applied; the provider’s reason for the decline when it declined the payment.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>Checkout.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */} 

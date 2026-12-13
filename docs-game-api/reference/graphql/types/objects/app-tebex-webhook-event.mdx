@@ -1,0 +1,78 @@
+---
+id: app-tebex-webhook-event
+title: AppTebexWebhookEvent
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+One stored Tebex webhook event that Crowded Kingdoms tied to an app, as the app's organization reads it. Nothing about the buyer is kept, and the event's body is not returned.
+
+
+```graphql
+type AppTebexWebhookEvent {
+  eventId: String!
+  eventType: String!
+  eventAt: DateTime
+  receivedAt: DateTime!
+  outcome: String!
+  transactionId: String
+  recurringReference: String
+  planId: BigInt
+  testPayment: Boolean!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexWebhookEvent.<b>eventId</b></code>](#event-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #event-id */} 
+Tebex's id of the event. Quote it when you ask Crowded Kingdoms about an event.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexWebhookEvent.<b>eventType</b></code>](#event-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #event-type */} 
+Tebex's event type, for example payment.completed or recurring-payment.renewed.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexWebhookEvent.<b>eventAt</b></code>](#event-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #event-at */} 
+When Tebex made the event, by its own date. Null when it sent none.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexWebhookEvent.<b>receivedAt</b></code>](#received-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #received-at */} 
+When Crowded Kingdoms received the event.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexWebhookEvent.<b>outcome</b></code>](#outcome)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #outcome */} 
+What Crowded Kingdoms made of the event: received while it is being applied, then applied or ignored with the reason, or failed. A failed event is applied when Tebex sends it again.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexWebhookEvent.<b>transactionId</b></code>](#transaction-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #transaction-id */} 
+The transaction id of the event's payment, as on the buyer's receipt.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexWebhookEvent.<b>recurringReference</b></code>](#recurring-reference)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #recurring-reference */} 
+Tebex's reference of the subscription the event belongs to, when it names one.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexWebhookEvent.<b>planId</b></code>](#plan-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-id */} 
+The seat plan the event made or changed (BigInt as a decimal string); seatPlanRecords reads it in full. Null when the event reached no plan.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>AppTebexWebhookEvent.<b>testPayment</b></code>](#test-payment)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #test-payment */} 
+Whether the event's payment was made with Tebex's Test Payments method.
+
+
+
+
+### Member Of
+
+[`AppTebexWebhookEventsPage`](/reference/graphql/types/objects/app-tebex-webhook-events-page.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

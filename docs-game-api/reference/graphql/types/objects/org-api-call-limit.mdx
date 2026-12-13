@@ -1,0 +1,63 @@
+---
+id: org-api-call-limit
+title: OrgApiCallLimit
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+What an organization may make of calls that are not metered in a minute: the tier's number, or one an operator set for this organization.
+
+
+```graphql
+type OrgApiCallLimit {
+  orgId: BigInt!
+  callsPerMinute: Int!
+  operatorSet: Boolean!
+  enabled: Boolean!
+  reason: String
+  updatedAt: DateTime
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>OrgApiCallLimit.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */} 
+The organization (BigInt as a decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>OrgApiCallLimit.<b>callsPerMinute</b></code>](#calls-per-minute)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #calls-per-minute */} 
+Calls a minute that are not metered. The organization's servers have this many between them, whatever org token they call with, and its people have this many between them. Past it a call is refused RATE&#x005F;LIMITED with retryAfterMs, the time until the minute's count ends.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>OrgApiCallLimit.<b>operatorSet</b></code>](#operator-set)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #operator-set */} 
+True when an operator set the number for this organization; false when it is the tier's. The servers of an organization with its own number are not counted against its owner as well.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>OrgApiCallLimit.<b>enabled</b></code>](#enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #enabled */} 
+Whether the limit is on for the tier. Off, nothing is refused whatever the number.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>OrgApiCallLimit.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why the operator set it, to an operator. Null to anyone else, and for the tier's number.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>OrgApiCallLimit.<b>updatedAt</b></code>](#updated-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #updated-at */} 
+When the operator set it. Null for the tier's number.
+
+
+
+
+### Returned By
+
+[`orgApiCallLimit`](/reference/graphql/operations/queries/org-api-call-limit.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`setOrgApiCallLimit`](/reference/graphql/operations/mutations/set-org-api-call-limit.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

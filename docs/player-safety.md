@@ -89,6 +89,11 @@ its hubs.
    export hooks: [Players' data, blocks and reports](/exec/players-and-safety).
 7. **If your organization signs its own players in**, send each one's age and country, and the
    region where it is needed: [Org-managed players](/management-api/org-managed-players#age-country-and-minors).
+8. **Route minor text through Crowded Kingdoms**: send every player-to-player text message
+   involving a player under 18 or of unknown age through the platform so blocks, minor rules,
+   and the safety log apply. Text solely between two confirmed adults may travel on your own
+   servers under your own block enforcement:
+   [Player text carried outside Crowded Kingdoms](/application-api/communication#player-text-carried-outside-crowded-kingdoms).
 
 ## Where players go
 
