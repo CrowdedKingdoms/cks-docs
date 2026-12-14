@@ -6,9 +6,9 @@
 
 The introduction, installation, quickstart and the page for AI agents.
 
-- [Start here as one file (66 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-start.txt)
+- [Start here as one file (67 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-start.txt)
 - [Crowdy Unreal SDK](https://docs.crowdedkingdoms.com/unreal-sdk/intro): What the Crowdy Unreal SDK is, the two planes of state it is built on, and how to read the rest of this guide.
-- [Installation](https://docs.crowdedkingdoms.com/unreal-sdk/installation): Add the CrowdySDK plugin to a UE 5.8 C++ project, add its module dependencies, and connect it to your app with Crowdy Studio.
+- [Installation](https://docs.crowdedkingdoms.com/unreal-sdk/installation): Add the CrowdySDK plugin to a UE 5.8 or 5.9 C++ project, add its module dependencies, and connect it to your app with Crowdy Studio.
 - [Quickstart](https://docs.crowdedkingdoms.com/unreal-sdk/quickstart): Sign in and sync your app, sign the player in at runtime, make your player pawn an entity the server can see, watch your own reflection, then build one lantern that shows an entity, an RPC event, and a replicated property.
 - [For AI Agents](https://docs.crowdedkingdoms.com/unreal-sdk/for-ai-agents): The fastest correct path for a coding agent working in an Unreal project that uses the Crowdy SDK: where each kind of state goes, the marker vocabulary with one example each, what breaks silently in a cooked build, the settings never to hand-edit, how to do from a shell what the editor's Server Compute and Crowdy Studio pages do, and the console variables for testing alone.
 
@@ -158,7 +158,7 @@ This section is split into 4 files, each readable whole.
 
 Sign-in and account settings, player names, teams, playing together with parties, chat, emotes and spectating, avatars, player safety, voice and the optional UI hooks.
 
-- [Player Services as one file (209 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-services.txt)
+- [Player Services as one file (211 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-services.txt)
 - [Authentication](https://docs.crowdedkingdoms.com/unreal-sdk/services/authentication): Sign a player in with a password, a magic link, or a social provider, what the SDK hands back, the two tokens it holds for you and why you never see the one that talks to the game, session persistence, sign-out, account settings (password, email, delete, sign out everywhere), linked identities, the player's own access and claiming free access, and what to show when the app is paused, the player's access ends or the account is blocked.
 - [Player Names](https://docs.crowdedkingdoms.com/unreal-sdk/services/player-names): Read a player's public name by User ID for a nametag, read up to 100 at once for a roster, and let the signed-in player choose their own, with the Name Taken refusal, in C++ and Blueprint.
 - [Teams](https://docs.crowdedkingdoms.com/unreal-sdk/services/teams): Persistent, server-owned player groups with membership, roles, and permissions: the cache for instant UI, the per-call and async-action surfaces, and why runtime code and Crowdy Studio edit the same rows.
@@ -173,7 +173,7 @@ Sign-in and account settings, player names, teams, playing together with parties
 
 Where state goes, how to test locally, how to package, what to do when it breaks, the sample project, and what changed since the July docs.
 
-- [Guides as one file (326 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-guides.txt)
+- [Guides as one file (331 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-guides.txt)
 - [Best Practices](https://docs.crowdedkingdoms.com/unreal-sdk/guides/best-practices): Where a piece of state belongs, who decides an outcome, what a per-entity loop costs, and what the Leader is for. The rules every other page assumes you already know, stated once in the abstract.
 - [Testing Locally](https://docs.crowdedkingdoms.com/unreal-sdk/guides/testing-locally): How to exercise RPC and Crowdy State replication with a single Play in Editor client using the loopback console variables, how to set up a genuine two-client PIE session and its account caveats, the per-area trace console variables worth reaching for first, and a short debugging loop.
 - [Packaging and Shipping](https://docs.crowdedkingdoms.com/unreal-sdk/guides/packaging): A pre-cook checklist for setup mistakes that pass in the editor and only break in a packaged build: the baked registry, map profiles, project settings, what Shipping strips, and the plugin's own CoreRedirects.

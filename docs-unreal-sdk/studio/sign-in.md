@@ -41,7 +41,7 @@ When Studio asks the server for its access to your app and the account has not y
 
 ## Where the session is kept
 
-Studio stores the signed-in session in a per-user file under your project's `Saved/CrowdyStudio/` folder, never under `Config/` and never in anything you would commit. The stored record remembers whether it was an account or a token sign-in, so a remembered account session comes back with its full authoring rights.
+Studio stores the signed-in session in a per-user file under your project's `Saved/CrowdyStudio/` folder, never under `Config/` and never in anything you would commit. The stored record remembers whether it was an account or a token sign-in, so a remembered account session comes back with its full authoring rights. It also remembers which backend it was made on: pick another backend in the **Backend** selector and a session saved for the old one is not restored, so you sign in again. There is one saved session, so signing in on the new backend replaces it and switching back needs a new sign-in too.
 
 :::info[On Windows the stored session is encrypted for your user account with the operating system's data protection (DPAPI). On other platforms it is written in the clear, and Studio warns about it.]
 Treat the `Saved` folder on a shared macOS or Linux machine as you would a credential file.

@@ -5,7 +5,7 @@ Source: https://docs.crowdedkingdoms.com/unreal-sdk/intro
 
 The Crowdy Unreal SDK is an Unreal Engine plugin that connects your game to the Crowded Kingdoms platform. It gives you a small surface you can drive from C++ or Blueprint: real-time networking for large numbers of players, voice chat, teams, channels, and avatars.
 
-This guide describes **SDK 2.33**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
+This guide describes **SDK 2.34**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
 
 ## What 2.27 changes
 
@@ -19,7 +19,7 @@ Nothing breaks in Blueprint beyond a new **Limit Reached** pin to wire; a few C+
 
 [What's Changed](./guides/whats-changed.md) has the full list.
 
-:::note[This guide is written for Unreal Engine 5.8 and a C++ project.]
+:::note[This guide is written for Unreal Engine 5.8 or 5.9 and a C++ project.]
 Gameplay can be driven entirely from Blueprint, but the plugin itself compiles as C++, so your project needs a C++ target. See [Installation](./installation.md).
 :::
 
@@ -73,7 +73,7 @@ This page adds the CrowdySDK plugin to your project, enables it, adds the module
 
 ## Prerequisites
 
-- Unreal Engine 5.8.
+- Unreal Engine 5.8 or 5.9. SDK 2.34.0 is the last release that supports 5.8; later releases need Unreal Engine 5.9 or newer, so move your project to 5.9 before you take the next one.
 - A C++ project (Visual Studio 2022 with the Desktop C++ workload). Gameplay can be driven entirely from Blueprint, but the plugin compiles as C++.
 
 :::caution[The plugin compiles C++ modules, so a Blueprint only project cannot use it.]
@@ -84,12 +84,12 @@ Add a C++ class to a Blueprint project once (File, New C++ Class) and it becomes
 
 Download the plugin from its public repository on GitHub, [CrowdedKingdoms/CrowdySDK-Unreal](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal):
 
-- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.33.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.33.0`; rename that folder to `CrowdySDK`.
-- **Or with git:** `git clone --branch v2.33.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
+- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.34.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.34.0`; rename that folder to `CrowdySDK`.
+- **Or with git:** `git clone --branch v2.34.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
 
 The repository's root is the plugin root: the folder you download is the one that goes at `Plugins/CrowdySDK` in Step 2.
 
-:::note[The release you install must match the version this guide describes (2.33).]
+:::note[The release you install must match the version this guide describes (2.34).]
 :::
 
 From 2.24.0 the plugin root also carries a `MIGRATION.md` that lists, per release, what changed and the exact steps to migrate; read it when you update an existing project. The packaged zip of 2.24.0 is the first to include the plugin's `Config/` folder (see [What's Changed](./guides/whats-changed.md#2026-11-02-sdk-v2240)).
@@ -179,7 +179,7 @@ Regenerate project files and build:
 Or from a command line, which is what a build machine runs:
 
 ```text
-"C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" YourProjectEditor Win64 Development -Project="C:\Path\To\YourProject.uproject" -WaitMutex
+"C:\Program Files\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" YourProjectEditor Win64 Development -Project="C:\Path\To\YourProject.uproject" -WaitMutex
 ```
 
 The first build compiles the whole plugin and takes a few minutes. The log ends with `Link [x64] UnrealEditor-CrowdyStudio.dll` and `Result: Succeeded`. Expect a few warnings from a third-party header inside the plugin (a `C4324` padding warning from the vendored client's `spsc.hpp`); they are harmless and repeat on every build.
@@ -1365,7 +1365,7 @@ When Studio asks the server for its access to your app and the account has not y
 
 ## Where the session is kept
 
-Studio stores the signed-in session in a per-user file under your project's `Saved/CrowdyStudio/` folder, never under `Config/` and never in anything you would commit. The stored record remembers whether it was an account or a token sign-in, so a remembered account session comes back with its full authoring rights.
+Studio stores the signed-in session in a per-user file under your project's `Saved/CrowdyStudio/` folder, never under `Config/` and never in anything you would commit. The stored record remembers whether it was an account or a token sign-in, so a remembered account session comes back with its full authoring rights. It also remembers which backend it was made on: pick another backend in the **Backend** selector and a session saved for the old one is not restored, so you sign in again. There is one saved session, so signing in on the new backend replaces it and switching back needs a new sign-in too.
 
 :::info[On Windows the stored session is encrypted for your user account with the operating system's data protection (DPAPI). On other platforms it is written in the clear, and Studio warns about it.]
 Treat the `Saved` folder on a shared macOS or Linux machine as you would a credential file.
@@ -2997,7 +2997,7 @@ A subsystem has no world position, so a `SpatialMulticast` event declared on one
 
 The world is divided into chunks of `ChunkSize` units on a side; a spatial event is sent from the sender's chunk and reaches every client whose actor stands within `CrowdyDistance` chunks of it. `ChunkSize` lives on the game session (`UCrowdyGameSession::GetChunkSize`, `SetChunkSize`) and defaults to 1600 units, so `ECrowdyReplicationDistance::Four_Chunks` is 6400 units at the default. A distance is a chunk count, not a world distance: changing the chunk size changes what every distance value means.
 
-To see which chunk a point falls in, `UHelperFunctions::GetChunkCoordinateAtLocation(WorldContextObject, WorldLocation, ChunkX, ChunkY, ChunkZ)` (Blueprint: **Get Chunk Coordinate At Location**) reads the session's chunk size and returns the three `int64` coordinates.
+To see which chunk a point falls in, `UHelperFunctions::GetChunkCoordinateAtLocation(WorldContextObject, WorldLocation, ChunkX, ChunkY, ChunkZ)` (Blueprint: **Get Chunk Coordinate At Location**) reads the session's chunk size and returns the three `int64` coordinates. A session chunk size of 0 or less logs a warning and does not write the outputs, so a Blueprint pin keeps whatever it held. **Get Voxel Coordinates At World Location** returns (0, 0, 0) and logs a warning for a **Chunk Size** of 0 or less.
 
 `ECrowdyReplicationDistance` runs from `None` through `One_Chunk` to `Eight_Chunks` (the default). `ECrowdyDecayRate` thins delivery with distance:
 
@@ -17046,6 +17046,8 @@ A custom event `OnGetFreeAccessPressed` runs **Claim Free Access**; its **On Err
 
 A returning player should type nothing. The game calls `RestoreSession(OnSuccess, OnError)` first, before it shows a sign-in screen or calls `Login`. The call returns `bool`: true means a saved session was found and the restore is under way, and the outcome arrives on the delegates; false means nothing is saved on this machine, `OnError` has already run with `No saved session found`, and `OnSessionRestoreFailed` has already fired, so the error path is the sign-in screen. On success the SDK re-mints the app token from the saved session token, calls `OnSuccess`, and fires `OnSessionRestored`; then, exactly as after a `Login`, it requests the realtime connection with the fresh app token and raises its own `OnLogin` on the Crowdy SDK Subsystem, so the handlers you bound for a first sign-in, `OnLogin` and `OnUDPConnectionSuccess`, run unchanged. A restore that fails after finding a saved session (the token was revoked, the network is down) reaches `OnError` the same way. The Crowdy SDK Subsystem's `OnLogin` also fires, with `bSuccess` false and the message, for every failed restore: the `No saved session found` of a first launch and a restore the player's decline of the terms ended included.
 
+A saved session remembers the backend (discovery address) it was made on. After the backend changes (in Crowdy Studio's **Backend** selector, or **Discovery URL (Custom)** while the backend is Custom), a session saved for the old backend is not offered or restored, and the player signs in again. There is one saved session, not one per backend: signing in on the new backend replaces it, so switching back also needs a new sign-in. A trailing slash or letter case in the address does not make a different backend. A session saved by an older SDK is accepted on any backend until it is next saved (the next sign-in or restore), then stamped, so players notice nothing after the update.
+
 The saved session lives in the game's `Saved` folder (for a Shipping package, under the Windows user's local app data). Each PIE window inside the editor process keeps its own; every other client using that folder, a PIE client the editor starts as a separate process included, shares one, unless you start it with `-crowdysession=<name>` (letters, digits, `-` and `_`, up to 32 characters), which gives it a session of its own. With no switch the game uses the default session. See [Two packaged or standalone clients](../guides/testing-locally.md#two-packaged-or-standalone-clients); before v2.21.1 there is no switch.
 
 <Tabs groupId="lang">
@@ -18227,10 +18229,14 @@ Calling `UpdateAvatarState` with a field's old value does not clear it, it just 
 
 ## Serializing struct state
 
-State fields are base64 strings on the wire. `SerializeToAvatarState` and `DeserializeFromAvatarState` convert any `USTRUCT` to and from that string; `GetAvatarAppStateAs` and `SetAvatarAppStateAs` are latent wrappers that fetch-and-deserialize or serialize-and-write in one call.
+State fields are base64 strings on the wire. `SerializeToAvatarState` and `DeserializeFromAvatarState` convert a `USTRUCT` to and from that string; `GetAvatarAppStateAs` and `SetAvatarAppStateAs` are latent wrappers that fetch-and-deserialize or serialize-and-write in one call.
 
-:::warning[The State pin is a wildcard: one struct, string or scalar, never an array.]
-`SerializeToAvatarState`, `DeserializeFromAvatarState`, `GetAvatarAppStateAs`, and `SetAvatarAppStateAs` are `CustomThunk` with a `CustomStructureParam`. The `int32&` in the C++ signature is a wildcard pin in Blueprint: connect a struct pin (or a single string, bool, integer or float) and the pin takes that type. An array, set or map pin is refused.
+:::warning[Avatar state holds only numbers, booleans, enums, strings, Date Time, Timespan and structs made of those.]
+`SerializeToAvatarState`, `DeserializeFromAvatarState`, `GetAvatarAppStateAs`, and `SetAvatarAppStateAs` are `CustomThunk` with a `CustomStructureParam`. The `int32&` in the C++ signature is a wildcard pin in Blueprint: connect a struct pin (or a single string, bool, integer or float) and the pin takes that type. A struct may hold only numbers, booleans, enums, strings, Date Time and Timespan, and structs made of those, one element each. An enum may not be a `UENUM(Flags)` enum. Arrays, sets, maps, names, text, object references, Gameplay Tags, fixed-size arrays and native structs with their own serializer that are not plain data (a Vector or a Linear Color is fine) are refused in both directions with a warning that names the member. **Set Avatar App State As** then fails and sends nothing; **Get Avatar App State As** and **Deserialize Avatar State to Struct** fail and leave the output unchanged. An enum value your build does not declare reads as the enum's `None` value if the enum declares one, otherwise its MAX value.
+
+**Serialize Struct to Avatar State** returns an empty string for a refused type. Do not send it with **Update Avatar App State**: an empty state clears the saved one. Check the string is not empty first.
+
+From 2.34.0 a nested struct of your own is stored member by member. A state saved by 2.33.0 or older with a nested struct no longer reads: **Get Avatar App State As** and **Deserialize Avatar State to Struct** both fail on it. A build on 2.33.0 or older cannot read a state that holds a nested struct once 2.34.0 saves it, so save old states again only once every client build you still support is on 2.34.0.
 :::
 
 The lantern serializes its torch color as a small cosmetic struct, writes it to the app-state slot, and re-applies it on spawn. The example assumes the player already has an avatar (created with `CreateAvatar`, or **Create Avatar** in Blueprint); with none, `AvatarId` stays 0 and every call below returns early.
@@ -18384,7 +18390,7 @@ Cosmetic selections and progression flags belong here; currency balances and mat
 - `GetCachedMyAvatars`, `HasCachedAvatars`, and `GetMyAvatarById` never populate themselves; only `GetMyAvatars` does. A create, rename, delete or state write leaves the cache as it was.
 - Every write is owner-only and enforced server-side; a non-owner's write is sent, not blocked locally.
 - `AppId` for the per-app state calls always comes from project settings; there is no per-call override.
-- The serialization helpers take a wildcard pin: one struct, string or scalar. An array, set or map pin is refused.
+- The serialization helpers take a wildcard pin that accepts only the types listed under [Serializing struct state](#serializing-struct-state). Anything else is refused with a warning.
 - `ECrowdyAvatarErrorCode` is a client-side text classification, not a server-issued code.
 
 ## Related
@@ -20412,11 +20418,22 @@ The customer-visible changes to the Unreal SDK since 2.0 / 2.1, newest first, ea
 
 ## When you come here
 
-You built against the SDK in July, you are updating the plugin to 2.15 or later (2.33.0 is current), and you want the list of things that compile differently, behave differently, or no longer exist, before you open the editor. Read top to bottom once. The entries that can break a C++ build are the teams rename (between 2.1.0 and 2.12.0), the removed `DevLogin` (2026-08-30), in 2.15.0 the array delegates, in 2.19.0 the removal of the Game Model API (see [its entry](#2026-10-12-sdk-v2190)), and in 2.20.0 the renamed pin delegates of the Channels, Teams, Avatars and sign-in nodes, which a C++ `AddDynamic` handler binds to (see [On Error](#2026-10-16-sdk-v2200)). In 2.21.0, a C++ `AddDynamic` handler bound to the **Call Server Function** action's **On Success** or **On Failed** needs one more parameter, `FName Code` (see [its entry](#2026-10-26-sdk-v2210)). In 2.22.0, voice chat changes its packet format, so every player needs the new SDK version for voice, and a C++ handler bound to `OnAudioNotify` or the other old voice delegates no longer compiles (see [Voice chat](#voice-chat)). In 2.26.0, the host surface and everything deprecated are deleted and the owner id is renamed the writer id (see [its entry](#2026-11-19-sdk-v2260)).
+You built against the SDK in July, you are updating the plugin to 2.15 or later (2.34.0 is current), and you want the list of things that compile differently, behave differently, or no longer exist, before you open the editor. Read top to bottom once. The entries that can break a C++ build are the teams rename (between 2.1.0 and 2.12.0), the removed `DevLogin` (2026-08-30), in 2.15.0 the array delegates, in 2.19.0 the removal of the Game Model API (see [its entry](#2026-10-12-sdk-v2190)), and in 2.20.0 the renamed pin delegates of the Channels, Teams, Avatars and sign-in nodes, which a C++ `AddDynamic` handler binds to (see [On Error](#2026-10-16-sdk-v2200)). In 2.21.0, a C++ `AddDynamic` handler bound to the **Call Server Function** action's **On Success** or **On Failed** needs one more parameter, `FName Code` (see [its entry](#2026-10-26-sdk-v2210)). In 2.22.0, voice chat changes its packet format, so every player needs the new SDK version for voice, and a C++ handler bound to `OnAudioNotify` or the other old voice delegates no longer compiles (see [Voice chat](#voice-chat)). In 2.26.0, the host surface and everything deprecated are deleted and the owner id is renamed the writer id (see [its entry](#2026-11-19-sdk-v2260)).
 
 :::caution[The Game Model entries below no longer reach a server, and the API is removed.]
 The SDK's Game Model API (containers and attributes, Effects, sessions, pre-seeding) was built on the Application API's legacy game-model engine, which ck-exec replaced; the Application API no longer serves it. The entries that describe it are kept as history. Do not adopt it: v2.18.0, the release that adds Server Objects, deprecates it, and v2.19.0 removes it, as described under [2026-10-12 (SDK v2.19.0)](#2026-10-12-sdk-v2190). Its replacement is [Server Objects](../exec/overview.md), described under [2026-10-07 (SDK v2.18.0)](#2026-10-07-sdk-v2180); [Move from Game Models](../exec/move-from-game-models.md) says what to change.
 :::
+
+## 2026-12-14 (SDK v2.34.0)
+
+**Move to Unreal Engine 5.9 before the next release.** 2.34.0 supports Unreal Engine 5.8 and 5.9. It is the last release that supports 5.8; later releases require Unreal Engine 5.9 or newer. Support for Unreal Engine 5.8 is deprecated in this release. Six changes follow. Avatar app state now refuses some types and stores nested structs differently, and one default changes; both can break a project.
+
+- **Unreal Engine 5.9 is supported.** Crowds on the Mass backend animate on 5.9 as on 5.8. On 5.9 only, your own C++ Mass code can add the engine's `FMassRepresentationAnimationBlendSpaceLayersFragment` and `FMassRepresentationAnimationManualLayersFragment` to SDK crowd entities and they animate; the SDK adds neither itself. A map change on 5.9 no longer asserts in the crowd animation pass: when the engine's representation subsystem is briefly missing, the pass skips that frame. **What you do:** to stay on 5.8, nothing, and plan the move to 5.9 before the next release. See [Installation](../installation.md#prerequisites).
+- **Avatar app state refuses types it cannot carry safely.** **Serialize Struct to Avatar State**, **Deserialize Avatar State to Struct**, **Get Avatar App State As** and **Set Avatar App State As** accept only numbers, booleans, enums (not `UENUM(Flags)` enums), strings, Date Time, Timespan, and structs made of those, one element each. Arrays, sets, maps, names, text, object references, Gameplay Tags, fixed-size arrays and native structs that are not plain data are refused in both directions with a warning that names the member. **Set Avatar App State As** fails and sends nothing; **Get Avatar App State As** and **Deserialize Avatar State to Struct** fail and leave the output unchanged. **Serialize Struct to Avatar State** returns an empty string for a refused type; do not send it with **Update Avatar App State**, because an empty state clears the saved one. A nested struct of your own is now stored member by member, so a state saved by 2.33.0 or older no longer reads (**Get Avatar App State As** and **Deserialize Avatar State to Struct** both fail on it), and a build on 2.33.0 or older cannot read a state that holds one once this release saves it. An enum value your build does not declare reads as the enum's `None` value if the enum declares one, otherwise its MAX value. This closes crashes and memory exhaustion from a forged avatar state. **What you do:** if your avatar state struct holds a refused type, change it. Check that a serialized string is not empty before you send it. Save again any state that holds a nested struct of your own, and only once every client build you still support is on 2.34.0. See [Serializing struct state](../services/avatars.md#serializing-struct-state).
+- **A saved sign-in belongs to its backend.** The saved sign-in remembers the backend (discovery address) it was made on. After you pick another backend in Crowdy Studio's **Backend** selector, or change **Discovery URL (Custom)** while the backend is Custom, a session saved for the old backend is not offered or restored and the player signs in again. There is one saved sign-in, not one per backend: signing in on the new backend replaces it, so switching back then also needs a new sign-in. A trailing slash or letter case in the address is not a different backend. A session saved by an older SDK carries no backend: it is accepted on whichever backend is selected until the next sign-in or restore saves it again, which stamps it, so players notice nothing after the update. Crowdy Studio's saved sign-in behaves the same. **What you do:** nothing. See [Restore a saved session](../services/authentication.md#restore-a-saved-session).
+- **The editor starts without 23 errors, and Scale defaults to one.** The editor no longer logs 23 "is not initialized properly" errors for SDK structs at start. One default changes: `FPlacedObjectState` **Scale** is (1, 1, 1) instead of (0, 0, 0), so a **Make Placed Object State** node with **Scale** left unconnected now outputs (1, 1, 1), and a C++ `FPlacedObjectState{}` has a scale of one too. This is a breaking change. Every other new default equals the old zero value. **What you do:** if you relied on a zero scale when it is not set, set (0, 0, 0) yourself, on the node or in C++.
+- **A chunk size of 0 no longer crashes.** **Get Voxel Coordinates At World Location** with a **Chunk Size** of 0 or less returns (0, 0, 0) and logs a warning. **Get Chunk Coordinate At Location** with a session chunk size of 0 or less logs a warning and does not write its outputs, so a Blueprint pin keeps whatever it held and a C++ caller's variables are unchanged. **What you do:** if the session chunk size can be 0 or less, do not use the outputs of **Get Chunk Coordinate At Location** from that call. See [Recipients and routing](../runtime/recipients-and-routing.md).
+- **CrowdyCPP 0.99.0.** Nothing in a game changes. **What you do:** a game module that includes a CrowdyCPP header itself (such as `crowdy/crowdy.hpp`) should wrap the include in `THIRD_PARTY_INCLUDES_START` and `THIRD_PARTY_INCLUDES_END`, because `crowdy.hpp` now also includes a header with locals that hide members.
 
 ## 2026-12-09 (SDK v2.33.0)
 

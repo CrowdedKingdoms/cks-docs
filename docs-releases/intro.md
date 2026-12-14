@@ -39,6 +39,17 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-12-14 (Unreal SDK v2.34.0: Unreal Engine 5.9 support, the last release for 5.8)
+
+**Move to Unreal Engine 5.9 before the next release.** 2.34.0 supports Unreal Engine 5.8 and 5.9. It is the last release that supports 5.8, and support for 5.8 is deprecated in this release; later releases require Unreal Engine 5.9 or newer. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-12-14-sdk-v2340).
+
+- **Unreal Engine 5.9.** Crowds animate on 5.9 as on 5.8, and a map change on 5.9 no longer asserts in the crowd animation pass.
+- **Avatar app state accepts only plain types.** Numbers, booleans, enums, strings, Date Time, Timespan and structs of those. Arrays, sets, maps, names, text, object references and Gameplay Tags are refused with a warning, and **Serialize Struct to Avatar State** returns an empty string for them. A nested struct of your own is stored differently: a state saved by 2.33.0 or older must be saved again, and builds on 2.33.0 or older cannot read one this release saves.
+- **A saved sign-in belongs to its backend.** Picking another backend in Crowdy Studio asks the player to sign in again. There is one saved sign-in, so switching back needs a new sign-in too.
+- **Fixes.** The editor starts without 23 "is not initialized properly" errors. `FPlacedObjectState` **Scale** now defaults to (1, 1, 1), a breaking change for an unconnected **Make Placed Object State** **Scale** and for C++ `FPlacedObjectState{}`. A chunk size of 0 or less no longer crashes the voxel and chunk coordinate nodes.
+- **CrowdyCPP 0.99.0.** Nothing a game sees.
+
 ## 2026-12-12 (Application API v2.103.0 to v2.105.0 on dev and test; realtime servers v0.53.0 on dev; off-platform player text rules)
 
 On dev and test: Application API v2.103.0 and v2.104.0 (v2.105.0 tagged on dev; production remains on v2.100.1 pending rollout). On dev: realtime servers v0.53.0.

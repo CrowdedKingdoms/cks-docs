@@ -1,6 +1,6 @@
 {
   "generated_from": "2026-12-09T06:06:20Z",
-  "sdk_version": "2.33.0",
+  "sdk_version": "2.34.0",
   "route_base": "/unreal-sdk",
   "pages": {
     "CrowdyAction": "runtime/rpc-events-cpp",
@@ -193,6 +193,7 @@
     "FCrowdyVoxelWrite": "runtime/voxel-chunks",
     "FGameEventNotificationBP": "runtime/recipients-and-routing",
     "FGameVersion": "studio/config-sync",
+    "FPlacedObjectState": "guides/whats-changed",
     "FUDPNetworkStatistics": "runtime/connection-and-reconnect",
     "FWidgetSpec": "services/ui-interfaces",
     "UCrowdyAccount_AddPassword": "services/authentication",
