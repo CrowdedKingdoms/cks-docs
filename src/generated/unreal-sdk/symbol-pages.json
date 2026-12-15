@@ -1,5 +1,5 @@
 {
-  "generated_from": "2026-12-09T06:06:20Z",
+  "generated_from": "2026-12-15T19:20:56Z",
   "sdk_version": "2.34.0",
   "route_base": "/unreal-sdk",
   "pages": {
@@ -14,11 +14,9 @@
     "CrowdyManualDirty": "runtime/crowdy-state",
     "CrowdyOnRep": "runtime/crowdy-state",
     "CrowdyOwnerOnly": "runtime/crowdy-state",
-    "CrowdyPersistent": "guides/sample-project",
     "CrowdyRecipient": "runtime/recipients-and-routing",
     "CrowdyReplicate": "runtime/rpc-events-blueprint",
     "CrowdyReplicates": "runtime/rpc-events-blueprint",
-    "CrowdySingleton": "guides/whats-changed",
     "CrowdyState": "runtime/crowdy-state",
     "ECrowdyAccessState": "services/authentication",
     "ECrowdyAccountErrorCode": "services/authentication",
@@ -465,7 +463,6 @@
     "UCrowdyMods": "runtime/mods",
     "UCrowdyModScripts": "runtime/mod-scripts",
     "UCrowdyModScripts::OnModScriptPrompt": "runtime/mod-scripts",
-    "UCrowdyPersistenceSubsystem": "guides/whats-changed",
     "UCrowdyPlayers": "services/player-names",
     "UCrowdyPlayers_GetMyAppState": "services/player-names",
     "UCrowdyPlayers_GetMyAppState::OnError": "services/player-names",

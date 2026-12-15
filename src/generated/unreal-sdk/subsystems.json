@@ -1,5 +1,5 @@
 {
-  "generated_from": "2026-12-09T06:06:20Z",
+  "generated_from": "2026-12-15T19:20:56Z",
   "sdk_version": "2.34.0",
   "table": "subsystems",
   "columns": [
@@ -319,16 +319,6 @@
       "page": "runtime/mod-scripts",
       "editor": false,
       "allowlist": ""
-    },
-    {
-      "id": "UCrowdyPersistenceSubsystem",
-      "class": "UCrowdyPersistenceSubsystem",
-      "base": "UGameInstanceSubsystem",
-      "outer": "GameInstance",
-      "module": "CrowdyServices",
-      "page": "guides/whats-changed",
-      "editor": false,
-      "allowlist": "deprecated"
     },
     {
       "id": "UCrowdyPlayers",

@@ -1,5 +1,5 @@
 {
-  "generated_from": "2026-12-09T06:06:20Z",
+  "generated_from": "2026-12-15T19:20:56Z",
   "sdk_version": "2.34.0",
   "table": "enums",
   "columns": [
@@ -823,19 +823,6 @@
       "page": "runtime/voxel-chunks",
       "editor": false,
       "allowlist": ""
-    },
-    {
-      "id": "EPullStateResult",
-      "name": "EPullStateResult",
-      "values": [
-        "OnSuccess",
-        "OnFailure"
-      ],
-      "module": "CrowdyServices",
-      "header": "EPullStateResult.h",
-      "page": "",
-      "editor": false,
-      "allowlist": "deprecated"
     },
     {
       "id": "ECrowdyChannelVoiceMode",

@@ -2887,12 +2887,12 @@ Who each recipient reaches, and over which transport, is on [Recipients and rout
 `FCrowdyRPC::IsSupportedParamType` decides what may ride the wire. A parameter may be:
 
 - a primitive (`bool`, any integer width, `float`, `double`, a byte), an enum, an `FName`, an `FString`, or an `FText`;
-- a `USTRUCT`;
+- a `USTRUCT`, containers and nested structs inside it included, or an `FInstancedStruct` (see [Instanced structs](#instanced-structs));
 - an object or class reference (`UObject*`, `TSubclassOf`, and their soft forms), resolved by identity on the receiver;
 - a `TArray` of any of the above, object references included;
 - a `TSet` or `TMap` whose element, key, and value are not object references.
 
-Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and a container buried inside a struct parameter at any depth a real struct reaches (`FCrowdyRPC::StructTransitivelyContainsContainer` is the check; it stops at eight levels). A `const TArray<T>&` is an input and is fine.
+Soft object paths, soft object and class pointers, and Gameplay Tags travel by name, so they work inside a struct too. Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and an object reference inside a struct parameter (a plain `UObject*` member is refused at registration with a message naming the member; use a soft pointer there). A `const TArray<T>&` is an input and is fine.
 
 :::warning[An unsupported signature is not a compile error. The event is dropped at scan time and every call to it goes nowhere.]
 The startup scan runs `FCrowdyRPC::DescribeSignatureProblem` on each receiver and logs an error of the shape `[CrowdyAutoRegistry] CrowdyEvent 'ALantern::Sparkle_Implementation' parameter 'X' has unsupported type 'Y' ... not registered; calls to it will be dropped.` Grep the log for `not registered` when an event compiles but never arrives.
@@ -2914,7 +2914,7 @@ struct FLanternSparkleStyle
 
 ### Containers and their bounds
 
-A container parameter is decoded with a bound of 65536 elements; a count past that is treated as forged and the whole call is dropped on receipt. The struct-buried form is refused at scan time because that decode cannot be bounded.
+A container parameter, or a container inside a struct parameter, is decoded with a bound of 65536 elements. A count past that, or any other malformed input from the network (a bad length, name, bool or soft path), is treated as forged: the call is dropped with a warning in the log.
 
 ```cpp
 // Lantern.cpp
@@ -2929,6 +2929,10 @@ void ALantern::Sparkle_Implementation(const FLanternSparkleStyle& Style, const T
 :::warning[A Multicast call has a 1024-byte budget. A call that would exceed it is dropped loudly, never truncated.]
 `CrowdyChannelPayloadMaxBytes` caps the encoded payload of a reliable (`Multicast`) call. A receiver whose fixed-width parameters alone can never fit is refused at registration with an error naming the byte count; a call whose actual encoded size exceeds the cap is dropped at send with `[CrowdyRPC] Reliable '<name>' dropped ... over the 1024-byte channel limit`. A payload that might be large, such as a list of offsets, belongs on `SpatialMulticast`, which fragments across datagrams.
 :::
+
+### Instanced structs
+
+An `FInstancedStruct` parameter, or a member of an event payload struct, carries any struct the SDK can send. Both ends must know the struct: either a handler subscribes to it as an event payload, or you list it under **Project Settings, Crowdy SDK, Replication, Carried Struct Types**, which every client registers at startup (see [Project Settings](../reference/project-settings.md)). A struct that is not registered is not sent and logs an error; one that arrives unregistered is dropped. An `FInstancedStruct` is not supported in CrowdyState.
 
 ### Object references
 
@@ -3243,7 +3247,7 @@ Write the notify as the one place the value is applied to the world, the way `On
 
 Only the owning client diffs. A remote proxy never diffs; it applies. The cadence is the map profile's `ReplicationIntervalHz` (1 to 10, default 10), the same clock the continuous channel uses, though the two send independently. Each tick the replicator compares every auto-diffed property of every entity this client drives against a shadow copy of the last sent value and encodes the changed ones into an `FCrowdyStateDelta`; owner-only properties go out as a second, targeted delta. Every `StateKeyframeIntervalSeconds` (default 2, on the map profile; 0 turns it off) each entity also emits a keyframe carrying its `CrowdyHeartbeat` properties, unless the entity's `StateHeartbeat` is Off. A delta travels as far as the profile's `StateRelevanceDistance` (Eight Chunks by default).
 
-One delta holds about 1 KB of state: 1029 bytes on an actor, and 969 on a replicated subsystem, which rides the session channel. A larger update is split into several deltas in the same tick, so its properties can land a moment apart. A single property too big for one delta is not sent. It stays pending, clients keep their old value, the owner's notify does not run, and a warning names the property and entity once. It goes as soon as it fits, and the rest of the update does not wait for it. A value that can grow that far belongs elsewhere: see [Where the list you wanted belongs](#where-the-list-you-wanted-belongs).
+One delta holds about 1 KB of state: 1026 bytes on an actor, and 969 on a replicated subsystem, which rides the session channel. A larger update is split into several deltas in the same tick, so its properties can land a moment apart. A single property too big for one delta is not sent. It stays pending, clients keep their old value, the owner's notify does not run, and a warning names the property and entity once. It goes as soon as it fits, and the rest of the update does not wait for it. A value that can grow that far belongs elsewhere: see [Where the list you wanted belongs](#where-the-list-you-wanted-belongs).
 
 A struct with a native net serializer (`FVector_NetQuantize`, `FRotator`) rides the engine's own quantized serializer automatically; a plain `FVector` stays exact. Quantization is chosen by type, not by a key. See [What a state property may be](#what-a-state-property-may-be).
 
@@ -3261,7 +3265,7 @@ You marked a property `CrowdyState` and nothing arrives, or you are about to mar
 | Boolean | `bool` | |
 | Enum | `enum class E : uint8`, `TEnumAsByte` | Carried as the underlying integer. Consider `CrowdyHeartbeat`; see [The metadata keys](#the-metadata-keys). |
 | Name and string | `FName`, `FString` | |
-| Plain struct | any `USTRUCT` whose fields, at every depth, hold no container | One slot in the layout; diffed and sent as one unit. |
+| Plain struct | any `USTRUCT` whose fields, at every depth, hold no container (`FCrowdyRPC::StructTransitivelyContainsContainer` checks, to eight levels) | One slot in the layout; diffed and sent as one unit. |
 | Net-serialized struct | `FVector`, `FRotator`, `FVector_NetQuantize`, any struct with a native net serializer | Rides its own `NetSerializeItem`, quantized as the engine defines it, and exempt from the nested-container check because its serializer bounds the decode. |
 
 ### Rejected
@@ -18231,12 +18235,12 @@ Calling `UpdateAvatarState` with a field's old value does not clear it, it just 
 
 State fields are base64 strings on the wire. `SerializeToAvatarState` and `DeserializeFromAvatarState` convert a `USTRUCT` to and from that string; `GetAvatarAppStateAs` and `SetAvatarAppStateAs` are latent wrappers that fetch-and-deserialize or serialize-and-write in one call.
 
-:::warning[Avatar state holds only numbers, booleans, enums, strings, Date Time, Timespan and structs made of those.]
-`SerializeToAvatarState`, `DeserializeFromAvatarState`, `GetAvatarAppStateAs`, and `SetAvatarAppStateAs` are `CustomThunk` with a `CustomStructureParam`. The `int32&` in the C++ signature is a wildcard pin in Blueprint: connect a struct pin (or a single string, bool, integer or float) and the pin takes that type. A struct may hold only numbers, booleans, enums, strings, Date Time and Timespan, and structs made of those, one element each. An enum may not be a `UENUM(Flags)` enum. Arrays, sets, maps, names, text, object references, Gameplay Tags, fixed-size arrays and native structs with their own serializer that are not plain data (a Vector or a Linear Color is fine) are refused in both directions with a warning that names the member. **Set Avatar App State As** then fails and sends nothing; **Get Avatar App State As** and **Deserialize Avatar State to Struct** fail and leave the output unchanged. An enum value your build does not declare reads as the enum's `None` value if the enum declares one, otherwise its MAX value.
+:::warning[Avatar state refuses object references, text, delegates, fixed-size arrays and flags enums.]
+`SerializeToAvatarState`, `DeserializeFromAvatarState`, `GetAvatarAppStateAs`, and `SetAvatarAppStateAs` are `CustomThunk` with a `CustomStructureParam`. The `int32&` in the C++ signature is a wildcard pin in Blueprint: connect a struct pin (or a single string, bool, integer or float) and the pin takes that type. A struct may hold numbers, booleans, enums, strings, names, Date Time, Timespan, Gameplay Tags, arrays, sets, maps and structs made of those. Object references, text, delegates, fixed-size arrays and `UENUM(Flags)` enums are refused in both directions with a warning that names the member. **Set Avatar App State As** then fails and sends nothing; **Get Avatar App State As** and **Deserialize Avatar State to Struct** fail and leave the output unchanged. A state is limited to 64 KiB. An enum value your build does not declare leaves that member at its default, with a warning.
 
 **Serialize Struct to Avatar State** returns an empty string for a refused type. Do not send it with **Update Avatar App State**: an empty state clears the saved one. Check the string is not empty first.
 
-From 2.34.0 a nested struct of your own is stored member by member. A state saved by 2.33.0 or older with a nested struct no longer reads: **Get Avatar App State As** and **Deserialize Avatar State to Struct** both fail on it. A build on 2.33.0 or older cannot read a state that holds a nested struct once 2.34.0 saves it, so save old states again only once every client build you still support is on 2.34.0.
+From 2.34.0 a state is stored by member name. A state saved by 2.33.0 or older still reads when it holds only numbers, booleans, enums, strings, Date Time, Timespan and structs of those, except that one holding a nested struct of your own no longer reads: **Get Avatar App State As** and **Deserialize Avatar State to Struct** both fail on it. A build on 2.33.0 or older cannot read a state that 2.34.0 saves, so save again only once every client build you still support is on 2.34.0.
 :::
 
 The lantern serializes its torch color as a small cosmetic struct, writes it to the app-state slot, and re-applies it on spawn. The example assumes the player already has an avatar (created with `CreateAvatar`, or **Create Avatar** in Blueprint); with none, `AvatarId` stays 0 and every call below returns early.
@@ -20221,7 +20225,7 @@ void ASampleObjectSwitch::Interact(APawn* Instigator)
 
 - `FSampleEntityState` (Location, Rotation, Velocity, bIsFalling) is the snapshot a continuous-state executor sends on the wire.
 - `FSampleSpawnInfo` (Tint, DisplayName) is the spawn `InitialState` for a new entity.
-- `FSampleProgress` (Level, LastLocation), tagged `USTRUCT(meta=(CrowdyPersistent))`, is what the Persistence example saves and loads.
+- `FSampleProgress` (Level, LastLocation) is what the Persistence example saves and loads.
 - `FSampleItem` (Id, Count) is a small struct declared to show an array-of-structs RPC parameter; nothing in the repo uses it yet, and it has no switch of its own.
 
 ## The examples
@@ -20236,7 +20240,7 @@ Eight switches, each demonstrating one part of the SDK.
 | Voice | `ASampleVoiceSwitch` | Voice chat capture and playback |
 | Channel announce | `ASampleChannelSwitch` | Multicast RPC over a self-provisioned channel |
 | Host spawn | `ASampleHostSwitch` | A spawn gate on a removed API, under [Removed](#removed) |
-| Persistence | `ASamplePersistenceSwitch` | Push and pull saved gameplay state |
+| Persistence | `ASamplePersistenceSwitch` | Push and pull saved gameplay state (removed in 2.34.0) |
 | Teams | `ASampleTeamsSwitch` | Find or create a team, join it, leave it on the next interact |
 
 ### MimicMe
@@ -20327,24 +20331,7 @@ For raw channel sends and the membership cache, see [Channels](../runtime/channe
 
 ### Persistence
 
-`ASamplePersistenceSwitch` pushes, then pulls, an `FSampleProgress` for the interacting player pawn.
-
-```cpp
-FSampleProgress Progress;
-Progress.Level = 3;
-Persistence->PushState<FSampleProgress>(Progress, PlayerActor);
-
-Persistence->PullState<FSampleProgress>(PlayerActor,
-    [](bool bSuccess, const FSampleProgress& Loaded)
-    {
-        // Runs on the game thread.
-    });
-```
-
-:::note[Push goes over UDP and is fast. Pull goes over GraphQL and is async, and the callback runs on the game thread.]
-:::
-
-Persistence is being retired from the current SDK; see the Persistence section of [What's Changed](./whats-changed.md) for what replaces it and what stays working in the meantime.
+`ASamplePersistenceSwitch` pushes, then pulls, an `FSampleProgress` for the interacting player pawn, through the persistence subsystem. That subsystem is removed in SDK 2.34.0, so this switch does not build against the current SDK. Keep saved state in a [Server Object](../exec/overview.md) instead; see the Persistence section of [What's Changed](./whats-changed.md).
 
 ### Teams
 
@@ -20399,7 +20386,7 @@ In the 2.1.0 SDK it ran on the one elected client. Work that must be enforced be
 
 ## Related
 
-- [What's Changed](./whats-changed.md) for the gap between this sample's SDK 2.1.0 and the current SDK, and where Persistence is heading.
+- [What's Changed](./whats-changed.md) for the gap between this sample's SDK 2.1.0 and the current SDK, and what replaced Persistence.
 - [Testing Locally](./testing-locally.md) for the loopback and trace CVars this sample's own README testing steps use.
 - [Entities and Spawning](../runtime/entities-and-spawning.md) for the entity component and the spawn API.
 - [Continuous State](../runtime/continuous-state.md) for the executor pattern behind MimicMe.
@@ -20426,10 +20413,16 @@ The SDK's Game Model API (containers and attributes, Effects, sessions, pre-seed
 
 ## 2026-12-14 (SDK v2.34.0)
 
-**Move to Unreal Engine 5.9 before the next release.** 2.34.0 supports Unreal Engine 5.8 and 5.9. It is the last release that supports 5.8; later releases require Unreal Engine 5.9 or newer. Support for Unreal Engine 5.8 is deprecated in this release. Six changes follow. Avatar app state now refuses some types and stores nested structs differently, and one default changes; both can break a project.
+**Move to Unreal Engine 5.9 before the next release.** 2.34.0 supports Unreal Engine 5.8 and 5.9. It is the last release that supports 5.8; later releases require Unreal Engine 5.9 or newer. Support for Unreal Engine 5.8 is deprecated in this release. Twelve changes follow. The persistence subsystem is removed, avatar app state now refuses some types and stores nested structs differently, and one default changes; all three can break a project.
 
 - **Unreal Engine 5.9 is supported.** Crowds on the Mass backend animate on 5.9 as on 5.8. On 5.9 only, your own C++ Mass code can add the engine's `FMassRepresentationAnimationBlendSpaceLayersFragment` and `FMassRepresentationAnimationManualLayersFragment` to SDK crowd entities and they animate; the SDK adds neither itself. A map change on 5.9 no longer asserts in the crowd animation pass: when the engine's representation subsystem is briefly missing, the pass skips that frame. **What you do:** to stay on 5.8, nothing, and plan the move to 5.9 before the next release. See [Installation](../installation.md#prerequisites).
-- **Avatar app state refuses types it cannot carry safely.** **Serialize Struct to Avatar State**, **Deserialize Avatar State to Struct**, **Get Avatar App State As** and **Set Avatar App State As** accept only numbers, booleans, enums (not `UENUM(Flags)` enums), strings, Date Time, Timespan, and structs made of those, one element each. Arrays, sets, maps, names, text, object references, Gameplay Tags, fixed-size arrays and native structs that are not plain data are refused in both directions with a warning that names the member. **Set Avatar App State As** fails and sends nothing; **Get Avatar App State As** and **Deserialize Avatar State to Struct** fail and leave the output unchanged. **Serialize Struct to Avatar State** returns an empty string for a refused type; do not send it with **Update Avatar App State**, because an empty state clears the saved one. A nested struct of your own is now stored member by member, so a state saved by 2.33.0 or older no longer reads (**Get Avatar App State As** and **Deserialize Avatar State to Struct** both fail on it), and a build on 2.33.0 or older cannot read a state that holds one once this release saves it. An enum value your build does not declare reads as the enum's `None` value if the enum declares one, otherwise its MAX value. This closes crashes and memory exhaustion from a forged avatar state. **What you do:** if your avatar state struct holds a refused type, change it. Check that a serialized string is not empty before you send it. Save again any state that holds a nested struct of your own, and only once every client build you still support is on 2.34.0. See [Serializing struct state](../services/avatars.md#serializing-struct-state).
+- **Avatar app state refuses object references, text, delegates and fixed-size arrays.** **Serialize Struct to Avatar State**, **Deserialize Avatar State to Struct**, **Get Avatar App State As** and **Set Avatar App State As** accept numbers, booleans, enums (not `UENUM(Flags)` enums), strings, names, Date Time, Timespan, Gameplay Tags, arrays, sets, maps, and structs made of those, up to 64 KiB. Object references, text, delegates and fixed-size arrays are refused in both directions with a warning that names the member. **Set Avatar App State As** fails and sends nothing; **Get Avatar App State As** and **Deserialize Avatar State to Struct** fail and leave the output unchanged. **Serialize Struct to Avatar State** returns an empty string for a refused type; do not send it with **Update Avatar App State**, because an empty state clears the saved one. A state is now stored by member name. One saved by 2.33.0 or older still reads when it holds only plain values, except that one holding a nested struct of your own no longer reads (**Get Avatar App State As** and **Deserialize Avatar State to Struct** both fail on it), and a build on 2.33.0 or older cannot read a state this release saves. An enum value your build does not declare leaves that member at its default, with a warning. This closes crashes and memory exhaustion from a forged avatar state. **What you do:** if your avatar state struct holds a refused type, change it. Check that a serialized string is not empty before you send it. Save again any state that holds a nested struct of your own, and only once every client build you still support is on 2.34.0. See [Serializing struct state](../services/avatars.md#serializing-struct-state).
+- **The persistence subsystem is removed.** `UCrowdyPersistenceSubsystem`, `ICrowdyPersistentOwner`, the `CrowdyPersistent` and `CrowdySingleton` struct tags, the **Push State** and **Pull State** nodes, the editor's struct menus and toolbar, and the `bAutoClearPersistentStateOnShutdown` setting no longer exist. **What you do:** move any state you saved this way into a Server Object, and delete the `bAutoClearPersistentStateOnShutdown` line from `DefaultGame.ini` if it is there (it is ignored). See [Persistence](#persistence).
+- **A forged message is dropped, not acted on.** Everything the SDK reads from the network now goes through a bounded reader. A message from another player with a bad count, length, name, bool, soft path or type id is dropped with a warning in the log instead of crashing or corrupting your game. **What you do:** nothing. If you see these warnings, a client is sending bytes your build did not write.
+- **Instanced Struct fields travel in events.** An `FInstancedStruct` can ride an RPC event parameter or an event payload, but not CrowdyState. **What you do:** make sure the struct it holds is registered on every client: a handler subscribes to it, or you add it to **Carried Struct Types**. See [Instanced structs](../runtime/rpc-events-cpp.md#instanced-structs).
+- **New setting: Carried Struct Types.** **Project Settings, Plugins, Crowdy SDK, Replication** lists structs that travel only inside an Instanced Struct field. Every client registers them at startup, a struct that cannot travel is skipped with a warning, and a Blueprint struct listed here is cooked into packaged builds. **What you do:** list each such struct. See [Project Settings](../reference/project-settings.md).
+- **Soft references and Gameplay Tags travel by name.** Soft object paths, soft object and class pointers and Gameplay Tags are sent as names, so they work inside struct parameters, and a container inside a struct parameter is allowed. An object reference inside a struct parameter is refused at registration with a message that names the member. **What you do:** replace a plain `UObject*` member of an event struct with a soft pointer. See [Parameters](../runtime/rpc-events-cpp.md#parameters).
+- **This build does not play with the earlier 2.34.0 build or an older one.** Events, actor updates, RPC parameters and Crowdy State carry a new format version, and each build drops the other's messages with a warning instead of misreading them. **What you do:** move every client of a game to this build together, and repackage a packaged game. A `TOptional`, `FUtf8String` or `FAnsiString` member is not carried yet; use an `FString` or a value with a separate bool.
 - **A saved sign-in belongs to its backend.** The saved sign-in remembers the backend (discovery address) it was made on. After you pick another backend in Crowdy Studio's **Backend** selector, or change **Discovery URL (Custom)** while the backend is Custom, a session saved for the old backend is not offered or restored and the player signs in again. There is one saved sign-in, not one per backend: signing in on the new backend replaces it, so switching back then also needs a new sign-in. A trailing slash or letter case in the address is not a different backend. A session saved by an older SDK carries no backend: it is accepted on whichever backend is selected until the next sign-in or restore saves it again, which stamps it, so players notice nothing after the update. Crowdy Studio's saved sign-in behaves the same. **What you do:** nothing. See [Restore a saved session](../services/authentication.md#restore-a-saved-session).
 - **The editor starts without 23 errors, and Scale defaults to one.** The editor no longer logs 23 "is not initialized properly" errors for SDK structs at start. One default changes: `FPlacedObjectState` **Scale** is (1, 1, 1) instead of (0, 0, 0), so a **Make Placed Object State** node with **Scale** left unconnected now outputs (1, 1, 1), and a C++ `FPlacedObjectState{}` has a scale of one too. This is a breaking change. Every other new default equals the old zero value. **What you do:** if you relied on a zero scale when it is not set, set (0, 0, 0) yourself, on the node or in C++.
 - **A chunk size of 0 no longer crashes.** **Get Voxel Coordinates At World Location** with a **Chunk Size** of 0 or less returns (0, 0, 0) and logs a warning. **Get Chunk Coordinate At Location** with a session chunk size of 0 or less logs a warning and does not write its outputs, so a Blueprint pin keeps whatever it held and a C++ caller's variables are unchanged. **What you do:** if the session chunk size can be 0 or less, do not use the outputs of **Get Chunk Coordinate At Location** from that call. See [Recipients and routing](../runtime/recipients-and-routing.md).
@@ -21021,15 +21014,15 @@ Changes that shipped between the July plugin and v2.12.0. A project moving from 
 
 ## Persistence
 
-**`UCrowdyPersistenceSubsystem` is deprecated in these docs.** The push / pull of tagged gameplay structs over UDP and GraphQL that the July `services/persistence` page described still exists in the SDK, with its three callables `PushState`, `PullState`, and `ClearAllState` (and the Blueprint **Push State** / **Pull State** wildcards), and it keeps working in 2.14. It receives no further development, and no removal date is set. The plugin does not mark it, so no compiler or Blueprint warning appears. The two struct tags it reads, `CrowdyPersistent` (push and pull this struct) and `CrowdySingleton` (one slot, not one per instance), are still honored and go with it.
+**`UCrowdyPersistenceSubsystem` is removed in 2.34.0.** The push / pull of tagged gameplay structs that the July `services/persistence` page described is gone, with its three callables `PushState`, `PullState`, and `ClearAllState`, the Blueprint **Push State** / **Pull State** wildcards, `ICrowdyPersistentOwner`, the `CrowdyPersistent` and `CrowdySingleton` struct tags, and the Crowdy entries on a struct's right-click menu and the editor toolbar. On 2.33.0 and earlier it still works.
 
-- **What you do:** nothing today. When you touch that code next, move the state into your app's server code on [ck-exec](/exec/intro), which is what persistence was standing in for. Authoritative and cheat-sensitive state belongs on the server, never in CrowdyState; see [The Two Planes](../concepts/two-planes.md).
-- **What not to do:** do not start a new feature on `PushState`. Server code gives you the same durable, per-subject state plus server-side validation, and it is where the effort goes.
+- **What you do:** move the state into a [Server Object](../exec/overview.md), which is what persistence was standing in for. Authoritative and cheat-sensitive state belongs on the server, never in CrowdyState; see [The Two Planes](../concepts/two-planes.md). Delete the `bAutoClearPersistentStateOnShutdown` line from `DefaultGame.ini` if it is there; the key is ignored.
+- **Blueprint assets:** a graph with a **Push State** or **Pull State** node has a missing node on load. Remove it. The plugin's `MIGRATION.md` (section "Blueprint assets") has a command that finds them.
 
 ## Gotchas
 
 - For a C++ project on 2.14.0 the source breaks are the teams rename, the removals listed under "Between 2.1.0 and 2.12.0", and `DevLogin`. If your project builds clean against 2.14.0 after those, nothing else here is blocking; the array delegates come with the next release.
-- A Blueprint project's exposure is the renamed `GroupId` pins on the teams calls, the missing `DevLogin`, `SetManagementApiUrl`, query and subscription nodes on load, the persistence nodes (still present, no warning) and the connection-monitor nodes (still present, marked deprecated).
+- A Blueprint project's exposure is the renamed `GroupId` pins on the teams calls, the missing `DevLogin`, `SetManagementApiUrl`, query and subscription nodes on load, the persistence nodes (removed in 2.34.0) and the connection-monitor nodes (still present, marked deprecated).
 - `crowdy.net.send.bundle 0` is a compatibility switch for an old server, not a debugging aid. Leave it at `1` on a current server.
 - The [sample project](./sample-project.md) targets SDK 2.1.0 and predates every entry on this page; its tour is a 2.1 tour.
 
@@ -21167,7 +21160,7 @@ These subsystem classes do not appear in the table above:
 - `UCrowdyCppClientSubsystem`, `UCrowdyCppReplicationSubsystem`, `UCrowdySDKBridgeSubsystem`, `UCrowdyWorkerThreadsSubsystem`: the vendored CrowdyCPP bridge and its worker threads. The game-facing surface is `UCrowdySDKSubsystem`; see [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - `UCrowdyConnectionMonitor`: the SDK reconnects on its own after a timeout, so starting the monitor adds a second retry loop. What it reports is covered on [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - Two test harnesses in the Mass module that the SDK uses to verify itself, and `UCrowdyMassVisualReleaseQueue`, bookkeeping the Mass backend runs. None of them is part of the surface a game uses.
-- `UCrowdyPersistenceSubsystem`: superseded by server code on ck-exec; still present and working, and the plugin does not mark it deprecated. It reads the `CrowdyPersistent` and `CrowdySingleton` struct tags. See [What's Changed](../guides/whats-changed.md#persistence) for what still works and what does not get further development.
+- `UCrowdyPersistenceSubsystem` is removed in 2.34.0; keep saved state in a [Server Object](../exec/overview.md). See [What's Changed](../guides/whats-changed.md#persistence).
 
 ## The Leader on the game session
 
@@ -21429,8 +21422,12 @@ is 5 seconds, so the floor already keeps it above. Too low and the SDK would re-
 normal traffic instead of only after a real drop.
 :::
 
-:::warning[`bAutoClearPersistentStateOnShutdown` fires only while UDP is still connected.]
-It is not guaranteed at shutdown. For cleanup you can rely on, call `ClearAllState` before logout instead.
+:::info[`bAutoClearPersistentStateOnShutdown` is gone.]
+It went with the persistence subsystem, removed in 2.34.0. A `DefaultGame.ini` that still sets it is ignored, so you can delete the line. See [What's Changed](../guides/whats-changed.md#persistence).
+:::
+
+:::info[`CarriedStructTypes` (**Carried Struct Types**, Replication) lists structs that travel only inside an Instanced Struct field.]
+Every client registers the listed structs at startup. A struct that some event handler or CrowdyState field already uses needs no entry. A listed struct that cannot travel is skipped with a warning, and a Blueprint struct listed here is cooked into packaged builds. See [Send an Instanced Struct](../runtime/rpc-events-cpp.md#instanced-structs).
 :::
 
 :::info[`bShowConsentPrompt` is on by default.]
@@ -21816,7 +21813,7 @@ The nine above, and `ECrowdyOwnership` below, are the ones this page explains in
 
 <SurfaceTable table="enums" group="module" />
 
-Some enums the manifest reports are excluded from the table above: two belong to superseded features (the persistence pull result and the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and the rest belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
+Some enums the manifest reports are excluded from the table above: one belongs to a superseded feature (the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and the rest belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
 
 ## ECrowdyOwnership
 

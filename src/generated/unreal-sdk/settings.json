@@ -1,5 +1,5 @@
 {
-  "generated_from": "2026-12-09T06:06:20Z",
+  "generated_from": "2026-12-15T19:20:56Z",
   "sdk_version": "2.34.0",
   "table": "settings",
   "columns": [
@@ -413,18 +413,6 @@
       "allowlist": ""
     },
     {
-      "id": "UCrowdySDKDeveloperSettings::bAutoClearPersistentStateOnShutdown",
-      "class": "UCrowdySDKDeveloperSettings",
-      "property": "bAutoClearPersistentStateOnShutdown",
-      "type": "bool",
-      "category": "Crowdy SDK|Developer|Persistence",
-      "config": true,
-      "written_by": "you",
-      "module": "CrowdyReplication",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
       "id": "UCrowdySDKDeveloperSettings::bShowConsentPrompt",
       "class": "UCrowdySDKDeveloperSettings",
       "property": "bShowConsentPrompt",
@@ -561,6 +549,18 @@
       "class": "UCrowdySDKDeveloperSettings",
       "property": "PreloadedEntityClasses",
       "type": "TArray<TSoftClassPtr<AActor>>",
+      "category": "Crowdy SDK|Replication",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyReplication",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdySDKDeveloperSettings::CarriedStructTypes",
+      "class": "UCrowdySDKDeveloperSettings",
+      "property": "CarriedStructTypes",
+      "type": "TArray<TSoftObjectPtr<UScriptStruct>>",
       "category": "Crowdy SDK|Replication",
       "config": true,
       "written_by": "you",
