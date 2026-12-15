@@ -38,6 +38,12 @@ const sections: CardSection[] = [
         to: '/build-a-game/intro',
       },
       {
+        title: 'For AI Agents',
+        description:
+          'The fastest path for an AI agent or backend integrator: the schema, conventions, and common workflows.',
+        to: '/overview/for-ai-agents',
+      },
+      {
         title: 'Authentication',
         description:
           'Email + password, magic link or social sign-in, session tokens, and app-scoped access.',
@@ -56,22 +62,46 @@ const sections: CardSection[] = [
         to: '/application-api/intro',
       },
       {
+        title: 'Replication API',
+        description:
+          'Connect native clients directly to Crowded Kingdoms replication infrastructure.',
+        to: '/replication-api/intro',
+      },
+      {
+        title: 'ck-exec (preview)',
+        description:
+          "Run your game's server code: Rust built to WebAssembly, which the platform places and persists for you.",
+        to: '/exec/intro',
+      },
+      {
+        title: 'Game Kit (preview)',
+        description:
+          'Ready-made server code and typed clients in every SDK: the fastest way to a working multiplayer game.',
+        to: '/game-kit/intro',
+      },
+      {
         title: 'CrowdyJS SDK',
         description:
           'A typed TypeScript SDK for building browser-based Crowded Kingdoms experiences.',
         to: '/crowdyjs/intro',
       },
       {
+        title: 'CrowdyCPP SDK',
+        description:
+          'A portable C++ SDK for native games, with typed API clients and native replication.',
+        to: '/crowdycpp/intro',
+      },
+      {
+        title: 'CrowdyPy SDK',
+        description:
+          'A Python SDK, async first, with native replication through CrowdyCPP.',
+        to: '/crowdypy/intro',
+      },
+      {
         title: 'Unreal SDK',
         description:
           'Native Unreal Engine integration for Management, Game, and Replication APIs.',
         to: '/unreal-sdk/intro',
-      },
-      {
-        title: 'Replication API',
-        description:
-          'Connect native clients directly to Crowded Kingdoms replication infrastructure.',
-        to: '/replication-api/intro',
       },
     ],
   },
