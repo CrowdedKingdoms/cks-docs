@@ -61,10 +61,14 @@ Calling `UpdateAvatarState` with a field's old value does not clear it, it just 
 
 ## Serializing struct state
 
-State fields are base64 strings on the wire. `SerializeToAvatarState` and `DeserializeFromAvatarState` convert any `USTRUCT` to and from that string; `GetAvatarAppStateAs` and `SetAvatarAppStateAs` are latent wrappers that fetch-and-deserialize or serialize-and-write in one call.
+State fields are base64 strings on the wire. `SerializeToAvatarState` and `DeserializeFromAvatarState` convert a `USTRUCT` to and from that string; `GetAvatarAppStateAs` and `SetAvatarAppStateAs` are latent wrappers that fetch-and-deserialize or serialize-and-write in one call.
 
-:::warning[The State pin is a wildcard: one struct, string or scalar, never an array.]
-`SerializeToAvatarState`, `DeserializeFromAvatarState`, `GetAvatarAppStateAs`, and `SetAvatarAppStateAs` are `CustomThunk` with a `CustomStructureParam`. The `int32&` in the C++ signature is a wildcard pin in Blueprint: connect a struct pin (or a single string, bool, integer or float) and the pin takes that type. An array, set or map pin is refused.
+:::warning[Avatar state refuses object references, text, delegates, fixed-size arrays and flags enums.]
+`SerializeToAvatarState`, `DeserializeFromAvatarState`, `GetAvatarAppStateAs`, and `SetAvatarAppStateAs` are `CustomThunk` with a `CustomStructureParam`. The `int32&` in the C++ signature is a wildcard pin in Blueprint: connect a struct pin (or a single string, bool, integer or float) and the pin takes that type. A struct may hold numbers, booleans, enums, strings, names, Date Time, Timespan, Gameplay Tags, arrays, sets, maps and structs made of those. Object references, text, delegates, fixed-size arrays and `UENUM(Flags)` enums are refused in both directions with a warning that names the member. **Set Avatar App State As** then fails and sends nothing; **Get Avatar App State As** and **Deserialize Avatar State to Struct** fail and leave the output unchanged. A state is limited to 64 KiB. An enum value your build does not declare leaves that member at its default, with a warning.
+
+**Serialize Struct to Avatar State** returns an empty string for a refused type. Do not send it with **Update Avatar App State**: an empty state clears the saved one. Check the string is not empty first.
+
+From 2.34.0 a state is stored by member name. A state saved by 2.33.0 or older still reads when it holds only numbers, booleans, enums, strings, Date Time, Timespan and structs of those, except that one holding a nested struct of your own no longer reads: **Get Avatar App State As** and **Deserialize Avatar State to Struct** both fail on it. A build on 2.33.0 or older cannot read a state that 2.34.0 saves, so save again only once every client build you still support is on 2.34.0.
 :::
 
 The lantern serializes its torch color as a small cosmetic struct, writes it to the app-state slot, and re-applies it on spawn. The example assumes the player already has an avatar (created with `CreateAvatar`, or **Create Avatar** in Blueprint); with none, `AvatarId` stays 0 and every call below returns early.
@@ -125,7 +129,7 @@ Cosmetic selections and progression flags belong here; currency balances and mat
 - `GetCachedMyAvatars`, `HasCachedAvatars`, and `GetMyAvatarById` never populate themselves; only `GetMyAvatars` does. A create, rename, delete or state write leaves the cache as it was.
 - Every write is owner-only and enforced server-side; a non-owner's write is sent, not blocked locally.
 - `AppId` for the per-app state calls always comes from project settings; there is no per-call override.
-- The serialization helpers take a wildcard pin: one struct, string or scalar. An array, set or map pin is refused.
+- The serialization helpers take a wildcard pin that accepts only the types listed under [Serializing struct state](#serializing-struct-state). Anything else is refused with a warning.
 - `ECrowdyAvatarErrorCode` is a client-side text classification, not a server-issued code.
 
 ## Related
