@@ -578,7 +578,7 @@ A replicated event is a Custom Event with **Crowdy Replicates** ticked in its De
 </TabItem>
 </Tabs>
 
-**Success signal.** Walk your pawn into the lantern: the light blinks. With one client there is nobody else to receive the event (a sender never receives its own event from the network); to see the send and the receive on the wire, loop it back to yourself:
+**Success signal.** Walk your pawn into the lantern: the light blinks. With one client there is nobody else to receive the event (the SDK ignores your own event when it comes back from the network); to see the send and the receive on the wire, loop it back to yourself:
 
 ```text
 crowdy.rpc.loopback 1
@@ -20012,7 +20012,7 @@ on purpose. Raise `CrowdyDistance` (values run `None` to `Eight_Chunks`, default
 If you need delivery at any distance, switch to `Multicast` with a `CrowdyChannel`, or use `OwningClient` for
 targeted delivery.
 
-:::note[The owner of a SpatialMulticast event runs the body locally and announces to the others. The owner never runs its own `Name_Implementation` from the network: an event is not delivered back to its sender, even where the owner of an entity that replicates movement draws its own echoed proxy (Render Local Owner on the actor pool).]
+:::note[The owner of a SpatialMulticast event runs the body locally and announces to the others. The owner never runs its own `Name_Implementation` from the network: the SDK drops your own event when it comes back, even where the owner of an entity that replicates movement draws its own echoed proxy (Render Local Owner on the actor pool).]
 :::
 
 ### The event was never registered, or the receiving function cannot be found

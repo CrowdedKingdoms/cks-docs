@@ -173,7 +173,7 @@ A replicated event is a Custom Event with **Crowdy Replicates** ticked in its De
 </TabItem>
 </Tabs>
 
-**Success signal.** Walk your pawn into the lantern: the light blinks. With one client there is nobody else to receive the event (a sender never receives its own event from the network); to see the send and the receive on the wire, loop it back to yourself:
+**Success signal.** Walk your pawn into the lantern: the light blinks. With one client there is nobody else to receive the event (the SDK ignores your own event when it comes back from the network); to see the send and the receive on the wire, loop it back to yourself:
 
 ```text
 crowdy.rpc.loopback 1
