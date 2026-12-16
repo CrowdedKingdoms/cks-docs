@@ -1092,7 +1092,8 @@ The voxel position and type are **your app's signed 16-bit values**: the server 
 narrower range (a game on 16×16×16 chunks uses 0-15, but nothing requires it). Since server
 v0.37.0 an accepted edit is always delivered back to its sender, once, as a normal
 `VOXEL_UPDATE_NOTIFICATION`, even when the sender's actor is out of range of the chunk; other
-spatial messages reach their sender only when its actor is in range.
+spatial messages reach their sender only when its actor is in range, and its own voice and
+video only when the session also sets `OWN_MEDIA_ECHO` (server v0.48.0).
 
 ### Video payload (`CLIENT_VIDEO_PACKET_2`, `CLIENT_VIDEO_NOTIFICATION_2`)
 
