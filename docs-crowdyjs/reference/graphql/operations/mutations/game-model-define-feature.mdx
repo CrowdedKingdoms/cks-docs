@@ -3,20 +3,13 @@ id: game-model-define-feature
 title: gameModelDefineFeature
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Define an app feature key that access tiers can be granted. ck-exec code reads the keys a player's tier grants with `ctx.players().features(player)` (scope `players.read`) and gates on them itself. The `gameModel` prefix is a legacy name. Idempotent on (app, featureKey). Requires app-admin ('manage&#x005F;apps').
-
 
 ```graphql
 gameModelDefineFeature(
@@ -24,16 +17,14 @@ gameModelDefineFeature(
 ): GmAppFeature!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>gameModelDefineFeature.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DefineAppFeatureInput!</b></code>](/reference/graphql/types/inputs/define-app-feature-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+#### [<code style={{ fontWeight: 'normal' }}>gameModelDefineFeature.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DefineAppFeatureInput!</b></code>](/reference/graphql/types/inputs/define-app-feature-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
 The app, the feature key, and an optional description.
-
-
-
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>GmAppFeature</b></code>](/reference/graphql/types/objects/gm-app-feature.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>GmAppFeature</b></code>](/reference/graphql/types/objects/gm-app-feature.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 An app feature key that access tiers can grant. ck-exec code reads the keys a player's tier grants with `ctx.players().features(player)`.

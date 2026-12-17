@@ -3,20 +3,13 @@ id: org-usage-projection
 title: OrgUsageProjection
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Org-level rollup of per-app monthly egress projections for all shared apps.
-
 
 ```graphql
 type OrgUsageProjection {
@@ -32,46 +25,43 @@ type OrgUsageProjection {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>sufficientData</b></code>](#sufficient-data)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #sufficient-data */} 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>sufficientData</b></code>](#sufficient-data)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #sufficient-data */}
+
 True when at least 3 days have elapsed in the month (projection is meaningful).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>daysElapsed</b></code>](#days-elapsed)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #days-elapsed */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>daysElapsed</b></code>](#days-elapsed)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #days-elapsed */} 
 Fractional UTC days elapsed since the calendar month started.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>totalProjectedBytes</b></code>](#total-projected-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #total-projected-bytes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>totalProjectedBytes</b></code>](#total-projected-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #total-projected-bytes */} 
 Sum of projected end-of-month egress across shared apps, or null when insufficient data.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>totalFreeAllowanceBytes</b></code>](#total-free-allowance-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-free-allowance-bytes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>totalFreeAllowanceBytes</b></code>](#total-free-allowance-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-free-allowance-bytes */} 
 Total free monthly egress allowance for the org's shared apps: apps × 5 GB, or the size of its pool in a pooled month (allowancePooled).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>allowancePooled</b></code>](#allowance-pooled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #allowance-pooled */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>allowancePooled</b></code>](#allowance-pooled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #allowance-pooled */} 
 True when this month's free allowance is one pool shared by the organization's apps (allowancePool).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>allowancePools</b></code>](#allowance-pools)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[OrgAllowancePool!]!</b></code>](/reference/graphql/types/objects/org-allowance-pool.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #allowance-pools */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>allowancePools</b></code>](#allowance-pools)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[OrgAllowancePool!]!</b></code>](/reference/graphql/types/objects/org-allowance-pool.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #allowance-pools */} 
 In a pooled month, each pooled meter with its pool and what the apps have used of it; empty otherwise.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>apps</b></code>](#apps)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[OrgAppUsageProjectionRow!]!</b></code>](/reference/graphql/types/objects/org-app-usage-projection-row.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #apps */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>apps</b></code>](#apps)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[OrgAppUsageProjectionRow!]!</b></code>](/reference/graphql/types/objects/org-app-usage-projection-row.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #apps */} 
 Per-app projection breakdown.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>onTrackToExceedAny</b></code>](#on-track-to-exceed-any)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #on-track-to-exceed-any */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>onTrackToExceedAny</b></code>](#on-track-to-exceed-any)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #on-track-to-exceed-any */} 
 True when any shared app is on track to exceed its free allowance.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>suggestReservedThroughput</b></code>](#suggest-reserved-throughput)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #suggest-reserved-throughput */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageProjection.<b>suggestReservedThroughput</b></code>](#suggest-reserved-throughput)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #suggest-reserved-throughput */} 
 True when org total projected egress exceeds the combined free tier, so the org should expect a metered bill. Note that a capacity reservation is NOT a remedy for this: reservations buy provisioned capacity and are charged in addition to metered usage, so they do not reduce an egress bill. What this signals is that the org needs a funded wallet or auto-billing.
-
-
-
 
 ### Returned By
 

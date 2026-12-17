@@ -3,20 +3,13 @@ id: cp-set-crowdy-studio-agent-platform-policy
 title: cpSetCrowdyStudioAgentPlatformPolicy
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Operator only (is&#x005F;operator or is&#x005F;super&#x005F;admin). Patch Management platform Agentic Studio policy and global emergency kill. SIDE EFFECTS: the published kill takes precedence over every app setting, the revision increments, and a sanitized append-only audit event is written. NOTHING IS FANNED OUT TO APPS: Application API pulls crowdy.studio-agent-policy/1 per app, so a platform change reaches an app that already holds a replica within about a minute (refreshAfter is two thirds of a 60s validity) and reaches an app with no replica only when a permitted caller next asks about it. Application API must fail closed if the envelope is missing, malformed, or stale. Narrowing the platform lists narrows every app immediately on its next read, including apps that expressed no narrowing of their own. Hard ZDR/collection/body-retention rules and platform-funded/no-wallet pilot funding cannot be loosened. Stable errors: AGENT&#x005F;POLICY&#x005F;INVALID, AGENT&#x005F;POLICY&#x005F;REVISION&#x005F;CONFLICT, IDEMPOTENCY&#x005F;CONFLICT.
-
 
 ```graphql
 cpSetCrowdyStudioAgentPlatformPolicy(
@@ -24,16 +17,14 @@ cpSetCrowdyStudioAgentPlatformPolicy(
 ): CrowdyStudioAgentPolicy!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>cpSetCrowdyStudioAgentPlatformPolicy.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SetCrowdyStudioAgentPlatformPolicyInput!</b></code>](/reference/graphql/types/inputs/set-crowdy-studio-agent-platform-policy-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+#### [<code style={{ fontWeight: 'normal' }}>cpSetCrowdyStudioAgentPlatformPolicy.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SetCrowdyStudioAgentPlatformPolicyInput!</b></code>](/reference/graphql/types/inputs/set-crowdy-studio-agent-platform-policy-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
 Platform policy/kill patch, expected revision, and required idempotency key.
-
-
-
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioAgentPolicy</b></code>](/reference/graphql/types/objects/crowdy-studio-agent-policy.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioAgentPolicy</b></code>](/reference/graphql/types/objects/crowdy-studio-agent-policy.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 Management's Agentic Crowdy Studio policy publication. EFFECTIVE values are the fail-closed platform/app intersection; an app can never widen platform models, tools, modes, risks, budgets, retention, or privacy. Application API runtime enforcement still requires a fresh validated replica.

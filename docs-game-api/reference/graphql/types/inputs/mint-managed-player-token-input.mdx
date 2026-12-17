@@ -3,20 +3,13 @@ id: mint-managed-player-token-input
 title: MintManagedPlayerTokenInput
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 No description
-
 
 ```graphql
 input MintManagedPlayerTokenInput {
@@ -31,42 +24,39 @@ input MintManagedPlayerTokenInput {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
 The app to play: one of the org token's organization's apps.
 
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>externalId</b></code>](#external-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #external-id */}
 
-#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>externalId</b></code>](#external-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #external-id */} 
 The id your organization knows the player by (1-256 characters, no control characters). Use your own stable account id, not an email address. The first sign-in creates the player.
 
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */}
 
-#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */} 
 Display name (at most 64 characters, none of them control, line-break or bidirectional-formatting characters). Set when the player is created; later sign-ins leave it (rename with updateManagedPlayer).
 
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>sessionTtlSeconds</b></code>](#session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #session-ttl-seconds */}
 
-#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>sessionTtlSeconds</b></code>](#session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #session-ttl-seconds */} 
 How long this sign-in lasts, in seconds (default and maximum: the org's settings). The app token refreshes (refreshAppToken) until then; after it, sign the player in again.
 
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>ageYears</b></code>](#age-years)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #age-years */}
 
-#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>ageYears</b></code>](#age-years)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #age-years */} 
 The player's age in whole years, as your organization knows it. Stored as a bracket (under&#x005F;13, 13&#x005F;15, 16&#x005F;17, 18&#x005F;plus), which hubs read and which sets a minor's defaults; a player under 13, or under the app's or the country's minimum, is refused AGE&#x005F;REQUIREMENT&#x005F;NOT&#x005F;MET before it is created or signed in, and then refused again, whatever the age, for 24 hours. A player that exists and is asserted under 13 is deleted, as deleteManagedPlayer does. Optional while every player is 18 or older under the Org-Managed Players Addendum (omitted, the player counts as 18&#x005F;plus); required once players 13 and over are admitted (AGE&#x005F;REQUIRED without it).
 
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>country</b></code>](#country)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #country */}
 
-#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>country</b></code>](#country)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #country */} 
 The country the player lives in, ISO 3166-1 alpha-2 (such as US). A country Crowded Kingdoms does not serve is refused TERRITORY&#x005F;NOT&#x005F;SUPPORTED, and a country's own minimum age applies. Stored on the player; optional until players 13 and over are admitted, required after.
 
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>region</b></code>](#region)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #region */}
 
-#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>region</b></code>](#region)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #region */} 
 The region the player lives in, ISO 3166-2 within country (such as UA-30). Required in a country Crowded Kingdoms checks by region (territoryPolicies lists its regions): without it, or in a blocked region, the player is refused TERRITORY&#x005F;NOT&#x005F;SUPPORTED. Checked at each sign-in, not stored.
 
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>queueTicket</b></code>](#queue-ticket)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #queue-ticket */}
 
-#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>queueTicket</b></code>](#queue-ticket)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #queue-ticket */} 
 The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM&#x005F;BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
-
-
-
 
 ### Member Of
 

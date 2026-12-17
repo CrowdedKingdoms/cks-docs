@@ -3,20 +3,13 @@ id: update-org-token-input
 title: UpdateOrgTokenInput
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 No description
-
 
 ```graphql
 input UpdateOrgTokenInput {
@@ -28,30 +21,27 @@ input UpdateOrgTokenInput {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>label</b></code>](#label)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #label */} 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>label</b></code>](#label)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #label */}
+
 New label; omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>expiresAt</b></code>](#expires-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #expires-at */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>expiresAt</b></code>](#expires-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #expires-at */} 
 New expiry timestamp; omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>isActive</b></code>](#is-active)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #is-active */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>isActive</b></code>](#is-active)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #is-active */} 
 Set false to deactivate the token; omit to leave unchanged. Revoked tokens cannot be re-minted.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>scopes</b></code>](#scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #scopes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>scopes</b></code>](#scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #scopes */} 
 Replace the token's scopes with these (the same scopes createOrgToken takes: 'players:mint', 'players:manage', 'fleet:session', 'seats:manage'); omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>appIds</b></code>](#app-ids)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[BigInt!]</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-ids */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateOrgTokenInput.<b>appIds</b></code>](#app-ids)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[BigInt!]</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-ids */} 
 Replace the apps the token is limited to; an empty list means every app of the organization. Omit to leave unchanged.
-
-
-
 
 ### Member Of
 

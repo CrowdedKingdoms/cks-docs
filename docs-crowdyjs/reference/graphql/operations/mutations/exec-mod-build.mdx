@@ -3,20 +3,13 @@ id: exec-mod-build
 title: execModBuild
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Build a mod from one ckx-sdk crate, as `execBuild` builds a developer's crates. Returns at once with the build queued; poll `execModBuildStatus`, then pass its id to `execModDeploy`. One build at a time per player. `studio` names the Crowdy Studio project and revision the crate is (yours, at a revision it has reached); the mod version deployed from the build reports them. Requires the 'write&#x005F;server&#x005F;code' permission in the app.
-
 
 ```graphql
 execModBuild(
@@ -26,24 +19,22 @@ execModBuild(
 ): ExecBuild!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>execModBuild.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>execModBuild.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
 The app the grid is in.
 
+#### [<code style={{ fontWeight: 'normal' }}>execModBuild.<b>crate</b></code>](#crate)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ExecBuildCrateInput!</b></code>](/reference/graphql/types/inputs/exec-build-crate-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #crate */}
 
-#### [<code style={{ fontWeight: 'normal' }}>execModBuild.<b>crate</b></code>](#crate)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ExecBuildCrateInput!</b></code>](/reference/graphql/types/inputs/exec-build-crate-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #crate */} 
 The mod’s one ckx-sdk crate, e.g. `execModStarter`’s files.
 
+#### [<code style={{ fontWeight: 'normal' }}>execModBuild.<b>studio</b></code>](#studio)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ExecStudioSourceInput</b></code>](/reference/graphql/types/inputs/exec-studio-source-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #studio */}
 
-#### [<code style={{ fontWeight: 'normal' }}>execModBuild.<b>studio</b></code>](#studio)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ExecStudioSourceInput</b></code>](/reference/graphql/types/inputs/exec-studio-source-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #studio */} 
 The Crowdy Studio project of yours and its saved revision the crate is, which the build, and what is deployed from it, report back.
-
-
-
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>ExecBuild</b></code>](/reference/graphql/types/objects/exec-build.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>ExecBuild</b></code>](/reference/graphql/types/objects/exec-build.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 A ck-exec build: queued, building, succeeded or failed, with the compiler’s log and, once it succeeds, one module per crate.

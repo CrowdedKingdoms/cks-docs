@@ -44,7 +44,7 @@ void ASampleObjectSwitch::Interact(APawn* Instigator)
 
 - `FSampleEntityState` (Location, Rotation, Velocity, bIsFalling) is the snapshot a continuous-state executor sends on the wire.
 - `FSampleSpawnInfo` (Tint, DisplayName) is the spawn `InitialState` for a new entity.
-- `FSampleProgress` (Level, LastLocation), tagged `USTRUCT(meta=(CrowdyPersistent))`, is what the Persistence example saves and loads.
+- `FSampleProgress` (Level, LastLocation) is what the Persistence example saves and loads.
 - `FSampleItem` (Id, Count) is a small struct declared to show an array-of-structs RPC parameter; nothing in the repo uses it yet, and it has no switch of its own.
 
 ## The examples
@@ -59,7 +59,7 @@ Eight switches, each demonstrating one part of the SDK.
 | Voice | `ASampleVoiceSwitch` | Voice chat capture and playback |
 | Channel announce | `ASampleChannelSwitch` | Multicast RPC over a self-provisioned channel |
 | Host spawn | `ASampleHostSwitch` | A spawn gate on a removed API, under [Removed](#removed) |
-| Persistence | `ASamplePersistenceSwitch` | Push and pull saved gameplay state |
+| Persistence | `ASamplePersistenceSwitch` | Push and pull saved gameplay state (removed in 2.34.0) |
 | Teams | `ASampleTeamsSwitch` | Find or create a team, join it, leave it on the next interact |
 
 ### MimicMe
@@ -150,24 +150,7 @@ For raw channel sends and the membership cache, see [Channels](../runtime/channe
 
 ### Persistence
 
-`ASamplePersistenceSwitch` pushes, then pulls, an `FSampleProgress` for the interacting player pawn.
-
-```cpp
-FSampleProgress Progress;
-Progress.Level = 3;
-Persistence->PushState<FSampleProgress>(Progress, PlayerActor);
-
-Persistence->PullState<FSampleProgress>(PlayerActor,
-    [](bool bSuccess, const FSampleProgress& Loaded)
-    {
-        // Runs on the game thread.
-    });
-```
-
-:::note[Push goes over UDP and is fast. Pull goes over GraphQL and is async, and the callback runs on the game thread.]
-:::
-
-Persistence is being retired from the current SDK; see the Persistence section of [What's Changed](./whats-changed.md) for what replaces it and what stays working in the meantime.
+`ASamplePersistenceSwitch` pushes, then pulls, an `FSampleProgress` for the interacting player pawn, through the persistence subsystem. That subsystem is removed in SDK 2.34.0, so this switch does not build against the current SDK. Keep saved state in a [Server Object](../exec/overview.md) instead; see the Persistence section of [What's Changed](./whats-changed.md).
 
 ### Teams
 
@@ -222,7 +205,7 @@ In the 2.1.0 SDK it ran on the one elected client. Work that must be enforced be
 
 ## Related
 
-- [What's Changed](./whats-changed.md) for the gap between this sample's SDK 2.1.0 and the current SDK, and where Persistence is heading.
+- [What's Changed](./whats-changed.md) for the gap between this sample's SDK 2.1.0 and the current SDK, and what replaced Persistence.
 - [Testing Locally](./testing-locally.md) for the loopback and trace CVars this sample's own README testing steps use.
 - [Entities and Spawning](../runtime/entities-and-spawning.md) for the entity component and the spawn API.
 - [Continuous State](../runtime/continuous-state.md) for the executor pattern behind MimicMe.

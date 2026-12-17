@@ -3,20 +3,13 @@ id: crowdy-studio-git-hub-bind
 title: crowdyStudioGitHubBind
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Bind a Crowdy Studio project you own to a repository granted to your installation, and make the two agree in one commit: PUSH&#x005F;PROJECT commits the project files to the branch (refused with GITHUB&#x005F;REPO&#x005F;HAS&#x005F;FILES when the branch already has rust under the layout roots); TAKE&#x005F;REPOSITORY replaces the project files with the rust on the branch, or adopts a Construct game that has none (refused with GITHUB&#x005F;REPO&#x005F;EMPTY when the branch has neither). From then on the repository is the working tree and the project files are a mirror of it at githubSha. Identity session only.
-
 
 ```graphql
 crowdyStudioGitHubBind(
@@ -24,16 +17,12 @@ crowdyStudioGitHubBind(
 ): CrowdyStudioGitHubStatus!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>crowdyStudioGitHubBind.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BindCrowdyStudioGitHubInput!</b></code>](/reference/graphql/types/inputs/bind-crowdy-studio-git-hub-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
-
-
-
-
+#### [<code style={{ fontWeight: 'normal' }}>crowdyStudioGitHubBind.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BindCrowdyStudioGitHubInput!</b></code>](/reference/graphql/types/inputs/bind-crowdy-studio-git-hub-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubStatus</b></code>](/reference/graphql/types/objects/crowdy-studio-git-hub-status.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubStatus</b></code>](/reference/graphql/types/objects/crowdy-studio-git-hub-status.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 GitHub connection for the caller and, when a project is named, the repository bound to it. GitHub is a Studio filesystem capability, not a login provider.
