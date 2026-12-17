@@ -3,20 +3,13 @@ id: check-auth-method
 title: checkAuthMethod
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Email-first adaptive login: check whether the account has password sign-in enabled. Public. It answers true only for an account that has a password, so it does reveal that such an account exists; unknown addresses and password-less accounts both answer false. First-party origins only (HOSTED&#x005F;SIGN&#x005F;IN&#x005F;REQUIRED otherwise); rate-limited per address and per client.
-
 
 ```graphql
 checkAuthMethod(
@@ -24,16 +17,12 @@ checkAuthMethod(
 ): AuthMethodResult!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>checkAuthMethod.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CheckAuthMethodInput!</b></code>](/reference/graphql/types/inputs/check-auth-method-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
-
-
-
-
+#### [<code style={{ fontWeight: 'normal' }}>checkAuthMethod.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CheckAuthMethodInput!</b></code>](/reference/graphql/types/inputs/check-auth-method-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>AuthMethodResult</b></code>](/reference/graphql/types/objects/auth-method-result.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>AuthMethodResult</b></code>](/reference/graphql/types/objects/auth-method-result.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 Whether the account has a password set. Does not reveal whether the email is registered.

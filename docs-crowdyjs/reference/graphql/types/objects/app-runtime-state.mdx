@@ -3,20 +3,13 @@ id: app-runtime-state
 title: AppRuntimeState
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 The shared-environment runtime gate + current billing-window usage for an app.
-
 
 ```graphql
 type AppRuntimeState {
@@ -34,54 +27,51 @@ type AppRuntimeState {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
 App id (BigInt).
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>deploymentTarget</b></code>](#deployment-target)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AppDeploymentTarget!</b></code>](/reference/graphql/types/enums/app-deployment-target.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #deployment-target */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>deploymentTarget</b></code>](#deployment-target)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AppDeploymentTarget!</b></code>](/reference/graphql/types/enums/app-deployment-target.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #deployment-target */} 
 Where the app runs (none / shared / dedicated).
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>runtimeStatus</b></code>](#runtime-status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AppRuntimeStatus!</b></code>](/reference/graphql/types/enums/app-runtime-status.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #runtime-status */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>runtimeStatus</b></code>](#runtime-status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AppRuntimeStatus!</b></code>](/reference/graphql/types/enums/app-runtime-status.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #runtime-status */} 
 Current runtime gate decision (active / grace / denied / suspended).
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>runtimeDenialReason</b></code>](#runtime-denial-reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #runtime-denial-reason */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>runtimeDenialReason</b></code>](#runtime-denial-reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #runtime-denial-reason */} 
 insufficient&#x005F;funds | spend&#x005F;cap | subscription&#x005F;lapsed | payment&#x005F;method&#x005F;required when not active. payment&#x005F;method&#x005F;required: the free-tier card requirement (freeTierCardRequirement) applies to the organization, and it has no saved card and no exemption. Historical rows may carry free&#x005F;allowance, which the gate no longer produces.
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>walletBalanceCents</b></code>](#wallet-balance-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #wallet-balance-cents */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>walletBalanceCents</b></code>](#wallet-balance-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #wallet-balance-cents */} 
 Owning org wallet balance, in cents.
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>currentHourUsageCents</b></code>](#current-hour-usage-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #current-hour-usage-cents */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>currentHourUsageCents</b></code>](#current-hour-usage-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #current-hour-usage-cents */} 
 Spend so far in the current hour window, in cents.
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>currentDayUsageCents</b></code>](#current-day-usage-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #current-day-usage-cents */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>currentDayUsageCents</b></code>](#current-day-usage-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #current-day-usage-cents */} 
 Spend so far in the current day window, in cents.
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>hourlyLimitCents</b></code>](#hourly-limit-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #hourly-limit-cents */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>hourlyLimitCents</b></code>](#hourly-limit-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #hourly-limit-cents */} 
 Per-app hourly spend cap in cents (set via setAppSpendCaps). Null = no cap.
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>dailyLimitCents</b></code>](#daily-limit-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #daily-limit-cents */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>dailyLimitCents</b></code>](#daily-limit-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #daily-limit-cents */} 
 Per-app daily spend cap in cents (set via setAppSpendCaps). Null = no cap.
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>currentMonthUsageCents</b></code>](#current-month-usage-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #current-month-usage-cents */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>currentMonthUsageCents</b></code>](#current-month-usage-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #current-month-usage-cents */} 
 Spend so far in the current calendar month (UTC), in cents.
 
+#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>monthlyLimitCents</b></code>](#monthly-limit-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #monthly-limit-cents */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppRuntimeState.<b>monthlyLimitCents</b></code>](#monthly-limit-cents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #monthly-limit-cents */} 
 Per-app monthly budget in cents (set via setAppBudget). Null = no budget. The app is refused with spend&#x005F;cap once this month's spend reaches it.
-
-
-
 
 ### Returned By
 

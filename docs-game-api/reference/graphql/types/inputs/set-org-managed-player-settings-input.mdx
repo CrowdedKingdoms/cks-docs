@@ -3,20 +3,13 @@ id: set-org-managed-player-settings-input
 title: SetOrgManagedPlayerSettingsInput
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 No description
-
 
 ```graphql
 input SetOrgManagedPlayerSettingsInput {
@@ -32,46 +25,31 @@ input SetOrgManagedPlayerSettingsInput {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */}
 
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>enabled</b></code>](#enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #enabled */}
 
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>maxPlayers</b></code>](#max-players)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-players */}
 
-#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>enabled</b></code>](#enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #enabled */} 
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>mintsPerMinute</b></code>](#mints-per-minute)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #mints-per-minute */}
 
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>defaultSessionTtlSeconds</b></code>](#default-session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #default-session-ttl-seconds */}
 
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>maxSessionTtlSeconds</b></code>](#max-session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-session-ttl-seconds */}
 
-#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>maxPlayers</b></code>](#max-players)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-players */} 
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>fleetSessionsEnabled</b></code>](#fleet-sessions-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #fleet-sessions-enabled */}
 
-
-
-#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>mintsPerMinute</b></code>](#mints-per-minute)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #mints-per-minute */} 
-
-
-
-#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>defaultSessionTtlSeconds</b></code>](#default-session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #default-session-ttl-seconds */} 
-
-
-
-#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>maxSessionTtlSeconds</b></code>](#max-session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-session-ttl-seconds */} 
-
-
-
-#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>fleetSessionsEnabled</b></code>](#fleet-sessions-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #fleet-sessions-enabled */} 
 Whether the organization's game servers may open fleet sessions (openFleetSession). Left out, it stays as it is (off for an organization never given it). Switching it off, or switching the organization's managed players off, ends the fleet sessions it holds.
 
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>maxFleetSessions</b></code>](#max-fleet-sessions)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-fleet-sessions */}
 
-#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>maxFleetSessions</b></code>](#max-fleet-sessions)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-fleet-sessions */} 
 Fleet sessions the organization may hold at once, over all its apps: 1 to 65,536 (512 for an organization never given another). Left out, it stays as it is.
 
+#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>maxFleetPlayers</b></code>](#max-fleet-players)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-fleet-players */}
 
-#### [<code style={{ fontWeight: 'normal' }}>SetOrgManagedPlayerSettingsInput.<b>maxFleetPlayers</b></code>](#max-fleet-players)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-fleet-players */} 
 Players one fleet session may carry at once: 1 to 1,024 (256 for an organization never given another). Left out, it stays as it is. It applies to a session when it is opened and again at each refresh.
-
-
-
 
 ### Member Of
 

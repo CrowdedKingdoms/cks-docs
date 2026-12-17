@@ -3,20 +3,13 @@ id: graphql-operation-usage-row
 title: GraphqlOperationUsageRow
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Usage totals for a single GraphQL operation over the window.
-
 
 ```graphql
 type GraphqlOperationUsageRow {
@@ -28,30 +21,27 @@ type GraphqlOperationUsageRow {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>operationName</b></code>](#operation-name)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #operation-name */} 
+#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>operationName</b></code>](#operation-name)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #operation-name */}
+
 The operation's name as the caller's document named it, or the root field for a document without a name; '(unknown)' for a count recorded without one.
 
+#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>totalOps</b></code>](#total-ops)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-ops */}
 
-#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>totalOps</b></code>](#total-ops)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-ops */} 
 Operations received plus operations answered (string counter): twice `calls`, since each call that succeeds is counted once each way. Kept as it was; read `calls` for the number of calls.
 
+#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>calls</b></code>](#calls)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #calls */}
 
-#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>calls</b></code>](#calls)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #calls */} 
 Calls of this operation that succeeded (string counter), one for each root field resolved. A call that was refused or failed is not counted here, and neither is one made with an org token (orgTokenOperations) or one that names no app. A subscription's pushes are rows of their own, named `<operation>:push`, with bytes and no calls.
 
+#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>sendBytes</b></code>](#send-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #send-bytes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>sendBytes</b></code>](#send-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #send-bytes */} 
 Total bytes sent for this operation (string counter).
 
+#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>recvBytes</b></code>](#recv-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #recv-bytes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>GraphqlOperationUsageRow.<b>recvBytes</b></code>](#recv-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #recv-bytes */} 
 Total bytes received for this operation (string counter).
-
-
-
 
 ### Returned By
 

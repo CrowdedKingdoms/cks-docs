@@ -3,20 +3,13 @@ id: record-player-consents
 title: recordPlayerConsents
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Store acceptance of the platform's current player documents (playerLegalDocuments) and, with appId, of the app's own (appRequiredDocuments), recorded with the app and the method. acceptLegal must be true. attestAgeOfMajority must be true too while the platform still uses the age-of-majority attestation (the player then counts as 18 or older); once players give a birth date instead (recordPlayerAge) it is ignored. A refused call stores nothing (LEGAL&#x005F;ACCEPTANCE&#x005F;REQUIRED). Idempotent for a version already stored. Requires a session token. Gameplay tokens stay refused until this has succeeded for the current documents.
-
 
 ```graphql
 recordPlayerConsents(
@@ -27,28 +20,26 @@ recordPlayerConsents(
 ): Boolean!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>recordPlayerConsents.<b>acceptLegal</b></code>](#accept-legal)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #accept-legal */} 
+#### [<code style={{ fontWeight: 'normal' }}>recordPlayerConsents.<b>acceptLegal</b></code>](#accept-legal)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #accept-legal */}
+
 True when the player agrees to the current required legal documents.
 
+#### [<code style={{ fontWeight: 'normal' }}>recordPlayerConsents.<b>attestAgeOfMajority</b></code>](#attest-age-of-majority)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #attest-age-of-majority */}
 
-#### [<code style={{ fontWeight: 'normal' }}>recordPlayerConsents.<b>attestAgeOfMajority</b></code>](#attest-age-of-majority)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #attest-age-of-majority */} 
 True when the player attests they are at least 18, or the age of majority where they live if that is higher. Required while the platform uses the attestation; ignored once it asks for a birth date.
 
+#### [<code style={{ fontWeight: 'normal' }}>recordPlayerConsents.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
 
-#### [<code style={{ fontWeight: 'normal' }}>recordPlayerConsents.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
 The app whose own documents the player also accepted (BigInt as a decimal string). Omit for the platform's documents alone.
 
+#### [<code style={{ fontWeight: 'normal' }}>recordPlayerConsents.<b>method</b></code>](#method)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>LegalAcceptanceMethod</b></code>](/reference/graphql/types/enums/legal-acceptance-method.mdx) <Badge class="badge badge--secondary " text="enum"/> {/* #method */}
 
-#### [<code style={{ fontWeight: 'normal' }}>recordPlayerConsents.<b>method</b></code>](#method)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>LegalAcceptanceMethod</b></code>](/reference/graphql/types/enums/legal-acceptance-method.mdx) <Badge class="badge badge--secondary " text="enum"/> {/* #method */} 
 How the player accepted: CLICKWRAP (the default) on a Crowded Kingdoms page or SDK form, IN&#x005F;GAME on the app's own screen.
-
-
-
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/>
+
 The `Boolean` scalar type represents `true` or `false`.

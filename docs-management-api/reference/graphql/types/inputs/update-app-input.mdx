@@ -3,20 +3,13 @@ id: update-app-input
 title: UpdateAppInput
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Input payload for updating an app. All fields are optional; only fields that are provided are changed.
-
 
 ```graphql
 input UpdateAppInput {
@@ -39,74 +32,71 @@ input UpdateAppInput {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>name</b></code>](#name)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #name */} 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>name</b></code>](#name)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #name */}
+
 New display name (1-256 chars). Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>description</b></code>](#description)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #description */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>description</b></code>](#description)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #description */} 
 New short description. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>visibility</b></code>](#visibility)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AppVisibility</b></code>](/reference/graphql/types/enums/app-visibility.mdx) <Badge class="badge badge--secondary " text="enum"/> {/* #visibility */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>visibility</b></code>](#visibility)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AppVisibility</b></code>](/reference/graphql/types/enums/app-visibility.mdx) <Badge class="badge badge--secondary " text="enum"/> {/* #visibility */} 
 New visibility (PUBLIC/UNLISTED/PRIVATE). Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>status</b></code>](#status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AppStatus</b></code>](/reference/graphql/types/enums/app-status.mdx) <Badge class="badge badge--secondary " text="enum"/> {/* #status */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>status</b></code>](#status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AppStatus</b></code>](/reference/graphql/types/enums/app-status.mdx) <Badge class="badge badge--secondary " text="enum"/> {/* #status */} 
 New lifecycle status; set LIVE to publish, or DRAFT/LIVE to restore an archived app. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>metadata</b></code>](#metadata)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #metadata */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>metadata</b></code>](#metadata)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #metadata */} 
 New JSON-encoded marketplace metadata string, replacing the existing value (see App.metadata). Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>wildernessWritesOpen</b></code>](#wilderness-writes-open)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #wilderness-writes-open */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>wildernessWritesOpen</b></code>](#wilderness-writes-open)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #wilderness-writes-open */} 
 Open (true) or close (false) the app's wilderness to voxel and chunk writes: chunks that no grid but the app's world grid covers. Closing refuses every write there, whoever makes it; each Application API replica, and each realtime server for a client's direct voxel updates, acts on the change within about 15 seconds. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>replayLoggingEnabled</b></code>](#replay-logging-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #replay-logging-enabled */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>replayLoggingEnabled</b></code>](#replay-logging-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #replay-logging-enabled */} 
 Turn replay logging (the safety log) on (true) or off (false): record every client message the realtime servers accept for this app (keep-alives included), kept for the input log's published retention and billed as stored input logs (input&#x005F;log&#x005F;storage&#x005F;byte&#x005F;hours, no free allowance). Turning it ON is refused with INPUT&#x005F;LOG&#x005F;FUNDS&#x005F;NEEDED unless the org's wallet can spend at least the projected cost of keeping one retention period of the app's recent traffic, or the org is billing-exempt. Turning it off is refused with SAFETY&#x005F;LOG&#x005F;REQUIRED while the app admits players under 18 (its minimum player age, or the platform's, is under 18); otherwise it succeeds, and what was already recorded goes on billing until it ages out. Recording starts and stops within about 15 seconds. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>replayLoggingRecordsMedia</b></code>](#replay-logging-records-media)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #replay-logging-records-media */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>replayLoggingRecordsMedia</b></code>](#replay-logging-records-media)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #replay-logging-records-media */} 
 With replay logging on, record the app's voice (sendAudioPacket), webcam video (sendVideoPacket) and channel audio (sendChannelAudio) too (true, the default) or leave them out of the input log (false); every other message is recorded either way. Takes effect within about 15 seconds; what was already recorded stays until it ages out. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>replayLoggingRecordsVoice</b></code>](#replay-logging-records-voice)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #replay-logging-records-voice */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>replayLoggingRecordsVoice</b></code>](#replay-logging-records-voice)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #replay-logging-records-voice */} 
 With replay logging on, record the app's voice (sendAudioPacket) and channel audio (sendChannelAudio) (true, the default) or leave them out (false). Overrides replayLoggingRecordsMedia for voice when both are given; replayLoggingRecordsMedia then reads true if voice or video is recorded. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>replayLoggingRecordsVideo</b></code>](#replay-logging-records-video)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #replay-logging-records-video */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>replayLoggingRecordsVideo</b></code>](#replay-logging-records-video)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #replay-logging-records-video */} 
 With replay logging on, record the app's webcam video (sendVideoPacket) (true, the default) or leave it out (false). Overrides replayLoggingRecordsMedia for video when both are given; replayLoggingRecordsMedia then reads true if voice or video is recorded. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>claimOwnerKeys</b></code>](#claim-owner-keys)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #claim-owner-keys */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>claimOwnerKeys</b></code>](#claim-owner-keys)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #claim-owner-keys */} 
 Grid permission keys a player's claim grants its owner on the claimed grid (at most 8; active grid keys; never a player-code key). An empty list grants none. Applies to claims made from now on. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>minPlayerAge</b></code>](#min-player-age)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #min-player-age */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>minPlayerAge</b></code>](#min-player-age)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #min-player-age */} 
 The youngest age the app admits, 13 to 18. It only ever raises the platform's minimum (18 until players 13 and over are admitted, then 13), never lowers it; younger players are refused AGE&#x005F;REQUIREMENT&#x005F;NOT&#x005F;MET at their next mint or refresh. null returns the app to the platform's minimum. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>idleTimeoutSeconds</b></code>](#idle-timeout-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #idle-timeout-seconds */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>idleTimeoutSeconds</b></code>](#idle-timeout-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #idle-timeout-seconds */} 
 Seconds a realtime session may go without gameplay input before the replication server releases it with reason idle: 60 to 86400, or 0 to turn the timeout off. null returns the app to the platform default (900 seconds). Takes effect within about 15 seconds, for sessions already open too. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>maxVoiceSpeakers</b></code>](#max-voice-speakers)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-voice-speakers */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>maxVoiceSpeakers</b></code>](#max-voice-speakers)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-voice-speakers */} 
 The most speakers whose spatial voice one player's game may name in its speaker list: 1 to 32. A longer list is refused. null returns the app to 32. The realtime servers apply it within about 15 seconds, to lists already sent too. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>maxVideoSpeakers</b></code>](#max-video-speakers)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-video-speakers */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>maxVideoSpeakers</b></code>](#max-video-speakers)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-video-speakers */} 
 The most speakers whose webcam video one player's game may name in its speaker list: 1 to 32. A longer list is refused. null returns the app to 32. The realtime servers apply it within about 15 seconds, to lists already sent too. Omit to leave unchanged.
 
+#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>appStateNotices</b></code>](#app-state-notices)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-state-notices */}
 
-#### [<code style={{ fontWeight: 'normal' }}>UpdateAppInput.<b>appStateNotices</b></code>](#app-state-notices)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-state-notices */} 
 Tell the fleet session that carries a player when that player's app state is written (true), or do not (false, the default). With it on, every write of a carried player's app state (updateUserAppState, deleteUserAppState, a hub's players.set&#x005F;state) sends that session a player-changed notice with what 8, at most one a second for a player. A notice does not say who wrote, so a game server that saves the state of the players it carries is told of its own saves: turn it on when something other than that server writes a player's state, and expect a notice for each of the server's own writes too. playerChanges answers appStateChangedAt whatever this says, and changes to teams, channels, contacts, blocks and communication settings notify whatever this says. Takes effect within about 30 seconds. Omit, or send null, to leave unchanged.
-
-
-
 
 ### Member Of
 

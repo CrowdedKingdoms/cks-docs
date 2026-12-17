@@ -3,20 +3,13 @@ id: crowdy-studio-git-hub-delete-file
 title: crowdyStudioGitHubDeleteFile
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Delete one file from the bound repository as a commit on the bound branch, under the same blob-sha and expectedCommitSha guards as crowdyStudioGitHubPutFile. A project file leaves the mirror with it. crowdy.json cannot be deleted this way.
-
 
 ```graphql
 crowdyStudioGitHubDeleteFile(
@@ -24,16 +17,12 @@ crowdyStudioGitHubDeleteFile(
 ): CrowdyStudioGitHubStatus!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>crowdyStudioGitHubDeleteFile.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubDeleteFileInput!</b></code>](/reference/graphql/types/inputs/crowdy-studio-git-hub-delete-file-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
-
-
-
-
+#### [<code style={{ fontWeight: 'normal' }}>crowdyStudioGitHubDeleteFile.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubDeleteFileInput!</b></code>](/reference/graphql/types/inputs/crowdy-studio-git-hub-delete-file-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubStatus</b></code>](/reference/graphql/types/objects/crowdy-studio-git-hub-status.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubStatus</b></code>](/reference/graphql/types/objects/crowdy-studio-git-hub-status.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 GitHub connection for the caller and, when a project is named, the repository bound to it. GitHub is a Studio filesystem capability, not a login provider.

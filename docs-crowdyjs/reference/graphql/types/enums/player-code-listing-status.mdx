@@ -3,20 +3,13 @@ id: player-code-listing-status
 title: PlayerCodeListingStatus
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Catalog status of a listing: ACTIVE (browsable/acquirable), DELISTED (author withdrew it — existing installs keep their pinned versions), KILLED (studio/operator kill).
-
 
 ```graphql
 enum PlayerCodeListingStatus {
@@ -26,22 +19,13 @@ enum PlayerCodeListingStatus {
 }
 ```
 
-
 ### Values
 
-#### [<code style={{ fontWeight: 'normal' }}>PlayerCodeListingStatus.<b>ACTIVE</b></code>](#active) {/* #active */} 
+#### [<code style={{ fontWeight: 'normal' }}>PlayerCodeListingStatus.<b>ACTIVE</b></code>](#active) {/* #active */}
 
+#### [<code style={{ fontWeight: 'normal' }}>PlayerCodeListingStatus.<b>DELISTED</b></code>](#delisted) {/* #delisted */}
 
-
-#### [<code style={{ fontWeight: 'normal' }}>PlayerCodeListingStatus.<b>DELISTED</b></code>](#delisted) {/* #delisted */} 
-
-
-
-#### [<code style={{ fontWeight: 'normal' }}>PlayerCodeListingStatus.<b>KILLED</b></code>](#killed) {/* #killed */} 
-
-
-
-
+#### [<code style={{ fontWeight: 'normal' }}>PlayerCodeListingStatus.<b>KILLED</b></code>](#killed) {/* #killed */}
 
 ### Member Of
 
