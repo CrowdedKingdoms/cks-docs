@@ -1,6 +1,6 @@
 {
-  "generated_from": "2026-12-09T06:06:20Z",
-  "sdk_version": "2.33.0",
+  "generated_from": "2026-12-15T19:20:56Z",
+  "sdk_version": "2.34.0",
   "table": "cvars",
   "columns": [
     {
@@ -206,7 +206,7 @@
       "kind": "variable",
       "role": "trace",
       "trace": true,
-      "help": "When non-zero, logs CrowdyServices activity: authentication, teams, avatars, persistence, utilities, and Blueprint reception. Off by default.",
+      "help": "When non-zero, logs CrowdyServices activity: authentication, teams, avatars, utilities, and Blueprint reception. Off by default.",
       "module": "CrowdyServices",
       "editor": false,
       "allowlist": ""
@@ -800,7 +800,7 @@
       "kind": "command",
       "role": "command",
       "trace": false,
-      "help": "Logs every entry of the baked registry, one line each: persistent and singleton structs, layout hashes, CrowdyState properties and CrowdyEvent functions with their ids.",
+      "help": "Logs every entry of the baked registry, one line each: layout hashes, CrowdyState properties and CrowdyEvent functions with their ids.",
       "module": "CrowdyReplication",
       "editor": false,
       "allowlist": ""

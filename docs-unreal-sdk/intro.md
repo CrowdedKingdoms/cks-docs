@@ -9,7 +9,7 @@ description: What the Crowdy Unreal SDK is, the two planes of state it is built 
 
 The Crowdy Unreal SDK is an Unreal Engine plugin that connects your game to the Crowded Kingdoms platform. It gives you a small surface you can drive from C++ or Blueprint: real-time networking for large numbers of players, voice chat, teams, channels, and avatars.
 
-This guide describes **SDK 2.33**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
+This guide describes **SDK 2.34**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
 
 ## What 2.27 changes
 
@@ -23,7 +23,7 @@ Nothing breaks in Blueprint beyond a new **Limit Reached** pin to wire; a few C+
 
 [What's Changed](./guides/whats-changed.md) has the full list.
 
-:::note[This guide is written for Unreal Engine 5.8 and a C++ project.]
+:::note[This guide is written for Unreal Engine 5.8 or 5.9 and a C++ project.]
 Gameplay can be driven entirely from Blueprint, but the plugin itself compiles as C++, so your project needs a C++ target. See [Installation](./installation.md).
 :::
 

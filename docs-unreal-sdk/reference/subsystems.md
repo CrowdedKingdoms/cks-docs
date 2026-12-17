@@ -79,7 +79,7 @@ These subsystem classes do not appear in the table above:
 - `UCrowdyCppClientSubsystem`, `UCrowdyCppReplicationSubsystem`, `UCrowdySDKBridgeSubsystem`, `UCrowdyWorkerThreadsSubsystem`: the vendored CrowdyCPP bridge and its worker threads. The game-facing surface is `UCrowdySDKSubsystem`; see [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - `UCrowdyConnectionMonitor`: the SDK reconnects on its own after a timeout, so starting the monitor adds a second retry loop. What it reports is covered on [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - Two test harnesses in the Mass module that the SDK uses to verify itself, and `UCrowdyMassVisualReleaseQueue`, bookkeeping the Mass backend runs. None of them is part of the surface a game uses.
-- `UCrowdyPersistenceSubsystem`: superseded by server code on ck-exec; still present and working, and the plugin does not mark it deprecated. It reads the `CrowdyPersistent` and `CrowdySingleton` struct tags. See [What's Changed](../guides/whats-changed.md#persistence) for what still works and what does not get further development.
+- `UCrowdyPersistenceSubsystem` is removed in 2.34.0; keep saved state in a [Server Object](../exec/overview.md). See [What's Changed](../guides/whats-changed.md#persistence).
 
 ## The Leader on the game session
 

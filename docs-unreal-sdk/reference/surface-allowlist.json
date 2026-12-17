@@ -55,8 +55,33 @@
   { "id": "FGameEventNotification::HasLengthedState", "reason": "internal", "note": "The client event decoder's check of which layout a frame uses." },
   { "id": "FGameEventNotification::sizeof", "reason": "internal", "note": "A constant the surface reader takes for a function." },
   { "id": "UCrowdyVoxelWorld::GetUnsentEditCount", "reason": "internal", "note": "How many voxel edits wait to be sent; Mod Scripts' voxel_set reads it to answer busy." },
-  { "id": "UCrowdyPersistenceSubsystem::DeriveInstanceKey", "reason": "internal", "note": "The persistence subsystem's per-instance key for a pushed struct, public so headless tests can check it without a world." },
-  { "id": "IsRecognisedCrowdyRecipient", "reason": "editor", "note": "The Blueprint compiler's check that a replicated event's Recipient is a known name; it warns on the node when not." },
+  { "id": "ECrowdyWireForm", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "ECrowdyWireOpKind", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "ECrowdyWireRead", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "FCrowdyWireEnum", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "FCrowdyWireOp", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "FCrowdyWirePlan", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "FCrowdyWirePlan::IsValid", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "FCrowdyWirePlanRef", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "FCrowdyWirePlanRef::IsValid", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "FCrowdyWireReader", "reason": "internal", "note": "The bounded reader the wire machinery decodes received bytes with; not for game code." },
+  { "id": "FCrowdyWireReader::Left", "reason": "internal", "note": "The bounded reader the wire machinery decodes received bytes with; not for game code." },
+  { "id": "CrowdyWirePlan::CanCarry", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyWirePlan::Find", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyWirePlan::FindForProperties", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyWirePlan::MakeSoftPath", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyWirePlan::Read", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyWirePlan::ReadAt", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyWirePlan::StateUsesEngineNetSerialize", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyWirePlan::ReadString", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyWirePlan::TravelsAsFields", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyWirePlan::Write", "reason": "internal", "note": "Wire machinery shared by SDK modules that reads and writes event, RPC and state bytes; not for game code." },
+  { "id": "CrowdyNameBudget::Admit", "reason": "internal", "note": "The process-wide cap on new names minted from received text, used across SDK modules; not for game code." },
+  { "id": "CrowdyNameBudget::TryMake", "reason": "internal", "note": "The process-wide cap on new names minted from received text, used across SDK modules; not for game code." },
+  { "id": "FCrowdyStructCodecLimits", "reason": "internal", "note": "Size and depth caps of the struct codec behind Server Objects and avatar state; the SDK sets them." },
+  { "id": "CrowdyStructCodec::HasMarker", "reason": "internal", "note": "The struct codec's check of its own header on stored bytes; used across SDK modules, not for game code." },
+  { "id": "UCrowdyAutoRegistry::RegisterCarriedStructTypes", "reason": "internal", "note": "Runs at startup to register the structs listed in the Carried Struct Types setting; a game edits the setting, never calls this." },
+  { "id": "IsRecognisedCrowdyRecipient","reason": "editor", "note": "The Blueprint compiler's check that a replicated event's Recipient is a known name; it warns on the node when not." },
   { "id": "IsRecognisedCrowdyRoutingValue", "reason": "editor", "note": "The Blueprint compiler's check that a replicated event's Decay Rate or Replication Distance is a known name." },
   { "id": "FCrowdyCppVoiceEncoder", "reason": "internal", "note": "The Opus voice encoder the voice subsystem uses to turn microphone frames into packets; the voice nodes and UVoiceChatSubsystem drive it." },
   { "id": "FCrowdyCppVoiceEncoder::Encode", "reason": "internal", "note": "Encodes one microphone frame into a voice packet; the voice nodes and UVoiceChatSubsystem call it." },
@@ -1940,23 +1965,23 @@
   },
   {
     "id": "FVoxelStateUpdateRequest",
-    "reason": "deprecated",
-    "note": "Voxel wire messages for the persistence feature, which is being retired."
+    "reason": "internal",
+    "note": "Voxel wire message that UCrowdyVoxelWorld sends and receives; a game uses that class."
   },
   {
     "id": "FVoxelUpdateBody",
-    "reason": "deprecated",
-    "note": "Voxel wire messages for the persistence feature, which is being retired."
+    "reason": "internal",
+    "note": "Voxel wire message that UCrowdyVoxelWorld sends and receives; a game uses that class."
   },
   {
     "id": "FVoxelUpdateBody::AppendBody",
-    "reason": "deprecated",
-    "note": "Voxel wire messages for the persistence feature, which is being retired."
+    "reason": "internal",
+    "note": "Voxel wire message that UCrowdyVoxelWorld sends and receives; a game uses that class."
   },
   {
     "id": "FVoxelUpdateNotificationMessage",
-    "reason": "deprecated",
-    "note": "Voxel wire messages for the persistence feature, which is being retired."
+    "reason": "internal",
+    "note": "Voxel wire message that UCrowdyVoxelWorld sends and receives; a game uses that class."
   },
   {
     "id": "GetTypeHash",
@@ -2309,17 +2334,7 @@
     "note": "Lookups into the baked metadata registry the SDK reads in cooked builds; the packaging guide covers regenerating it."
   },
   {
-    "id": "UCrowdyBakedRegistry::IsPersistentStruct",
-    "reason": "internal",
-    "note": "Lookups into the baked metadata registry the SDK reads in cooked builds; the packaging guide covers regenerating it."
-  },
-  {
     "id": "UCrowdyBakedRegistry::IsReplicatedEventFunction",
-    "reason": "internal",
-    "note": "Lookups into the baked metadata registry the SDK reads in cooked builds; the packaging guide covers regenerating it."
-  },
-  {
-    "id": "UCrowdyBakedRegistry::IsSingletonStruct",
     "reason": "internal",
     "note": "Lookups into the baked metadata registry the SDK reads in cooked builds; the packaging guide covers regenerating it."
   },
@@ -3081,12 +3096,12 @@
   {
     "id": "UHelperFunctions::GetVoxelCoordinatesAtWorldLocation",
     "reason": "internal",
-    "note": "Voxel addressing for the persistence feature, which is being retired; the symbol carries no deprecation marker yet, so the node is still offered in the palette undocumented."
+    "note": "Voxel addressing helper for the SDK's voxel types; the node is still offered in the palette undocumented."
   },
   {
     "id": "USerializationFunctionLibrary::GenerateVoxelID",
     "reason": "internal",
-    "note": "Voxel addressing for the persistence feature, which is being retired; the symbol carries no deprecation marker yet, so the node is still offered in the palette undocumented."
+    "note": "Voxel addressing helper for the SDK's voxel types; the node is still offered in the palette undocumented."
   },
   {
     "id": "UCrowdyConnectionMonitor",
@@ -3327,96 +3342,6 @@
     "id": "FGameSessionInfo",
     "reason": "internal",
     "note": "the SDK's connection-state struct; carries both tokens, so a game never breaks it into a widget or a log"
-  },
-  {
-    "id": "UCrowdyPersistenceSubsystem",
-    "reason": "deprecated",
-    "note": "Deprecated; still works, receives no development. Documented under guides/whats-changed#persistence."
-  },
-  {
-    "id": "UCrowdyPersistenceSubsystem::ClearAllState",
-    "reason": "deprecated",
-    "note": "Deprecated; still works, receives no development. Documented under guides/whats-changed#persistence."
-  },
-  {
-    "id": "UCrowdyPersistenceSubsystem::K2_PullState",
-    "reason": "deprecated",
-    "note": "Deprecated; still works, receives no development. Documented under guides/whats-changed#persistence."
-  },
-  {
-    "id": "UCrowdyPersistenceSubsystem::K2_PushState",
-    "reason": "deprecated",
-    "note": "Deprecated; still works, receives no development. Documented under guides/whats-changed#persistence."
-  },
-  {
-    "id": "UCrowdyPersistenceSubsystem::InitialSetup",
-    "reason": "deprecated",
-    "note": "Deprecated; still works, receives no development. Documented under guides/whats-changed#persistence."
-  },
-  {
-    "id": "EPullStateResult",
-    "reason": "deprecated",
-    "note": "Result enum of the persistence subsystem's pull; superseded by Game Models with it."
-  },
-  {
-    "id": "FCrowdyPullStateLatentAction",
-    "reason": "deprecated",
-    "note": "Latent action behind the persistence subsystem's pull; superseded by Game Models with it."
-  },
-  {
-    "id": "FCrowdyWildcardStruct",
-    "reason": "deprecated",
-    "note": "Wildcard pin marker of the persistence subsystem's push and pull; superseded by Game Models with it."
-  },
-  {
-    "id": "ICrowdyPersistentOwner",
-    "reason": "deprecated",
-    "note": "Owner interface of the persistence subsystem; superseded by Game Models with it."
-  },
-  {
-    "id": "ICrowdyPersistentOwner::GetPersistentKey",
-    "reason": "deprecated",
-    "note": "Owner interface of the persistence subsystem; superseded by Game Models with it."
-  },
-  {
-    "id": "ICrowdyPersistentOwner::OnPersistentStateRestored",
-    "reason": "deprecated",
-    "note": "Owner interface of the persistence subsystem; superseded by Game Models with it."
-  },
-  {
-    "id": "UCrowdyPersistentOwner",
-    "reason": "deprecated",
-    "note": "UINTERFACE half of ICrowdyPersistentOwner; superseded by Game Models with it."
-  },
-  {
-    "id": "FCallbackPullOp",
-    "reason": "deprecated",
-    "note": "Private bookkeeping of the persistence subsystem; superseded by Game Models with it."
-  },
-  {
-    "id": "FPendingPullOp",
-    "reason": "deprecated",
-    "note": "Private bookkeeping of the persistence subsystem; superseded by Game Models with it."
-  },
-  {
-    "id": "FPendingPushVerification",
-    "reason": "deprecated",
-    "note": "Private bookkeeping of the persistence subsystem; superseded by Game Models with it."
-  },
-  {
-    "id": "FPersistenceTypeInfo",
-    "reason": "deprecated",
-    "note": "Private bookkeeping of the persistence subsystem; superseded by Game Models with it."
-  },
-  {
-    "id": "FPulledChunk",
-    "reason": "deprecated",
-    "note": "Private bookkeeping of the persistence subsystem; superseded by Game Models with it."
-  },
-  {
-    "id": "FQueuedPush",
-    "reason": "deprecated",
-    "note": "Private bookkeeping of the persistence subsystem; superseded by Game Models with it."
   },
   {
     "id": "UCrowdyAuthSaveGame",
@@ -3755,16 +3680,6 @@
   },
   {
     "id": "FActorState",
-    "reason": "internal",
-    "note": "CKSharedTypes wire-format and serialization internals for game state structs (voxel/chunk/actor state); not part of the SDK contract a game integrates against."
-  },
-  {
-    "id": "FActorState::DeserializeActorState",
-    "reason": "internal",
-    "note": "CKSharedTypes wire-format and serialization internals for game state structs (voxel/chunk/actor state); not part of the SDK contract a game integrates against."
-  },
-  {
-    "id": "FActorState::SerializeActorState",
     "reason": "internal",
     "note": "CKSharedTypes wire-format and serialization internals for game state structs (voxel/chunk/actor state); not part of the SDK contract a game integrates against."
   },
@@ -4454,42 +4369,12 @@
     "note": "Editor-only Crowdy Studio expression/customization implementation; not runtime SDK surface."
   },
   {
-    "id": "FCrowdyStructContextMenu",
-    "reason": "editor",
-    "note": "Editor-only Crowdy Studio expression/customization implementation; not runtime SDK surface."
-  },
-  {
-    "id": "FCrowdyStructContextMenu::Register",
-    "reason": "editor",
-    "note": "Editor-only Crowdy Studio expression/customization implementation; not runtime SDK surface."
-  },
-  {
-    "id": "FCrowdyStructContextMenu::Unregister",
-    "reason": "editor",
-    "note": "Editor-only Crowdy Studio expression/customization implementation; not runtime SDK surface."
-  },
-  {
     "id": "FCrowdyStructCustomization",
     "reason": "editor",
     "note": "Editor-only Crowdy Studio expression/customization implementation; not runtime SDK surface."
   },
   {
     "id": "FCrowdyStructCustomization::MakeInstance",
-    "reason": "editor",
-    "note": "Editor-only Crowdy Studio expression/customization implementation; not runtime SDK surface."
-  },
-  {
-    "id": "FCrowdyStructEditorToolbar",
-    "reason": "editor",
-    "note": "Editor-only Crowdy Studio expression/customization implementation; not runtime SDK surface."
-  },
-  {
-    "id": "FCrowdyStructEditorToolbar::Register",
-    "reason": "editor",
-    "note": "Editor-only Crowdy Studio expression/customization implementation; not runtime SDK surface."
-  },
-  {
-    "id": "FCrowdyStructEditorToolbar::Unregister",
     "reason": "editor",
     "note": "Editor-only Crowdy Studio expression/customization implementation; not runtime SDK surface."
   },

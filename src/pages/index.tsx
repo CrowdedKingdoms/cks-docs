@@ -62,6 +62,30 @@ const sections: CardSection[] = [
         to: '/application-api/intro',
       },
       {
+        title: 'CrowdyJS SDK',
+        description:
+          'A typed TypeScript SDK for building browser-based Crowded Kingdoms experiences.',
+        to: '/crowdyjs/intro',
+      },
+      {
+        title: 'CrowdyPy SDK',
+        description:
+          'A Python SDK with async and blocking clients and native UDP replication.',
+        to: '/crowdypy/intro',
+      },
+      {
+        title: 'CrowdyCPP SDK',
+        description:
+          'A portable C++ SDK for native games on Linux, Windows, and macOS, with direct UDP replication.',
+        to: '/crowdycpp/intro',
+      },
+      {
+        title: 'Unreal SDK',
+        description:
+          'Native Unreal Engine integration for Management, Game, and Replication APIs.',
+        to: '/unreal-sdk/intro',
+      },
+      {
         title: 'Replication API',
         description:
           'Connect native clients directly to Crowded Kingdoms replication infrastructure.',
@@ -70,38 +94,14 @@ const sections: CardSection[] = [
       {
         title: 'ck-exec (preview)',
         description:
-          "Run your game's server code: Rust built to WebAssembly, which the platform places and persists for you.",
+          'Write your game’s server code in Rust, deploy it with your app, and let the platform run it.',
         to: '/exec/intro',
       },
       {
         title: 'Game Kit (preview)',
         description:
-          'Ready-made server code and typed clients in every SDK: the fastest way to a working multiplayer game.',
+          'Ready-made server code and client modules for matchmaking, sessions, NPCs, leaderboards, and more.',
         to: '/game-kit/intro',
-      },
-      {
-        title: 'CrowdyJS SDK',
-        description:
-          'A typed TypeScript SDK for building browser-based Crowded Kingdoms experiences.',
-        to: '/crowdyjs/intro',
-      },
-      {
-        title: 'CrowdyCPP SDK',
-        description:
-          'A portable C++ SDK for native games, with typed API clients and native replication.',
-        to: '/crowdycpp/intro',
-      },
-      {
-        title: 'CrowdyPy SDK',
-        description:
-          'A Python SDK, async first, with native replication through CrowdyCPP.',
-        to: '/crowdypy/intro',
-      },
-      {
-        title: 'Unreal SDK',
-        description:
-          'Native Unreal Engine integration for Management, Game, and Replication APIs.',
-        to: '/unreal-sdk/intro',
       },
     ],
   },

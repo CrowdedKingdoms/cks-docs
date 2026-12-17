@@ -262,9 +262,10 @@ request/confirm flows CrowdyCPP offers the same convenience CrowdyJS's
   notification** arrives, a correlated error frame arrives, or the timeout
   elapses. An accepted voxel edit always echoes to its sender (replication
   v0.37.0); an actor update echoes while your actor is in range of its chunk.
-- `sendTextAndWait` — text (like audio, video and client events) comes back to
-  you only when your actor is near the target chunk, so its echo is not an
-  acknowledgment; only errors correlate. A clean timeout therefore means *accepted*.
+- `sendTextAndWait` — text (like client events) comes back to you only when your
+  actor is near the target chunk, so its echo is not an acknowledgment; only errors
+  correlate. A clean timeout therefore means *accepted*. Your own audio and video
+  also need `setOwnMediaEcho` (replication v0.48.0).
 - `waitForSequence` — the low-level primitive: wait on any sequence + uuid.
 - The first awaited send of a session (the first connect and each reassignment;
   `Connection::sessionEpoch()` counts them) is retried once with a fresh
@@ -281,7 +282,8 @@ request/confirm flows CrowdyCPP offers the same convenience CrowdyJS's
   that way and the resend could not be sent.
 
 `sendVideoFrame` returns the number of fragments sent; like audio, its echo
-reaches you only when your actor is near the chunk, so only a correlated
+reaches you only when your actor is near the chunk and you have turned on
+`setOwnMediaEcho` (replication v0.48.0), so only a correlated
 `Unauthorized` error frame (no `use_video_chat`) tells you it was refused.
 
 The outcome reports `acknowledged`, the correlated error code if any, and the

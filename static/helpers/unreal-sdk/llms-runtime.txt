@@ -950,12 +950,12 @@ Who each recipient reaches, and over which transport, is on [Recipients and rout
 `FCrowdyRPC::IsSupportedParamType` decides what may ride the wire. A parameter may be:
 
 - a primitive (`bool`, any integer width, `float`, `double`, a byte), an enum, an `FName`, an `FString`, or an `FText`;
-- a `USTRUCT`;
+- a `USTRUCT`, containers and nested structs inside it included, or an `FInstancedStruct` (see [Instanced structs](#instanced-structs));
 - an object or class reference (`UObject*`, `TSubclassOf`, and their soft forms), resolved by identity on the receiver;
 - a `TArray` of any of the above, object references included;
 - a `TSet` or `TMap` whose element, key, and value are not object references.
 
-Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and a container buried inside a struct parameter at any depth a real struct reaches (`FCrowdyRPC::StructTransitivelyContainsContainer` is the check; it stops at eight levels). A `const TArray<T>&` is an input and is fine.
+Soft object paths, soft object and class pointers, and Gameplay Tags travel by name, so they work inside a struct too. Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and an object reference inside a struct parameter (a plain `UObject*` member is refused at registration with a message naming the member; use a soft pointer there). A `const TArray<T>&` is an input and is fine.
 
 :::warning[An unsupported signature is not a compile error. The event is dropped at scan time and every call to it goes nowhere.]
 The startup scan runs `FCrowdyRPC::DescribeSignatureProblem` on each receiver and logs an error of the shape `[CrowdyAutoRegistry] CrowdyEvent 'ALantern::Sparkle_Implementation' parameter 'X' has unsupported type 'Y' ... not registered; calls to it will be dropped.` Grep the log for `not registered` when an event compiles but never arrives.
@@ -977,7 +977,7 @@ struct FLanternSparkleStyle
 
 ### Containers and their bounds
 
-A container parameter is decoded with a bound of 65536 elements; a count past that is treated as forged and the whole call is dropped on receipt. The struct-buried form is refused at scan time because that decode cannot be bounded.
+A container parameter, or a container inside a struct parameter, is decoded with a bound of 65536 elements. A count past that, or any other malformed input from the network (a bad length, name, bool or soft path), is treated as forged: the call is dropped with a warning in the log.
 
 ```cpp
 // Lantern.cpp
@@ -992,6 +992,10 @@ void ALantern::Sparkle_Implementation(const FLanternSparkleStyle& Style, const T
 :::warning[A Multicast call has a 1024-byte budget. A call that would exceed it is dropped loudly, never truncated.]
 `CrowdyChannelPayloadMaxBytes` caps the encoded payload of a reliable (`Multicast`) call. A receiver whose fixed-width parameters alone can never fit is refused at registration with an error naming the byte count; a call whose actual encoded size exceeds the cap is dropped at send with `[CrowdyRPC] Reliable '<name>' dropped ... over the 1024-byte channel limit`. A payload that might be large, such as a list of offsets, belongs on `SpatialMulticast`, which fragments across datagrams.
 :::
+
+### Instanced structs
+
+An `FInstancedStruct` parameter, or a member of an event payload struct, carries any struct the SDK can send. Both ends must know the struct: either a handler subscribes to it as an event payload, or you list it under **Project Settings, Crowdy SDK, Replication, Carried Struct Types**, which every client registers at startup (see [Project Settings](../reference/project-settings.md)). A struct that is not registered is not sent and logs an error; one that arrives unregistered is dropped. An `FInstancedStruct` is not supported in CrowdyState.
 
 ### Object references
 
@@ -1060,7 +1064,7 @@ A subsystem has no world position, so a `SpatialMulticast` event declared on one
 
 The world is divided into chunks of `ChunkSize` units on a side; a spatial event is sent from the sender's chunk and reaches every client whose actor stands within `CrowdyDistance` chunks of it. `ChunkSize` lives on the game session (`UCrowdyGameSession::GetChunkSize`, `SetChunkSize`) and defaults to 1600 units, so `ECrowdyReplicationDistance::Four_Chunks` is 6400 units at the default. A distance is a chunk count, not a world distance: changing the chunk size changes what every distance value means.
 
-To see which chunk a point falls in, `UHelperFunctions::GetChunkCoordinateAtLocation(WorldContextObject, WorldLocation, ChunkX, ChunkY, ChunkZ)` (Blueprint: **Get Chunk Coordinate At Location**) reads the session's chunk size and returns the three `int64` coordinates.
+To see which chunk a point falls in, `UHelperFunctions::GetChunkCoordinateAtLocation(WorldContextObject, WorldLocation, ChunkX, ChunkY, ChunkZ)` (Blueprint: **Get Chunk Coordinate At Location**) reads the session's chunk size and returns the three `int64` coordinates. A session chunk size of 0 or less logs a warning and does not write the outputs, so a Blueprint pin keeps whatever it held. **Get Voxel Coordinates At World Location** returns (0, 0, 0) and logs a warning for a **Chunk Size** of 0 or less.
 
 `ECrowdyReplicationDistance` runs from `None` through `One_Chunk` to `Eight_Chunks` (the default). `ECrowdyDecayRate` thins delivery with distance:
 
@@ -1306,7 +1310,7 @@ Write the notify as the one place the value is applied to the world, the way `On
 
 Only the owning client diffs. A remote proxy never diffs; it applies. The cadence is the map profile's `ReplicationIntervalHz` (1 to 10, default 10), the same clock the continuous channel uses, though the two send independently. Each tick the replicator compares every auto-diffed property of every entity this client drives against a shadow copy of the last sent value and encodes the changed ones into an `FCrowdyStateDelta`; owner-only properties go out as a second, targeted delta. Every `StateKeyframeIntervalSeconds` (default 2, on the map profile; 0 turns it off) each entity also emits a keyframe carrying its `CrowdyHeartbeat` properties, unless the entity's `StateHeartbeat` is Off. A delta travels as far as the profile's `StateRelevanceDistance` (Eight Chunks by default).
 
-One delta holds about 1 KB of state: 1029 bytes on an actor, and 969 on a replicated subsystem, which rides the session channel. A larger update is split into several deltas in the same tick, so its properties can land a moment apart. A single property too big for one delta is not sent. It stays pending, clients keep their old value, the owner's notify does not run, and a warning names the property and entity once. It goes as soon as it fits, and the rest of the update does not wait for it. A value that can grow that far belongs elsewhere: see [Where the list you wanted belongs](#where-the-list-you-wanted-belongs).
+One delta holds about 1 KB of state: 1026 bytes on an actor, and 969 on a replicated subsystem, which rides the session channel. A larger update is split into several deltas in the same tick, so its properties can land a moment apart. A single property too big for one delta is not sent. It stays pending, clients keep their old value, the owner's notify does not run, and a warning names the property and entity once. It goes as soon as it fits, and the rest of the update does not wait for it. A value that can grow that far belongs elsewhere: see [Where the list you wanted belongs](#where-the-list-you-wanted-belongs).
 
 A struct with a native net serializer (`FVector_NetQuantize`, `FRotator`) rides the engine's own quantized serializer automatically; a plain `FVector` stays exact. Quantization is chosen by type, not by a key. See [What a state property may be](#what-a-state-property-may-be).
 
@@ -1324,7 +1328,7 @@ You marked a property `CrowdyState` and nothing arrives, or you are about to mar
 | Boolean | `bool` | |
 | Enum | `enum class E : uint8`, `TEnumAsByte` | Carried as the underlying integer. Consider `CrowdyHeartbeat`; see [The metadata keys](#the-metadata-keys). |
 | Name and string | `FName`, `FString` | |
-| Plain struct | any `USTRUCT` whose fields, at every depth, hold no container | One slot in the layout; diffed and sent as one unit. |
+| Plain struct | any `USTRUCT` whose fields, at every depth, hold no container (`FCrowdyRPC::StructTransitivelyContainsContainer` checks, to eight levels) | One slot in the layout; diffed and sent as one unit. |
 | Net-serialized struct | `FVector`, `FRotator`, `FVector_NetQuantize`, any struct with a native net serializer | Rides its own `NetSerializeItem`, quantized as the engine defines it, and exempt from the nested-container check because its serializer bounds the decode. |
 
 ### Rejected
