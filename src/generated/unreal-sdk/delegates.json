@@ -1,6 +1,6 @@
 {
-  "generated_from": "2026-11-23T17:16:40Z",
-  "sdk_version": "2.28.0",
+  "generated_from": "2026-12-15T19:20:56Z",
+  "sdk_version": "2.34.0",
   "table": "delegates",
   "columns": [
     {
@@ -45,6 +45,17 @@
       "page": "",
       "editor": false,
       "allowlist": "deprecated"
+    },
+    {
+      "id": "UCrowdySDKSubsystem::OnConnectFailed",
+      "owner": "UCrowdySDKSubsystem",
+      "name": "OnConnectFailed",
+      "type": "FOnConnectFailed",
+      "category": "Crowdy SDK|Connection",
+      "module": "CrowdySDK",
+      "page": "runtime/connection-and-reconnect",
+      "editor": false,
+      "allowlist": ""
     },
     {
       "id": "UCrowdySDKSubsystem::OnCrowdyHUDReady",
@@ -230,6 +241,17 @@
       "category": "Crowdy SDK|Game Session",
       "module": "CrowdyNet",
       "page": "services/authentication",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyGameSession::OnPresenceChanged",
+      "owner": "UCrowdyGameSession",
+      "name": "OnPresenceChanged",
+      "type": "FOnCrowdyPresenceChanged",
+      "category": "Crowdy SDK|Game Session",
+      "module": "CrowdyNet",
+      "page": "runtime/connection-and-reconnect",
       "editor": false,
       "allowlist": ""
     },
@@ -2291,6 +2313,28 @@
       "allowlist": ""
     },
     {
+      "id": "UCrowdyPlayers_GetMyAppState::OnError",
+      "owner": "UCrowdyPlayers_GetMyAppState",
+      "name": "OnError",
+      "type": "FPlayerAppStateAsyncResult",
+      "category": "",
+      "module": "CrowdyServices",
+      "page": "services/player-names",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyPlayers_GetMyAppState::OnSuccess",
+      "owner": "UCrowdyPlayers_GetMyAppState",
+      "name": "OnSuccess",
+      "type": "FPlayerAppStateAsyncResult",
+      "category": "",
+      "module": "CrowdyServices",
+      "page": "services/teams",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
       "id": "UCrowdyPlayers_GetPlayerName::OnError",
       "owner": "UCrowdyPlayers_GetPlayerName",
       "name": "OnError",
@@ -2328,6 +2372,28 @@
       "owner": "UCrowdyPlayers_GetPlayerNames",
       "name": "OnSuccess",
       "type": "FPlayerProfilesAsyncResult",
+      "category": "",
+      "module": "CrowdyServices",
+      "page": "services/teams",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyPlayers_SetMyAppState::OnError",
+      "owner": "UCrowdyPlayers_SetMyAppState",
+      "name": "OnError",
+      "type": "FPlayerAppStateWriteAsyncResult",
+      "category": "",
+      "module": "CrowdyServices",
+      "page": "services/player-names",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyPlayers_SetMyAppState::OnSuccess",
+      "owner": "UCrowdyPlayers_SetMyAppState",
+      "name": "OnSuccess",
+      "type": "FPlayerAppStateWriteAsyncResult",
       "category": "",
       "module": "CrowdyServices",
       "page": "services/teams",
@@ -3376,6 +3442,28 @@
       "category": "Crowdy SDK|Server Objects",
       "module": "CrowdyExec",
       "page": "services/teams",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyMassEntitySubsystem::OnNearTierBindingChanged",
+      "owner": "UCrowdyMassEntitySubsystem",
+      "name": "OnNearTierBindingChanged",
+      "type": "FCrowdyMassNearTierActorBindingChanged",
+      "category": "Crowdy Mass|Near Tier",
+      "module": "CrowdyMass",
+      "page": "",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyMassNearTierComponent::OnEntityBindingChanged",
+      "owner": "UCrowdyMassNearTierComponent",
+      "name": "OnEntityBindingChanged",
+      "type": "FCrowdyMassNearTierBindingChanged",
+      "category": "Crowdy Mass|Near Tier",
+      "module": "CrowdyMass",
+      "page": "",
       "editor": false,
       "allowlist": ""
     },

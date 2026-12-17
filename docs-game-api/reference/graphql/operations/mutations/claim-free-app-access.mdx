@@ -3,20 +3,13 @@ id: claim-free-app-access
 title: claimFreeAppAccess
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Self-service: the signed-in caller claims access to an app through its free default tier. Requires an identity session token (an app token is refused), sent as an HTTPS request (HTTPS&#x005F;REQUIRED over a WebSocket connection); no org membership is needed. Makes the checks of a sign-in (mintAppToken), in the same order and before anything is written: refused with TERRITORY&#x005F;NOT&#x005F;SUPPORTED, AGE&#x005F;REQUIRED, AGE&#x005F;REQUIREMENT&#x005F;NOT&#x005F;MET, LEGAL&#x005F;ACCEPTANCE&#x005F;REQUIRED (extensions.missingDocuments) or EMAIL&#x005F;CONFIRMATION&#x005F;REQUIRED, with the messages and extensions mintAppToken gives, so an account that cannot sign in to the app cannot claim it. ENTITLEMENT CHANGE: grants the free default tier as a 'system' grant. Idempotent: returns the existing row if the caller already has access, and never restores access that was revoked, suspended or has expired (ACCESS&#x005F;REVOKED, ACCESS&#x005F;SUSPENDED, ACCESS&#x005F;NOT&#x005F;GRANTED). BAD&#x005F;REQUEST if the app has no free default tier or is archived. A sign-in to an app with a free default tier grants the same access, so a client that signs in needs no claim first.
-
 
 ```graphql
 claimFreeAppAccess(
@@ -24,16 +17,14 @@ claimFreeAppAccess(
 ): AppUserAccess!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>claimFreeAppAccess.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>claimFreeAppAccess.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
 Numeric id of the app to claim free access to.
-
-
-
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>AppUserAccess</b></code>](/reference/graphql/types/objects/app-user-access.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>AppUserAccess</b></code>](/reference/graphql/types/objects/app-user-access.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 A user's entitlement to a specific app: whether (and via which tier) they may access it. At most one row per (app, user).

@@ -5,7 +5,7 @@ Source: https://docs.crowdedkingdoms.com/unreal-sdk/intro
 
 The Crowdy Unreal SDK is an Unreal Engine plugin that connects your game to the Crowded Kingdoms platform. It gives you a small surface you can drive from C++ or Blueprint: real-time networking for large numbers of players, voice chat, teams, channels, and avatars.
 
-This guide describes **SDK 2.28**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
+This guide describes **SDK 2.34**. Open `Plugins/CrowdySDK/CrowdySDK.uplugin` and check `VersionName` before you rely on a feature described here.
 
 ## What 2.27 changes
 
@@ -19,7 +19,7 @@ Nothing breaks in Blueprint beyond a new **Limit Reached** pin to wire; a few C+
 
 [What's Changed](./guides/whats-changed.md) has the full list.
 
-:::note[This guide is written for Unreal Engine 5.8 and a C++ project.]
+:::note[This guide is written for Unreal Engine 5.8 or 5.9 and a C++ project.]
 Gameplay can be driven entirely from Blueprint, but the plugin itself compiles as C++, so your project needs a C++ target. See [Installation](./installation.md).
 :::
 
@@ -73,7 +73,7 @@ This page adds the CrowdySDK plugin to your project, enables it, adds the module
 
 ## Prerequisites
 
-- Unreal Engine 5.8.
+- Unreal Engine 5.8 or 5.9. SDK 2.34.0 is the last release that supports 5.8; later releases need Unreal Engine 5.9 or newer, so move your project to 5.9 before you take the next one.
 - A C++ project (Visual Studio 2022 with the Desktop C++ workload). Gameplay can be driven entirely from Blueprint, but the plugin compiles as C++.
 
 :::caution[The plugin compiles C++ modules, so a Blueprint only project cannot use it.]
@@ -84,12 +84,12 @@ Add a C++ class to a Blueprint project once (File, New C++ Class) and it becomes
 
 Download the plugin from its public repository on GitHub, [CrowdedKingdoms/CrowdySDK-Unreal](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal):
 
-- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.28.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.28.0`; rename that folder to `CrowdySDK`.
-- **Or with git:** `git clone --branch v2.28.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
+- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.34.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.34.0`; rename that folder to `CrowdySDK`.
+- **Or with git:** `git clone --branch v2.34.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
 
 The repository's root is the plugin root: the folder you download is the one that goes at `Plugins/CrowdySDK` in Step 2.
 
-:::note[The release you install must match the version this guide describes (2.28).]
+:::note[The release you install must match the version this guide describes (2.34).]
 :::
 
 From 2.24.0 the plugin root also carries a `MIGRATION.md` that lists, per release, what changed and the exact steps to migrate; read it when you update an existing project. The packaged zip of 2.24.0 is the first to include the plugin's `Config/` folder (see [What's Changed](./guides/whats-changed.md#2026-11-02-sdk-v2240)).
@@ -179,7 +179,7 @@ Regenerate project files and build:
 Or from a command line, which is what a build machine runs:
 
 ```text
-"C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" YourProjectEditor Win64 Development -Project="C:\Path\To\YourProject.uproject" -WaitMutex
+"C:\Program Files\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" YourProjectEditor Win64 Development -Project="C:\Path\To\YourProject.uproject" -WaitMutex
 ```
 
 The first build compiles the whole plugin and takes a few minutes. The log ends with `Link [x64] UnrealEditor-CrowdyStudio.dll` and `Result: Succeeded`. Expect a few warnings from a third-party header inside the plugin (a `C4324` padding warning from the vendored client's `spsc.hpp`); they are harmless and repeat on every build.
@@ -1365,7 +1365,7 @@ When Studio asks the server for its access to your app and the account has not y
 
 ## Where the session is kept
 
-Studio stores the signed-in session in a per-user file under your project's `Saved/CrowdyStudio/` folder, never under `Config/` and never in anything you would commit. The stored record remembers whether it was an account or a token sign-in, so a remembered account session comes back with its full authoring rights.
+Studio stores the signed-in session in a per-user file under your project's `Saved/CrowdyStudio/` folder, never under `Config/` and never in anything you would commit. The stored record remembers whether it was an account or a token sign-in, so a remembered account session comes back with its full authoring rights. It also remembers which backend it was made on: pick another backend in the **Backend** selector and a session saved for the old one is not restored, so you sign in again. There is one saved session, so signing in on the new backend replaces it and switching back needs a new sign-in too.
 
 :::info[On Windows the stored session is encrypted for your user account with the operating system's data protection (DPAPI). On other platforms it is written in the clear, and Studio warns about it.]
 Treat the `Saved` folder on a shared macOS or Linux machine as you would a credential file.
@@ -1447,6 +1447,8 @@ The action row:
 :::caution[Create, Edit details, Status, Visibility, and Archive need the manage_apps permission on the organization.]
 Without it the controls are disabled. That is a permission on your account or token, not a Studio setting.
 :::
+
+Under the header card, the **Compute ceiling** card shows, read-only, what each app of the app's organization may run in one datacenter once the organization is funded: **Instances per app**, **Reserved memory per app**, and **Funded** (No means the free tier's limits apply). When an operator set the ceiling for this organization, it also shows the **Reason** and the date it was **Set on**; otherwise the numbers are the platform's defaults. Reading it needs the `view_compute_diagnostics` permission; without it the card says why it has nothing to show. From the command line, `-op=computeceiling -org=<id>` prints the same.
 
 Under the details are two tabs, **Configuration** and **Connection**, which are the subject of [Config Sync](./config-sync.md).
 
@@ -1561,12 +1563,12 @@ The same commandlet does what the Access, Teams, Channels and Grid pages do, so 
 | `-op=teams`, `-op=channels` | Read the app's teams or channels. |
 | `-op=groupdetail -kind=team -group=<id>` | Reads one team or channel, with its members and their roles. |
 | `-op=createteam -name="Oakford Guild" [-description="..."] [-policy=<policy>] -yes` | Creates a team. `-policy=` is `open`, `request`, `invite` or `admin`. |
-| `-op=createchannel -name=oakford-chat [-description="..."] [-policy=<policy>] [-memberscansend=<true or false>] -yes` | Creates a channel. |
+| `-op=createchannel -name=oakford-chat [-description="..."] [-policy=<policy>] [-memberscansend=<true or false>] [-memberscanspeak=<true or false>] -yes` | Creates a channel. `-memberscansend` defaults to true and `-memberscanspeak` to false, like the checkboxes on the Create channel card. Either switch needs `=true` or `=false`; written bare or empty it is refused. The member role is set only when a channel is created, so on a channel that already exists either switch is refused: find the member role's id with `-op=groupdetail -kind=channel -group=<id>`, then change it with `-op=updaterole -kind=channel -group=<id> -role=<id> -perms=send_messages,send_voice -yes`, listing every permission the role should have. |
 | `-op=updategroup -kind= -group= [-name=] [-description=] [-policy=] -yes` | Changes a team or channel. |
 | `-op=deletegroup -kind= -group= -yes` | Deletes it, with its members and roles. This cannot be undone. |
 | `-op=addmember`, `-op=removemember` with `-kind= -group= -user= -yes` | Adds a user to a team or channel, or removes them. |
 | `-op=setroles -kind= -group= -user= -roles=1,2 -yes` | Sets a member's roles by role id. `-noroles` in place of `-roles=` clears them. |
-| `-op=createrole -kind= -group= -name= [-perms=manage_members,invite_members] [-rank=] -yes` | Creates a custom role. A team role can grant `manage_group`, `manage_members`, `manage_roles` and `invite_members`; a channel role can also grant `send_messages`, which decides who may post. `-op=updaterole` and `-op=deleterole` change and delete one. |
+| `-op=createrole -kind= -group= -name= [-perms=manage_members,invite_members] [-rank=] -yes` | Creates a custom role. A team role can grant `manage_group`, `manage_members`, `manage_roles` and `invite_members`; a channel role can also grant `send_messages`, which decides who may post, and `send_voice`, which decides who may talk on the channel's voice. `-op=updaterole` and `-op=deleterole` change and delete one. |
 | `-op=setteampolicy`, `-op=setchannelpolicy` | Write the app-wide policy, like **Set Policy**. They take `-creation=` (`admin`, `member` or `anyone`), `-membership=`, `-maxmembers=` and `-maxgroupsperuser=`, all optional, and `-yes`. 0 for a maximum means unlimited. |
 
 Creating a team or channel whose name already exists succeeds with `changed:false` when the existing one matches what you asked for, and fails naming the differences when it does not.
@@ -1582,6 +1584,13 @@ Creating a team or channel whose name already exists succeeds with `changed:fals
 | `-op=gridlimits -grid= -keys=a,b -yes` | Sets the grid's permission whitelist. `-nolimit` in place of `-keys=` removes the limit. |
 | `-op=gridgrants -grid= -group=` | Reads a group's grants on a grid. |
 | `-op=gridpermissions -grid= [-user=]` | Reads the permissions a user has on a grid. |
+
+**Organization.** These take the organization's id, from `-op=apps`.
+
+| Operation | What it does |
+|---|---|
+| `-op=computeceiling -org=<id>` | Reads, and changes nothing. What each of the organization's apps may run in one datacenter once funded (`maxInstances`, `maxReservedMb`), whether it is funded, the platform's defaults, and, when an operator set the ceiling, why and when. The same as the **Compute ceiling** card on the [Project page](./projects-and-apps.md#the-app-details). Needs `view_compute_diagnostics`. |
+| `-op=deleteplayers -org=<id> -ids=a,b,c -yes` | Deletes 1 to 100 managed players by their external id. `-idsfile=<path>`, one id per line, takes the place of `-ids=`. Ids that differ only in case are different players. The result gives each id's outcome: `DELETED`, `NOT_FOUND`, or `LEGAL_HOLD` for a player kept under a legal hold. **Deleting is permanent.** |
 
 ## What Config Sync writes, and what you own
 
@@ -1705,7 +1714,7 @@ Press **Set Policy** to write it. The current policy is echoed above the control
 
 ![The Channels page: the channel list, the Create channel card, and the Channel policy card](/img/unreal-sdk/studio-channels.png)
 
-The Channels page mirrors Teams: a **Channels** list, a **Create channel** card with a name, a description, and a **Members can send** checkbox (on by default), and a **Channel policy** card with the same four settings as the team policy.
+The Channels page mirrors Teams: a **Channels** list, a **Create channel** card with a name, a description, and a **Members can send** checkbox (on by default), a **Members can speak** checkbox (off by default; it gives the default member role the `send_voice` permission, so members can talk on the channel's voice, see [Let members speak](../runtime/channels.md#let-members-speak)), and a **Channel policy** card with the same four settings as the team policy.
 
 :::caution[A channel name authored here is the exact string gameplay code references.]
 It is the value of the `CrowdyChannel` meta on a Multicast `CrowdyEvent`, and the target of a raw channel publish. Keep the name stable once code uses it.
@@ -2072,7 +2081,7 @@ After the server assigns this client, it needs a moment to install the session b
 
 ## When it drops
 
-The low-level connection re-assigns a server on its own; the SDK only surfaces it as `Reconnecting`. A failed re-assignment is where the game hears about it: the SDK marks the state `Reconnecting`, broadcasts **On UDP Timed Out**, and immediately asks for the connection again itself, so a handler that polls the state inside that event reads `Reconnecting`, never `Disconnected`. `Disconnected` is what you read only after that request fails too. If the failure was the app being full, the state is `GateKeep` instead and nothing retries. The timeout that starts a re-assignment is `UDPTimeoutSeconds` in the project settings, and the address family is `UDPProtocol` (`ECrowdyUDPProtocol`: `Auto` takes the IPv4 address, `IPv4` records that choice deliberately, `IPv6` takes the IPv6 address and does not fall back). Both are managed by Crowdy Studio and shown read-only in Project Settings; see [Config Sync](../studio/config-sync.md).
+The low-level connection re-assigns a server on its own; the SDK only surfaces it as `Reconnecting`. A failed re-assignment is where the game hears about it: the SDK marks the state `Reconnecting`, broadcasts **On UDP Timed Out**, and asks for the connection again itself, at once, or after the wait the platform named when it refused (at most 30 seconds; see [Why a connection was refused](#why-a-connection-was-refused)). A handler that polls the state inside that event reads `Reconnecting`, never `Disconnected`. `Disconnected` is what you read only after that request fails too. If the failure was the app being full, the state is `GateKeep` instead and nothing retries. The timeout that starts a re-assignment is `UDPTimeoutSeconds` in the project settings, and the address family is `UDPProtocol` (`ECrowdyUDPProtocol`: `Auto` takes the IPv4 address, `IPv4` records that choice deliberately, `IPv6` takes the IPv6 address and does not fall back). Both are managed by Crowdy Studio and shown read-only in Project Settings; see [Config Sync](../studio/config-sync.md).
 
 `StopNetworkOperations()` reports the session as disconnected for the UI to read; it does not close the socket or interrupt a recovery already under way, deliberately. `ToggleNetworkMessageProcessing()` discards received messages for development.
 
@@ -2082,10 +2091,10 @@ The connection belongs to the transport and recovers on its own. Asking the UI t
 
 ## Reacting to a drop
 
-There is no reconnect code to write. The SDK asks for the connection again itself, and the game hears two events: **On UDP Timed Out** when a re-assignment failed and the SDK is opening the connection again, and **On UDP Connection Success** when it is back. Bind both once, in your Game Instance's `Init` after `Super::Init()` in C++ or from your Game Mode's Event BeginPlay in Blueprint, and do the visible thing in each.
+There is no reconnect code to write. The SDK asks for the connection again itself, waiting first when the platform named a wait, and the game hears two events: **On UDP Timed Out** when a re-assignment failed and the SDK is opening the connection again, and **On UDP Connection Success** when it is back. Bind both once, in your Game Instance's `Init` after `Super::Init()` in C++ or from your Game Mode's Event BeginPlay in Blueprint, and do the visible thing in each.
 
 :::note[Do not call RequestUDPAccess from the timeout handler.]
-The SDK calls it itself as soon as the event has been broadcast. A second request from the game is a second reconnect in flight for the same client.
+The SDK calls it itself once the event has been broadcast, at once or after the wait the platform named. A second request from the game is a second reconnect in flight for the same client.
 :::
 
 The lantern village dims every placed lantern while the connection is down and restores them when it is back: `WatchConnection`, called from `Init`, binds the two events to `HandleConnectionLost` and `HandleConnectionRestored`.
@@ -2142,6 +2151,121 @@ In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy SDK Subsystem**
 </TabItem>
 </Tabs>
 
+## Why a connection was refused
+
+Each failed connection attempt fires **On Connect Failed** on the Crowdy SDK Subsystem (`OnConnectFailed`, an `FOnConnectFailed`) with an `FCrowdyConnectFailure`, before the **On UDP Timed Out** or failed **On UDP Address Notify** that reports it. For a full app it fires after **On UDP Address Notify** with `GateKeep` true instead, and no **On UDP Timed Out** follows. **Get Last Connect Failure** (`GetLastConnectFailure()`, pure) returns the same struct until a connection succeeds, so a handler of **On UDP Timed Out** can read it too.
+
+| Field | Meaning |
+|---|---|
+| **Code** | The platform's refusal code, such as `PLATFORM_BUSY`; empty when the failure carried none. |
+| **Message** | Why, on one line: the platform's words when it refused the connection, the SDK's own when the attempt failed before reaching it (no game session, settings it could not read). Empty when no attempt has failed since the last success. |
+| **Retry After Ms** | How long the platform asked the client to wait before connecting again, at most 30,000; -1 when it named no wait. The SDK's own reconnect waits this long. |
+| **Platform Busy** | True when the platform was shedding load. Say the platform is busy, not that the game is down. |
+
+Show **Message** to the player. Do not branch on its text, which the platform may reword; branch on **Code** or **Platform Busy**.
+
+The lantern village tells the player why: `WatchConnectFailures`, called from `Init`, binds **On Connect Failed** to `HandleConnectFailed`.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+```cpp
+// LanternGameInstance.h
+void WatchConnectFailures();
+
+UFUNCTION()
+void HandleConnectFailed(const FCrowdyConnectFailure& Failure);
+
+// LanternGameInstance.cpp
+void ULanternGameInstance::WatchConnectFailures()
+{
+	GetSubsystem<UCrowdySDKSubsystem>()->OnConnectFailed.AddDynamic(this, &ULanternGameInstance::HandleConnectFailed);
+}
+
+void ULanternGameInstance::HandleConnectFailed(const FCrowdyConnectFailure& Failure)
+{
+	// Message is for the player; after a server refusal the SDK connects again by itself, after any wait named.
+	if (Failure.bPlatformBusy)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("The platform is busy. Trying again %s."), *(Failure.RetryAfterMs > 0 ? FString::Printf(TEXT("in %d ms"), Failure.RetryAfterMs) : FString(TEXT("now"))));
+		return;
+	}
+	UE_LOG(LogTemp, Warning, TEXT("Could not connect: %s"), *Failure.Message);
+}
+```
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy SDK Subsystem** getter feeds **Bind Event to On Connect Failed**; its custom event `OnConnectFailed` breaks the **Failure** and prints its **Message**.
+
+[Blueprint snippet: conn-failed, see /bp/unreal-sdk/conn-failed.txt]
+
+</TabItem>
+</Tabs>
+
+## When the player is not present here
+
+The server places a player in the chunk they stand in only where they have access. Where they have none, nobody there sees them and nothing of the place reaches them, though the connection stays up. Realtime servers v0.51.0 and later tell the client by refusing its heartbeats there. For the local player's character, the Crowdy Game Session tells you:
+
+| Member | What it gives you |
+|---|---|
+| **On Presence Changed** (`OnPresenceChanged`, an `FOnCrowdyPresenceChanged`) | An event with **Present**, the chunk's **Chunk X**, **Chunk Y** and **Chunk Z**, and a **Reason**, each time the server stops or starts placing the player. |
+| **Is Present Here** (`IsPresentHere()`), pure | False while the server does not place the player where they stand. |
+| **Get Not Present Chunk** (`GetNotPresentChunk(X, Y, Z)`), pure | The chunk the player has no access in; returns false, with zeros, while they are present. |
+
+The **Reason** is an `ECrowdyPresenceChange`: **No Access** when the server stops placing the player; **Access Granted** when a heartbeat there goes unrefused for 3 seconds, which happens within seconds of access being granted (a lost refusal can also end it early, and **No Access** follows at the next refusal); **Moved Away** when the player left that chunk, before anything is known about the next one; **Stopped** when no heartbeat was sent in that chunk for 30 seconds, which also happens while a player keeps moving inside it, or when the player signed out, lost access or the connection closed. **Stopped** does not mean access was granted.
+
+:::caution[The refusal behind this event arrives unsigned.]
+Show it to the player, for example "You cannot be seen here", and clear the message when **Is Present Here** is true again. Never kick the player to a lobby or end a match on it: anyone who can send the client a datagram could fake it.
+:::
+
+The lantern village shows that notice: `WatchPresence`, called from `Init`, binds **On Presence Changed** to `HandlePresenceChanged`.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+```cpp
+// LanternGameInstance.h
+#include "Subsystem/CrowdyGameSession.h"
+
+void WatchPresence();
+
+UFUNCTION()
+void HandlePresenceChanged(bool bPresent, int64 ChunkX, int64 ChunkY, int64 ChunkZ, ECrowdyPresenceChange Reason);
+
+// LanternGameInstance.cpp
+void ULanternGameInstance::WatchPresence()
+{
+	GetSubsystem<UCrowdyGameSession>()->OnPresenceChanged.AddDynamic(this, &ULanternGameInstance::HandlePresenceChanged);
+}
+
+void ULanternGameInstance::HandlePresenceChanged(bool bPresent, int64 ChunkX, int64 ChunkY, int64 ChunkZ, ECrowdyPresenceChange Reason)
+{
+	// The refusal behind this arrives unsigned: show a notice, never send the player away on it.
+	if (bPresent)
+	{
+		UE_LOG(LogTemp, Log, TEXT("The not-seen notice is cleared."));
+		return;
+	}
+	UE_LOG(LogTemp, Warning, TEXT("You cannot be seen here (chunk %lld, %lld, %lld)."), ChunkX, ChunkY, ChunkZ);
+}
+```
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy Game Session** getter feeds **Bind Event to On Presence Changed**; its custom event `OnPresenceChanged` branches on **Present** and prints the notice on **False**.
+
+[Blueprint snippet: presence, see /bp/unreal-sdk/presence.txt]
+
+</TabItem>
+</Tabs>
+
+## When the app token expires
+
+The SDK renews the app token before it expires and installs the new one on the live connection; nothing on your side changes. A connection stays on its server only while it is connected to the server the new token is authorized on, and otherwise re-assigns, which reads as `Reconnecting` for a moment. A realtime `TOKEN_EXPIRED` notice arrives unsigned, so the SDK answers it at most once every 30 seconds, with a token refresh first and a newly made token only if the refresh fails.
+
 ## When the player goes idle
 
 A player who sends no gameplay input (movement, voxel edits, messages, voice, video) for the app's idle timeout has their session released by the server. The timeout is 15 minutes unless the app sets its own in Crowdy Studio (Idle timeout, 60 seconds to 24 hours, or off). This is not a drop: the SDK sets the state to `Inactive`, broadcasts **On UDP Session Inactive**, leaves the Leader type, and does not reconnect. While inactive the player sends and receives nothing.
@@ -2193,6 +2317,8 @@ The usual one is **Unauthorized** for a permission the player's access tier does
 
 The server names a refused send only by a one-byte sequence number, so on a busy connection a refusal can be put down to the wrong send. Show it to the player or the log; do not undo game state because of it.
 
+A heartbeat refused for lack of access does not fire **On Send Refused**. For the local player's character it means the player is not present where they stand, which [When the player is not present here](#when-the-player-is-not-present-here) covers; for another actor this client sends, it is not reported.
+
 ## Bundled sends
 
 Outbound replication messages of one network pass are packed into bundle datagrams. `crowdy.net.send.bundle` (default 1) controls it; 0 sends one datagram per message, a diagnostic switch rather than a setting a shipping build needs. The variable is read when a connection opens, so flipping it takes effect on the next connect, not on the live socket.
@@ -2218,6 +2344,7 @@ If drains keep ending on the time budget instead, delivery is costing more per m
 - `Reconnecting` needs nothing from you. Only `Disconnected` after a timeout does.
 - `Inactive` needs **Request UDP Access** from you, when your game decides the player is back. Do not call it from the **On UDP Session Inactive** handler itself: the player is still away.
 - `GateKeep` is an answer, not a failure. Retrying against a full app asks a server with no room whether it has room.
+- **On Presence Changed** comes from an unsigned refusal: show it, never act on it as proof.
 - Coming up joins the channels. A Multicast event sent before **On UDP Connection Success** is queued and flushed when the bootstrap finishes; see [Channels](./channels.md).
 - `crowdy.net.send.bundle` and `crowdy.net.recv.signedbundles` changes take effect on the next connect.
 
@@ -2403,7 +2530,7 @@ The shipped default profile leaves **Backend Config** at None and runs on the bu
 | `MaxUpdatesPerBatch`, `MaxBatchWaitTime` | 100, 5 ms | How updates for not-yet-seen entities are batched off the game thread. |
 | `InterpolationDelayMs` | 100 ms | How far behind the server's clock the actor pool draws remote entities. Longer hides late updates but shows everyone further in the past; below one send interval (100 ms at the default 10 Hz) entities overshoot and snap back. Mass-drawn rows ignore it. See [Rendering backends](./rendering-backends.md). |
 
-The tracker's events, all on the game thread: `OnRemoteEntityAppeared` (an id seen for the first time, with its `InitialState`), `OnRemoteEntityTimedOut` (this client heard nothing for `ActorTimeoutThreshold`), `OnRemoteEntityLeft` (the server said it is gone, with an `FCrowdyActorLeft` carrying the `ECrowdyActorLeftReason`: `Stale`, or `SessionReleased` when the server ended that actor's session), and `OnRemoteEntityLeftAnnounced` (every departure, including one for an actor this client never held, for code keeping its own per-sender state). Whichever of timed-out and left reaches an actor first is the only one that reports it. The delegate types are `FOnActorSpawnRequested`, `FOnActorTimeoutRequested`, `FOnActorLeftReported` (used by both departure events), and `FOnActorUpdateGameThreadBatch`. `ToggleOwnerTracking` and `ToggleBroadcastUpdatesToGameThread` change those two settings at runtime. `Configure` does not: it applies only before the tracker starts, which is before any Blueprint can call it, so on a running tracker it logs a Warning and changes nothing, and it has no Blueprint node. Set the limits in the [map profile](./map-profile.md) or in the Crowdy SDK developer settings instead. `FCrowdyActorUpdate` is the batch element, carrying `PayloadTypeID`, the payload type id the sender's state blob led with, kept even when no struct is registered for it on this client. `crowdy.replication.tracker.maxgatheredupdates` caps the backlog of gathered updates for actors already on screen. You do not normally touch any of this: the actor manager and the [rendering backend](./rendering-backends.md) consume it for you.
+The tracker's events, all on the game thread: `OnRemoteEntityAppeared` (an id seen for the first time, with its `InitialState`), `OnRemoteEntityTimedOut` (this client heard nothing for `ActorTimeoutThreshold`), `OnRemoteEntityLeft` (the server said it is gone, with an `FCrowdyActorLeft` carrying the `ECrowdyActorLeftReason`: `Stale`, or `SessionReleased` when the server ended that actor's session), and `OnRemoteEntityLeftAnnounced` (every departure, including one for an actor this client never held, for code keeping its own per-sender state). Whichever of timed-out and left reaches an actor first is the only one that reports it. **Get Tracked Remote Entities** (`GetTrackedRemoteEntities()`) returns the ids of the remote entities the tracker holds now, so a listener that starts late can catch up on who is already there, then bind the events for the rest. An entity can leave the list just before its timeout or left event reaches you, and one appearing in the same batch can be in the list and in **On Remote Entity Appeared** too, so treat an event for an entity you already know about as nothing new. It is a call, not a pure node: it copies the whole list, so call it once and keep the array. The delegate types are `FOnActorSpawnRequested`, `FOnActorTimeoutRequested`, `FOnActorLeftReported` (used by both departure events), and `FOnActorUpdateGameThreadBatch`. `ToggleOwnerTracking` and `ToggleBroadcastUpdatesToGameThread` change those two settings at runtime. `Configure` does not: it applies only before the tracker starts, which is before any Blueprint can call it, so on a running tracker it logs a Warning and changes nothing, and it has no Blueprint node. Set the limits in the [map profile](./map-profile.md) or in the Crowdy SDK developer settings instead. `FCrowdyActorUpdate` is the batch element, carrying `PayloadTypeID`, the payload type id the sender's state blob led with, kept even when no struct is registered for it on this client. `crowdy.replication.tracker.maxgatheredupdates` caps the backlog of gathered updates for actors already on screen. You do not normally touch any of this: the actor manager and the [rendering backend](./rendering-backends.md) consume it for you.
 
 ## Looking entities up
 
@@ -2760,12 +2887,12 @@ Who each recipient reaches, and over which transport, is on [Recipients and rout
 `FCrowdyRPC::IsSupportedParamType` decides what may ride the wire. A parameter may be:
 
 - a primitive (`bool`, any integer width, `float`, `double`, a byte), an enum, an `FName`, an `FString`, or an `FText`;
-- a `USTRUCT`;
+- a `USTRUCT`, containers and nested structs inside it included, or an `FInstancedStruct` (see [Instanced structs](#instanced-structs));
 - an object or class reference (`UObject*`, `TSubclassOf`, and their soft forms), resolved by identity on the receiver;
 - a `TArray` of any of the above, object references included;
 - a `TSet` or `TMap` whose element, key, and value are not object references.
 
-Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and a container buried inside a struct parameter at any depth a real struct reaches (`FCrowdyRPC::StructTransitivelyContainsContainer` is the check; it stops at eight levels). A `const TArray<T>&` is an input and is fine.
+Soft object paths, soft object and class pointers, and Gameplay Tags travel by name, so they work inside a struct too. Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and an object reference inside a struct parameter (a plain `UObject*` member is refused at registration with a message naming the member; use a soft pointer there). A `const TArray<T>&` is an input and is fine.
 
 :::warning[An unsupported signature is not a compile error. The event is dropped at scan time and every call to it goes nowhere.]
 The startup scan runs `FCrowdyRPC::DescribeSignatureProblem` on each receiver and logs an error of the shape `[CrowdyAutoRegistry] CrowdyEvent 'ALantern::Sparkle_Implementation' parameter 'X' has unsupported type 'Y' ... not registered; calls to it will be dropped.` Grep the log for `not registered` when an event compiles but never arrives.
@@ -2787,7 +2914,7 @@ struct FLanternSparkleStyle
 
 ### Containers and their bounds
 
-A container parameter is decoded with a bound of 65536 elements; a count past that is treated as forged and the whole call is dropped on receipt. The struct-buried form is refused at scan time because that decode cannot be bounded.
+A container parameter, or a container inside a struct parameter, is decoded with a bound of 65536 elements. A count past that, or any other malformed input from the network (a bad length, name, bool or soft path), is treated as forged: the call is dropped with a warning in the log.
 
 ```cpp
 // Lantern.cpp
@@ -2802,6 +2929,10 @@ void ALantern::Sparkle_Implementation(const FLanternSparkleStyle& Style, const T
 :::warning[A Multicast call has a 1024-byte budget. A call that would exceed it is dropped loudly, never truncated.]
 `CrowdyChannelPayloadMaxBytes` caps the encoded payload of a reliable (`Multicast`) call. A receiver whose fixed-width parameters alone can never fit is refused at registration with an error naming the byte count; a call whose actual encoded size exceeds the cap is dropped at send with `[CrowdyRPC] Reliable '<name>' dropped ... over the 1024-byte channel limit`. A payload that might be large, such as a list of offsets, belongs on `SpatialMulticast`, which fragments across datagrams.
 :::
+
+### Instanced structs
+
+An `FInstancedStruct` parameter, or a member of an event payload struct, carries any struct the SDK can send. Both ends must know the struct: either a handler subscribes to it as an event payload, or you list it under **Project Settings, Crowdy SDK, Replication, Carried Struct Types**, which every client registers at startup (see [Project Settings](../reference/project-settings.md)). A struct that is not registered is not sent and logs an error; one that arrives unregistered is dropped. An `FInstancedStruct` is not supported in CrowdyState.
 
 ### Object references
 
@@ -2870,7 +3001,7 @@ A subsystem has no world position, so a `SpatialMulticast` event declared on one
 
 The world is divided into chunks of `ChunkSize` units on a side; a spatial event is sent from the sender's chunk and reaches every client whose actor stands within `CrowdyDistance` chunks of it. `ChunkSize` lives on the game session (`UCrowdyGameSession::GetChunkSize`, `SetChunkSize`) and defaults to 1600 units, so `ECrowdyReplicationDistance::Four_Chunks` is 6400 units at the default. A distance is a chunk count, not a world distance: changing the chunk size changes what every distance value means.
 
-To see which chunk a point falls in, `UHelperFunctions::GetChunkCoordinateAtLocation(WorldContextObject, WorldLocation, ChunkX, ChunkY, ChunkZ)` (Blueprint: **Get Chunk Coordinate At Location**) reads the session's chunk size and returns the three `int64` coordinates.
+To see which chunk a point falls in, `UHelperFunctions::GetChunkCoordinateAtLocation(WorldContextObject, WorldLocation, ChunkX, ChunkY, ChunkZ)` (Blueprint: **Get Chunk Coordinate At Location**) reads the session's chunk size and returns the three `int64` coordinates. A session chunk size of 0 or less logs a warning and does not write the outputs, so a Blueprint pin keeps whatever it held. **Get Voxel Coordinates At World Location** returns (0, 0, 0) and logs a warning for a **Chunk Size** of 0 or less.
 
 `ECrowdyReplicationDistance` runs from `None` through `One_Chunk` to `Eight_Chunks` (the default). `ECrowdyDecayRate` thins delivery with distance:
 
@@ -3116,7 +3247,7 @@ Write the notify as the one place the value is applied to the world, the way `On
 
 Only the owning client diffs. A remote proxy never diffs; it applies. The cadence is the map profile's `ReplicationIntervalHz` (1 to 10, default 10), the same clock the continuous channel uses, though the two send independently. Each tick the replicator compares every auto-diffed property of every entity this client drives against a shadow copy of the last sent value and encodes the changed ones into an `FCrowdyStateDelta`; owner-only properties go out as a second, targeted delta. Every `StateKeyframeIntervalSeconds` (default 2, on the map profile; 0 turns it off) each entity also emits a keyframe carrying its `CrowdyHeartbeat` properties, unless the entity's `StateHeartbeat` is Off. A delta travels as far as the profile's `StateRelevanceDistance` (Eight Chunks by default).
 
-One delta holds about 1 KB of state: 1029 bytes on an actor, and 969 on a replicated subsystem, which rides the session channel. A larger update is split into several deltas in the same tick, so its properties can land a moment apart. A single property too big for one delta is not sent. It stays pending, clients keep their old value, the owner's notify does not run, and a warning names the property and entity once. It goes as soon as it fits, and the rest of the update does not wait for it. A value that can grow that far belongs elsewhere: see [Where the list you wanted belongs](#where-the-list-you-wanted-belongs).
+One delta holds about 1 KB of state: 1026 bytes on an actor, and 969 on a replicated subsystem, which rides the session channel. A larger update is split into several deltas in the same tick, so its properties can land a moment apart. A single property too big for one delta is not sent. It stays pending, clients keep their old value, the owner's notify does not run, and a warning names the property and entity once. It goes as soon as it fits, and the rest of the update does not wait for it. A value that can grow that far belongs elsewhere: see [Where the list you wanted belongs](#where-the-list-you-wanted-belongs).
 
 A struct with a native net serializer (`FVector_NetQuantize`, `FRotator`) rides the engine's own quantized serializer automatically; a plain `FVector` stays exact. Quantization is chosen by type, not by a key. See [What a state property may be](#what-a-state-property-may-be).
 
@@ -3134,7 +3265,7 @@ You marked a property `CrowdyState` and nothing arrives, or you are about to mar
 | Boolean | `bool` | |
 | Enum | `enum class E : uint8`, `TEnumAsByte` | Carried as the underlying integer. Consider `CrowdyHeartbeat`; see [The metadata keys](#the-metadata-keys). |
 | Name and string | `FName`, `FString` | |
-| Plain struct | any `USTRUCT` whose fields, at every depth, hold no container | One slot in the layout; diffed and sent as one unit. |
+| Plain struct | any `USTRUCT` whose fields, at every depth, hold no container (`FCrowdyRPC::StructTransitivelyContainsContainer` checks, to eight levels) | One slot in the layout; diffed and sent as one unit. |
 | Net-serialized struct | `FVector`, `FRotator`, `FVector_NetQuantize`, any struct with a native net serializer | Rides its own `NetSerializeItem`, quantized as the engine defines it, and exempt from the nested-container check because its serializer bounds the decode. |
 
 ### Rejected
@@ -4164,6 +4295,17 @@ Every connecting client running this asks the server to create the channel. A re
 A channel can carry voice as well as messages; see [Talk to a channel](../services/voice-chat.md#talk-to-a-channel). Sending voice needs the `send_voice` permission (`ECrowdyChannelPermission::SendVoice`, the **Send Voice** flag of `FCrowdyChannelPermissions`) on one of the sender's roles, and the player needs voice chat allowed. The `leader` role holds it, so the player who creates a channel can always talk on it. **Members Can Speak** on **Create Channel** gives the default `member` role `send_voice`; it is off by default, so on a channel made without it the server drops a member's voice until a role with the permission is granted; such members join the channel's voice in **Listen** mode. The SDK logs that refusal as a warning naming Send Voice. Receiving voice needs only membership.
 
 A change to the signature: in C++, `CreateChannel` takes `bMembersCanSpeak` right after `bMembersCanSend`, so existing calls need the new argument. The Blueprint node gains the pin, off.
+
+## Pick a channel name in the editor
+
+A channel is joined and published to by name in your own settings too: a village actor's channel, a room's voice channel. Mark an `FString` property with `CrowdyChannelPicker` and the Details panel shows a **Pick** button next to its text box:
+
+```cpp
+UPROPERTY(EditAnywhere, meta = (CrowdyChannelPicker))
+FString ChannelName;
+```
+
+**Pick** lists the channels of the app you are signed in to in Crowdy Studio, the same menu a Crowdy event's **Channel** field has; choose one and its name fills the box. **(None)** clears it. You can still type any name, such as a channel you create at runtime. The list needs a Crowdy Studio sign-in; without one the menu says to sign in. This is an editor aid only: the property stays a plain string, and nothing reads the meta at run time.
 
 ## Ban a member
 
@@ -7136,6 +7278,8 @@ The **Crowdy Mass Trace Collision** trait keeps its settings in an `FCrowdyMassT
 
 A config you assemble in code can set only the object type, with `UCrowdyMassTraceCollisionTrait::SetObjectType`.
 
+A derived row casts a shadow when the class's skinned mesh component has **Cast Shadow** and **Dynamic Shadow** on. To keep every derived row shadowless, for example to save shadow cost in a dense crowd, turn off **Derived Rows Cast Shadows** (`bDerivedRowsCastShadows`) in **Project Settings, Plugins, Crowdy Mass**, under **Remote Entities**. It is read when a class's crowd is first drawn in a map. As a guide, 300 rows at 1920x1080 added about 0.8 ms of GPU time, about half of it in the shadow depth pass. An authored config keeps its own **Cast Shadows**.
+
 The result is cached per class, and one summary line names the mesh, the route and the material verdict.
 
 If no mesh resolves, nothing is derived and the row does not appear. The log says `nothing configures a Mass entity config for` the class, `and one could not be worked out from the class, so entities of it will not appear`, followed by what is missing and what to change.
@@ -8006,6 +8150,10 @@ When a row becomes a near tier actor, it appears already in the right pose: its 
 
 Promotion needs a class that declares a shell, a shell that loads as an actor and carries a Crowdy Mass Near Tier component, and a free place under **Max Near Tier Actors**. A class with a shell but no assigned **Near Tier Actor Class** is drawn as a row at every distance. For the ordered checklist and the log line each cause prints, see the section "A class never promotes" in [Fix a crowd that does not look right](./troubleshooting.md).
 
+## Know when an actor starts or stops standing for an entity
+
+**On Entity Binding Changed** (`OnEntityBindingChanged`, `FCrowdyMassNearTierBindingChanged`) is an event on the **Crowdy Mass Near Tier** component, category **Crowdy Mass|Near Tier**. It fires with **Entity UUID** (`FGuid`) and **Bound** (`bBound`): true after the near tier actor starts standing for that entity, false after it stops, with the id of the entity it stood for. A pooled actor handed straight to another entity reports the old one stopping first, then the new one starting. The event is delivered when the crowd's frame has finished, never inside its update, so by then the actor may stand for another entity: trust the id it passes, not **Get Entity UUID**. An entity with no id passes an invalid one, an actor destroyed before delivery reports nothing more, changes made while the game is paused arrive on the next tick, and nothing is delivered once the world is shutting down. To follow every near tier actor in the world at once, bind **On Near Tier Binding Changed** (`OnNearTierBindingChanged`, `FCrowdyMassNearTierActorBindingChanged`) on the **Crowdy Mass Entity Subsystem** instead: it carries the **Actor** as well, in the same order, and still reports a destroyed actor's stop, with no **Actor**: drop a record you keep by entity when the actor you recorded for it is no longer valid. Bind it to show or hide something that belongs to the entity, such as a nametag, instead of polling **Is Bound to Entity**.
+
 ## Demotion and release
 
 When an entity moves out of the near band, a class whose configuration the SDK builds from the class releases its near tier actor back to the pool: the actor is hidden, unbound and has its collision off. If the entity comes back, it takes an actor from the pool again, so it may not be the same one. An authored configuration follows its own level settings.
@@ -8020,6 +8168,7 @@ Everything above is available from Blueprint. A C++ shell or game system can als
 |---|---|
 | `UCrowdyMassNearTierComponent::BindToEntity`, `UnbindFromEntity` | Join or leave an entity by hand, for an actor class of your own. Promotion calls them for you. |
 | `GetBoundEntity`, `GetResolvedAnimSet` | Read the bound entity and the anim set it renders through. |
+| `OnEntityBindingChanged` (`FCrowdyMassNearTierBindingChanged`) | Fires with the `FGuid` and a `bool` when the actor starts or stops standing for an entity; see [Know when an actor starts or stops standing for an entity](#know-when-an-actor-starts-or-stops-standing-for-an-entity). |
 | `ReadServerValueInto`, `OnServerValuesChanged` (`FCrowdyMassNearTierServerValuesChanged`) | Read a server value of the bound entity, and listen for changes. |
 | `ACrowdyMassNearTierActor::IsReadyForRepresentation` | Virtual. Answer true as soon as there is something to draw. |
 
@@ -16701,7 +16850,7 @@ Crowdy Studio shows the same prompt in a window of its own when the account you 
 
 ## After sign-in
 
-The SDK requests the realtime connection itself, on every path. Password, link, social and restore all end in the same success handler inside the SDK, which calls `RequestUDPAccess()`. The connection opens once the SDK has created the player's actor record (see [Find out who a player is](./player-safety.md#find-out-who-a-player-is)), and a token refresh reinstalls the new token on the live connection. Do not call `RequestUDPAccess()` from your own success handler; by the time it runs, the SDK already did. Wait for **On UDP Connection Success** on the Crowdy SDK Subsystem for the moment the connection is up; [Connection and reconnect](../runtime/connection-and-reconnect.md) covers what follows, including `TOKEN_EXPIRED` and the automatic re-mint. `RequestUDPAccess()` remains callable for a manual recovery and nothing else.
+The SDK requests the realtime connection itself, on every path. Password, link, social and restore all end in the same success handler inside the SDK, which calls `RequestUDPAccess()`. The connection opens once the SDK has created the player's actor record (see [Find out who a player is](./player-safety.md#find-out-who-a-player-is)), and a token refresh reinstalls the new token on the live connection. Do not call `RequestUDPAccess()` from your own success handler; by the time it runs, the SDK already did. Wait for **On UDP Connection Success** on the Crowdy SDK Subsystem for the moment the connection is up; [Connection and reconnect](../runtime/connection-and-reconnect.md) covers what follows, including [a realtime `TOKEN_EXPIRED`](../runtime/connection-and-reconnect.md#when-the-app-token-expires). `RequestUDPAccess()` remains callable for a manual recovery and nothing else.
 
 The events are also where a game enables play. `WatchAuthEvents` binds `OnLogin` and `OnSessionRestored` to the same `HandleSignedIn`, which lights every lantern in the world, and the `Result` it receives is read for nothing: the token in it belongs to the SDK.
 
@@ -16895,11 +17044,13 @@ A custom event `OnGetFreeAccessPressed` runs **Claim Free Access**; its **On Err
 
 ## Session persistence and sign-out
 
-`Login`, `Register`, the link, and the social flow persist the session token; `RestoreSession` on the next launch re-mints from it and fires `OnSessionRestored`, and the SDK connects as after any sign-in. Gate your login screen on `IsSignedIn()`.
+`Login`, `Register`, the link, and the social flow persist the session token; `RestoreSession` on the next launch re-mints from it and fires `OnSessionRestored`, and the SDK connects as after any sign-in. Gate your login screen, `RestoreSession` and every sign-in call on `IsSignedIn()` being false: to change account, the player signs out with `Logout` and then signs in. Signing in while a player is signed in is not supported; while that sign-in runs, the session can name the new player while calls still carry the previous player's token.
 
 ### Restore a saved session
 
 A returning player should type nothing. The game calls `RestoreSession(OnSuccess, OnError)` first, before it shows a sign-in screen or calls `Login`. The call returns `bool`: true means a saved session was found and the restore is under way, and the outcome arrives on the delegates; false means nothing is saved on this machine, `OnError` has already run with `No saved session found`, and `OnSessionRestoreFailed` has already fired, so the error path is the sign-in screen. On success the SDK re-mints the app token from the saved session token, calls `OnSuccess`, and fires `OnSessionRestored`; then, exactly as after a `Login`, it requests the realtime connection with the fresh app token and raises its own `OnLogin` on the Crowdy SDK Subsystem, so the handlers you bound for a first sign-in, `OnLogin` and `OnUDPConnectionSuccess`, run unchanged. A restore that fails after finding a saved session (the token was revoked, the network is down) reaches `OnError` the same way. The Crowdy SDK Subsystem's `OnLogin` also fires, with `bSuccess` false and the message, for every failed restore: the `No saved session found` of a first launch and a restore the player's decline of the terms ended included.
+
+A saved session remembers the backend (discovery address) it was made on. After the backend changes (in Crowdy Studio's **Backend** selector, or **Discovery URL (Custom)** while the backend is Custom), a session saved for the old backend is not offered or restored, and the player signs in again. There is one saved session, not one per backend: signing in on the new backend replaces it, so switching back also needs a new sign-in. A trailing slash or letter case in the address does not make a different backend. A session saved by an older SDK is accepted on any backend until it is next saved (the next sign-in or restore), then stamped, so players notice nothing after the update.
 
 The saved session lives in the game's `Saved` folder (for a Shipping package, under the Windows user's local app data). Each PIE window inside the editor process keeps its own; every other client using that folder, a PIE client the editor starts as a separate process included, shares one, unless you start it with `-crowdysession=<name>` (letters, digits, `-` and `_`, up to 32 characters), which gives it a session of its own. With no switch the game uses the default session. See [Two packaged or standalone clients](../guides/testing-locally.md#two-packaged-or-standalone-clients); before v2.21.1 there is no switch.
 
@@ -17349,6 +17500,21 @@ A custom event `OnChooseNamePressed` runs **Set Player Name**. **On Error** brea
 
 </TabItem>
 </Tabs>
+
+## Save per-player settings
+
+`UCrowdyPlayers` also keeps one private piece of state for the signed-in player in your app, for settings that should follow the player to any machine: a chosen microphone, a key binding, a tutorial step already seen. It is base64 text, so pair it with **Serialize Struct to Avatar State** and **Deserialize Avatar State to Struct** to store a struct, as [avatar state](./avatars.md#serializing-struct-state) does.
+
+| Blueprint node | C++ | What it does |
+|---|---|---|
+| **Get My App State** | `GetMyAppState(OnResult, OnError)` | Reads the state. **On Success** gives **State**, the base64 text, empty when none was saved. |
+| **Set My App State** | `SetMyAppState(State, OnDone, OnError)` | Replaces the state with the base64 text. An empty one clears it. |
+
+Both nodes are async: they continue on **On Success** or **On Error**, which carries **Error** and **Message**. Both need a signed-in player. In C++ they answer on `FOnPlayerAppStateRead` (the text), `FOnPlayerAppStateWritten` and `FOnPlayersError`. The nodes are `UCrowdyPlayers_GetMyAppState` and `UCrowdyPlayers_SetMyAppState`, whose pins are `FPlayerAppStateAsyncResult` (`State`, `Error`, `Message`) and, for the write, `FPlayerAppStateWriteAsyncResult` (`Error`, `Message`).
+
+Only that player can read it. The platform keeps it per account, not per avatar and not per machine, so it is there on the next machine they sign in on. The client writes it, so it is for settings, never for anything a player must not be able to change: keep that in a [Server Object](/exec/intro).
+
+The state is one value for your whole app, so if more than one feature saves into it, read it, change only your part and write it back, and give each part a version so an older build keeps fields a newer one added.
 
 ## Gotchas
 
@@ -18053,6 +18219,8 @@ Every write, `UpdateAvatar`, `UpdateAvatarState`, `UpdatePublicAvatarState`, `Up
 
 An avatar that has never saved state in this app is not an error. `GetAvatarAppState` and the **Get Avatar App State** node succeed with an empty `RawState` and that avatar's `AvatarId` and `AppId`; `GetAvatarAppStates` leaves the avatar out of its list; **Get Avatar App State As** succeeds with its state output set to the type's default. Only a refusal, a failed request or an answer that cannot be read reaches `On Error`, and **Get Avatar App State As** also fails when a saved state's size does not match the struct you connected. **Deserialize Avatar State to Struct** returns false in the same case. Either way the struct is left as it was. The state is stored by position with no field names, so a change to the struct that keeps its size (a field retyped to one of the same size, two fields swapped) still reads, with wrong values.
 
+This state belongs to one avatar. For a setting that belongs to the player and should be the same whichever avatar they pick, use **Get My App State** and **Set My App State** on [Player Names](./player-names.md#save-per-player-settings), which the platform keeps per account.
+
 :::warning[AppId always comes from project settings; there is no per-call override.]
 `GetAvatarAppState`, `GetAvatarAppStates`, and `UpdateAvatarAppState` resolve `AppId` from project settings, not a parameter. This subsystem cannot target a different app's slot.
 :::
@@ -18065,10 +18233,14 @@ Calling `UpdateAvatarState` with a field's old value does not clear it, it just 
 
 ## Serializing struct state
 
-State fields are base64 strings on the wire. `SerializeToAvatarState` and `DeserializeFromAvatarState` convert any `USTRUCT` to and from that string; `GetAvatarAppStateAs` and `SetAvatarAppStateAs` are latent wrappers that fetch-and-deserialize or serialize-and-write in one call.
+State fields are base64 strings on the wire. `SerializeToAvatarState` and `DeserializeFromAvatarState` convert a `USTRUCT` to and from that string; `GetAvatarAppStateAs` and `SetAvatarAppStateAs` are latent wrappers that fetch-and-deserialize or serialize-and-write in one call.
 
-:::warning[The State pin is a wildcard: one struct, string or scalar, never an array.]
-`SerializeToAvatarState`, `DeserializeFromAvatarState`, `GetAvatarAppStateAs`, and `SetAvatarAppStateAs` are `CustomThunk` with a `CustomStructureParam`. The `int32&` in the C++ signature is a wildcard pin in Blueprint: connect a struct pin (or a single string, bool, integer or float) and the pin takes that type. An array, set or map pin is refused.
+:::warning[Avatar state refuses object references, text, delegates, fixed-size arrays and flags enums.]
+`SerializeToAvatarState`, `DeserializeFromAvatarState`, `GetAvatarAppStateAs`, and `SetAvatarAppStateAs` are `CustomThunk` with a `CustomStructureParam`. The `int32&` in the C++ signature is a wildcard pin in Blueprint: connect a struct pin (or a single string, bool, integer or float) and the pin takes that type. A struct may hold numbers, booleans, enums, strings, names, Date Time, Timespan, Gameplay Tags, arrays, sets, maps and structs made of those. Object references, text, delegates, fixed-size arrays and `UENUM(Flags)` enums are refused in both directions with a warning that names the member. **Set Avatar App State As** then fails and sends nothing; **Get Avatar App State As** and **Deserialize Avatar State to Struct** fail and leave the output unchanged. A state is limited to 64 KiB. An enum value your build does not declare leaves that member at its default, with a warning.
+
+**Serialize Struct to Avatar State** returns an empty string for a refused type. Do not send it with **Update Avatar App State**: an empty state clears the saved one. Check the string is not empty first.
+
+From 2.34.0 a state is stored by member name. A state saved by 2.33.0 or older still reads when it holds only numbers, booleans, enums, strings, Date Time, Timespan and structs of those, except that one holding a nested struct of your own no longer reads: **Get Avatar App State As** and **Deserialize Avatar State to Struct** both fail on it. A build on 2.33.0 or older cannot read a state that 2.34.0 saves, so save again only once every client build you still support is on 2.34.0.
 :::
 
 The lantern serializes its torch color as a small cosmetic struct, writes it to the app-state slot, and re-applies it on spawn. The example assumes the player already has an avatar (created with `CreateAvatar`, or **Create Avatar** in Blueprint); with none, `AvatarId` stays 0 and every call below returns early.
@@ -18222,7 +18394,7 @@ Cosmetic selections and progression flags belong here; currency balances and mat
 - `GetCachedMyAvatars`, `HasCachedAvatars`, and `GetMyAvatarById` never populate themselves; only `GetMyAvatars` does. A create, rename, delete or state write leaves the cache as it was.
 - Every write is owner-only and enforced server-side; a non-owner's write is sent, not blocked locally.
 - `AppId` for the per-app state calls always comes from project settings; there is no per-call override.
-- The serialization helpers take a wildcard pin: one struct, string or scalar. An array, set or map pin is refused.
+- The serialization helpers take a wildcard pin that accepts only the types listed under [Serializing struct state](#serializing-struct-state). Anything else is refused with a warning.
 - `ECrowdyAvatarErrorCode` is a client-side text classification, not a server-issued code.
 
 ## Related
@@ -18263,11 +18435,18 @@ Everything lives on the **Crowdy SDK Subsystem** (`UCrowdySDKSubsystem`, a Game 
 | **Get Voice Chat Distance** | `GetVoiceChatDistance()` | The distance in use: the one you set, or else the map's **Voice Distance**. |
 | **Set Voice Speaker Muted** | `SetVoiceSpeakerMuted(int64 UserId, bool bMuted)` | Stops you hearing one player, by user id. |
 | **Is Voice Speaker Muted** | `IsVoiceSpeakerMuted(int64 UserId)` | Whether that player is muted. |
+| **Set Voice Speaker Spatial Muted** | `SetVoiceSpeakerSpatialMuted(int64 UserId, bool bMuted)` | Stops you hearing one player's spatial voice, by user id; their channel voice still plays. |
+| **Is Voice Speaker Spatial Muted** | `IsVoiceSpeakerSpatialMuted(int64 UserId)` | Whether that player's spatial voice is muted. |
 | **Set Voice Speaker Volume** | `SetVoiceSpeakerVolume(int64 UserId, float Volume)` | How loud one player is: 0 to 4, 1 is as received. |
 | **Get Voice Speaker Volume** | `GetVoiceSpeakerVolume(int64 UserId)` | The volume set for that player. |
+| **Set Voice Playback Volume** | `SetVoicePlaybackVolume(float Volume)` | How loud every other player's voice plays, spatial and channel alike: 0 is silent, 1 is as received. See [Turn all voices down](#turn-all-voices-down). |
+| **Get Voice Playback Volume** | `GetVoicePlaybackVolume()` | The volume set, or 1 when none was set. |
 | **Get Voice Speaker User Id** | `GetVoiceSpeakerUserId(const FString& SpeakerUuid)` | The user id behind a **Speaker Uuid**, or 0 until it is known. |
 | **Set Voice Speakers** (Speaker Uuids) | `SetVoiceSpeakers(const TArray<FString>& SpeakerUuids)` | Has the server send you voice only from these players. See [Choose whose voice you receive](#choose-whose-voice-you-receive). |
 | **Hear All Voice Speakers** | `HearAllVoiceSpeakers()` | Goes back to receiving every player in range. |
+| **Get Voice Input Devices** | `GetVoiceInputDevices()` | The microphones this machine has now, as an array of **Crowdy Voice Input Device** (`FCrowdyVoiceInputDevice`). See [Choose the microphone](#choose-the-microphone). |
+| **Set Voice Input Device** (Device Id) | `SetVoiceInputDevice(const FString& DeviceId)` | Captures your voice from the microphone with that **Id**. Empty follows the OS default. |
+| **Get Voice Input Device** | `GetVoiceInputDevice()` | The **Id** you chose, or empty while following the OS default. |
 | **Get Voice Mic State** | `GetVoiceMicState()` | What your microphone is doing right now. |
 | **On Voice Mic State Changed** | `OnVoiceMicStateChanged` | Fires when that state changes. |
 | **On Voice Speaker Talking** | `OnVoiceSpeakerTalking` | Fires when a player starts or stops talking to the players near them. Channel voice has its own, see [Talk to a channel](#talk-to-a-channel). |
@@ -18421,6 +18600,18 @@ Event BeginPlay calls **Set Voice Chat Distance** with **Chunks** set to 1.
 
 Nearby text has a distance of its own on every line; see [Nearby Text Chat](./nearby-text-chat.md). Who a player hears and who hears them is theirs to choose; see [Player Safety](./player-safety.md).
 
+### Raising your voice
+
+A shout is your voice sent farther for a moment: call **Set Voice Chat Distance** with more chunks than the map's **Voice Distance** while the player shouts, and **Reset Voice Chat Distance** when they stop. With spatial playback, the players the extra chunks reach are also farther away than the **Attenuation** carries a voice, so they would hear nothing. Set **Raised Voice Attenuation** (see [Flat or spatial playback](#flat-or-spatial-playback)) to a **Sound Attenuation** asset with a longer falloff, and the players the shout adds hear it.
+
+A listener knows a voice is raised when it arrives from more chunks away than the map's **Voice Distance**, since the map's distance alone would not have reached them. While it keeps arriving from that far, that speaker plays with the raised attenuation, and with the usual one again a second after it last did, so a speaker walking along a chunk border does not keep switching. Distance is measured from the chunk the local player's pawn stands in; with no pawn, such as while respawning or spectating, every voice plays with the usual attenuation within a second.
+
+:::note[Players within the map's voice distance cannot tell a shout yet.]
+A listener the map's **Voice Distance** already reaches hears a shout with the usual **Attenuation**, like normal speech. Within that ring, a player farther away than the **Attenuation** carries hears neither. The test counts chunks, not metres, so it changes where either player crosses a chunk border.
+:::
+
+Your own distance does not change how you hear others. Switching a speaker to the raised attenuation restarts their voice, a gap too short to notice in most speech, and the switch can come up to the **Playout Delay** before the shouted words play. Any voice sent farther than the map's distance plays with the raised attenuation, including one a game sends farther for a stage or a podium. The listener's SDK makes the switch, so listeners need this version; the speaker's does not matter.
+
 ## Flat or spatial playback
 
 By default every voice plays flat (2D), at the volume it was sent. Open **Project Settings > Plugins > Crowdy Voice** (`UCrowdyVoiceDeveloperSettings`) to change that. The settings are read when a map's voice chat starts, so a change takes effect on the next map.
@@ -18430,6 +18621,9 @@ By default every voice plays flat (2D), at the volume it was sent. Open **Projec
 | **Playback Mode** (`PlaybackMode`, an `ECrowdyVoicePlaybackMode`) | Flat (2D) | **Spatial (3D)** plays each voice from where its speaker's character is drawn on this client, every frame, on the actor pool and on Mass crowd rows. |
 | **Max Speakers** (`MaxSpeakers`) | 16 | How many players are heard at once, 1 to 64. See [The nearest speakers are heard](#the-nearest-speakers-are-heard). |
 | **Attenuation** (`Attenuation`) | `SA_CrowdyVoice` | Spatial only. How a voice fades, pans and muffles. The SDK's `/CrowdySDK/Data/Voice/SA_CrowdyVoice` follows real hearing: full volume within 2 m, then 6 dB quieter each time the distance doubles, eased to silence by 40 m; duller with distance; a little quieter behind you; muffled and half as loud behind a wall (anything that blocks the Visibility channel); binaural where your project has a spatialization plugin. Pick your own **Sound Attenuation** asset to change it. |
+| **Raised Voice Attenuation** (`RaisedVoiceAttenuation`) | None | Spatial only. An optional **Sound Attenuation** asset for a raised voice: one sent farther than the map's **Voice Distance**, such as a shout. Give it a longer falloff than the **Attenuation** so the players a shout reaches can hear it. Only listeners beyond the map's **Voice Distance** can tell a voice is raised. Empty plays every voice with the **Attenuation**. See [Raising your voice](#raising-your-voice). |
+| **Directional Channel Voice** (`bDirectionalChannelVoice`) | Off | Spatial only. On: voice on a channel, such as a room, comes from where each speaker's character is drawn on this client, at full volume however far away. Off plays channel voice centred. See [Talk to a channel](#talk-to-a-channel). |
+| **Channel Attenuation** (`ChannelAttenuation`) | None | Only with **Directional Channel Voice**. An optional **Sound Attenuation** asset for how a drawn speaker's channel voice fades and pans. Empty keeps full volume at any distance, panned only. |
 | **Occlusion Checks Per Second** (`OcclusionChecksPerSecond`) | 10 | Spatial only, where the attenuation muffles voices behind walls: how often each heard voice traces for a wall, 1 to 30. One trace each time, off the game thread. |
 | **Playout Delay** (`PlayoutDelayMs`) | 120 ms | How far behind received voice plays, 40 to 400 ms. A longer delay absorbs more uneven delivery. |
 | **Silence Gate** (`SilenceGateDb`) | -50 dB | Below this level your microphone sends nothing, -90 to -10 dB. |
@@ -18467,14 +18661,68 @@ All of these carry over across map changes, like the other voice settings; when 
 
 **Who may talk.** The server drops channel voice from a member who is not allowed to send it. The member's role in the channel needs the **Send Voice** permission, and the player needs voice chat allowed. **Create Channel** has a **Members Can Speak** input (off by default) that gives the default member role **Send Voice**; without it only roles you grant it to can talk. Hearing a channel needs only membership. The server does not send your own channel voice back to you. See [Channels](../runtime/channels.md#let-members-speak).
 
-**How it plays.** Channel voice always plays flat (2D), whatever **Playback Mode** says. It takes speaker places like spatial voice, up to **Max Speakers**. A channel speaker whose player is known ranks ahead of every spatial speaker, so a nearer spatial speaker never displaces them. Their player is known usually a moment after they first speak; until then, and for an actor id that belongs to no known player, they rank behind every spatial speaker, so made-up ids cannot hold places. With every place taken by nearby speakers, a party member's first words can be lost while that happens. A player you muted with **Set Voice Speaker Muted** is muted on channels too. Each channel a player talks on is its own stream, so a player who talks on two channels is heard on both, once each.
+**How it plays.** Channel voice plays centred (2D) unless **Playback Mode** is Spatial and **Directional Channel Voice** is on (see [Flat or spatial playback](#flat-or-spatial-playback)). With both, each speaker's channel voice comes from where their character is drawn on this client, at full volume however far away, so a room's voices still point at the people in it. A speaker who is not drawn on this client (not yet spawned, or out of replication range) plays centred at full volume until they are drawn. Each switch between panned and centred restarts that speaker's voice, a gap of a few tens of milliseconds, at most once a second per speaker. **Channel Attenuation** names a **Sound Attenuation** asset that sets how a drawn speaker's channel voice fades and pans; empty keeps full volume at any distance. A speaker who is not drawn plays centred at full volume whatever the asset fades. If the asset does not load, the log warns and channel voice keeps full volume. Proximity voice is unchanged. Channel voice takes speaker places like spatial voice, up to **Max Speakers**. A channel speaker whose player is known ranks ahead of every spatial speaker, so a nearer spatial speaker never displaces them. Their player is known usually a moment after they first speak; until then, and for an actor id that belongs to no known player, they rank behind every spatial speaker, so made-up ids cannot hold places. With every place taken by nearby speakers, a party member's first words can be lost while that happens. A player you muted with **Set Voice Speaker Muted** is muted on channels too. Each channel a player talks on is its own stream, so a player who talks on two channels is heard on both, once each.
 
-**You can hear someone twice.** A listener who shares a channel with a speaker standing nearby hears that speaker spatially and on the channel. This is deliberate, and it is how CrowdyJS behaves. If your game does not want it, the speaker can turn spatial voice off with **Set Spatial Voice Enabled** while talking on the channel (then nobody near them hears them spatially), or a listener can mute the channel with **Set Voice Channel Muted**.
+**You can hear someone twice.** A listener who shares a channel with a speaker standing nearby hears that speaker spatially and on the channel. This is deliberate, and it is how CrowdyJS behaves. If your game does not want it, the speaker can turn spatial voice off with **Set Spatial Voice Enabled** while talking on the channel (then nobody near them hears them spatially), or a listener can mute the channel with **Set Voice Channel Muted**, or mute only that speaker's spatial voice with **Set Voice Speaker Spatial Muted** (see [Mute or turn down one player](#mute-or-turn-down-one-player)).
 
 **Whose voice it is.** The server checks that channel voice comes from the player whose actor id it carries and drops voice sent under another player's id, so the player a talking event names is the one who spoke.
 
 **What it costs.** One 20 ms frame is encoded once and sent once for each channel you talk on, plus once spatially. Every channel you add is another packet per frame, and channel delivery is billed per member. Talking on more than about three channels at once can hide the server's refusals from the log: the connection numbers its sends with one byte, and past about 256 sends a second it can no longer tell which send a refusal is about.
 
+## Play a channel through world speakers
+
+A channel's voice can also be copied to an **Audio Bus**, so speakers placed in the world play it: a public address system, a radio, a stage's loudspeakers. Each speaker is a plain Audio Component playing a **Source Bus** that reads the bus, with the attenuation you give it, so players hear the channel from the speakers near them. The talker's proximity voice is unchanged.
+
+| Blueprint | C++ | Does |
+|---|---|---|
+| **Set Voice Channel Bus Send** (Channel Id, Bus, Send Level, Output To Bus Only) | `SetVoiceChannelBusSend(int64 ChannelId, UAudioBus* Bus, float SendLevel = 1, bool bOutputToBusOnly = false)` | Copies that channel's received voice to **Bus** at **Send Level**, 0 to 1. With **Output To Bus Only** the channel plays only into the bus, not through its usual output. **Bus** set to none clears it. |
+| **Clear Voice Channel Bus Send** (Channel Id) | `ClearVoiceChannelBusSend(int64 ChannelId)` | Stops the copy; the channel plays through its usual output again. |
+| **Get Voice Channel Bus Send** (Channel Id) | `GetVoiceChannelBusSend(int64 ChannelId, float& SendLevel, bool& bOutputToBusOnly)` | The bus set for that channel, with its send level and whether it plays only there; none when there is no send. |
+
+To set one up:
+
+1. In the Content Browser, create an **Audio Bus** asset and a **Source Bus** asset. Use an asset rather than an Audio Bus made at runtime inside a level: the send is kept across map changes, so a bus that belongs to the level would keep that level in memory. Open the Source Bus, set its **Audio Bus Return** to the Audio Bus, and leave **Source Bus Duration** at 0 so it plays for as long as its component does.
+2. On each speaker actor, add an **Audio Component**, set its **Sound** to the Source Bus, give it the **Attenuation** you want, and leave **Auto Activate** on so it plays from the start.
+3. Join the channel's voice with **Start Channel Voice**, usually in **Listen** mode, and call **Set Voice Channel Bus Send** with the channel id and the Audio Bus. Turn on **Output To Bus Only** when listeners should hear the channel only from the speakers.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+`HearVillageOverSpeakers` joins the village channel's voice as a listener and sends it only to `SpeakerBus`, which the square's speakers play.
+
+```cpp
+// LanternPlayer.h
+UPROPERTY(EditDefaultsOnly, Category = "Lantern")
+TObjectPtr<UAudioBus> SpeakerBus;
+
+UFUNCTION(BlueprintCallable, Category = "Lantern")
+void HearVillageOverSpeakers();
+
+// LanternPlayer.cpp
+#include "Subsystem/CrowdySDKSubsystem.h"
+#include "LanternGameInstance.h"
+
+void ALanternPlayer::HearVillageOverSpeakers()
+{
+	// The square's speakers are Audio Components playing a Source Bus that reads SpeakerBus; the village plays only there.
+	const int64 Village = GetGameInstance<ULanternGameInstance>()->GetVillageChannelId();
+	UCrowdySDKSubsystem* Sdk = GetGameInstance()->GetSubsystem<UCrowdySDKSubsystem>();
+	Sdk->StartChannelVoice(Village, ECrowdyChannelVoiceMode::Listen);
+	Sdk->SetVoiceChannelBusSend(Village, SpeakerBus, 1.f, true);
+}
+```
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+The **HearVillageOverSpeakers** event calls **Start Channel Voice** with **Mode** set to Listen, then **Set Voice Channel Bus Send** with the **SpeakerBus** variable and **Output To Bus Only** on.
+
+[Blueprint snippet: voice-bus-send, see /bp/unreal-sdk/voice-bus-send.txt]
+
+</TabItem>
+</Tabs>
+
+The copy is taken after the channel's mutes and volumes and before any placement, so the bus carries what the channel would play, centred. **Set Voice Channel Muted**, **Set Voice Channel Volume**, **Set Voice Speaker Muted**, **Set Voice Speaker Volume**, **Set Voice Playback Volume**, **Mute Voice Chat** and **Stop Channel Voice** act on the bus exactly as on the channel's usual output, including voice already waiting to play. The send carries over across map changes, like the other voice settings, and does nothing for a channel whose voice you have not joined. Changing or clearing it while the channel plays restarts that channel's voice, a gap of up to about a fifth of a second, so set it once rather than every frame; a call that changes nothing does nothing. To make the speakers louder, raise **Set Voice Channel Volume** or the speakers' own volume, since the send level stops at 1. A channel sent only to its bus is never placed in the world, even with **Directional Channel Voice** on, and sends nothing to reverb; reverb belongs on the speakers' own Audio Components.
 ## Mute or turn down one player
 
 The mute and volume nodes take a **User Id**, not an actor id, so they hold through that player's next sign-in, which gives them a new actor id, and across map changes. To act on a player who is talking, turn their **Speaker Uuid** into a user id first.
@@ -18493,6 +18741,11 @@ Bind `OnVoiceSpeakerTalking`. In the handler, call `GetVoiceSpeakerUserId(Speake
 </Tabs>
 
 **Get Voice Speaker User Id** answers 0 until the user is known, usually a moment after they first speak, and 0 for a speaker not heard on this map in the last minute, so check for 0 before you use it. A lookup that finds no user is tried again every 10 seconds. A muted player's voice is not decoded and takes no speaker place. While anyone is muted, a new speaker is held silent for up to 1.5 seconds until their user is known, so a muted player is not heard for a moment after they sign in again. Muting is yours to offer; blocking, which the platform enforces, is stronger and is covered in [Player Safety](./player-safety.md#what-a-block-covers).
+
+**Set Voice Speaker Spatial Muted** mutes only a player's spatial voice, the voice of players near you, and leaves their voice on every channel playing. Use it so a party member you hear on a channel is not heard a second time when they stand nearby. It takes the same user id, holds across map changes and their next sign-in in the same way, and works the same way: their spatial voice is not decoded and takes no speaker place, and while anyone is spatially muted, a new nearby speaker is held silent for up to 1.5 seconds until their user is known. **Set Voice Speaker Muted** still mutes both, whatever the spatial mute says.
+## Turn all voices down
+
+**Set Voice Playback Volume** sets how loud every other player's voice plays, from 0 (silent) to 1 (as received), for example for a Voice Volume slider in a settings menu. It covers spatial and channel voice alike. It multiplies each speaker's own volume from **Set Voice Speaker Volume** and each channel's from **Set Voice Channel Volume**, so their levels relative to each other stay as they were. It applies at once, to voices already playing too, and it is kept across map changes. **Get Voice Playback Volume** reads it back, 1 until you set one. It does not change what your microphone sends.
 
 ## Choose whose voice you receive
 
@@ -18514,6 +18767,22 @@ Which players to name is your game's choice: the **Speaker Uuid** values from **
 
 A map change closes and reopens the microphone, so you see **Off** then **Starting** again. That is expected. A microphone that opens but delivers no audio for about three seconds goes to **Error**, with a log warning that points at the OS microphone permission. The usual cause is a denied permission.
 
+## Choose the microphone
+
+By default voice chat captures from the OS default microphone. **Get Voice Input Devices** lists the microphones this machine has now, for a settings menu, as an array of **Crowdy Voice Input Device** (`FCrowdyVoiceInputDevice`). It asks the OS each time, so call it once when the menu opens and keep the array, rather than reading it per frame or in a binding:
+
+| Field | Means |
+|---|---|
+| **Id** (`Id`) | On Windows, the same for this microphone across sessions, so save it and pass it back later. On other platforms an **Id** can change when any audio device is added or removed. |
+| **Name** (`Name`) | The name the OS shows for it. |
+| **Is Default** (`bIsDefault`) | Whether it is the OS default microphone right now. |
+
+**Set Voice Input Device** takes an **Id** from that list. An empty one goes back to following the OS default. A microphone that is already open moves to the new device at once, and the choice is kept across map changes. **Get Voice Input Device** returns the **Id** you chose, empty while following the default. A game that saves the **Id** can pass it to **Set Voice Input Device** at startup, and the choice then holds across sessions. **On Voice Mic State Changed**, and any pending **On Voice Speaker Talking** and **On Voice Channel Speaker Talking**, fire before **Set Voice Input Device** returns, so a handler of those events that changes the microphone runs inside that call.
+
+Voice chat never opens a different microphone in place of the one you chose. If it is unplugged, the state reads **No Device**, and it opens again once the microphone is plugged back in; choosing it again also retries it. A microphone you chose no longer follows a change of the OS default.
+
+The list is empty where the platform cannot capture audio.
+
 ## Confirming capture with owner echo
 
 Call **Start Voice Chat**, then **Toggle Owner Echo** with Enable set to true, and speak. You should hear yourself, a little late: your voice goes to the server and comes back like any other player's. While echo is on, your own **Speaker Uuid** also shows up in **On Voice Speaker Talking**. The server sends your own webcam video back too, which the SDK discards.
@@ -18532,7 +18801,7 @@ Leaving it on means the player hears their own microphone continuously, not just
 
 - **Your pawn places your voice.** Each frame is addressed to the chunk your pawn stands in when it is sent, so voice follows the player as they move. Between pawns, during a respawn or as a map ends, it stays where the pawn last stood in that map. Before the map's first pawn, it is addressed to the chunk last given to **Set Player Current Chunk Coordinates** on the game session, which is the origin chunk unless your game sets it. Frames are dropped until the connection is up and your player has an id.
 - **Settings carry across maps.** Whether your microphone is on, play or mute, owner echo and the timeout stay as you set them when the next map loads, and so does a distance you set with **Set Voice Chat Distance**. A distance you never set follows each map's **Voice Distance** instead. You do not call anything again after a map change.
-- **A missing microphone is not a failure.** The state reads **No Device**, and voice chat opens the microphone as soon as one is available. On Windows a newly connected microphone is noticed right away; elsewhere voice chat looks again every couple of seconds.
+- **A missing microphone is not a failure.** The state reads **No Device**, and voice chat opens the microphone as soon as one is available. If you chose one with **Set Voice Input Device**, it waits for that one and opens no other. On Windows a newly connected microphone is noticed right away; elsewhere voice chat looks again every couple of seconds.
 - **A changed default microphone restarts capture on Windows.** If the player unplugs a headset or picks another default device, voice chat reopens the microphone by itself.
 - **The nearest speakers are heard.** Up to **Max Speakers** (16 by default); a farther speaker is not played while every place is taken.
 - **Received voice plays 120 ms behind by default.** **Playout Delay** sets it. The delay absorbs uneven delivery, and it is on top of the network time.
@@ -18564,17 +18833,23 @@ On `UCrowdySDKSubsystem` the Blueprint events have delegate types you can bind f
 |---|---|
 | `GetMicState()` | The current `ECrowdyVoiceMicState`. |
 | `IsCapturing()` | True while the state is `Capturing`. |
+| `GetInputDevices()`, `SetInputDevice(const FString& DeviceId)`, `GetInputDevice()` | The microphones the machine has (a static call), and the one this map captures from, as **Get Voice Input Devices** and **Set Voice Input Device** set it for every map. An empty id follows the OS default. |
+| `SetPlaybackVolume(float Volume)`, `GetPlaybackVolume()` | How loud every voice plays in this map, 0 to 1, as **Set Voice Playback Volume** sets it for every map. |
 | `IsPlaying()` | True while other players' voices are being played, after `PlayVoiceChat()` and before `MuteVoiceChat()`. |
 | `SetOwnerEcho(bool bEnable)` | Plays your own voice back to you, as **Toggle Owner Echo** does. |
 | `SetDistance(int32 Chunks)`, `GetDistance()` | How far your voice reaches in this map: the map's **Voice Distance** until set. **Set Voice Chat Distance** sets it for every map. |
+| `SetMapDistance(int32 Chunks)`, `GetMapDistance()` | This map's own **Voice Distance**, which the Crowdy SDK subsystem sets when the map loads. A speaker heard from more chunks away plays with the **Raised Voice Attenuation**. See [Raising your voice](#raising-your-voice). |
 | `SetUserMuted`, `IsUserMuted`, `SetUserVolume`, `GetUserVolume`, `GetSpeakerUserId` | One player's mute and volume by user id in this map, as the **Set Voice Speaker** nodes set them for every map. |
+| `SetUserSpatialMuted`, `IsUserSpatialMuted` | One player's spatial-only mute by user id in this map, as **Set Voice Speaker Spatial Muted** sets it for every map. |
 | `SetChannelVoice(int64 ChannelId, bool bOn, ECrowdyChannelVoiceMode Mode)`, `GetChannelVoiceMode`, `SetSpatialVoiceEnabled`, `SetChannelMuted`, `IsChannelMuted`, `SetChannelVolume`, `GetChannelVolume` | Channel voice in this map, as the nodes under [Talk to a channel](#talk-to-a-channel) set it for every map. |
+| `SetChannelBusSend(int64 ChannelId, UAudioBus* Bus, float SendLevel, bool bOutputToBusOnly)`, `FindChannelBusSend(int64 ChannelId)` | A channel's bus send in this map, as **Set Voice Channel Bus Send** sets it for every map. `FindChannelBusSend` returns the `FCrowdyVoiceBusSend` (**Bus**, **Send Level**, **Output To Bus Only**), or null with none. See [Play a channel through world speakers](#play-a-channel-through-world-speakers). |
 | `FeedVoicePcm(TConstArrayView<int16> Samples)` | Sends 48 kHz mono samples as your voice, through the same silence gate, encoder and send path as the microphone. See [Sending audio that is not the microphone](#sending-audio-that-is-not-the-microphone). |
 | `EndVoiceFeed()` | Ends the talk burst `FeedVoicePcm` started, so listeners see you stop talking. |
 | `GetStats()` | Returns an `FCrowdyVoiceStats` of running counters for this map; see [Watching activity](#watching-activity). |
 | `OnMicStateChanged` | Native multicast delegate (`FOnCrowdyVoiceMicStateChanged`) with the new `ECrowdyVoiceMicState`. Fires on the game thread, and also when the map ends with the microphone open. |
 | `OnSpeakerTalking` | Native multicast delegate (`FOnCrowdyVoiceSpeakerTalking`) with the speaker's actor id as an `FString` and a `bool` for talking. Fires on the game thread, for spatial voice only. |
 | `OnChannelSpeakerTalking` | Native multicast delegate (`FOnCrowdyChannelVoiceTalking`) with the channel id, the speaker's actor id and a `bool` for talking. Fires on the game thread. |
+| `OnLocalVoiceFrame` | Native multicast delegate (`FOnCrowdyLocalVoiceFrame`) with each frame of your own voice that was sent, as a `TConstArrayView<int16>`, and a `bool` that is true on the frame that ends the talk burst. Fires on the game thread. See [Hearing your own voice locally](#hearing-your-own-voice-locally). |
 
 The native delegates are bound with `AddUObject` or `AddLambda`, not `AddDynamic`, and a binding on `UVoiceChatSubsystem` is gone when the map is. The subsystem's start, stop, play, mute, distance, player and channel calls are better made through the nodes, so your settings carry to the next map.
 
@@ -18583,6 +18858,16 @@ The native delegates are bound with `AddUObject` or `AddLambda`, not `AddDynamic
 `FeedVoicePcm` sends audio your code produces, such as a recorded line, a bot's voice or a test tone, exactly as the microphone's audio is sent. Give it 48 kHz mono 16-bit samples in real time: about 960 samples every 20 ms, for example one 20 ms frame per tick of a ticker. A larger push is cut into frames and sent at once, which a listener hears as a burst. Call `EndVoiceFeed` when the sound ends, so listeners see you stop talking.
 
 The feed and the microphone share one stream, so `FeedVoicePcm` answers false and sends nothing while the microphone is starting or capturing, and **Start Voice Chat** ends a fed burst before it opens the microphone. It also answers false in a map with no voice chat. Silence below the gate is skipped, as it is from the microphone.
+
+### Hearing your own voice locally
+
+`OnLocalVoiceFrame` hands your code your own outgoing voice, so the player can hear themselves through something in the world, such as a PA speaker, with no trip to the server and back. Owner echo cannot do this: the server returns only your spatial voice, it plays from your own character, and your channel voice never comes back to you.
+
+It fires once for each frame that is sent, from the microphone or from `FeedVoicePcm`: 960 samples of 48 kHz mono 16-bit audio, 20 ms. Everything that decides on this client what is sent has already run, so nothing fires from the microphone while it is closed (**Stop Voice Chat**, or push-to-talk released), for silence the gate skips, when your voice has nowhere to go (spatial voice off and no channel you talk on), or before you are signed in and your session has its actor id. A frame handed to the connection fires even if the connection then drops it, for example while it is reconnecting, and a channel can refuse a packet on the server when your role there lacks **Send Voice**; both were sent from this client, so both fire. The `bool` is true on the frame that ends a talk burst: when the gate hears silence, when the microphone closes, reopens or moves to another device, when `EndVoiceFeed` is called, or when **Start Voice Chat** ends a fed burst. If your voice is left with nowhere to go in the middle of a burst (spatial voice turned off, or your last channel switched to listening), the frame that ends it is not sent, so no flagged frame arrives: do not leave a "talking" light waiting for one.
+
+It fires on the game thread at the end of the call or tick that sent the frames, before that call returns, so several frames can arrive together. The view is valid only during the call: copy the samples to keep them. Your handler may start or stop voice chat; any frame that causes is delivered in order after the ones already sent. Do not pass a frame back to `FeedVoicePcm` from the handler: every frame fed is tapped again, without end. Nothing extra is sent to the server, and with nothing bound the frames are not kept.
+
+To play it, queue each frame on a `USoundWaveProcedural` at 48000 Hz with one channel, played by an audio component placed where the player should hear it, or sent to an Audio Bus your speakers read. Bind on the map's `UVoiceChatSubsystem`; the binding ends with the map.
 
 ## Watching activity
 
@@ -18845,7 +19130,7 @@ In C++ the success delegates are `FOnCommunicationSettings`, `FOnConsentRequeste
 
 ## Reading what a player may do
 
-**Crowdy Communication Settings** holds **Voice Send**, **Voice Receive**, **Video Send** and **Video Receive**, the scopes that apply right now, and **Choices**, a **Crowdy Communication Choices** with what the player chose. Show **Choices** on a settings screen: policy may hold what applies below them, and a choice the player has not made reads **Everyone**. **Voice Allowed** and **Video Allowed** are the most each may be now, **Is Minor** says whether the under-18 rules apply, and **Voice Consent** and **Video Consent** say whether a parent has agreed.
+**Crowdy Communication Settings** holds **Voice Send**, **Voice Receive**, **Video Send** and **Video Receive**, the scopes that apply right now, and **Choices**, a **Crowdy Communication Choices** with what the player chose. Show **Choices** on a settings screen: policy may hold what applies below them, and a choice the player has not made reads **Everyone**. **Choices** also holds four flags, **Voice Send Chosen**, **Voice Receive Chosen**, **Video Send Chosen** and **Video Receive Chosen**, each false until the player makes that choice, so you can tell a player who chose **Everyone** from one who never chose. To give a new player your own starting scopes, call **Set Communication Setting** only for a scope whose flag is false, once at sign-in and before any settings screen can open, so you never overwrite a choice the player made. **Voice Allowed** and **Video Allowed** are the most each may be now, **Is Minor** says whether the under-18 rules apply, and **Voice Consent** and **Video Consent** say whether a parent has agreed.
 
 <Tabs groupId="lang">
 <TabItem value="cpp" label="C++">
@@ -19940,7 +20225,7 @@ void ASampleObjectSwitch::Interact(APawn* Instigator)
 
 - `FSampleEntityState` (Location, Rotation, Velocity, bIsFalling) is the snapshot a continuous-state executor sends on the wire.
 - `FSampleSpawnInfo` (Tint, DisplayName) is the spawn `InitialState` for a new entity.
-- `FSampleProgress` (Level, LastLocation), tagged `USTRUCT(meta=(CrowdyPersistent))`, is what the Persistence example saves and loads.
+- `FSampleProgress` (Level, LastLocation) is what the Persistence example saves and loads.
 - `FSampleItem` (Id, Count) is a small struct declared to show an array-of-structs RPC parameter; nothing in the repo uses it yet, and it has no switch of its own.
 
 ## The examples
@@ -19955,7 +20240,7 @@ Eight switches, each demonstrating one part of the SDK.
 | Voice | `ASampleVoiceSwitch` | Voice chat capture and playback |
 | Channel announce | `ASampleChannelSwitch` | Multicast RPC over a self-provisioned channel |
 | Host spawn | `ASampleHostSwitch` | A spawn gate on a removed API, under [Removed](#removed) |
-| Persistence | `ASamplePersistenceSwitch` | Push and pull saved gameplay state |
+| Persistence | `ASamplePersistenceSwitch` | Push and pull saved gameplay state (removed in 2.34.0) |
 | Teams | `ASampleTeamsSwitch` | Find or create a team, join it, leave it on the next interact |
 
 ### MimicMe
@@ -20046,24 +20331,7 @@ For raw channel sends and the membership cache, see [Channels](../runtime/channe
 
 ### Persistence
 
-`ASamplePersistenceSwitch` pushes, then pulls, an `FSampleProgress` for the interacting player pawn.
-
-```cpp
-FSampleProgress Progress;
-Progress.Level = 3;
-Persistence->PushState<FSampleProgress>(Progress, PlayerActor);
-
-Persistence->PullState<FSampleProgress>(PlayerActor,
-    [](bool bSuccess, const FSampleProgress& Loaded)
-    {
-        // Runs on the game thread.
-    });
-```
-
-:::note[Push goes over UDP and is fast. Pull goes over GraphQL and is async, and the callback runs on the game thread.]
-:::
-
-Persistence is being retired from the current SDK; see the Persistence section of [What's Changed](./whats-changed.md) for what replaces it and what stays working in the meantime.
+`ASamplePersistenceSwitch` pushes, then pulls, an `FSampleProgress` for the interacting player pawn, through the persistence subsystem. That subsystem is removed in SDK 2.34.0, so this switch does not build against the current SDK. Keep saved state in a [Server Object](../exec/overview.md) instead; see the Persistence section of [What's Changed](./whats-changed.md).
 
 ### Teams
 
@@ -20118,7 +20386,7 @@ In the 2.1.0 SDK it ran on the one elected client. Work that must be enforced be
 
 ## Related
 
-- [What's Changed](./whats-changed.md) for the gap between this sample's SDK 2.1.0 and the current SDK, and where Persistence is heading.
+- [What's Changed](./whats-changed.md) for the gap between this sample's SDK 2.1.0 and the current SDK, and what replaced Persistence.
 - [Testing Locally](./testing-locally.md) for the loopback and trace CVars this sample's own README testing steps use.
 - [Entities and Spawning](../runtime/entities-and-spawning.md) for the entity component and the spawn API.
 - [Continuous State](../runtime/continuous-state.md) for the executor pattern behind MimicMe.
@@ -20137,11 +20405,80 @@ The customer-visible changes to the Unreal SDK since 2.0 / 2.1, newest first, ea
 
 ## When you come here
 
-You built against the SDK in July, you are updating the plugin to 2.15 or later (2.28.1 is current), and you want the list of things that compile differently, behave differently, or no longer exist, before you open the editor. Read top to bottom once. The entries that can break a C++ build are the teams rename (between 2.1.0 and 2.12.0), the removed `DevLogin` (2026-08-30), in 2.15.0 the array delegates, in 2.19.0 the removal of the Game Model API (see [its entry](#2026-10-12-sdk-v2190)), and in 2.20.0 the renamed pin delegates of the Channels, Teams, Avatars and sign-in nodes, which a C++ `AddDynamic` handler binds to (see [On Error](#2026-10-16-sdk-v2200)). In 2.21.0, a C++ `AddDynamic` handler bound to the **Call Server Function** action's **On Success** or **On Failed** needs one more parameter, `FName Code` (see [its entry](#2026-10-26-sdk-v2210)). In 2.22.0, voice chat changes its packet format, so every player needs the new SDK version for voice, and a C++ handler bound to `OnAudioNotify` or the other old voice delegates no longer compiles (see [Voice chat](#voice-chat)). In 2.26.0, the host surface and everything deprecated are deleted and the owner id is renamed the writer id (see [its entry](#2026-11-19-sdk-v2260)).
+You built against the SDK in July, you are updating the plugin to 2.15 or later (2.34.0 is current), and you want the list of things that compile differently, behave differently, or no longer exist, before you open the editor. Read top to bottom once. The entries that can break a C++ build are the teams rename (between 2.1.0 and 2.12.0), the removed `DevLogin` (2026-08-30), in 2.15.0 the array delegates, in 2.19.0 the removal of the Game Model API (see [its entry](#2026-10-12-sdk-v2190)), and in 2.20.0 the renamed pin delegates of the Channels, Teams, Avatars and sign-in nodes, which a C++ `AddDynamic` handler binds to (see [On Error](#2026-10-16-sdk-v2200)). In 2.21.0, a C++ `AddDynamic` handler bound to the **Call Server Function** action's **On Success** or **On Failed** needs one more parameter, `FName Code` (see [its entry](#2026-10-26-sdk-v2210)). In 2.22.0, voice chat changes its packet format, so every player needs the new SDK version for voice, and a C++ handler bound to `OnAudioNotify` or the other old voice delegates no longer compiles (see [Voice chat](#voice-chat)). In 2.26.0, the host surface and everything deprecated are deleted and the owner id is renamed the writer id (see [its entry](#2026-11-19-sdk-v2260)).
 
 :::caution[The Game Model entries below no longer reach a server, and the API is removed.]
 The SDK's Game Model API (containers and attributes, Effects, sessions, pre-seeding) was built on the Application API's legacy game-model engine, which ck-exec replaced; the Application API no longer serves it. The entries that describe it are kept as history. Do not adopt it: v2.18.0, the release that adds Server Objects, deprecates it, and v2.19.0 removes it, as described under [2026-10-12 (SDK v2.19.0)](#2026-10-12-sdk-v2190). Its replacement is [Server Objects](../exec/overview.md), described under [2026-10-07 (SDK v2.18.0)](#2026-10-07-sdk-v2180); [Move from Game Models](../exec/move-from-game-models.md) says what to change.
 :::
+
+## 2026-12-14 (SDK v2.34.0)
+
+**Move to Unreal Engine 5.9 before the next release.** 2.34.0 supports Unreal Engine 5.8 and 5.9. It is the last release that supports 5.8; later releases require Unreal Engine 5.9 or newer. Support for Unreal Engine 5.8 is deprecated in this release. Twelve changes follow. The persistence subsystem is removed, avatar app state now refuses some types and stores nested structs differently, and one default changes; all three can break a project.
+
+- **Unreal Engine 5.9 is supported.** Crowds on the Mass backend animate on 5.9 as on 5.8. On 5.9 only, your own C++ Mass code can add the engine's `FMassRepresentationAnimationBlendSpaceLayersFragment` and `FMassRepresentationAnimationManualLayersFragment` to SDK crowd entities and they animate; the SDK adds neither itself. A map change on 5.9 no longer asserts in the crowd animation pass: when the engine's representation subsystem is briefly missing, the pass skips that frame. **What you do:** to stay on 5.8, nothing, and plan the move to 5.9 before the next release. See [Installation](../installation.md#prerequisites).
+- **Avatar app state refuses object references, text, delegates and fixed-size arrays.** **Serialize Struct to Avatar State**, **Deserialize Avatar State to Struct**, **Get Avatar App State As** and **Set Avatar App State As** accept numbers, booleans, enums (not `UENUM(Flags)` enums), strings, names, Date Time, Timespan, Gameplay Tags, arrays, sets, maps, and structs made of those, up to 64 KiB. Object references, text, delegates and fixed-size arrays are refused in both directions with a warning that names the member. **Set Avatar App State As** fails and sends nothing; **Get Avatar App State As** and **Deserialize Avatar State to Struct** fail and leave the output unchanged. **Serialize Struct to Avatar State** returns an empty string for a refused type; do not send it with **Update Avatar App State**, because an empty state clears the saved one. A state is now stored by member name. One saved by 2.33.0 or older still reads when it holds only plain values, except that one holding a nested struct of your own no longer reads (**Get Avatar App State As** and **Deserialize Avatar State to Struct** both fail on it), and a build on 2.33.0 or older cannot read a state this release saves. An enum value your build does not declare leaves that member at its default, with a warning. This closes crashes and memory exhaustion from a forged avatar state. **What you do:** if your avatar state struct holds a refused type, change it. Check that a serialized string is not empty before you send it. Save again any state that holds a nested struct of your own, and only once every client build you still support is on 2.34.0. See [Serializing struct state](../services/avatars.md#serializing-struct-state).
+- **The persistence subsystem is removed.** `UCrowdyPersistenceSubsystem`, `ICrowdyPersistentOwner`, the `CrowdyPersistent` and `CrowdySingleton` struct tags, the **Push State** and **Pull State** nodes, the editor's struct menus and toolbar, and the `bAutoClearPersistentStateOnShutdown` setting no longer exist. **What you do:** move any state you saved this way into a Server Object, and delete the `bAutoClearPersistentStateOnShutdown` line from `DefaultGame.ini` if it is there (it is ignored). See [Persistence](#persistence).
+- **A forged message is dropped, not acted on.** Everything the SDK reads from the network now goes through a bounded reader. A message from another player with a bad count, length, name, bool, soft path or type id is dropped with a warning in the log instead of crashing or corrupting your game. **What you do:** nothing. If you see these warnings, a client is sending bytes your build did not write.
+- **Instanced Struct fields travel in events.** An `FInstancedStruct` can ride an RPC event parameter or an event payload, but not CrowdyState. **What you do:** make sure the struct it holds is registered on every client: a handler subscribes to it, or you add it to **Carried Struct Types**. See [Instanced structs](../runtime/rpc-events-cpp.md#instanced-structs).
+- **New setting: Carried Struct Types.** **Project Settings, Plugins, Crowdy SDK, Replication** lists structs that travel only inside an Instanced Struct field. Every client registers them at startup, a struct that cannot travel is skipped with a warning, and a Blueprint struct listed here is cooked into packaged builds. **What you do:** list each such struct. See [Project Settings](../reference/project-settings.md).
+- **Soft references and Gameplay Tags travel by name.** Soft object paths, soft object and class pointers and Gameplay Tags are sent as names, so they work inside struct parameters, and a container inside a struct parameter is allowed. An object reference inside a struct parameter is refused at registration with a message that names the member. **What you do:** replace a plain `UObject*` member of an event struct with a soft pointer. See [Parameters](../runtime/rpc-events-cpp.md#parameters).
+- **This build does not play with the earlier 2.34.0 build or an older one.** Events, actor updates, RPC parameters and Crowdy State carry a new format version, and each build drops the other's messages with a warning instead of misreading them. **What you do:** move every client of a game to this build together, and repackage a packaged game. A `TOptional`, `FUtf8String` or `FAnsiString` member is not carried yet; use an `FString` or a value with a separate bool.
+- **A saved sign-in belongs to its backend.** The saved sign-in remembers the backend (discovery address) it was made on. After you pick another backend in Crowdy Studio's **Backend** selector, or change **Discovery URL (Custom)** while the backend is Custom, a session saved for the old backend is not offered or restored and the player signs in again. There is one saved sign-in, not one per backend: signing in on the new backend replaces it, so switching back then also needs a new sign-in. A trailing slash or letter case in the address is not a different backend. A session saved by an older SDK carries no backend: it is accepted on whichever backend is selected until the next sign-in or restore saves it again, which stamps it, so players notice nothing after the update. Crowdy Studio's saved sign-in behaves the same. **What you do:** nothing. See [Restore a saved session](../services/authentication.md#restore-a-saved-session).
+- **The editor starts without 23 errors, and Scale defaults to one.** The editor no longer logs 23 "is not initialized properly" errors for SDK structs at start. One default changes: `FPlacedObjectState` **Scale** is (1, 1, 1) instead of (0, 0, 0), so a **Make Placed Object State** node with **Scale** left unconnected now outputs (1, 1, 1), and a C++ `FPlacedObjectState{}` has a scale of one too. This is a breaking change. Every other new default equals the old zero value. **What you do:** if you relied on a zero scale when it is not set, set (0, 0, 0) yourself, on the node or in C++.
+- **A chunk size of 0 no longer crashes.** **Get Voxel Coordinates At World Location** with a **Chunk Size** of 0 or less returns (0, 0, 0) and logs a warning. **Get Chunk Coordinate At Location** with a session chunk size of 0 or less logs a warning and does not write its outputs, so a Blueprint pin keeps whatever it held and a C++ caller's variables are unchanged. **What you do:** if the session chunk size can be 0 or less, do not use the outputs of **Get Chunk Coordinate At Location** from that call. See [Recipients and routing](../runtime/recipients-and-routing.md).
+- **CrowdyCPP 0.99.0.** Nothing in a game changes. **What you do:** a game module that includes a CrowdyCPP header itself (such as `crowdy/crowdy.hpp`) should wrap the include in `THIRD_PARTY_INCLUDES_START` and `THIRD_PARTY_INCLUDES_END`, because `crowdy.hpp` now also includes a header with locals that hide members.
+
+## 2026-12-09 (SDK v2.33.0)
+
+Six changes: four voice additions, one voice event that fires sooner, and CrowdyCPP 0.98.1. Nothing breaks on the hosted tiers; a stack of your own needs Application API v2.96.0.
+
+- **Play a channel through world speakers.** **Set Voice Channel Bus Send** on the Crowdy SDK Subsystem copies a channel's received voice to an Audio Bus at a send level, after the channel's mutes and volumes, so Audio Components playing a Source Bus that reads it act as speakers; **Output To Bus Only** keeps the channel off its usual output. **Clear Voice Channel Bus Send** stops it and **Get Voice Channel Bus Send** reads it back. **What you do:** nothing is required. See [Play a channel through world speakers](../services/voice-chat.md#play-a-channel-through-world-speakers).
+- **Hear your own voice locally.** `OnLocalVoiceFrame` on `UVoiceChatSubsystem` (C++) hands you each frame of your voice that is sent, from the microphone or `FeedVoicePcm`, after push-to-talk and the silence gate, with a flag on the frame that ends a talk burst. It fires on the game thread and sends nothing extra to the server, so a player can hear themselves through a speaker in the world with no round trip and no echo from their own character. **What you do:** nothing is required. If you capture the microphone yourself and push it through `FeedVoicePcm` only so the player hears it locally, bind this instead and let the SDK keep the microphone. See [Hearing your own voice locally](../services/voice-chat.md#hearing-your-own-voice-locally).
+- **Mute one player's nearby voice only.** **Set Voice Speaker Spatial Muted** on the Crowdy SDK Subsystem stops you hearing one player's spatial voice, by user id, while their voice on channels still plays, and **Is Voice Speaker Spatial Muted** reads it back. It holds across map changes and their next sign-in, like **Set Voice Speaker Muted**, which still mutes both. On C++, `UVoiceChatSubsystem` gains `SetUserSpatialMuted` and `IsUserSpatialMuted`. **What you do:** nothing is required; to stop hearing a party member twice when they stand near you, spatially mute them. See [Mute or turn down one player](../services/voice-chat.md#mute-or-turn-down-one-player).
+- **A shout can carry.** **Raised Voice Attenuation** in **Project Settings, Plugins, Crowdy Voice** (Spatial only, empty by default) is an optional **Sound Attenuation** asset that a listener plays a speaker with while that speaker's voice arrives from more chunks away than the map's **Voice Distance**, which happens only when it was sent farther, for example by a shout through **Set Voice Chat Distance**; it switches back when they stop. Without it, a listener the shout reached was farther away than the **Attenuation** carries a voice and heard nothing. Listeners within the map's **Voice Distance** cannot tell a shout yet and keep the **Attenuation**. On C++, `UVoiceChatSubsystem` gains `SetMapDistance` and `GetMapDistance`, which the Crowdy SDK subsystem sets for you. **What you do:** nothing is required; for a shout that carries, set the asset with a longer falloff than your **Attenuation**. See [Raising your voice](../services/voice-chat.md#raising-your-voice).
+- **Choosing a microphone reports at once.** **Set Voice Input Device** now fires **On Voice Mic State Changed**, and any pending **On Voice Speaker Talking** and **On Voice Channel Speaker Talking**, before it returns, rather than on the next tick. **What you do:** if a handler of those events changes the microphone, expect it to run inside your **Set Voice Input Device** call. See [Choose the microphone](../services/voice-chat.md#choose-the-microphone).
+- **CrowdyCPP 0.98.1.** Sign-in and token refresh now need Application API v2.96.0 or later, which every hosted tier runs. A token refresh that gets no answer is sent again, twice at most, and an address a server names is followed only within the same estate and never from https to http. An SDK request the server answers with a redirect fails. Unreal follows the redirect before the SDK sees the answer, and on macOS and iOS a 307 or 308 sends the request body to the new address. CrowdyCPP's 5 second connect timeout cannot be set for one request in Unreal, so SDK requests keep the engine's `HttpConnectionTimeout`, 30 seconds by default. A Game Kit call sent once that reaches a Server Object whose own start failed (**Unavailable**, a message starting `START_FAILED: `) fails at once instead of being sent twice more. **What you do:** nothing on the hosted tiers; on a stack of your own, update its Application API to v2.96.0 first, and to v2.97.0 for the Server Compute panel's app status and instance list in the editor. To give up on an unreachable server sooner on Windows, Linux and Android, set `HttpConnectionTimeout=5` under `[HTTP]` in that platform's engine config, such as `Config/Windows/WindowsEngine.ini`; it applies to every HTTP request your game makes. Leave it alone on macOS and iOS, where it ends any request that goes quiet for that long.
+
+## 2026-11-30 (SDK v2.32.0)
+
+Five changes, one of them an event that moves. Nothing breaks.
+
+- **Hear when the server does not place the player where they stand.** Where a player has no access, the server stops placing them: nobody there sees them and nothing of the place reaches them, though the connection stays up. For the local player's character, the Crowdy Game Session now fires **On Presence Changed** (present, the chunk, and a **Reason**: **No Access**, **Access Granted**, **Moved Away** or **Stopped**) and answers **Is Present Here** and **Get Not Present Chunk**. It needs realtime servers v0.51.0 or later, and the refusal behind it arrives unsigned. **What you do:** show a message while **Is Present Here** is false; never kick a player on it. See [When the player is not present here](../runtime/connection-and-reconnect.md#when-the-player-is-not-present-here).
+- **A refused heartbeat no longer fires On Send Refused.** A heartbeat refused for lack of access fires **On Presence Changed** for the local player's character, and is not reported for another actor this client sends; other refused sends fire **On Send Refused** as before. **What you do:** if your **On Send Refused** handler showed a "you may not be here" message, move it to **On Presence Changed**. See [When the server refuses a send](../runtime/connection-and-reconnect.md#when-the-server-refuses-a-send).
+- **Why a connection was refused.** **On Connect Failed** on the Crowdy SDK Subsystem fires once per failed attempt with the platform's **Code**, **Message**, **Retry After Ms** and **Platform Busy**, and **Get Last Connect Failure** keeps the last one until a connection succeeds. When the platform names a wait, the SDK's own reconnect now waits it, at most 30 seconds. **What you do:** nothing is required; to tell the player why, show **Message**. See [Why a connection was refused](../runtime/connection-and-reconnect.md#why-a-connection-was-refused).
+- **Token expiry answered more carefully.** A realtime `TOKEN_EXPIRED` notice arrives unsigned, so the SDK answers it at most once every 30 seconds, with a token refresh first. A rotated token keeps the connection on its server only while it is connected to the server the token is authorized on. **What you do:** nothing. See [When the app token expires](../runtime/connection-and-reconnect.md#when-the-app-token-expires).
+- **Compute ceiling and managed player deletion in Crowdy Studio.** The Project page shows a read-only **Compute ceiling** card, and the commandlet adds `-op=computeceiling` and `-op=deleteplayers` (1 to 100 managed players by external id, permanent, needs `-yes`). See [Sync from the command line](../studio/config-sync.md#sync-from-the-command-line).
+
+## 2026-11-28 (SDK v2.31.0)
+
+One addition. Nothing breaks.
+
+- **Tell a made choice from a never-made one.** **Crowdy Communication Choices** gains **Voice Send Chosen**, **Voice Receive Chosen**, **Video Send Chosen** and **Video Receive Chosen** (`bVoiceSendChosen` and so on), each false until the player makes that choice. A choice never made still reads as **Everyone**, as before. **What you do:** nothing is required; to give a new player your own starting scopes, call **Set Communication Setting** only where the flag is false, once at sign-in and before any settings screen can open, so a choice the player made is never overwritten. See [Reading what a player may do](../services/player-safety.md#reading-what-a-player-may-do).
+
+## 2026-11-27 (SDK v2.30.0)
+
+Four changes, one of them a new default for derived crowd rows. Nothing breaks.
+
+- **Crowd rows cast shadows.** A crowd row the SDK works out from an actor class, with no Remote Entity Config authored, now casts a shadow when the class's skinned mesh component has **Cast Shadow** and **Dynamic Shadow** on; before, it never did. A new setting, **Derived Rows Cast Shadows** (on by default, in **Project Settings, Plugins, Crowdy Mass**, under **Remote Entities**), turns that off for every derived row. An authored entity config keeps its own **Cast Shadows**. Measured: 300 rows at 1920x1080 added about 0.8 ms of GPU time. **What you do:** if a dense crowd cannot afford the shadows, turn the setting off. See [What derivation builds](../mass/make-a-character-draw-as-a-crowd-row.md#what-derivation-builds).
+- **Create a channel whose members can talk.** The **Create channel** card in Crowdy Studio has a **Members can speak** checkbox (off by default) that gives the default member role `send_voice`, and `-op=createchannel` takes `-memberscanspeak=true` or `false` beside `-memberscansend`. A bare or empty switch is refused, and on a channel that already exists either switch is refused with the role edit to use instead, because the member role is set only when a channel is created. **What you do:** tick it, or pass the switch, for a channel whose members should talk on its voice; for an existing channel, edit the member role. See [Channels](../studio/teams-and-channels.md#channels) and [Teams and channels from the command line](../studio/config-sync.md#access-teams-channels-and-grids).
+- **A channel name picker for your own properties.** An `FString` property marked `meta = (CrowdyChannelPicker)` shows a **Pick** button next to its text box in the Details panel, listing the signed-in app's channels from Crowdy Studio, as a Crowdy event's **Channel** field does. You can still type a name, and **(None)** clears it. **What you do:** nothing, unless you keep a channel name in your own property; add the meta to get the menu. It is an editor aid only. See [Pick a channel name in the editor](../runtime/channels.md#pick-a-channel-name-in-the-editor).
+- **Channel voice can come from where the speaker stands.** Two new settings in **Project Settings, Plugins, Crowdy Voice**, for Spatial playback: **Directional Channel Voice** (off by default) plays voice on a channel, such as a room, from where each speaker's character is drawn, at full volume however far away; off plays it centred, as before. A speaker who is not drawn on this client plays centred until they are. Each switch between panned and centred restarts that speaker's voice, a gap of a few tens of milliseconds, at most once a second per speaker. **Channel Attenuation** is an optional **Sound Attenuation** asset for how a drawn speaker's channel voice fades and pans. Proximity voice is unchanged. **What you do:** nothing; turn it on if a room's voices should point at the people in it. See [Talk to a channel](../services/voice-chat.md#talk-to-a-channel).
+
+## 2026-11-26 (SDK v2.29.0)
+
+Five additions. Nothing breaks.
+
+- **Choose the microphone.** **Get Voice Input Devices** lists the microphones the machine has, each with an **Id** (on Windows the same across sessions), and **Set Voice Input Device** captures from the one you pick; an empty **Id** follows the OS default. An open microphone moves at once and the choice is kept across map changes. A chosen microphone that is unplugged reads **No Device** until it is connected again; voice chat never opens a different one in its place, and a chosen one no longer follows a change of the OS default. **What you do:** nothing, unless you want a microphone picker: save the **Id** and pass it to **Set Voice Input Device** at startup. See [Choose the microphone](../services/voice-chat.md#choose-the-microphone).
+- **Turn all voices down at once.** **Set Voice Playback Volume** (0 to 1) multiplies the volume of every other player's voice, spatial and channel alike, so the volumes you set for single players and channels keep their levels relative to each other. It applies to voices already playing and is kept across map changes. **What you do:** nothing, unless you want a Voice Volume slider. See [Turn all voices down](../services/voice-chat.md#turn-all-voices-down).
+- **The actor tracker can list who is already there.** **Get Tracked Remote Entities** returns the remote entities the tracker holds now. **What you do:** if a listener of yours can start after entities appeared, call it once when it starts, then bind the events, handling an appearance or departure you already know about as nothing new. See [The actor tracker](../runtime/entities-and-spawning.md#the-actor-tracker).
+- **A near tier actor reports when it starts or stops standing for an entity.** The **Crowdy Mass Near Tier** component has a new event, **On Entity Binding Changed**, with the entity's id and whether it is now bound, delivered in order once the crowd's frame has finished; **On Near Tier Binding Changed** on the **Crowdy Mass Entity Subsystem** reports every near tier actor in the world, with the actor. A pooled actor handed straight to another entity reports the old one stopping first. **What you do:** nothing; bind it instead of polling **Is Bound to Entity**. See [Know when an actor starts or stops standing for an entity](../mass/promote-close-entities-to-actors.md#know-when-an-actor-starts-or-stops-standing-for-an-entity).
+- **Save private per-player state that follows the player.** The async nodes **Get My App State** and **Set My App State** (**Crowdy Players**) read and write one private piece of state for the signed-in player in your app, as base64 text. Only that player can read it, and the platform keeps it per account, not per avatar or per machine. **What you do:** nothing, unless you want settings that follow the player to any machine; pair them with **Serialize Struct to Avatar State** to store a struct. See [Save per-player settings](../services/player-names.md#save-per-player-settings).
+
+## 2026-11-26 (SDK v2.28.2)
+
+A patch release: one fix. Nothing breaks.
+
+- **A class with a near tier shell and no authored Mass entity config now promotes.** The config the SDK builds from such a class left its level-of-detail settings untagged, so the crowd's level-of-detail pass never measured those entities against the camera: every row stayed at the farthest level, and a row that came close was never promoted to its shell. Rows still drew and animated, so nothing looked wrong until you came close. Now the derived config carries the crowd tag that pass reads, so rows get their level by distance and the nearest are promoted. When the SDK patches an authored config for a class with a shell, the copy gets the same tag if the authored trait has none; a tag you chose is kept, though only the crowd tag is measured. For a class with a shell, an authored config that promotes on its own with no filter tag at all is now reported in the log as a promotion that cannot work. Classes with no shell are unchanged. On the tagged v2.28.1 plugin, only a class whose config carries the crowd tag (such as one built on the crowd visualization trait) promotes. **What you do:** nothing; a class you gave an authored config only to make it promote can go back to the derived one. See [Promote close entities to actors](../mass/promote-close-entities-to-actors.md).
 
 ## 2026-11-25 (SDK v2.28.1)
 
@@ -20677,15 +21014,15 @@ Changes that shipped between the July plugin and v2.12.0. A project moving from 
 
 ## Persistence
 
-**`UCrowdyPersistenceSubsystem` is deprecated in these docs.** The push / pull of tagged gameplay structs over UDP and GraphQL that the July `services/persistence` page described still exists in the SDK, with its three callables `PushState`, `PullState`, and `ClearAllState` (and the Blueprint **Push State** / **Pull State** wildcards), and it keeps working in 2.14. It receives no further development, and no removal date is set. The plugin does not mark it, so no compiler or Blueprint warning appears. The two struct tags it reads, `CrowdyPersistent` (push and pull this struct) and `CrowdySingleton` (one slot, not one per instance), are still honored and go with it.
+**`UCrowdyPersistenceSubsystem` is removed in 2.34.0.** The push / pull of tagged gameplay structs that the July `services/persistence` page described is gone, with its three callables `PushState`, `PullState`, and `ClearAllState`, the Blueprint **Push State** / **Pull State** wildcards, `ICrowdyPersistentOwner`, the `CrowdyPersistent` and `CrowdySingleton` struct tags, and the Crowdy entries on a struct's right-click menu and the editor toolbar. On 2.33.0 and earlier it still works.
 
-- **What you do:** nothing today. When you touch that code next, move the state into your app's server code on [ck-exec](/exec/intro), which is what persistence was standing in for. Authoritative and cheat-sensitive state belongs on the server, never in CrowdyState; see [The Two Planes](../concepts/two-planes.md).
-- **What not to do:** do not start a new feature on `PushState`. Server code gives you the same durable, per-subject state plus server-side validation, and it is where the effort goes.
+- **What you do:** move the state into a [Server Object](../exec/overview.md), which is what persistence was standing in for. Authoritative and cheat-sensitive state belongs on the server, never in CrowdyState; see [The Two Planes](../concepts/two-planes.md). Delete the `bAutoClearPersistentStateOnShutdown` line from `DefaultGame.ini` if it is there; the key is ignored.
+- **Blueprint assets:** a graph with a **Push State** or **Pull State** node has a missing node on load. Remove it. The plugin's `MIGRATION.md` (section "Blueprint assets") has a command that finds them.
 
 ## Gotchas
 
 - For a C++ project on 2.14.0 the source breaks are the teams rename, the removals listed under "Between 2.1.0 and 2.12.0", and `DevLogin`. If your project builds clean against 2.14.0 after those, nothing else here is blocking; the array delegates come with the next release.
-- A Blueprint project's exposure is the renamed `GroupId` pins on the teams calls, the missing `DevLogin`, `SetManagementApiUrl`, query and subscription nodes on load, the persistence nodes (still present, no warning) and the connection-monitor nodes (still present, marked deprecated).
+- A Blueprint project's exposure is the renamed `GroupId` pins on the teams calls, the missing `DevLogin`, `SetManagementApiUrl`, query and subscription nodes on load, the persistence nodes (removed in 2.34.0) and the connection-monitor nodes (still present, marked deprecated).
 - `crowdy.net.send.bundle 0` is a compatibility switch for an old server, not a debugging aid. Leave it at `1` on a current server.
 - The [sample project](./sample-project.md) targets SDK 2.1.0 and predates every entry on this page; its tour is a 2.1 tour.
 
@@ -20823,7 +21160,7 @@ These subsystem classes do not appear in the table above:
 - `UCrowdyCppClientSubsystem`, `UCrowdyCppReplicationSubsystem`, `UCrowdySDKBridgeSubsystem`, `UCrowdyWorkerThreadsSubsystem`: the vendored CrowdyCPP bridge and its worker threads. The game-facing surface is `UCrowdySDKSubsystem`; see [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - `UCrowdyConnectionMonitor`: the SDK reconnects on its own after a timeout, so starting the monitor adds a second retry loop. What it reports is covered on [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - Two test harnesses in the Mass module that the SDK uses to verify itself, and `UCrowdyMassVisualReleaseQueue`, bookkeeping the Mass backend runs. None of them is part of the surface a game uses.
-- `UCrowdyPersistenceSubsystem`: superseded by server code on ck-exec; still present and working, and the plugin does not mark it deprecated. It reads the `CrowdyPersistent` and `CrowdySingleton` struct tags. See [What's Changed](../guides/whats-changed.md#persistence) for what still works and what does not get further development.
+- `UCrowdyPersistenceSubsystem` is removed in 2.34.0; keep saved state in a [Server Object](../exec/overview.md). See [What's Changed](../guides/whats-changed.md#persistence).
 
 ## The Leader on the game session
 
@@ -21085,8 +21422,12 @@ is 5 seconds, so the floor already keeps it above. Too low and the SDK would re-
 normal traffic instead of only after a real drop.
 :::
 
-:::warning[`bAutoClearPersistentStateOnShutdown` fires only while UDP is still connected.]
-It is not guaranteed at shutdown. For cleanup you can rely on, call `ClearAllState` before logout instead.
+:::info[`bAutoClearPersistentStateOnShutdown` is gone.]
+It went with the persistence subsystem, removed in 2.34.0. A `DefaultGame.ini` that still sets it is ignored, so you can delete the line. See [What's Changed](../guides/whats-changed.md#persistence).
+:::
+
+:::info[`CarriedStructTypes` (**Carried Struct Types**, Replication) lists structs that travel only inside an Instanced Struct field.]
+Every client registers the listed structs at startup. A struct that some event handler or CrowdyState field already uses needs no entry. A listed struct that cannot travel is skipped with a warning, and a Blueprint struct listed here is cooked into packaged builds. See [Send an Instanced Struct](../runtime/rpc-events-cpp.md#instanced-structs).
 :::
 
 :::info[`bShowConsentPrompt` is on by default.]
@@ -21472,7 +21813,7 @@ The nine above, and `ECrowdyOwnership` below, are the ones this page explains in
 
 <SurfaceTable table="enums" group="module" />
 
-Some enums the manifest reports are excluded from the table above: two belong to superseded features (the persistence pull result and the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and the rest belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
+Some enums the manifest reports are excluded from the table above: one belongs to a superseded feature (the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and the rest belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
 
 ## ECrowdyOwnership
 

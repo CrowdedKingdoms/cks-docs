@@ -3,93 +3,83 @@ id: udp-notification
 title: UdpNotification
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 All game-server messages delivered over the UDP proxy as GraphQL payloads. Subscribe to udpNotifications before or with sending mutations so responses and GenericErrorResponse (correlate via sequenceNumber) are not missed. NOTE: the ActorUpdateResponse and VoxelUpdateResponse members are LEGACY and never emitted (applied updates arrive as your own &#x002A;Notification self-echo; failures as GenericErrorResponse) — they remain in the union for backward compatibility and will be removed in a future major version.
-
 
 ```graphql
 union UdpNotification = ActorUpdateResponse | ActorUpdateNotification | VoxelUpdateResponse | VoxelUpdateNotification | ClientAudioNotification | ClientVideoNotification | ActorLeftNotification | ChunkChangedNotification | ClientTextNotification | ClientEventNotification | ServerEventNotification | SingleActorMessageNotification | ChannelMessageNotification | ChannelAudioNotification | GenericErrorResponse | RealtimeConnectionEvent
 ```
 
-
 ### Possible types
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ActorUpdateResponse</b></code>](/reference/graphql/types/objects/actor-update-response.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ActorUpdateResponse</b></code>](/reference/graphql/types/objects/actor-update-response.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 LEGACY — never emitted. The game server retired the dedicated actor-update response opcode (129); an applied update now arrives as your own ActorUpdateNotification (the sender is included in the chunk fan-out) and failures arrive as GenericErrorResponse. This type remains in the UdpNotification union for backward compatibility only — do not select it in new code; it will be removed in a future major version.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ActorUpdateNotification</b></code>](/reference/graphql/types/objects/actor-update-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ActorUpdateNotification</b></code>](/reference/graphql/types/objects/actor-update-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Notification received when an actor (player or NPC) state is updated by another client or the server. Received via the udpNotifications subscription.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>VoxelUpdateResponse</b></code>](/reference/graphql/types/objects/voxel-update-response.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>VoxelUpdateResponse</b></code>](/reference/graphql/types/objects/voxel-update-response.mdx) <Badge class="badge badge--secondary " text="object"/> 
 LEGACY — never emitted. The game server retired the dedicated voxel-update response opcode (132); an applied update now arrives as your own VoxelUpdateNotification (the sender is included in the chunk fan-out) and failures arrive as GenericErrorResponse. This type remains in the UdpNotification union for backward compatibility only — do not select it in new code; it will be removed in a future major version.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>VoxelUpdateNotification</b></code>](/reference/graphql/types/objects/voxel-update-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>VoxelUpdateNotification</b></code>](/reference/graphql/types/objects/voxel-update-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Notification received when a voxel (block) is updated by another client or the server. Received via the udpNotifications subscription.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ClientAudioNotification</b></code>](/reference/graphql/types/objects/client-audio-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ClientAudioNotification</b></code>](/reference/graphql/types/objects/client-audio-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Notification received when another client sends an audio packet (voice chat). Received via the udpNotifications subscription.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ClientVideoNotification</b></code>](/reference/graphql/types/objects/client-video-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ClientVideoNotification</b></code>](/reference/graphql/types/objects/client-video-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Notification received when another client sends a webcam video fragment. Received via the udpNotifications subscription. videoData is ONE fragment: a 6-byte header (version, codec, frameId uint16 BE, fragIndex, fragCount) followed by that slice of the encoded frame; reassemble fragments with the same uuid and frameId, and drop an incomplete frame when a newer frameId arrives or after ~500 ms.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ActorLeftNotification</b></code>](/reference/graphql/types/objects/actor-left-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ActorLeftNotification</b></code>](/reference/graphql/types/objects/actor-left-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 The game server has stopped considering an actor present (Buddy v0.25.0). Emitted ONCE, over the actor's last chunk with the replication rings its own updates used, at the moment its presence record is removed -- roughly five seconds after its last update. Not emitted when the actor merely moved to another server. Treat a later ActorUpdateNotification for the same uuid as a rejoin. Received via the udpNotifications subscription.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ChunkChangedNotification</b></code>](/reference/graphql/types/objects/chunk-changed-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ChunkChangedNotification</b></code>](/reference/graphql/types/objects/chunk-changed-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 A chunk near you was replaced as a whole (a hub's or mod's world.set&#x005F;chunk; Buddy v0.45.0): read it again with getChunk, or getChunksByDistance with since. It comes instead of a voxel update per voxel. Received via the udpNotifications subscription.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ClientTextNotification</b></code>](/reference/graphql/types/objects/client-text-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ClientTextNotification</b></code>](/reference/graphql/types/objects/client-text-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Notification received when another client sends a text message (chat). Received via the udpNotifications subscription.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ClientEventNotification</b></code>](/reference/graphql/types/objects/client-event-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ClientEventNotification</b></code>](/reference/graphql/types/objects/client-event-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Notification received when another client sends a custom event. Received via the udpNotifications subscription.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ServerEventNotification</b></code>](/reference/graphql/types/objects/server-event-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ServerEventNotification</b></code>](/reference/graphql/types/objects/server-event-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Notification received when the server sends a custom event. Received via the udpNotifications subscription.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>SingleActorMessageNotification</b></code>](/reference/graphql/types/objects/single-actor-message-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>SingleActorMessageNotification</b></code>](/reference/graphql/types/objects/single-actor-message-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Notification received when another actor sends you a direct actor-to-actor message (SINGLE&#x005F;ACTOR&#x005F;MESSAGE). Delivered only to the targeted actor via the udpNotifications subscription.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ChannelMessageNotification</b></code>](/reference/graphql/types/objects/channel-message-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ChannelMessageNotification</b></code>](/reference/graphql/types/objects/channel-message-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Notification received when a message is published to a channel you are a member of. Delivered over the udpNotifications subscription to every active channel member.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ChannelAudioNotification</b></code>](/reference/graphql/types/objects/channel-audio-notification.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>ChannelAudioNotification</b></code>](/reference/graphql/types/objects/channel-audio-notification.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Channel audio from another member of a channel you belong to (party or guild voice), delivered over the udpNotifications subscription wherever you are. The payload is opaque to the server: your app (or an SDK voice helper) defines its format and codec.
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>GenericErrorResponse</b></code>](/reference/graphql/types/objects/generic-error-response.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>GenericErrorResponse</b></code>](/reference/graphql/types/objects/generic-error-response.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Asynchronous error from the UDP game server for a previously sent datagram (e.g. a send&#x002A; mutation). Delivered as a member of the udpNotifications union, NOT as a GraphQL error on the mutation (which only reports whether the datagram was accepted for sending). Match it to the originating send via sequenceNumber and read errorCode for the reason. Note: not every failure produces one — some auth failures are dropped silently (see UdpErrorCode).
 
+#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>RealtimeConnectionEvent</b></code>](/reference/graphql/types/objects/realtime-connection-event.mdx) <Badge class="badge badge--secondary " text="object"/>
 
-#### [<code style={{ fontWeight: 'normal' }}>UdpNotification.<b>RealtimeConnectionEvent</b></code>](/reference/graphql/types/objects/realtime-connection-event.mdx) <Badge class="badge badge--secondary " text="object"/> 
 Realtime lifecycle event delivered on the udpNotifications subscription. It is a control frame — it carries no appId, so it is never dropped by the per-app fan-out filter. Branch on `code`; use `retryable` to decide whether retrying can succeed. Most codes report that a session could not be opened or correctly scoped and are TERMINAL: the subscription completes immediately after emitting one, so the client must fix the cause and resubscribe. The exception is SERVER&#x005F;DRAINING, which arrives mid-stream on a healthy subscription and does NOT end it — see that code below.
-
-
-
 
 ### Returned By
 
