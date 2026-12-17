@@ -3,27 +3,20 @@ id: player-wallet-balance
 title: playerWalletBalance
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 The caller's player wallet, created empty on first access (never null). Platform-scoped: one wallet, across every org and app, pays for the player's mods past their monthly trial and any Agentic Studio model requests charged to them; org billing never touches it. Fund it via createCheckout purpose PLAYER&#x005F;WALLET&#x005F;TOPUP.
-
 
 ```graphql
 playerWalletBalance: PlayerWallet!
 ```
 
-
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>PlayerWallet</b></code>](/reference/graphql/types/objects/player-wallet.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>PlayerWallet</b></code>](/reference/graphql/types/objects/player-wallet.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 The caller's player wallet: one platform-scoped balance, across every org and app they play in, that pays for the player's mods past their monthly trial (250,000 compute units a month in each app, or one trial across an organization's apps from playerTrialPool.perOrganizationFrom) and for any Agentic Studio model requests charged to them. Out-of-band from org wallets — player usage never touches an org's money.

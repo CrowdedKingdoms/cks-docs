@@ -130,7 +130,7 @@ The nine above, and `ECrowdyOwnership` below, are the ones this page explains in
 
 <SurfaceTable table="enums" group="module" />
 
-Some enums the manifest reports are excluded from the table above: two belong to superseded features (the persistence pull result and the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and the rest belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
+Some enums the manifest reports are excluded from the table above: one belongs to a superseded feature (the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and the rest belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
 
 ## ECrowdyOwnership
 

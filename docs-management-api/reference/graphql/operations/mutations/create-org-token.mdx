@@ -3,20 +3,13 @@ id: create-org-token
 title: createOrgToken
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Mints a new org token (it starts with `cko_`) and returns the plaintext exactly once - save it, since subsequent queries only show metadata. An org token is the organization's SERVER credential for its org-managed players: with scope 'players:mint' its server signs the org's own players in (mintManagedPlayerToken), with 'players:manage' it manages them; `appIds` limits it to some of the org's apps. Never put one in a game client or a web page: a request with an Origin header is refused. Requires the 'manage&#x005F;tokens' permission on the target org (super admins bypass).
-
 
 ```graphql
 createOrgToken(
@@ -24,16 +17,12 @@ createOrgToken(
 ): OrgTokenWithSecret!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>createOrgToken.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CreateOrgTokenInput!</b></code>](/reference/graphql/types/inputs/create-org-token-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
-
-
-
-
+#### [<code style={{ fontWeight: 'normal' }}>createOrgToken.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CreateOrgTokenInput!</b></code>](/reference/graphql/types/inputs/create-org-token-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>OrgTokenWithSecret</b></code>](/reference/graphql/types/objects/org-token-with-secret.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>OrgTokenWithSecret</b></code>](/reference/graphql/types/objects/org-token-with-secret.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 Returned exactly once - on org token creation. The plaintext `token` field is never re-emitted. Future listings show metadata only via the `OrgToken` type.

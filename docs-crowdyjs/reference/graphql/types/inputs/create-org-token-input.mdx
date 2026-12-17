@@ -3,20 +3,13 @@ id: create-org-token-input
 title: CreateOrgTokenInput
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 No description
-
 
 ```graphql
 input CreateOrgTokenInput {
@@ -28,30 +21,27 @@ input CreateOrgTokenInput {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */}
+
 Organization to mint the token for (BigInt as string).
 
+#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>label</b></code>](#label)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #label */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>label</b></code>](#label)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #label */} 
 Optional human-readable label (max 256 characters).
 
+#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>expiresAt</b></code>](#expires-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #expires-at */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>expiresAt</b></code>](#expires-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #expires-at */} 
 Optional expiry timestamp; omit for a non-expiring token.
 
+#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>scopes</b></code>](#scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #scopes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>scopes</b></code>](#scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #scopes */} 
 What the token may do: 'players:mint' and 'players:manage' (org-managed players), 'fleet:session' (its game servers' fleet sessions and hub connections, and their read of when the players they carry last changed, playerChanges), 'seats:manage' (seat plans in its apps: the seat check playerSeats, redeemSeatCode, beginSeatCheckout, seatPlans, issueSeatCode and releaseSeat), in any combination. Omit for a token with no scope, which can do nothing.
 
+#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>appIds</b></code>](#app-ids)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[BigInt!]</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-ids */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CreateOrgTokenInput.<b>appIds</b></code>](#app-ids)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[BigInt!]</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-ids */} 
 Limit the token to these apps of the organization; omit for every app (org-managed players).
-
-
-
 
 ### Member Of
 

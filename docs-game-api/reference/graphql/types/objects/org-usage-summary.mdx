@@ -3,20 +3,13 @@ id: org-usage-summary
 title: OrgUsageSummary
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Org-level rollup of replication/GraphQL byte totals and GraphQL op counts across all apps in the organization for the time window. WHICH OF THESE YOU PAY FOR: the &#x002A;SendBytes fields are the billable direction, and &#x002A;RecvBytes are metered but do NOT count toward Aggregate Data Volume, the monthly free-tier and overage measure. All byte figures are wire bytes measured at the network interface, including transport and network headers, and after any compression the service applies -- they will not match a client-side byte counter.
-
 
 ```graphql
 type OrgUsageSummary {
@@ -29,34 +22,31 @@ type OrgUsageSummary {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */}
+
 Organization id (as a string).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>replicationSendBytes</b></code>](#replication-send-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #replication-send-bytes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>replicationSendBytes</b></code>](#replication-send-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #replication-send-bytes */} 
 Total replication bytes sent across all org apps (string counter).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>replicationRecvBytes</b></code>](#replication-recv-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #replication-recv-bytes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>replicationRecvBytes</b></code>](#replication-recv-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #replication-recv-bytes */} 
 Total replication bytes received across all org apps (string counter).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>graphqlSendBytes</b></code>](#graphql-send-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #graphql-send-bytes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>graphqlSendBytes</b></code>](#graphql-send-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #graphql-send-bytes */} 
 Total GraphQL bytes sent across all org apps (string counter).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>graphqlRecvBytes</b></code>](#graphql-recv-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #graphql-recv-bytes */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>graphqlRecvBytes</b></code>](#graphql-recv-bytes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #graphql-recv-bytes */} 
 Total GraphQL bytes received across all org apps (string counter).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>totalOps</b></code>](#total-ops)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-ops */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgUsageSummary.<b>totalOps</b></code>](#total-ops)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-ops */} 
 Total GraphQL operations (send + recv) across all org apps (string counter).
-
-
-
 
 ### Returned By
 

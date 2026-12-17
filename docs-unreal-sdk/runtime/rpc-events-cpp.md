@@ -52,12 +52,12 @@ Who each recipient reaches, and over which transport, is on [Recipients and rout
 `FCrowdyRPC::IsSupportedParamType` decides what may ride the wire. A parameter may be:
 
 - a primitive (`bool`, any integer width, `float`, `double`, a byte), an enum, an `FName`, an `FString`, or an `FText`;
-- a `USTRUCT`;
+- a `USTRUCT`, containers and nested structs inside it included, or an `FInstancedStruct` (see [Instanced structs](#instanced-structs));
 - an object or class reference (`UObject*`, `TSubclassOf`, and their soft forms), resolved by identity on the receiver;
 - a `TArray` of any of the above, object references included;
 - a `TSet` or `TMap` whose element, key, and value are not object references.
 
-Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and a container buried inside a struct parameter at any depth a real struct reaches (`FCrowdyRPC::StructTransitivelyContainsContainer` is the check; it stops at eight levels). A `const TArray<T>&` is an input and is fine.
+Soft object paths, soft object and class pointers, and Gameplay Tags travel by name, so they work inside a struct too. Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and an object reference inside a struct parameter (a plain `UObject*` member is refused at registration with a message naming the member; use a soft pointer there). A `const TArray<T>&` is an input and is fine.
 
 :::warning[An unsupported signature is not a compile error. The event is dropped at scan time and every call to it goes nowhere.]
 The startup scan runs `FCrowdyRPC::DescribeSignatureProblem` on each receiver and logs an error of the shape `[CrowdyAutoRegistry] CrowdyEvent 'ALantern::Sparkle_Implementation' parameter 'X' has unsupported type 'Y' ... not registered; calls to it will be dropped.` Grep the log for `not registered` when an event compiles but never arrives.
@@ -69,13 +69,17 @@ A struct parameter travels as a value, so a small cosmetic struct is the natural
 
 ### Containers and their bounds
 
-A container parameter is decoded with a bound of 65536 elements; a count past that is treated as forged and the whole call is dropped on receipt. The struct-buried form is refused at scan time because that decode cannot be bounded.
+A container parameter, or a container inside a struct parameter, is decoded with a bound of 65536 elements. A count past that, or any other malformed input from the network (a bad length, name, bool or soft path), is treated as forged: the call is dropped with a warning in the log.
 
 <CppSnippet id="rpc-containers" />
 
 :::warning[A Multicast call has a 1024-byte budget. A call that would exceed it is dropped loudly, never truncated.]
 `CrowdyChannelPayloadMaxBytes` caps the encoded payload of a reliable (`Multicast`) call. A receiver whose fixed-width parameters alone can never fit is refused at registration with an error naming the byte count; a call whose actual encoded size exceeds the cap is dropped at send with `[CrowdyRPC] Reliable '<name>' dropped ... over the 1024-byte channel limit`. A payload that might be large, such as a list of offsets, belongs on `SpatialMulticast`, which fragments across datagrams.
 :::
+
+### Instanced structs
+
+An `FInstancedStruct` parameter, or a member of an event payload struct, carries any struct the SDK can send. Both ends must know the struct: either a handler subscribes to it as an event payload, or you list it under **Project Settings, Crowdy SDK, Replication, Carried Struct Types**, which every client registers at startup (see [Project Settings](../reference/project-settings.md)). A struct that is not registered is not sent and logs an error; one that arrives unregistered is dropped. An `FInstancedStruct` is not supported in CrowdyState.
 
 ### Object references
 

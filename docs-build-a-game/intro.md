@@ -34,7 +34,7 @@ This site describes the dev environment, so clone The Construct's `dev` branch, 
 it. The repository's default branch, `prod`, follows production.
 
 ```bash
-git clone -b dev https://github.com/CrowdedKingdoms/the-construct.git
+git clone -b test https://github.com/CrowdedKingdoms/the-construct.git
 cd the-construct
 npm install
 npm run dev

@@ -3,20 +3,13 @@ id: list-voxel-updates-by-distance-input
 title: ListVoxelUpdatesByDistanceInput
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Arguments for listVoxelUpdatesByDistance: selects recorded voxel edits across the chunks of a region, either a cube (centerCoordinate and maxDistance) or a box (lowChunk and highChunk), grouped per chunk. A cube is ordered by increasing Chebyshev distance, then x, y, z; a box by x, y, z. Edits are returned for chunks whose grid was never stored too.
-
 
 ```graphql
 input ListVoxelUpdatesByDistanceInput {
@@ -31,42 +24,39 @@ input ListVoxelUpdatesByDistanceInput {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
 Id of the app whose voxel edits to search (decimal string).
 
+#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>centerCoordinate</b></code>](#center-coordinate)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkCoordinatesInput</b></code>](/reference/graphql/types/inputs/chunk-coordinates-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #center-coordinate */}
 
-#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>centerCoordinate</b></code>](#center-coordinate)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkCoordinatesInput</b></code>](/reference/graphql/types/inputs/chunk-coordinates-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #center-coordinate */} 
 Center chunk of the search cube. With maxDistance; leave both out to search a box (lowChunk and highChunk) instead.
 
+#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>maxDistance</b></code>](#max-distance)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-distance */}
 
-#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>maxDistance</b></code>](#max-distance)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #max-distance */} 
 Cube radius in chunks measured as Chebyshev distance: matches chunks whose x, y and z each differ from the center by at most this many chunks. Integer, 1-8 inclusive. With centerCoordinate.
 
+#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>lowChunk</b></code>](#low-chunk)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkCoordinatesInput</b></code>](/reference/graphql/types/inputs/chunk-coordinates-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #low-chunk */}
 
-#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>lowChunk</b></code>](#low-chunk)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkCoordinatesInput</b></code>](/reference/graphql/types/inputs/chunk-coordinates-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #low-chunk */} 
 One corner of a search box, with highChunk, instead of a cube. Corners are normalized per axis, and the box may cover at most 4,913 chunks (the cube maxDistance 8 reads).
 
+#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>highChunk</b></code>](#high-chunk)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkCoordinatesInput</b></code>](/reference/graphql/types/inputs/chunk-coordinates-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #high-chunk */}
 
-#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>highChunk</b></code>](#high-chunk)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkCoordinatesInput</b></code>](/reference/graphql/types/inputs/chunk-coordinates-input.mdx) <Badge class="badge badge--secondary " text="input"/> {/* #high-chunk */} 
 The opposite corner of the search box, with lowChunk; both corners are inclusive.
 
+#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>limit</b></code>](#limit)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #limit */}
 
-#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>limit</b></code>](#limit)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #limit */} 
 Maximum number of CHUNKS (not voxels) to include. Defaults to 1000 when omitted or 0. Must be &#x003E;= 0.
 
+#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>skip</b></code>](#skip)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #skip */}
 
-#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>skip</b></code>](#skip)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #skip */} 
 Number of chunks to skip for pagination. Defaults to 0 when omitted. Must be &#x003E;= 0.
 
+#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>since</b></code>](#since)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #since */}
 
-#### [<code style={{ fontWeight: 'normal' }}>ListVoxelUpdatesByDistanceInput.<b>since</b></code>](#since)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #since */} 
 Optional inclusive lower time bound; only edits with createdAt &#x003E;= this timestamp are returned. For a reader that keeps a region current: read it once without `since`, and from then on pass the `completeThrough` of the last read, with no margin of your own. An edit's createdAt is taken before the edit becomes readable, so a read from the newest createdAt a reader has seen can miss an edit dated just before it and stored just after; `completeThrough` is the time before which that can no longer happen. What `since` reports: a new edit, an edit written again, and a reverted edit (rollbackVoxelUpdates stamps the revert with its own time). What it cannot report, because the edit is no longer there to return: edits a whole-chunk write replaced (the chunk's own time moves; read getChunksByDistance with its since) and edits deleteVoxelUpdates removed (read the region again after a delete).
-
-
-
 
 ### Member Of
 

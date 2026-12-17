@@ -1,6 +1,6 @@
 {
-  "generated_from": "2026-11-23T17:16:40Z",
-  "sdk_version": "2.28.0",
+  "generated_from": "2026-12-15T19:20:56Z",
+  "sdk_version": "2.34.0",
   "table": "structs",
   "columns": [
     {
@@ -30,6 +30,16 @@
     }
   ],
   "rows": [
+    {
+      "id": "FCrowdyConnectFailure",
+      "name": "FCrowdyConnectFailure",
+      "display_name": "",
+      "module": "CrowdySDK",
+      "header": "CrowdySDKSubsystem.h",
+      "page": "runtime/connection-and-reconnect",
+      "editor": false,
+      "allowlist": ""
+    },
     {
       "id": "FActorUpdateNotificationBP",
       "name": "FActorUpdateNotificationBP",
@@ -1181,6 +1191,16 @@
       "allowlist": ""
     },
     {
+      "id": "FCrowdyVoiceInputDevice",
+      "name": "FCrowdyVoiceInputDevice",
+      "display_name": "Crowdy Voice Input Device",
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoiceInputDevice.h",
+      "page": "services/voice-chat",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
       "id": "FActorState",
       "name": "FActorState",
       "display_name": "",
@@ -1296,7 +1316,7 @@
       "display_name": "",
       "module": "CKSharedTypes",
       "header": "FVoxelState.h",
-      "page": "",
+      "page": "guides/whats-changed",
       "editor": false,
       "allowlist": "internal"
     },

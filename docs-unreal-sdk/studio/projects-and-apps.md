@@ -50,6 +50,8 @@ The action row:
 Without it the controls are disabled. That is a permission on your account or token, not a Studio setting.
 :::
 
+Under the header card, the **Compute ceiling** card shows, read-only, what each app of the app's organization may run in one datacenter once the organization is funded: **Instances per app**, **Reserved memory per app**, and **Funded** (No means the free tier's limits apply). When an operator set the ceiling for this organization, it also shows the **Reason** and the date it was **Set on**; otherwise the numbers are the platform's defaults. Reading it needs the `view_compute_diagnostics` permission; without it the card says why it has nothing to show. From the command line, `-op=computeceiling -org=<id>` prints the same.
+
 Under the details are two tabs, **Configuration** and **Connection**, which are the subject of [Config Sync](./config-sync.md).
 
 ## Create an app

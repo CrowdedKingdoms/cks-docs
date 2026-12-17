@@ -38,6 +38,12 @@ const sections: CardSection[] = [
         to: '/build-a-game/intro',
       },
       {
+        title: 'For AI Agents',
+        description:
+          'The fastest path for an AI agent or backend integrator: the schema, conventions, and common workflows.',
+        to: '/overview/for-ai-agents',
+      },
+      {
         title: 'Authentication',
         description:
           'Email + password, magic link or social sign-in, session tokens, and app-scoped access.',

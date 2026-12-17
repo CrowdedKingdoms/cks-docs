@@ -3,20 +3,13 @@ id: update-chunk
 title: updateChunk
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Creates or replaces a chunk's dense voxel grid and/or per-voxel states for the given app and coordinates, records each provided voxel state as an individual voxel update, and asynchronously uploads the chunk to the CDN. WRITES world state. A whole-chunk write: every voxel edit recorded for the chunk at or before it is superseded and removed, so the chunk reads back as written (Chunk.voxelsUpdatedAt; Application API v2.70.0). A client that saves a grid it read earlier therefore overwrites edits made since that read. Leaves chunkState and LODs untouched. Requires an app token for the app and either the 'manage&#x005F;apps' permission on the app (resolved via its org; super admins bypass) or the voxel edit permission for this chunk that updateVoxel checks (app access, the tier's update&#x005F;voxel&#x005F;data, and update&#x005F;voxel&#x005F;data on the most specific grid covering the chunk). Throws FORBIDDEN otherwise, and for a chunk only the app's world grid covers while the app's wilderness is closed (App.wildernessWritesOpen false). A write that cannot be recorded within 5 seconds is refused with PLATFORM&#x005F;BUSY and nothing is written: send it again.
-
 
 ```graphql
 updateChunk(
@@ -24,16 +17,12 @@ updateChunk(
 ): Chunk!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>updateChunk.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkUpdateInput!</b></code>](/reference/graphql/types/inputs/chunk-update-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
-
-
-
-
+#### [<code style={{ fontWeight: 'normal' }}>updateChunk.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ChunkUpdateInput!</b></code>](/reference/graphql/types/inputs/chunk-update-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>Chunk</b></code>](/reference/graphql/types/objects/chunk.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>Chunk</b></code>](/reference/graphql/types/objects/chunk.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 A persisted chunk of an app's voxel world. Holds an optional packed voxel-type grid for 16x16x16 chunks (`voxels`, one byte per voxel), sparse per-voxel state overrides and recorded edits (`voxelStates`; voxel positions and types are app-defined signed 16-bit values, so an app may address its chunks however it likes), an optional opaque chunk-level state blob (`chunkState`), and level-of-detail meshes (`lods`). Returned by getChunk/getChunksByDistance and written by updateChunk/updateChunkState/updateChunkLods.

@@ -3,20 +3,13 @@ id: crowdy-studio-agent-approval-status
 title: CrowdyStudioAgentApprovalStatus
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Single-use human decision lifecycle for one canonical argument hash.
-
 
 ```graphql
 enum CrowdyStudioAgentApprovalStatus {
@@ -29,34 +22,31 @@ enum CrowdyStudioAgentApprovalStatus {
 }
 ```
 
-
 ### Values
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>PENDING</b></code>](#pending) {/* #pending */} 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>PENDING</b></code>](#pending) {/* #pending */}
+
 Awaiting the matching attached human.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>GRANTED</b></code>](#granted) {/* #granted */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>GRANTED</b></code>](#granted) {/* #granted */} 
 Granted but not yet atomically consumed.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>DENIED</b></code>](#denied) {/* #denied */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>DENIED</b></code>](#denied) {/* #denied */} 
 Human denied the exact call.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>CONSUMED</b></code>](#consumed) {/* #consumed */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>CONSUMED</b></code>](#consumed) {/* #consumed */} 
 Used exactly once for dispatch/execution.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>REVOKED</b></code>](#revoked) {/* #revoked */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>REVOKED</b></code>](#revoked) {/* #revoked */} 
 Invalidated by context or policy change.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>EXPIRED</b></code>](#expired) {/* #expired */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentApprovalStatus.<b>EXPIRED</b></code>](#expired) {/* #expired */} 
 TTL elapsed before use.
-
-
-
 
 ### Member Of
 
