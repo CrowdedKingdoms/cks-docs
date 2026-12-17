@@ -175,7 +175,8 @@ await game.udp.send_channel_audio(channel_id, my_uuid, packetizer.packetize(opus
   tell the player; `AppTokenResponse.runtime_gate` and `is_app_paused(gate)` say why at sign-in.
 - Voxel positions and types are your app's signed 16-bit values; a state over 1,024 bytes is
   refused before it is sent (`crowdypy.wire.assert_voxel_edit`). Your own accepted voxel edit
-  always comes back once; other spatial messages come back only while your actor is in range.
+  always comes back once; other spatial messages come back only while your actor is in range,
+  and your own voice and video only if you also turn on `own_media_echo`.
 - Idle players on different servers see each other at the first full update after joining
   (replication v0.37.0), so the default keyframe and heartbeat cadence is enough.
   That update is when an idle actor first appears. Updates after that arrive at the
