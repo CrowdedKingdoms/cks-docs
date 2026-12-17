@@ -4111,7 +4111,7 @@ enum RateScope {
 }
 
 """
-The interval a free allowance resets on and a dimension is rounded over. Every dimension is billed as its period aggregate crosses each whole cent, within about a minute of the usage arriving; the development quota is MONTH.
+The interval a free allowance resets on and a dimension is priced over. Every dimension is billed on its period aggregate in micro-USD, not rounded up to a cent, within about a minute of the usage arriving; the development quota is MONTH.
 """
 enum AllowancePeriod {
   HOUR
@@ -4190,7 +4190,7 @@ type PublicRateCardEntryType {
   """
   freeUnits: BigInt
   """
-  The period freeUnits resets on. Every dimension is billed as its period aggregate crosses each whole cent, within about a minute of the usage arriving.
+  The period freeUnits resets on. Every dimension is billed on its period aggregate in micro-USD, not rounded up to a cent, within about a minute of the usage arriving.
   """
   freePeriod: AllowancePeriod
   """

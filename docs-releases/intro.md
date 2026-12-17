@@ -39,6 +39,21 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-12-14 (Unreal SDK v2.34.0: Unreal Engine 5.9 support, the last release for 5.8)
+
+**Move to Unreal Engine 5.9 before the next release.** 2.34.0 supports Unreal Engine 5.8 and 5.9. It is the last release that supports 5.8, and support for 5.8 is deprecated in this release; later releases require Unreal Engine 5.9 or newer. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-12-14-sdk-v2340).
+
+- **Unreal Engine 5.9.** Crowds animate on 5.9 as on 5.8, and a map change on 5.9 no longer asserts in the crowd animation pass.
+- **The persistence subsystem is removed.** Move saved state into a Server Object and delete `bAutoClearPersistentStateOnShutdown` from `DefaultGame.ini`; it is ignored.
+- **Forged messages are dropped.** A message from another player with a bad count, length, name, bool, soft path or type id is dropped with a warning in the log. Nothing to do.
+- **Instanced Struct fields travel in events, with a new Carried Struct Types setting.** Register the struct on every client: a handler subscribes to it, or list it in **Project Settings, Plugins, Crowdy SDK, Replication**. Soft paths, soft pointers and Gameplay Tags travel by name; an object reference inside a struct parameter is refused at registration.
+- **Every client moves to this build together:** it drops events, actor updates, RPCs and Crowdy State from the earlier 2.34.0 build and older ones, and they drop its messages.
+- **Avatar app state refuses object references, text, delegates and fixed-size arrays.** Arrays, sets, maps, names and Gameplay Tags are accepted. **Serialize Struct to Avatar State** returns an empty string for a refused type. A state saved by 2.33.0 or older that holds a nested struct of your own must be saved again, and builds on 2.33.0 or older cannot read one this release saves.
+- **A saved sign-in belongs to its backend.** Picking another backend in Crowdy Studio asks the player to sign in again. There is one saved sign-in, so switching back needs a new sign-in too.
+- **Fixes.** The editor starts without 23 "is not initialized properly" errors. `FPlacedObjectState` **Scale** now defaults to (1, 1, 1), a breaking change for an unconnected **Make Placed Object State** **Scale** and for C++ `FPlacedObjectState{}`. A chunk size of 0 or less no longer crashes the voxel and chunk coordinate nodes.
+- **CrowdyCPP 0.99.0.** Nothing a game sees.
+
 ## 2026-12-12 (Application API v2.103.0 to v2.105.0 on dev and test; realtime servers v0.53.0 on dev; off-platform player text rules)
 
 On dev and test: Application API v2.103.0 and v2.104.0 (v2.105.0 tagged on dev; production remains on v2.100.1 pending rollout). On dev: realtime servers v0.53.0.
@@ -48,6 +63,20 @@ On dev and test: Application API v2.103.0 and v2.104.0 (v2.105.0 tagged on dev; 
 - **Fleet carry retries and unread regions (realtime servers v0.53.0, on dev).** `FLEET_CARRY_RESULT` status `4` also indicates that the server cannot accept the carry right now (retry with backoff using a new timestamp and proof). A `FLEET_CARRY` is answered within 2 seconds or not at all, and a carried player's message for a region the server has not yet loaded may go unanswered briefly. See [Fleet sessions](/management-api/fleet-sessions#carry-each-player-who-arrives) and [Wire formats](/replication-api/wire-formats#fleet_carry_result-51-fleet_released-52-and-fleet_delivery-53-server--client).
 - **Player text carried outside Crowded Kingdoms (API ToS Section 6.11).** Documented on [Voice, video, contacts and blocks](/application-api/communication#player-text-carried-outside-crowded-kingdoms), [Fleet sessions](/management-api/fleet-sessions), [Input logging](/replication-api/input-logging#the-safety-log), and [Player safety](/overview/player-safety): in an app that admits players under 18, player-to-player text involving a minor or a player of unknown age must pass through Crowded Kingdoms; only text between two confirmed adults may travel on your own servers, under your own block enforcement.
 - **Hub clock source (`ctx.now_ms()`).** Documented on [Timers, subscriptions and presence](/exec/timers-and-presence#clock-source-ctxnow_ms): `ctx.now_ms()` reads the NTP-synced wall clock of the execution host running the hub.
+
+## 2026-12-09 (Unreal SDK v2.33.0: world speakers for a channel, a shout that carries, a spatial-only mute)
+
+Voice additions; nothing breaks on the hosted tiers. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-12-09-sdk-v2330).
+
+- **Play a channel through world speakers.** **Set Voice Channel Bus Send** copies a channel's received voice to an
+  Audio Bus that Audio Components in the world can play.
+- **Hear your own voice locally.** `OnLocalVoiceFrame` (C++) hands you each frame of your own sent voice, with no
+  round trip.
+- **A shout can carry.** **Raised Voice Attenuation** plays a speaker whose voice arrives from farther than the map's
+  **Voice Distance** with an attenuation of its own.
+- **Mute one player's nearby voice only.** **Set Voice Speaker Spatial Muted** keeps their channel voice playing.
+- **CrowdyCPP 0.98.1.** Sign-in and token refresh need Application API v2.96.0 or later, which every hosted tier runs.
 
 ## 2026-12-07 (Application API v2.100.1: what the GraphQL WebSocket answers, and what goes over HTTPS)
 
@@ -277,6 +306,44 @@ On production since December 1, 2026: Application API v2.91.0 and Studio v1.72.0
   (`newOrganizationGraceDays`, new in v2.91.0, and `existingOrganizationGraceDays`).
   See [the free tier](/management-api/shared-environment#free-tier) and
   [what "access denied" means](/management-api/shared-environment#what-access-denied-means).
+## 2026-11-30 (Unreal SDK v2.32.0: presence, why a connection was refused, Studio compute ceiling)
+
+Additions and one moved event; nothing breaks. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-30-sdk-v2320).
+
+- **Presence.** For the local player's character, the game session fires **On Presence Changed** and answers
+  **Is Present Here** and **Get Not Present Chunk** when the server stops or starts placing the player where they
+  have no access (realtime servers v0.51.0).
+- **A refused heartbeat no longer fires On Send Refused.** It becomes presence instead.
+- **Why a connection was refused.** **On Connect Failed** and **Get Last Connect Failure** give the platform's code,
+  message and wait, and the SDK's own reconnect waits that time, at most 30 seconds.
+- **Token expiry.** A realtime token expiry notice is answered at most once every 30 seconds, with a refresh first.
+- **Crowdy Studio.** A read-only **Compute ceiling** card on the Project page, and `-op=computeceiling` and
+  `-op=deleteplayers` on the command line.
+- **CrowdyCPP 0.95.0.**
+
+## 2026-11-28 (Unreal SDK v2.31.0: tell a never-made voice or video choice from a made one)
+
+One addition; nothing breaks. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-28-sdk-v2310).
+
+- **Chosen flags on communication choices.** **Crowdy Communication Choices** gains **Voice Send Chosen**,
+  **Voice Receive Chosen**, **Video Send Chosen** and **Video Receive Chosen**, false until the player makes that
+  choice, so a game can give a new player its own starting scopes without overwriting a choice.
+
+## 2026-11-27 (Unreal SDK v2.30.0: crowd row shadows, voice channels in Studio, directional channel voice)
+
+Four changes; nothing breaks, and derived crowd rows now cast shadows by default. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-27-sdk-v2300).
+
+- **Crowd rows cast shadows.** A row built from an actor class casts one when the class's mesh does;
+  **Derived Rows Cast Shadows** turns that off for a dense crowd.
+- **Channels whose members can talk.** Crowdy Studio's **Create channel** card has **Members can speak**, and
+  `-op=createchannel` takes `-memberscanspeak`.
+- **Pick a channel name in the editor.** An `FString` property marked `meta = (CrowdyChannelPicker)` gets the
+  **Pick** menu of your app's channels.
+- **Hear where a channel speaker stands.** **Directional Channel Voice**, with an optional **Channel Attenuation**,
+  plays room voice from each speaker's position.
 
 ## 2026-11-27 (a heartbeat is held to `access`; sign-ins take turns; players are deleted 100 at a time; an erasure finishes whatever the number of hubs)
 
@@ -437,6 +504,31 @@ since November 26, 2026. The guide is [Run your own game servers with a fleet se
   [the guide](/management-api/fleet-sessions#an-sdk-does-the-same-steps-for-you).
 - **What you do:** nothing, unless you run your own game servers. Then follow the guide, and build the hubs your
   servers call again with `ckx-sdk` 0.15.0.
+
+## 2026-11-26 (Unreal SDK v2.29.0: microphone choice, voice volume, private player state)
+
+Five additions; nothing breaks. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-26-sdk-v2290).
+
+- **Choose the microphone and turn every voice down.** **Get Voice Input Devices** and **Set Voice Input Device**
+  pick the microphone voice chat captures from; **Set Voice Playback Volume** scales every other player's voice.
+- **Know who is already there.** **Get Tracked Remote Entities** lists the remote entities the actor tracker holds.
+- **Know when a near tier actor stands for an entity.** **On Entity Binding Changed** on the near tier component,
+  and **On Near Tier Binding Changed** for every near tier actor in the world.
+- **Private per-player state.** The async nodes **Get My App State** and **Set My App State** keep one private
+  value per player in your app, readable only by that player.
+- **What you do:** nothing.
+
+## 2026-11-26 (Unreal SDK v2.28.2: a class with a near tier shell promotes)
+
+A patch release. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-26-sdk-v2282).
+
+- **A class with a near tier shell and no authored Mass entity config now promotes.** Its rows stayed at the farthest
+  level of detail, so a row that came close never became its shell. Now the nearest rows are promoted. An authored
+  config for a class with a shell gets the same fix, and one that cannot promote is reported in the log.
+- **What you do:** nothing. A class you gave an authored config only to make it promote can go back to the derived
+  one.
 
 ## 2026-11-25 (a busy answer says how long to wait, and compute holds up under hubs that save often)
 

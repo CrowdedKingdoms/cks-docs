@@ -3,20 +3,13 @@ id: app-visibility
 title: AppVisibility
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Whether an app is listed in the public marketplace. Independent of AppStatus: the marketplace lists only PUBLIC, LIVE apps. Visibility never decides who may play; the app's access tiers do (a free default tier admits every player, and without one a player needs a grant).
-
 
 ```graphql
 enum AppVisibility {
@@ -26,22 +19,19 @@ enum AppVisibility {
 }
 ```
 
-
 ### Values
 
-#### [<code style={{ fontWeight: 'normal' }}>AppVisibility.<b>PUBLIC</b></code>](#public) {/* #public */} 
+#### [<code style={{ fontWeight: 'normal' }}>AppVisibility.<b>PUBLIC</b></code>](#public) {/* #public */}
+
 Listed in the public marketplace (when status=LIVE) and resolvable by slug.
 
+#### [<code style={{ fontWeight: 'normal' }}>AppVisibility.<b>UNLISTED</b></code>](#unlisted) {/* #unlisted */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppVisibility.<b>UNLISTED</b></code>](#unlisted) {/* #unlisted */} 
 Not listed in the marketplace; anyone with its org and app slugs can look it up (appBySlug).
 
+#### [<code style={{ fontWeight: 'normal' }}>AppVisibility.<b>PRIVATE</b></code>](#private) {/* #private */}
 
-#### [<code style={{ fontWeight: 'normal' }}>AppVisibility.<b>PRIVATE</b></code>](#private) {/* #private */} 
 Not listed in the marketplace. It hides the app from listings only: appBySlug and app(appId) still return it, and it refuses no player (the app's access tiers decide who may play).
-
-
-
 
 ### Member Of
 

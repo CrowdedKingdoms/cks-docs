@@ -3,20 +3,13 @@ id: project-stage
 title: ProjectStage
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 The project's stage.
-
 
 ```graphql
 enum ProjectStage {
@@ -28,30 +21,17 @@ enum ProjectStage {
 }
 ```
 
-
 ### Values
 
-#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>PROTOTYPE</b></code>](#prototype) {/* #prototype */} 
+#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>PROTOTYPE</b></code>](#prototype) {/* #prototype */}
 
+#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>PRE&#x005F;PRODUCTION</b></code>](#pre-production) {/* #pre-production */}
 
+#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>PRODUCTION</b></code>](#production) {/* #production */}
 
-#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>PRE&#x005F;PRODUCTION</b></code>](#pre-production) {/* #pre-production */} 
+#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>BETA</b></code>](#beta) {/* #beta */}
 
-
-
-#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>PRODUCTION</b></code>](#production) {/* #production */} 
-
-
-
-#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>BETA</b></code>](#beta) {/* #beta */} 
-
-
-
-#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>LIVE</b></code>](#live) {/* #live */} 
-
-
-
-
+#### [<code style={{ fontWeight: 'normal' }}>ProjectStage.<b>LIVE</b></code>](#live) {/* #live */}
 
 ### Member Of
 

@@ -144,7 +144,7 @@ After the server assigns this client, it needs a moment to install the session b
 
 ## When it drops
 
-The low-level connection re-assigns a server on its own; the SDK only surfaces it as `Reconnecting`. A failed re-assignment is where the game hears about it: the SDK marks the state `Reconnecting`, broadcasts **On UDP Timed Out**, and immediately asks for the connection again itself, so a handler that polls the state inside that event reads `Reconnecting`, never `Disconnected`. `Disconnected` is what you read only after that request fails too. If the failure was the app being full, the state is `GateKeep` instead and nothing retries. The timeout that starts a re-assignment is `UDPTimeoutSeconds` in the project settings, and the address family is `UDPProtocol` (`ECrowdyUDPProtocol`: `Auto` takes the IPv4 address, `IPv4` records that choice deliberately, `IPv6` takes the IPv6 address and does not fall back). Both are managed by Crowdy Studio and shown read-only in Project Settings; see [Config Sync](../studio/config-sync.md).
+The low-level connection re-assigns a server on its own; the SDK only surfaces it as `Reconnecting`. A failed re-assignment is where the game hears about it: the SDK marks the state `Reconnecting`, broadcasts **On UDP Timed Out**, and asks for the connection again itself, at once, or after the wait the platform named when it refused (at most 30 seconds; see [Why a connection was refused](#why-a-connection-was-refused)). A handler that polls the state inside that event reads `Reconnecting`, never `Disconnected`. `Disconnected` is what you read only after that request fails too. If the failure was the app being full, the state is `GateKeep` instead and nothing retries. The timeout that starts a re-assignment is `UDPTimeoutSeconds` in the project settings, and the address family is `UDPProtocol` (`ECrowdyUDPProtocol`: `Auto` takes the IPv4 address, `IPv4` records that choice deliberately, `IPv6` takes the IPv6 address and does not fall back). Both are managed by Crowdy Studio and shown read-only in Project Settings; see [Config Sync](../studio/config-sync.md).
 
 `StopNetworkOperations()` reports the session as disconnected for the UI to read; it does not close the socket or interrupt a recovery already under way, deliberately. `ToggleNetworkMessageProcessing()` discards received messages for development.
 
@@ -154,10 +154,10 @@ The connection belongs to the transport and recovers on its own. Asking the UI t
 
 ## Reacting to a drop
 
-There is no reconnect code to write. The SDK asks for the connection again itself, and the game hears two events: **On UDP Timed Out** when a re-assignment failed and the SDK is opening the connection again, and **On UDP Connection Success** when it is back. Bind both once, in your Game Instance's `Init` after `Super::Init()` in C++ or from your Game Mode's Event BeginPlay in Blueprint, and do the visible thing in each.
+There is no reconnect code to write. The SDK asks for the connection again itself, waiting first when the platform named a wait, and the game hears two events: **On UDP Timed Out** when a re-assignment failed and the SDK is opening the connection again, and **On UDP Connection Success** when it is back. Bind both once, in your Game Instance's `Init` after `Super::Init()` in C++ or from your Game Mode's Event BeginPlay in Blueprint, and do the visible thing in each.
 
 :::note[Do not call RequestUDPAccess from the timeout handler.]
-The SDK calls it itself as soon as the event has been broadcast. A second request from the game is a second reconnect in flight for the same client.
+The SDK calls it itself once the event has been broadcast, at once or after the wait the platform named. A second request from the game is a second reconnect in flight for the same client.
 :::
 
 The lantern village dims every placed lantern while the connection is down and restores them when it is back: `WatchConnection`, called from `Init`, binds the two events to `HandleConnectionLost` and `HandleConnectionRestored`.
@@ -214,6 +214,121 @@ In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy SDK Subsystem**
 </TabItem>
 </Tabs>
 
+## Why a connection was refused
+
+Each failed connection attempt fires **On Connect Failed** on the Crowdy SDK Subsystem (`OnConnectFailed`, an `FOnConnectFailed`) with an `FCrowdyConnectFailure`, before the **On UDP Timed Out** or failed **On UDP Address Notify** that reports it. For a full app it fires after **On UDP Address Notify** with `GateKeep` true instead, and no **On UDP Timed Out** follows. **Get Last Connect Failure** (`GetLastConnectFailure()`, pure) returns the same struct until a connection succeeds, so a handler of **On UDP Timed Out** can read it too.
+
+| Field | Meaning |
+|---|---|
+| **Code** | The platform's refusal code, such as `PLATFORM_BUSY`; empty when the failure carried none. |
+| **Message** | Why, on one line: the platform's words when it refused the connection, the SDK's own when the attempt failed before reaching it (no game session, settings it could not read). Empty when no attempt has failed since the last success. |
+| **Retry After Ms** | How long the platform asked the client to wait before connecting again, at most 30,000; -1 when it named no wait. The SDK's own reconnect waits this long. |
+| **Platform Busy** | True when the platform was shedding load. Say the platform is busy, not that the game is down. |
+
+Show **Message** to the player. Do not branch on its text, which the platform may reword; branch on **Code** or **Platform Busy**.
+
+The lantern village tells the player why: `WatchConnectFailures`, called from `Init`, binds **On Connect Failed** to `HandleConnectFailed`.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+```cpp
+// LanternGameInstance.h
+void WatchConnectFailures();
+
+UFUNCTION()
+void HandleConnectFailed(const FCrowdyConnectFailure& Failure);
+
+// LanternGameInstance.cpp
+void ULanternGameInstance::WatchConnectFailures()
+{
+	GetSubsystem<UCrowdySDKSubsystem>()->OnConnectFailed.AddDynamic(this, &ULanternGameInstance::HandleConnectFailed);
+}
+
+void ULanternGameInstance::HandleConnectFailed(const FCrowdyConnectFailure& Failure)
+{
+	// Message is for the player; after a server refusal the SDK connects again by itself, after any wait named.
+	if (Failure.bPlatformBusy)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("The platform is busy. Trying again %s."), *(Failure.RetryAfterMs > 0 ? FString::Printf(TEXT("in %d ms"), Failure.RetryAfterMs) : FString(TEXT("now"))));
+		return;
+	}
+	UE_LOG(LogTemp, Warning, TEXT("Could not connect: %s"), *Failure.Message);
+}
+```
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy SDK Subsystem** getter feeds **Bind Event to On Connect Failed**; its custom event `OnConnectFailed` breaks the **Failure** and prints its **Message**.
+
+[Blueprint snippet: conn-failed, see /bp/unreal-sdk/conn-failed.txt]
+
+</TabItem>
+</Tabs>
+
+## When the player is not present here
+
+The server places a player in the chunk they stand in only where they have access. Where they have none, nobody there sees them and nothing of the place reaches them, though the connection stays up. Realtime servers v0.51.0 and later tell the client by refusing its heartbeats there. For the local player's character, the Crowdy Game Session tells you:
+
+| Member | What it gives you |
+|---|---|
+| **On Presence Changed** (`OnPresenceChanged`, an `FOnCrowdyPresenceChanged`) | An event with **Present**, the chunk's **Chunk X**, **Chunk Y** and **Chunk Z**, and a **Reason**, each time the server stops or starts placing the player. |
+| **Is Present Here** (`IsPresentHere()`), pure | False while the server does not place the player where they stand. |
+| **Get Not Present Chunk** (`GetNotPresentChunk(X, Y, Z)`), pure | The chunk the player has no access in; returns false, with zeros, while they are present. |
+
+The **Reason** is an `ECrowdyPresenceChange`: **No Access** when the server stops placing the player; **Access Granted** when a heartbeat there goes unrefused for 3 seconds, which happens within seconds of access being granted (a lost refusal can also end it early, and **No Access** follows at the next refusal); **Moved Away** when the player left that chunk, before anything is known about the next one; **Stopped** when no heartbeat was sent in that chunk for 30 seconds, which also happens while a player keeps moving inside it, or when the player signed out, lost access or the connection closed. **Stopped** does not mean access was granted.
+
+:::caution[The refusal behind this event arrives unsigned.]
+Show it to the player, for example "You cannot be seen here", and clear the message when **Is Present Here** is true again. Never kick the player to a lobby or end a match on it: anyone who can send the client a datagram could fake it.
+:::
+
+The lantern village shows that notice: `WatchPresence`, called from `Init`, binds **On Presence Changed** to `HandlePresenceChanged`.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+```cpp
+// LanternGameInstance.h
+#include "Subsystem/CrowdyGameSession.h"
+
+void WatchPresence();
+
+UFUNCTION()
+void HandlePresenceChanged(bool bPresent, int64 ChunkX, int64 ChunkY, int64 ChunkZ, ECrowdyPresenceChange Reason);
+
+// LanternGameInstance.cpp
+void ULanternGameInstance::WatchPresence()
+{
+	GetSubsystem<UCrowdyGameSession>()->OnPresenceChanged.AddDynamic(this, &ULanternGameInstance::HandlePresenceChanged);
+}
+
+void ULanternGameInstance::HandlePresenceChanged(bool bPresent, int64 ChunkX, int64 ChunkY, int64 ChunkZ, ECrowdyPresenceChange Reason)
+{
+	// The refusal behind this arrives unsigned: show a notice, never send the player away on it.
+	if (bPresent)
+	{
+		UE_LOG(LogTemp, Log, TEXT("The not-seen notice is cleared."));
+		return;
+	}
+	UE_LOG(LogTemp, Warning, TEXT("You cannot be seen here (chunk %lld, %lld, %lld)."), ChunkX, ChunkY, ChunkZ);
+}
+```
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+In the Game Mode Blueprint, from **Event BeginPlay**, a **Crowdy Game Session** getter feeds **Bind Event to On Presence Changed**; its custom event `OnPresenceChanged` branches on **Present** and prints the notice on **False**.
+
+[Blueprint snippet: presence, see /bp/unreal-sdk/presence.txt]
+
+</TabItem>
+</Tabs>
+
+## When the app token expires
+
+The SDK renews the app token before it expires and installs the new one on the live connection; nothing on your side changes. A connection stays on its server only while it is connected to the server the new token is authorized on, and otherwise re-assigns, which reads as `Reconnecting` for a moment. A realtime `TOKEN_EXPIRED` notice arrives unsigned, so the SDK answers it at most once every 30 seconds, with a token refresh first and a newly made token only if the refresh fails.
+
 ## When the player goes idle
 
 A player who sends no gameplay input (movement, voxel edits, messages, voice, video) for the app's idle timeout has their session released by the server. The timeout is 15 minutes unless the app sets its own in Crowdy Studio (Idle timeout, 60 seconds to 24 hours, or off). This is not a drop: the SDK sets the state to `Inactive`, broadcasts **On UDP Session Inactive**, leaves the Leader type, and does not reconnect. While inactive the player sends and receives nothing.
@@ -265,6 +380,8 @@ The usual one is **Unauthorized** for a permission the player's access tier does
 
 The server names a refused send only by a one-byte sequence number, so on a busy connection a refusal can be put down to the wrong send. Show it to the player or the log; do not undo game state because of it.
 
+A heartbeat refused for lack of access does not fire **On Send Refused**. For the local player's character it means the player is not present where they stand, which [When the player is not present here](#when-the-player-is-not-present-here) covers; for another actor this client sends, it is not reported.
+
 ## Bundled sends
 
 Outbound replication messages of one network pass are packed into bundle datagrams. `crowdy.net.send.bundle` (default 1) controls it; 0 sends one datagram per message, a diagnostic switch rather than a setting a shipping build needs. The variable is read when a connection opens, so flipping it takes effect on the next connect, not on the live socket.
@@ -290,6 +407,7 @@ If drains keep ending on the time budget instead, delivery is costing more per m
 - `Reconnecting` needs nothing from you. Only `Disconnected` after a timeout does.
 - `Inactive` needs **Request UDP Access** from you, when your game decides the player is back. Do not call it from the **On UDP Session Inactive** handler itself: the player is still away.
 - `GateKeep` is an answer, not a failure. Retrying against a full app asks a server with no room whether it has room.
+- **On Presence Changed** comes from an unsigned refusal: show it, never act on it as proof.
 - Coming up joins the channels. A Multicast event sent before **On UDP Connection Success** is queued and flushed when the bootstrap finishes; see [Channels](./channels.md).
 - `crowdy.net.send.bundle` and `crowdy.net.recv.signedbundles` changes take effect on the next connect.
 
@@ -475,7 +593,7 @@ The shipped default profile leaves **Backend Config** at None and runs on the bu
 | `MaxUpdatesPerBatch`, `MaxBatchWaitTime` | 100, 5 ms | How updates for not-yet-seen entities are batched off the game thread. |
 | `InterpolationDelayMs` | 100 ms | How far behind the server's clock the actor pool draws remote entities. Longer hides late updates but shows everyone further in the past; below one send interval (100 ms at the default 10 Hz) entities overshoot and snap back. Mass-drawn rows ignore it. See [Rendering backends](./rendering-backends.md). |
 
-The tracker's events, all on the game thread: `OnRemoteEntityAppeared` (an id seen for the first time, with its `InitialState`), `OnRemoteEntityTimedOut` (this client heard nothing for `ActorTimeoutThreshold`), `OnRemoteEntityLeft` (the server said it is gone, with an `FCrowdyActorLeft` carrying the `ECrowdyActorLeftReason`: `Stale`, or `SessionReleased` when the server ended that actor's session), and `OnRemoteEntityLeftAnnounced` (every departure, including one for an actor this client never held, for code keeping its own per-sender state). Whichever of timed-out and left reaches an actor first is the only one that reports it. The delegate types are `FOnActorSpawnRequested`, `FOnActorTimeoutRequested`, `FOnActorLeftReported` (used by both departure events), and `FOnActorUpdateGameThreadBatch`. `ToggleOwnerTracking` and `ToggleBroadcastUpdatesToGameThread` change those two settings at runtime. `Configure` does not: it applies only before the tracker starts, which is before any Blueprint can call it, so on a running tracker it logs a Warning and changes nothing, and it has no Blueprint node. Set the limits in the [map profile](./map-profile.md) or in the Crowdy SDK developer settings instead. `FCrowdyActorUpdate` is the batch element, carrying `PayloadTypeID`, the payload type id the sender's state blob led with, kept even when no struct is registered for it on this client. `crowdy.replication.tracker.maxgatheredupdates` caps the backlog of gathered updates for actors already on screen. You do not normally touch any of this: the actor manager and the [rendering backend](./rendering-backends.md) consume it for you.
+The tracker's events, all on the game thread: `OnRemoteEntityAppeared` (an id seen for the first time, with its `InitialState`), `OnRemoteEntityTimedOut` (this client heard nothing for `ActorTimeoutThreshold`), `OnRemoteEntityLeft` (the server said it is gone, with an `FCrowdyActorLeft` carrying the `ECrowdyActorLeftReason`: `Stale`, or `SessionReleased` when the server ended that actor's session), and `OnRemoteEntityLeftAnnounced` (every departure, including one for an actor this client never held, for code keeping its own per-sender state). Whichever of timed-out and left reaches an actor first is the only one that reports it. **Get Tracked Remote Entities** (`GetTrackedRemoteEntities()`) returns the ids of the remote entities the tracker holds now, so a listener that starts late can catch up on who is already there, then bind the events for the rest. An entity can leave the list just before its timeout or left event reaches you, and one appearing in the same batch can be in the list and in **On Remote Entity Appeared** too, so treat an event for an entity you already know about as nothing new. It is a call, not a pure node: it copies the whole list, so call it once and keep the array. The delegate types are `FOnActorSpawnRequested`, `FOnActorTimeoutRequested`, `FOnActorLeftReported` (used by both departure events), and `FOnActorUpdateGameThreadBatch`. `ToggleOwnerTracking` and `ToggleBroadcastUpdatesToGameThread` change those two settings at runtime. `Configure` does not: it applies only before the tracker starts, which is before any Blueprint can call it, so on a running tracker it logs a Warning and changes nothing, and it has no Blueprint node. Set the limits in the [map profile](./map-profile.md) or in the Crowdy SDK developer settings instead. `FCrowdyActorUpdate` is the batch element, carrying `PayloadTypeID`, the payload type id the sender's state blob led with, kept even when no struct is registered for it on this client. `crowdy.replication.tracker.maxgatheredupdates` caps the backlog of gathered updates for actors already on screen. You do not normally touch any of this: the actor manager and the [rendering backend](./rendering-backends.md) consume it for you.
 
 ## Looking entities up
 
@@ -832,12 +950,12 @@ Who each recipient reaches, and over which transport, is on [Recipients and rout
 `FCrowdyRPC::IsSupportedParamType` decides what may ride the wire. A parameter may be:
 
 - a primitive (`bool`, any integer width, `float`, `double`, a byte), an enum, an `FName`, an `FString`, or an `FText`;
-- a `USTRUCT`;
+- a `USTRUCT`, containers and nested structs inside it included, or an `FInstancedStruct` (see [Instanced structs](#instanced-structs));
 - an object or class reference (`UObject*`, `TSubclassOf`, and their soft forms), resolved by identity on the receiver;
 - a `TArray` of any of the above, object references included;
 - a `TSet` or `TMap` whose element, key, and value are not object references.
 
-Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and a container buried inside a struct parameter at any depth a real struct reaches (`FCrowdyRPC::StructTransitivelyContainsContainer` is the check; it stops at eight levels). A `const TArray<T>&` is an input and is fine.
+Soft object paths, soft object and class pointers, and Gameplay Tags travel by name, so they work inside a struct too. Not supported: a return value, a non-const output reference, a delegate, an interface, a `TSet` or `TMap` of object references, and an object reference inside a struct parameter (a plain `UObject*` member is refused at registration with a message naming the member; use a soft pointer there). A `const TArray<T>&` is an input and is fine.
 
 :::warning[An unsupported signature is not a compile error. The event is dropped at scan time and every call to it goes nowhere.]
 The startup scan runs `FCrowdyRPC::DescribeSignatureProblem` on each receiver and logs an error of the shape `[CrowdyAutoRegistry] CrowdyEvent 'ALantern::Sparkle_Implementation' parameter 'X' has unsupported type 'Y' ... not registered; calls to it will be dropped.` Grep the log for `not registered` when an event compiles but never arrives.
@@ -859,7 +977,7 @@ struct FLanternSparkleStyle
 
 ### Containers and their bounds
 
-A container parameter is decoded with a bound of 65536 elements; a count past that is treated as forged and the whole call is dropped on receipt. The struct-buried form is refused at scan time because that decode cannot be bounded.
+A container parameter, or a container inside a struct parameter, is decoded with a bound of 65536 elements. A count past that, or any other malformed input from the network (a bad length, name, bool or soft path), is treated as forged: the call is dropped with a warning in the log.
 
 ```cpp
 // Lantern.cpp
@@ -874,6 +992,10 @@ void ALantern::Sparkle_Implementation(const FLanternSparkleStyle& Style, const T
 :::warning[A Multicast call has a 1024-byte budget. A call that would exceed it is dropped loudly, never truncated.]
 `CrowdyChannelPayloadMaxBytes` caps the encoded payload of a reliable (`Multicast`) call. A receiver whose fixed-width parameters alone can never fit is refused at registration with an error naming the byte count; a call whose actual encoded size exceeds the cap is dropped at send with `[CrowdyRPC] Reliable '<name>' dropped ... over the 1024-byte channel limit`. A payload that might be large, such as a list of offsets, belongs on `SpatialMulticast`, which fragments across datagrams.
 :::
+
+### Instanced structs
+
+An `FInstancedStruct` parameter, or a member of an event payload struct, carries any struct the SDK can send. Both ends must know the struct: either a handler subscribes to it as an event payload, or you list it under **Project Settings, Crowdy SDK, Replication, Carried Struct Types**, which every client registers at startup (see [Project Settings](../reference/project-settings.md)). A struct that is not registered is not sent and logs an error; one that arrives unregistered is dropped. An `FInstancedStruct` is not supported in CrowdyState.
 
 ### Object references
 
@@ -942,7 +1064,7 @@ A subsystem has no world position, so a `SpatialMulticast` event declared on one
 
 The world is divided into chunks of `ChunkSize` units on a side; a spatial event is sent from the sender's chunk and reaches every client whose actor stands within `CrowdyDistance` chunks of it. `ChunkSize` lives on the game session (`UCrowdyGameSession::GetChunkSize`, `SetChunkSize`) and defaults to 1600 units, so `ECrowdyReplicationDistance::Four_Chunks` is 6400 units at the default. A distance is a chunk count, not a world distance: changing the chunk size changes what every distance value means.
 
-To see which chunk a point falls in, `UHelperFunctions::GetChunkCoordinateAtLocation(WorldContextObject, WorldLocation, ChunkX, ChunkY, ChunkZ)` (Blueprint: **Get Chunk Coordinate At Location**) reads the session's chunk size and returns the three `int64` coordinates.
+To see which chunk a point falls in, `UHelperFunctions::GetChunkCoordinateAtLocation(WorldContextObject, WorldLocation, ChunkX, ChunkY, ChunkZ)` (Blueprint: **Get Chunk Coordinate At Location**) reads the session's chunk size and returns the three `int64` coordinates. A session chunk size of 0 or less logs a warning and does not write the outputs, so a Blueprint pin keeps whatever it held. **Get Voxel Coordinates At World Location** returns (0, 0, 0) and logs a warning for a **Chunk Size** of 0 or less.
 
 `ECrowdyReplicationDistance` runs from `None` through `One_Chunk` to `Eight_Chunks` (the default). `ECrowdyDecayRate` thins delivery with distance:
 
@@ -1188,7 +1310,7 @@ Write the notify as the one place the value is applied to the world, the way `On
 
 Only the owning client diffs. A remote proxy never diffs; it applies. The cadence is the map profile's `ReplicationIntervalHz` (1 to 10, default 10), the same clock the continuous channel uses, though the two send independently. Each tick the replicator compares every auto-diffed property of every entity this client drives against a shadow copy of the last sent value and encodes the changed ones into an `FCrowdyStateDelta`; owner-only properties go out as a second, targeted delta. Every `StateKeyframeIntervalSeconds` (default 2, on the map profile; 0 turns it off) each entity also emits a keyframe carrying its `CrowdyHeartbeat` properties, unless the entity's `StateHeartbeat` is Off. A delta travels as far as the profile's `StateRelevanceDistance` (Eight Chunks by default).
 
-One delta holds about 1 KB of state: 1029 bytes on an actor, and 969 on a replicated subsystem, which rides the session channel. A larger update is split into several deltas in the same tick, so its properties can land a moment apart. A single property too big for one delta is not sent. It stays pending, clients keep their old value, the owner's notify does not run, and a warning names the property and entity once. It goes as soon as it fits, and the rest of the update does not wait for it. A value that can grow that far belongs elsewhere: see [Where the list you wanted belongs](#where-the-list-you-wanted-belongs).
+One delta holds about 1 KB of state: 1026 bytes on an actor, and 969 on a replicated subsystem, which rides the session channel. A larger update is split into several deltas in the same tick, so its properties can land a moment apart. A single property too big for one delta is not sent. It stays pending, clients keep their old value, the owner's notify does not run, and a warning names the property and entity once. It goes as soon as it fits, and the rest of the update does not wait for it. A value that can grow that far belongs elsewhere: see [Where the list you wanted belongs](#where-the-list-you-wanted-belongs).
 
 A struct with a native net serializer (`FVector_NetQuantize`, `FRotator`) rides the engine's own quantized serializer automatically; a plain `FVector` stays exact. Quantization is chosen by type, not by a key. See [What a state property may be](#what-a-state-property-may-be).
 
@@ -1206,7 +1328,7 @@ You marked a property `CrowdyState` and nothing arrives, or you are about to mar
 | Boolean | `bool` | |
 | Enum | `enum class E : uint8`, `TEnumAsByte` | Carried as the underlying integer. Consider `CrowdyHeartbeat`; see [The metadata keys](#the-metadata-keys). |
 | Name and string | `FName`, `FString` | |
-| Plain struct | any `USTRUCT` whose fields, at every depth, hold no container | One slot in the layout; diffed and sent as one unit. |
+| Plain struct | any `USTRUCT` whose fields, at every depth, hold no container (`FCrowdyRPC::StructTransitivelyContainsContainer` checks, to eight levels) | One slot in the layout; diffed and sent as one unit. |
 | Net-serialized struct | `FVector`, `FRotator`, `FVector_NetQuantize`, any struct with a native net serializer | Rides its own `NetSerializeItem`, quantized as the engine defines it, and exempt from the nested-container check because its serializer bounds the decode. |
 
 ### Rejected
@@ -2236,6 +2358,17 @@ Every connecting client running this asks the server to create the channel. A re
 A channel can carry voice as well as messages; see [Talk to a channel](../services/voice-chat.md#talk-to-a-channel). Sending voice needs the `send_voice` permission (`ECrowdyChannelPermission::SendVoice`, the **Send Voice** flag of `FCrowdyChannelPermissions`) on one of the sender's roles, and the player needs voice chat allowed. The `leader` role holds it, so the player who creates a channel can always talk on it. **Members Can Speak** on **Create Channel** gives the default `member` role `send_voice`; it is off by default, so on a channel made without it the server drops a member's voice until a role with the permission is granted; such members join the channel's voice in **Listen** mode. The SDK logs that refusal as a warning naming Send Voice. Receiving voice needs only membership.
 
 A change to the signature: in C++, `CreateChannel` takes `bMembersCanSpeak` right after `bMembersCanSend`, so existing calls need the new argument. The Blueprint node gains the pin, off.
+
+## Pick a channel name in the editor
+
+A channel is joined and published to by name in your own settings too: a village actor's channel, a room's voice channel. Mark an `FString` property with `CrowdyChannelPicker` and the Details panel shows a **Pick** button next to its text box:
+
+```cpp
+UPROPERTY(EditAnywhere, meta = (CrowdyChannelPicker))
+FString ChannelName;
+```
+
+**Pick** lists the channels of the app you are signed in to in Crowdy Studio, the same menu a Crowdy event's **Channel** field has; choose one and its name fills the box. **(None)** clears it. You can still type any name, such as a channel you create at runtime. The list needs a Crowdy Studio sign-in; without one the menu says to sign in. This is an editor aid only: the property stays a plain string, and nothing reads the meta at run time.
 
 ## Ban a member
 

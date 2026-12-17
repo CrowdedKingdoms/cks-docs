@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-23T17:16:40Z",
-  "sdk_version": "2.28.0",
+  "generated": "2026-12-15T19:20:56Z",
+  "sdk_version": "2.34.0",
   "source_root": "Plugins/CrowdySDK/Source",
   "functions": [
     {
@@ -675,6 +675,25 @@
       "static": false,
       "return_type": "void",
       "category": "Crowdy SDK|Actor Pool",
+      "specifiers": [
+        "BlueprintCallable"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyActorTracker::GetTrackedRemoteEntities",
+      "class": "UCrowdyActorTracker",
+      "name": "GetTrackedRemoteEntities",
+      "display_name": "Get Tracked Remote Entities",
+      "module": "CrowdyReplication",
+      "header": "CrowdyReplication/Public/Replication/Subsystems/CrowdyActorTracker.h",
+      "public_header": true,
+      "callable": true,
+      "pure": false,
+      "static": false,
+      "return_type": "TArray<FGuid>",
+      "category": "Crowdy SDK|Actor Tracker",
       "specifiers": [
         "BlueprintCallable"
       ],
@@ -4444,6 +4463,25 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyGameSession::GetNotPresentChunk",
+      "class": "UCrowdyGameSession",
+      "name": "GetNotPresentChunk",
+      "display_name": "Get Not Present Chunk",
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "public_header": true,
+      "callable": false,
+      "pure": true,
+      "static": false,
+      "return_type": "bool",
+      "category": "Crowdy SDK|Game Session",
+      "specifiers": [
+        "BlueprintPure"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyGameSession::GetReplicationServerClientPort",
       "class": "UCrowdyGameSession",
       "name": "GetReplicationServerClientPort",
@@ -4581,6 +4619,25 @@
       "class": "UCrowdyGameSession",
       "name": "IsAppPaused",
       "display_name": "Is App Paused",
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "public_header": true,
+      "callable": false,
+      "pure": true,
+      "static": false,
+      "return_type": "bool",
+      "category": "Crowdy SDK|Game Session",
+      "specifiers": [
+        "BlueprintPure"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyGameSession::IsPresentHere",
+      "class": "UCrowdyGameSession",
+      "name": "IsPresentHere",
+      "display_name": "Is Present Here",
       "module": "CrowdyNet",
       "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
       "public_header": true,
@@ -8060,71 +8117,24 @@
       "editor_module": false
     },
     {
-      "id": "UCrowdyPersistenceSubsystem::ClearAllState",
-      "class": "UCrowdyPersistenceSubsystem",
-      "name": "ClearAllState",
-      "display_name": "Clear All State",
+      "id": "UCrowdyPlayers_GetMyAppState::GetMyAppState",
+      "class": "UCrowdyPlayers_GetMyAppState",
+      "name": "GetMyAppState",
+      "display_name": "Get My App State",
       "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
       "public_header": true,
       "callable": true,
       "pure": false,
-      "static": false,
-      "return_type": "void",
-      "category": "Crowdy SDK|Persistence",
+      "static": true,
+      "return_type": "UCrowdyPlayers_GetMyAppState*",
+      "category": "Crowdy SDK|Players|State",
       "specifiers": [
         "BlueprintCallable"
       ],
-      "meta": {},
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyPersistenceSubsystem::K2_PullState",
-      "class": "UCrowdyPersistenceSubsystem",
-      "name": "K2_PullState",
-      "display_name": "Pull State",
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "public_header": true,
-      "callable": true,
-      "pure": false,
-      "static": false,
-      "return_type": "void",
-      "category": "Crowdy SDK|Persistence",
-      "specifiers": [
-        "BlueprintCallable",
-        "CustomThunk"
-      ],
       "meta": {
-        "CustomStructureParam": "OutState",
-        "Latent": true,
-        "LatentInfo": "LatentInfo",
-        "ExpandEnumAsExecs": "Result",
-        "DisplayName": "Pull State"
-      },
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyPersistenceSubsystem::K2_PushState",
-      "class": "UCrowdyPersistenceSubsystem",
-      "name": "K2_PushState",
-      "display_name": "Push State",
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "public_header": true,
-      "callable": true,
-      "pure": false,
-      "static": false,
-      "return_type": "void",
-      "category": "Crowdy SDK|Persistence",
-      "specifiers": [
-        "BlueprintCallable",
-        "CustomThunk"
-      ],
-      "meta": {
-        "CustomStructureParam": "State",
-        "AutoCreateRefTerm": "State",
-        "DisplayName": "Push State"
+        "BlueprintInternalUseOnly": "true",
+        "WorldContext": "WorldContextObject"
       },
       "editor_module": false
     },
@@ -8163,6 +8173,28 @@
       "static": true,
       "return_type": "UCrowdyPlayers_GetPlayerNames*",
       "category": "Crowdy SDK|Players",
+      "specifiers": [
+        "BlueprintCallable"
+      ],
+      "meta": {
+        "BlueprintInternalUseOnly": "true",
+        "WorldContext": "WorldContextObject"
+      },
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyPlayers_SetMyAppState::SetMyAppState",
+      "class": "UCrowdyPlayers_SetMyAppState",
+      "name": "SetMyAppState",
+      "display_name": "Set My App State",
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "public_header": true,
+      "callable": true,
+      "pure": false,
+      "static": true,
+      "return_type": "UCrowdyPlayers_SetMyAppState*",
+      "category": "Crowdy SDK|Players|State",
       "specifiers": [
         "BlueprintCallable"
       ],
@@ -9050,6 +9082,25 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::ClearVoiceChannelBusSend",
+      "class": "UCrowdySDKSubsystem",
+      "name": "ClearVoiceChannelBusSend",
+      "display_name": "Clear Voice Channel Bus Send",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": true,
+      "pure": false,
+      "static": false,
+      "return_type": "void",
+      "category": "Crowdy SDK|Voice|Channels",
+      "specifiers": [
+        "BlueprintCallable"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::CompleteLoginLink",
       "class": "UCrowdySDKSubsystem",
       "name": "CompleteLoginLink",
@@ -9107,6 +9158,25 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::GetLastConnectFailure",
+      "class": "UCrowdySDKSubsystem",
+      "name": "GetLastConnectFailure",
+      "display_name": "Get Last Connect Failure",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": false,
+      "pure": true,
+      "static": false,
+      "return_type": "FCrowdyConnectFailure",
+      "category": "Crowdy SDK|Connection",
+      "specifiers": [
+        "BlueprintPure"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::GetUDPConnectionState",
       "class": "UCrowdySDKSubsystem",
       "name": "GetUDPConnectionState",
@@ -9126,6 +9196,25 @@
       "meta": {
         "DisplayName": "Get UDP Connection State"
       },
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::GetVoiceChannelBusSend",
+      "class": "UCrowdySDKSubsystem",
+      "name": "GetVoiceChannelBusSend",
+      "display_name": "Get Voice Channel Bus Send",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": false,
+      "pure": true,
+      "static": false,
+      "return_type": "UAudioBus*",
+      "category": "Crowdy SDK|Voice|Channels",
+      "specifiers": [
+        "BlueprintPure"
+      ],
+      "meta": {},
       "editor_module": false
     },
     {
@@ -9167,6 +9256,44 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::GetVoiceInputDevice",
+      "class": "UCrowdySDKSubsystem",
+      "name": "GetVoiceInputDevice",
+      "display_name": "Get Voice Input Device",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": false,
+      "pure": true,
+      "static": false,
+      "return_type": "FString",
+      "category": "Crowdy SDK|Voice",
+      "specifiers": [
+        "BlueprintPure"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::GetVoiceInputDevices",
+      "class": "UCrowdySDKSubsystem",
+      "name": "GetVoiceInputDevices",
+      "display_name": "Get Voice Input Devices",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": true,
+      "pure": false,
+      "static": false,
+      "return_type": "TArray<FCrowdyVoiceInputDevice>",
+      "category": "Crowdy SDK|Voice",
+      "specifiers": [
+        "BlueprintCallable"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::GetVoiceMicState",
       "class": "UCrowdySDKSubsystem",
       "name": "GetVoiceMicState",
@@ -9178,6 +9305,25 @@
       "pure": true,
       "static": false,
       "return_type": "ECrowdyVoiceMicState",
+      "category": "Crowdy SDK|Voice",
+      "specifiers": [
+        "BlueprintPure"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::GetVoicePlaybackVolume",
+      "class": "UCrowdySDKSubsystem",
+      "name": "GetVoicePlaybackVolume",
+      "display_name": "Get Voice Playback Volume",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": false,
+      "pure": true,
+      "static": false,
+      "return_type": "float",
       "category": "Crowdy SDK|Voice",
       "specifiers": [
         "BlueprintPure"
@@ -9304,6 +9450,25 @@
       "class": "UCrowdySDKSubsystem",
       "name": "IsVoiceSpeakerMuted",
       "display_name": "Is Voice Speaker Muted",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": false,
+      "pure": true,
+      "static": false,
+      "return_type": "bool",
+      "category": "Crowdy SDK|Voice",
+      "specifiers": [
+        "BlueprintPure"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::IsVoiceSpeakerSpatialMuted",
+      "class": "UCrowdySDKSubsystem",
+      "name": "IsVoiceSpeakerSpatialMuted",
+      "display_name": "Is Voice Speaker Spatial Muted",
       "module": "CrowdySDK",
       "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
       "public_header": true,
@@ -9670,6 +9835,25 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::SetVoiceChannelBusSend",
+      "class": "UCrowdySDKSubsystem",
+      "name": "SetVoiceChannelBusSend",
+      "display_name": "Set Voice Channel Bus Send",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": true,
+      "pure": false,
+      "static": false,
+      "return_type": "void",
+      "category": "Crowdy SDK|Voice|Channels",
+      "specifiers": [
+        "BlueprintCallable"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::SetVoiceChannelMuted",
       "class": "UCrowdySDKSubsystem",
       "name": "SetVoiceChannelMuted",
@@ -9746,6 +9930,44 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::SetVoiceInputDevice",
+      "class": "UCrowdySDKSubsystem",
+      "name": "SetVoiceInputDevice",
+      "display_name": "Set Voice Input Device",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": true,
+      "pure": false,
+      "static": false,
+      "return_type": "void",
+      "category": "Crowdy SDK|Voice",
+      "specifiers": [
+        "BlueprintCallable"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::SetVoicePlaybackVolume",
+      "class": "UCrowdySDKSubsystem",
+      "name": "SetVoicePlaybackVolume",
+      "display_name": "Set Voice Playback Volume",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": true,
+      "pure": false,
+      "static": false,
+      "return_type": "void",
+      "category": "Crowdy SDK|Voice",
+      "specifiers": [
+        "BlueprintCallable"
+      ],
+      "meta": {},
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::SetVoiceSpeakerMuted",
       "class": "UCrowdySDKSubsystem",
       "name": "SetVoiceSpeakerMuted",
@@ -9783,6 +10005,25 @@
       "meta": {
         "AutoCreateRefTerm": "SpeakerUuids"
       },
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::SetVoiceSpeakerSpatialMuted",
+      "class": "UCrowdySDKSubsystem",
+      "name": "SetVoiceSpeakerSpatialMuted",
+      "display_name": "Set Voice Speaker Spatial Muted",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "callable": true,
+      "pure": false,
+      "static": false,
+      "return_type": "void",
+      "category": "Crowdy SDK|Voice",
+      "specifiers": [
+        "BlueprintCallable"
+      ],
+      "meta": {},
       "editor_module": false
     },
     {
@@ -14770,6 +15011,16 @@
       "category": "Crowdy SDK|Game Session"
     },
     {
+      "id": "UCrowdyGameSession::OnPresenceChanged",
+      "class": "UCrowdyGameSession",
+      "name": "OnPresenceChanged",
+      "type": "FOnCrowdyPresenceChanged",
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "public_header": true,
+      "category": "Crowdy SDK|Game Session"
+    },
+    {
       "id": "UCrowdyGetAgentBoot::OnDone",
       "class": "UCrowdyGetAgentBoot",
       "name": "OnDone",
@@ -15130,6 +15381,26 @@
       "category": ""
     },
     {
+      "id": "UCrowdyMassEntitySubsystem::OnNearTierBindingChanged",
+      "class": "UCrowdyMassEntitySubsystem",
+      "name": "OnNearTierBindingChanged",
+      "type": "FCrowdyMassNearTierActorBindingChanged",
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Subsystems/CrowdyMassEntitySubsystem.h",
+      "public_header": true,
+      "category": "Crowdy Mass|Near Tier"
+    },
+    {
+      "id": "UCrowdyMassNearTierComponent::OnEntityBindingChanged",
+      "class": "UCrowdyMassNearTierComponent",
+      "name": "OnEntityBindingChanged",
+      "type": "FCrowdyMassNearTierBindingChanged",
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Components/CrowdyMassNearTierComponent.h",
+      "public_header": true,
+      "category": "Crowdy Mass|Near Tier"
+    },
+    {
       "id": "UCrowdyMassNearTierComponent::OnServerValuesChanged",
       "class": "UCrowdyMassNearTierComponent",
       "name": "OnServerValuesChanged",
@@ -15190,6 +15461,26 @@
       "category": "Crowdy SDK|Mod Scripts"
     },
     {
+      "id": "UCrowdyPlayers_GetMyAppState::OnError",
+      "class": "UCrowdyPlayers_GetMyAppState",
+      "name": "OnError",
+      "type": "FPlayerAppStateAsyncResult",
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "public_header": true,
+      "category": ""
+    },
+    {
+      "id": "UCrowdyPlayers_GetMyAppState::OnSuccess",
+      "class": "UCrowdyPlayers_GetMyAppState",
+      "name": "OnSuccess",
+      "type": "FPlayerAppStateAsyncResult",
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "public_header": true,
+      "category": ""
+    },
+    {
       "id": "UCrowdyPlayers_GetPlayerName::OnError",
       "class": "UCrowdyPlayers_GetPlayerName",
       "name": "OnError",
@@ -15224,6 +15515,26 @@
       "class": "UCrowdyPlayers_GetPlayerNames",
       "name": "OnSuccess",
       "type": "FPlayerProfilesAsyncResult",
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "public_header": true,
+      "category": ""
+    },
+    {
+      "id": "UCrowdyPlayers_SetMyAppState::OnError",
+      "class": "UCrowdyPlayers_SetMyAppState",
+      "name": "OnError",
+      "type": "FPlayerAppStateWriteAsyncResult",
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "public_header": true,
+      "category": ""
+    },
+    {
+      "id": "UCrowdyPlayers_SetMyAppState::OnSuccess",
+      "class": "UCrowdyPlayers_SetMyAppState",
+      "name": "OnSuccess",
+      "type": "FPlayerAppStateWriteAsyncResult",
       "module": "CrowdyServices",
       "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
       "public_header": true,
@@ -15498,6 +15809,16 @@
       "header": "CrowdyServices/Public/Subsystem/CrowdySafety.h",
       "public_header": true,
       "category": "Crowdy SDK|Safety"
+    },
+    {
+      "id": "UCrowdySDKSubsystem::OnConnectFailed",
+      "class": "UCrowdySDKSubsystem",
+      "name": "OnConnectFailed",
+      "type": "FOnConnectFailed",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "public_header": true,
+      "category": "Crowdy SDK|Connection"
     },
     {
       "id": "UCrowdySDKSubsystem::OnCrowdyHUDReady",
@@ -17635,6 +17956,21 @@
       ]
     },
     {
+      "id": "UCrowdyPlayers_GetMyAppState",
+      "class": "UCrowdyPlayers_GetMyAppState",
+      "base": "U",
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "public_header": true,
+      "factories": [
+        "GetMyAppState"
+      ],
+      "pins": [
+        "OnSuccess",
+        "OnError"
+      ]
+    },
+    {
       "id": "UCrowdyPlayers_GetPlayerName",
       "class": "UCrowdyPlayers_GetPlayerName",
       "base": "U",
@@ -17658,6 +17994,21 @@
       "public_header": true,
       "factories": [
         "GetPlayerNames"
+      ],
+      "pins": [
+        "OnSuccess",
+        "OnError"
+      ]
+    },
+    {
+      "id": "UCrowdyPlayers_SetMyAppState",
+      "class": "UCrowdyPlayers_SetMyAppState",
+      "base": "U",
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "public_header": true,
+      "factories": [
+        "SetMyAppState"
       ],
       "pins": [
         "OnSuccess",
@@ -18519,16 +18870,6 @@
       "editor_module": false
     },
     {
-      "id": "UCrowdyPersistenceSubsystem",
-      "class": "UCrowdyPersistenceSubsystem",
-      "base": "UGameInstanceSubsystem",
-      "outer": "GameInstance",
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "public_header": true,
-      "editor_module": false
-    },
-    {
       "id": "UCrowdyPlayers",
       "class": "UCrowdyPlayers",
       "base": "UGameInstanceSubsystem",
@@ -19015,6 +19356,13 @@
       "id": "FCrowdyCommunicationSettings",
       "module": "CrowdyServices",
       "header": "CrowdyServices/Public/Subsystem/CrowdySafety.h",
+      "public_header": true,
+      "meta": {}
+    },
+    {
+      "id": "FCrowdyConnectFailure",
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
       "public_header": true,
       "meta": {}
     },
@@ -20871,6 +21219,15 @@
       "meta": {}
     },
     {
+      "id": "FCrowdyVoiceInputDevice",
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/CrowdyVoiceInputDevice.h",
+      "public_header": true,
+      "meta": {
+        "DisplayName": "Crowdy Voice Input Device"
+      }
+    },
+    {
       "id": "FCrowdyVoxel",
       "module": "CrowdyServices",
       "header": "CrowdyServices/Public/Subsystem/CrowdyVoxels.h",
@@ -21819,6 +22176,18 @@
       ]
     },
     {
+      "id": "ECrowdyPresenceChange",
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "public_header": true,
+      "values": [
+        "NoAccess",
+        "Accepted",
+        "Moved",
+        "Stopped"
+      ]
+    },
+    {
       "id": "ECrowdyProximityChatResult",
       "module": "CrowdyServices",
       "header": "CrowdyServices/Public/Subsystem/CrowdyProximityChat.h",
@@ -22317,16 +22686,6 @@
       ]
     },
     {
-      "id": "EPullStateResult",
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Core/Persistence/EPullStateResult.h",
-      "public_header": true,
-      "values": [
-        "OnSuccess",
-        "OnFailure"
-      ]
-    },
-    {
       "id": "EUDPConnectionState",
       "module": "CrowdyNet",
       "header": "CrowdyNet/Public/Network/UDP/CrowdyUDPSubsystem.h",
@@ -22398,6 +22757,13 @@
         {
           "name": "MaxSmoothingDuration",
           "type": "float",
+          "category": "Crowdy Mass|Remote Entities",
+          "config": true,
+          "edit": true
+        },
+        {
+          "name": "bDerivedRowsCastShadows",
+          "type": "bool",
           "category": "Crowdy Mass|Remote Entities",
           "config": true,
           "edit": true
@@ -22580,13 +22946,6 @@
           "edit": false
         },
         {
-          "name": "bAutoClearPersistentStateOnShutdown",
-          "type": "bool",
-          "category": "Crowdy SDK|Developer|Persistence",
-          "config": true,
-          "edit": true
-        },
-        {
           "name": "bShowConsentPrompt",
           "type": "bool",
           "category": "Crowdy SDK|Developer|Authentication",
@@ -22669,6 +23028,13 @@
           "category": "Crowdy SDK|Replication",
           "config": true,
           "edit": true
+        },
+        {
+          "name": "CarriedStructTypes",
+          "type": "TArray<TSoftObjectPtr<UScriptStruct>>",
+          "category": "Crowdy SDK|Replication",
+          "config": true,
+          "edit": true
         }
       ]
     },
@@ -22701,8 +23067,29 @@
           "edit": true
         },
         {
+          "name": "RaisedVoiceAttenuation",
+          "type": "TSoftObjectPtr<USoundAttenuation>",
+          "category": "Playback",
+          "config": true,
+          "edit": true
+        },
+        {
           "name": "OcclusionChecksPerSecond",
           "type": "int32",
+          "category": "Playback",
+          "config": true,
+          "edit": true
+        },
+        {
+          "name": "bDirectionalChannelVoice",
+          "type": "bool",
+          "category": "Playback",
+          "config": true,
+          "edit": true
+        },
+        {
+          "name": "ChannelAttenuation",
+          "type": "TSoftObjectPtr<USoundAttenuation>",
           "category": "Playback",
           "config": true,
           "edit": true
@@ -23284,7 +23671,7 @@
       "name": "crowdy.registry.dump",
       "kind": "command",
       "trace": false,
-      "help": "Logs every entry of the baked registry, one line each: persistent and singleton structs, layout hashes, CrowdyState properties and CrowdyEvent functions with their ids.",
+      "help": "Logs every entry of the baked registry, one line each: layout hashes, CrowdyState properties and CrowdyEvent functions with their ids.",
       "module": "CrowdyReplication",
       "file": "CrowdyReplication/Private/Utils/CrowdyBakedRegistry.cpp",
       "editor_module": false
@@ -23394,7 +23781,7 @@
       "name": "crowdy.services.trace",
       "kind": "variable",
       "trace": true,
-      "help": "When non-zero, logs CrowdyServices activity: authentication, teams, avatars, persistence, utilities, and Blueprint reception. Off by default.",
+      "help": "When non-zero, logs CrowdyServices activity: authentication, teams, avatars, utilities, and Blueprint reception. Off by default.",
       "module": "CrowdyServices",
       "file": "CrowdyServices/Private/CrowdyServices.cpp",
       "editor_module": false
@@ -23539,13 +23926,6 @@
       "header": "CrowdyReplication/Public/Replication/State/CrowdyStateMetaKeys.h"
     },
     {
-      "id": "CrowdyPersistent",
-      "value": "CrowdyPersistent",
-      "symbol": "CrowdyMetaKeys::CrowdyPersistent",
-      "module": "CrowdyReplication",
-      "header": "CrowdyReplication/Public/Replication/CrowdyMetaKeys.h"
-    },
-    {
       "id": "CrowdyRecipient",
       "value": "CrowdyRecipient",
       "symbol": "CrowdyRpcMetaKeys::Recipient",
@@ -23565,13 +23945,6 @@
       "symbol": "CrowdyRpcMetaKeys::Replicates",
       "module": "CrowdyReplication",
       "header": "CrowdyReplication/Public/Replication/RPC/CrowdyRPC.h"
-    },
-    {
-      "id": "CrowdySingleton",
-      "value": "CrowdySingleton",
-      "symbol": "CrowdyMetaKeys::CrowdySingleton",
-      "module": "CrowdyReplication",
-      "header": "CrowdyReplication/Public/Replication/CrowdyMetaKeys.h"
     },
     {
       "id": "CrowdyState",
@@ -24794,6 +25167,45 @@
         "Failed",
         "Closed",
         "Inactive"
+      ],
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppReplication.h",
+      "editor_module": false
+    },
+    {
+      "id": "ECrowdyCppManagedPlayerOutcome",
+      "name": "ECrowdyCppManagedPlayerOutcome",
+      "kind": "enum",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [],
+      "enumerators": [
+        "Deleted",
+        "NotFound",
+        "LegalHold",
+        "Unknown"
+      ],
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppClient.h",
+      "editor_module": false
+    },
+    {
+      "id": "ECrowdyCppNotPresentEnd",
+      "name": "ECrowdyCppNotPresentEnd",
+      "kind": "enum",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [],
+      "enumerators": [
+        "Accepted",
+        "Moved",
+        "Stopped"
       ],
       "module": "CrowdyCppBridge",
       "header": "CrowdyCppBridge/Public/CrowdyCppReplication.h",
@@ -26553,6 +26965,26 @@
       "editor_module": false
     },
     {
+      "id": "ECrowdyPresenceChange",
+      "name": "ECrowdyPresenceChange",
+      "kind": "enum",
+      "scope": "",
+      "reflected": "UENUM",
+      "blueprint_type": true,
+      "template": false,
+      "bases": [],
+      "fields": [],
+      "enumerators": [
+        "NoAccess",
+        "Accepted",
+        "Moved",
+        "Stopped"
+      ],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "editor_module": false
+    },
+    {
       "id": "ECrowdyProximityChatResult",
       "name": "ECrowdyProximityChatResult",
       "kind": "enum",
@@ -27509,6 +27941,74 @@
       "editor_module": false
     },
     {
+      "id": "ECrowdyWireForm",
+      "name": "ECrowdyWireForm",
+      "kind": "enum",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [],
+      "enumerators": [
+        "Payload",
+        "State",
+        "Rpc"
+      ],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "ECrowdyWireOpKind",
+      "name": "ECrowdyWireOpKind",
+      "kind": "enum",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [],
+      "enumerators": [
+        "Copy",
+        "Bool",
+        "Enum",
+        "String",
+        "Name",
+        "Text",
+        "Array",
+        "Set",
+        "Map",
+        "Struct",
+        "SoftPath",
+        "Instanced",
+        "Tag",
+        "TagContainer"
+      ],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "ECrowdyWireRead",
+      "name": "ECrowdyWireRead",
+      "kind": "enum",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [],
+      "enumerators": [
+        "Ok",
+        "Short",
+        "Invalid"
+      ],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
       "id": "EEventType",
       "name": "EEventType",
       "kind": "enum",
@@ -27783,24 +28283,6 @@
       ],
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Dev/CrowdyMassCrowdSimHarness.h",
-      "editor_module": false
-    },
-    {
-      "id": "EPullStateResult",
-      "name": "EPullStateResult",
-      "kind": "enum",
-      "scope": "",
-      "reflected": "UENUM",
-      "blueprint_type": true,
-      "template": false,
-      "bases": [],
-      "fields": [],
-      "enumerators": [
-        "OnSuccess",
-        "OnFailure"
-      ],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Core/Persistence/EPullStateResult.h",
       "editor_module": false
     },
     {
@@ -28793,46 +29275,6 @@
       "enumerators": [],
       "module": "CrowdyExec",
       "header": "CrowdyExec/Public/CrowdyServerObject.h",
-      "editor_module": false
-    },
-    {
-      "id": "FCallbackPullOp",
-      "name": "FCallbackPullOp",
-      "kind": "struct",
-      "scope": "UCrowdyPersistenceSubsystem",
-      "reflected": "",
-      "blueprint_type": false,
-      "template": false,
-      "bases": [],
-      "fields": [
-        {
-          "name": "InstanceKey",
-          "type": "FString",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "TargetVx",
-          "type": "int16",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "StructType",
-          "type": "UScriptStruct*",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "Callback",
-          "type": "TFunction<void(bool, const TArray<uint8>&, UScriptStruct*)>",
-          "static": false,
-          "uproperty": false
-        }
-      ],
-      "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
       "editor_module": false
     },
     {
@@ -30113,6 +30555,12 @@
           "uproperty": false
         },
         {
+          "name": "UserID",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
           "name": "ExpiresAt",
           "type": "FString",
           "static": false,
@@ -31248,6 +31696,30 @@
           "type": "ECrowdyCommunicationScope",
           "static": false,
           "uproperty": true
+        },
+        {
+          "name": "bVoiceSendChosen",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bVoiceReceiveChosen",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bVideoSendChosen",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bVideoReceiveChosen",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
         }
       ],
       "enumerators": [],
@@ -31329,6 +31801,46 @@
       "enumerators": [],
       "module": "CrowdyServices",
       "header": "CrowdyServices/Public/Subsystem/CrowdySafety.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyConnectFailure",
+      "name": "FCrowdyConnectFailure",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "USTRUCT",
+      "blueprint_type": true,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "Code",
+          "type": "FString",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "Message",
+          "type": "FString",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "RetryAfterMs",
+          "type": "int32",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bPlatformBusy",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
       "editor_module": false
     },
     {
@@ -31565,6 +32077,12 @@
           "uproperty": false
         },
         {
+          "name": "UserID",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
           "name": "ExpiresAt",
           "type": "FString",
           "static": false,
@@ -31668,6 +32186,52 @@
       "enumerators": [],
       "module": "CrowdyCppBridge",
       "header": "CrowdyCppBridge/Public/CrowdyCppVideo.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyCppAssignmentFailure",
+      "name": "FCrowdyCppAssignmentFailure",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "bFailed",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Code",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Message",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "RetryAfterMs",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bPlatformBusy",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppReplication.h",
       "editor_module": false
     },
     {
@@ -31870,6 +32434,12 @@
           "uproperty": false
         },
         {
+          "name": "MaxRemoveManagedPlayers",
+          "type": "int32",
+          "static": true,
+          "uproperty": false
+        },
+        {
           "name": "MaxStudioModels",
           "type": "int32",
           "static": true,
@@ -31899,6 +32469,94 @@
         },
         {
           "name": "DiscoveryUrl",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppClient.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyCppComputeCeiling",
+      "name": "FCrowdyCppComputeCeiling",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "bOk",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ErrorMessage",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ErrorCode",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "OrgID",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "MaxInstances",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "MaxReservedMb",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bOperatorSet",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bFunded",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "DefaultMaxInstances",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "DefaultMaxReservedMb",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Reason",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "UpdatedAt",
           "type": "FString",
           "static": false,
           "uproperty": false
@@ -32219,6 +32877,92 @@
       "editor_module": false
     },
     {
+      "id": "FCrowdyCppManagedPlayerRemoval",
+      "name": "FCrowdyCppManagedPlayerRemoval",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "ExternalId",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Outcome",
+          "type": "ECrowdyCppManagedPlayerOutcome",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppClient.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyCppManagedPlayersRemoved",
+      "name": "FCrowdyCppManagedPlayersRemoved",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "bOk",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ErrorMessage",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ErrorCode",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Deleted",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "NotFound",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Held",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Players",
+          "type": "TArray<FCrowdyCppManagedPlayerRemoval>",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppClient.h",
+      "editor_module": false
+    },
+    {
       "id": "FCrowdyCppModClientArtifact",
       "name": "FCrowdyCppModClientArtifact",
       "kind": "struct",
@@ -32322,6 +33066,58 @@
       "enumerators": [],
       "module": "CrowdyCppBridge",
       "header": "CrowdyCppBridge/Public/CrowdyCppClient.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyCppNotPresent",
+      "name": "FCrowdyCppNotPresent",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "Uuid",
+          "type": "TArrayView<const uint8>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ChunkX",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ChunkY",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ChunkZ",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Sequence",
+          "type": "uint8",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bVerified",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppReplication.h",
       "editor_module": false
     },
     {
@@ -32693,6 +33489,18 @@
           "uproperty": false
         },
         {
+          "name": "OnNotPresent",
+          "type": "TFunction<void(const FCrowdyCppNotPresent&)>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "OnNotPresentEnded",
+          "type": "TFunction<void(const FCrowdyCppNotPresent&, ECrowdyCppNotPresentEnd)>",
+          "static": false,
+          "uproperty": false
+        },
+        {
           "name": "OnSendReceipt",
           "type": "TFunction<void(const FCrowdyCppSendReceipt&)>",
           "static": false,
@@ -32995,6 +33803,12 @@
           "type": "uint64",
           "static": false,
           "uproperty": false
+        },
+        {
+          "name": "bKeepalive",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
         }
       ],
       "enumerators": [],
@@ -33073,6 +33887,18 @@
         {
           "name": "ErrorMessage",
           "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ErrorCode",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "RetryAfterMs",
+          "type": "int64",
           "static": false,
           "uproperty": false
         }
@@ -42162,6 +42988,12 @@
           "uproperty": false
         },
         {
+          "name": "bCastShadow",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
           "name": "Route",
           "type": "ECrowdyMassMeshRoute",
           "static": false,
@@ -46777,90 +47609,6 @@
       "editor_module": false
     },
     {
-      "id": "FCrowdyPullStateLatentAction",
-      "name": "FCrowdyPullStateLatentAction",
-      "kind": "class",
-      "scope": "",
-      "reflected": "",
-      "blueprint_type": false,
-      "template": false,
-      "bases": [
-        "FPendingLatentAction"
-      ],
-      "fields": [
-        {
-          "name": "ExecutionFunction",
-          "type": "FName",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "OutputLink",
-          "type": "int32",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "CallbackTarget",
-          "type": "FWeakObjectPtr",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "StructType",
-          "type": "UScriptStruct*",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "OutAddr",
-          "type": "void*",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "ResultPtr",
-          "type": "EPullStateResult*",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "OwnerObject",
-          "type": "TWeakObjectPtr<UObject>",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "InstanceKey",
-          "type": "FString",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "bCompleted",
-          "type": "bool",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "bSuccess",
-          "type": "bool",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "ResultBytes",
-          "type": "TArray<uint8>",
-          "static": false,
-          "uproperty": false
-        }
-      ],
-      "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Core/Persistence/FCrowdyPullStateLatentAction.h",
-      "editor_module": false
-    },
-    {
       "id": "FCrowdyRekeyedID",
       "name": "FCrowdyRekeyedID",
       "kind": "struct",
@@ -48468,19 +49216,56 @@
       "editor_module": false
     },
     {
-      "id": "FCrowdyStructContextMenu",
-      "name": "FCrowdyStructContextMenu",
-      "kind": "class",
+      "id": "FCrowdyStructCodecLimits",
+      "name": "FCrowdyStructCodecLimits",
+      "kind": "struct",
       "scope": "",
       "reflected": "",
       "blueprint_type": false,
       "template": false,
       "bases": [],
-      "fields": [],
+      "fields": [
+        {
+          "name": "MaxDecodedBytes",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "MaxPayloadBytes",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "MaxDepth",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "MaxElements",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "MaxStringBytes",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "MaxMessageElements",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        }
+      ],
       "enumerators": [],
-      "module": "CrowdySDKEditor",
-      "header": "CrowdySDKEditor/Public/Menus/CrowdyStructContextMenu.h",
-      "editor_module": true
+      "module": "CrowdyReplication",
+      "header": "CrowdyReplication/Public/Codec/CrowdyStructCodec.h",
+      "editor_module": false
     },
     {
       "id": "FCrowdyStructCustomization",
@@ -48497,21 +49282,6 @@
       "enumerators": [],
       "module": "CrowdySDKEditor",
       "header": "CrowdySDKEditor/Public/Customizations/CrowdyStructCustomization.h",
-      "editor_module": true
-    },
-    {
-      "id": "FCrowdyStructEditorToolbar",
-      "name": "FCrowdyStructEditorToolbar",
-      "kind": "class",
-      "scope": "",
-      "reflected": "",
-      "blueprint_type": false,
-      "template": false,
-      "bases": [],
-      "fields": [],
-      "enumerators": [],
-      "module": "CrowdySDKEditor",
-      "header": "CrowdySDKEditor/Public/Menus/CrowdyStructEditorToolbar.h",
       "editor_module": true
     },
     {
@@ -49893,6 +50663,74 @@
       "editor_module": false
     },
     {
+      "id": "FCrowdyVoiceBusSend",
+      "name": "FCrowdyVoiceBusSend",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "USTRUCT",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "Bus",
+          "type": "TObjectPtr<UAudioBus>",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "SendLevel",
+          "type": "float",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bOutputToBusOnly",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/CrowdyVoiceBusSend.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyVoiceInputDevice",
+      "name": "FCrowdyVoiceInputDevice",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "USTRUCT",
+      "blueprint_type": true,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "Id",
+          "type": "FString",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "Name",
+          "type": "FString",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bIsDefault",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/CrowdyVoiceInputDevice.h",
+      "editor_module": false
+    },
+    {
       "id": "FCrowdyVoiceSettings",
       "name": "FCrowdyVoiceSettings",
       "kind": "struct",
@@ -49945,6 +50783,12 @@
           "uproperty": false
         },
         {
+          "name": "SpatialMutedUsers",
+          "type": "TSet<int64>",
+          "static": false,
+          "uproperty": false
+        },
+        {
           "name": "UserVolumes",
           "type": "TMap<int64, float>",
           "static": false,
@@ -49971,6 +50815,24 @@
         {
           "name": "ChannelVolumes",
           "type": "TMap<int64, float>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ChannelBusSends",
+          "type": "TMap<int64, FCrowdyVoiceBusSend>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "InputDeviceId",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "PlaybackVolume",
+          "type": "float",
           "static": false,
           "uproperty": false
         },
@@ -50029,6 +50891,30 @@
         {
           "name": "SampleRate",
           "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bPlaced",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "NextSwitchMs",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bBusOnly",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bRaised",
+          "type": "bool",
           "static": false,
           "uproperty": false
         }
@@ -50277,18 +51163,245 @@
       "editor_module": false
     },
     {
-      "id": "FCrowdyWildcardStruct",
-      "name": "FCrowdyWildcardStruct",
+      "id": "FCrowdyWireEnum",
+      "name": "FCrowdyWireEnum",
       "kind": "struct",
       "scope": "",
-      "reflected": "USTRUCT",
+      "reflected": "",
       "blueprint_type": false,
       "template": false,
       "bases": [],
-      "fields": [],
+      "fields": [
+        {
+          "name": "Values",
+          "type": "TArray<int64>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Names",
+          "type": "TArray<FString>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ShortNames",
+          "type": "TArray<FString>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "MissValue",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bFlags",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        }
+      ],
       "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyWireOp",
+      "name": "FCrowdyWireOp",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "Offset",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Size",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Last",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Ref",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Kind",
+          "type": "ECrowdyWireOpKind",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "FieldMask",
+          "type": "uint8",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "ByteMask",
+          "type": "uint8",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Flags",
+          "type": "uint8",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyWirePlan",
+      "name": "FCrowdyWirePlan",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "Ops",
+          "type": "TArray<FCrowdyWireOp>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Edges",
+          "type": "TArray<int32>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Enums",
+          "type": "TArray<FCrowdyWireEnum>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Props",
+          "type": "TArray<const FProperty*>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Roots",
+          "type": "TArray<TPair<int32, int32>>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Refusal",
+          "type": "FString",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Depth",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bVolatile",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyWirePlanRef",
+      "name": "FCrowdyWirePlanRef",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "Plan",
+          "type": "const FCrowdyWirePlan*",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Owned",
+          "type": "TUniquePtr<FCrowdyWirePlan>",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyWireReader",
+      "name": "FCrowdyWireReader",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "Data",
+          "type": "const uint8*",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Num",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Pos",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Depth",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
       "editor_module": false
     },
     {
@@ -51885,101 +52998,37 @@
       "editor_module": false
     },
     {
-      "id": "FPendingPullOp",
-      "name": "FPendingPullOp",
+      "id": "FPendingNearTierBinding",
+      "name": "FPendingNearTierBinding",
       "kind": "struct",
-      "scope": "UCrowdyPersistenceSubsystem",
+      "scope": "UCrowdyMassEntitySubsystem",
       "reflected": "",
       "blueprint_type": false,
       "template": false,
       "bases": [],
       "fields": [
         {
-          "name": "InstanceKey",
-          "type": "FString",
+          "name": "Component",
+          "type": "TWeakObjectPtr<UCrowdyMassNearTierComponent>",
           "static": false,
           "uproperty": false
         },
         {
-          "name": "TargetVx",
-          "type": "int16",
+          "name": "UUID",
+          "type": "FGuid",
           "static": false,
           "uproperty": false
         },
         {
-          "name": "LatentUUID",
-          "type": "int32",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "CallbackTarget",
-          "type": "FWeakObjectPtr",
+          "name": "bBound",
+          "type": "bool",
           "static": false,
           "uproperty": false
         }
       ],
       "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "editor_module": false
-    },
-    {
-      "id": "FPendingPushVerification",
-      "name": "FPendingPushVerification",
-      "kind": "struct",
-      "scope": "UCrowdyPersistenceSubsystem",
-      "reflected": "",
-      "blueprint_type": false,
-      "template": false,
-      "bases": [],
-      "fields": [
-        {
-          "name": "ChunkX",
-          "type": "int64",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "Vx",
-          "type": "int16",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "VoxelType",
-          "type": "int16",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "PushedBytes",
-          "type": "TArray<uint8>",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "StructType",
-          "type": "UScriptStruct*",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "RetryCount",
-          "type": "int32",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "LastPushTime",
-          "type": "double",
-          "static": false,
-          "uproperty": false
-        }
-      ],
-      "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Subsystems/CrowdyMassEntitySubsystem.h",
       "editor_module": false
     },
     {
@@ -52036,34 +53085,6 @@
       "enumerators": [],
       "module": "CrowdyReplication",
       "header": "CrowdyReplication/Public/Replication/Subsystems/CrowdyEntitySubsystem.h",
-      "editor_module": false
-    },
-    {
-      "id": "FPersistenceTypeInfo",
-      "name": "FPersistenceTypeInfo",
-      "kind": "struct",
-      "scope": "UCrowdyPersistenceSubsystem",
-      "reflected": "",
-      "blueprint_type": false,
-      "template": false,
-      "bases": [],
-      "fields": [
-        {
-          "name": "ChunkX",
-          "type": "int64",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "bInstanced",
-          "type": "bool",
-          "static": false,
-          "uproperty": false
-        }
-      ],
-      "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
       "editor_module": false
     },
     {
@@ -52287,40 +53308,6 @@
       "editor_module": false
     },
     {
-      "id": "FPulledChunk",
-      "name": "FPulledChunk",
-      "kind": "struct",
-      "scope": "UCrowdyPersistenceSubsystem",
-      "reflected": "",
-      "blueprint_type": false,
-      "template": false,
-      "bases": [],
-      "fields": [
-        {
-          "name": "ChunkX",
-          "type": "int64",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "bRead",
-          "type": "bool",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "VoxelStateBytes",
-          "type": "TMap<int16, TArray<uint8>>",
-          "static": false,
-          "uproperty": false
-        }
-      ],
-      "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "editor_module": false
-    },
-    {
       "id": "FQueuedEvent",
       "name": "FQueuedEvent",
       "kind": "struct",
@@ -52422,46 +53409,6 @@
       "enumerators": [],
       "module": "CrowdyNet",
       "header": "CrowdyNet/Public/Network/CrowdyCpp/CrowdyCppLoopback.h",
-      "editor_module": false
-    },
-    {
-      "id": "FQueuedPush",
-      "name": "FQueuedPush",
-      "kind": "struct",
-      "scope": "UCrowdyPersistenceSubsystem",
-      "reflected": "",
-      "blueprint_type": false,
-      "template": false,
-      "bases": [],
-      "fields": [
-        {
-          "name": "StructType",
-          "type": "UScriptStruct*",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "SerializedBytes",
-          "type": "TArray<uint8>",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "ChunkX",
-          "type": "int64",
-          "static": false,
-          "uproperty": false
-        },
-        {
-          "name": "Vx",
-          "type": "int16",
-          "static": false,
-          "uproperty": false
-        }
-      ],
-      "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
       "editor_module": false
     },
     {
@@ -53080,6 +54027,18 @@
           "uproperty": false
         },
         {
+          "name": "RaisedUntilMs",
+          "type": "int64",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Distance",
+          "type": "uint8",
+          "static": false,
+          "uproperty": false
+        },
+        {
           "name": "bAsking",
           "type": "bool",
           "static": false,
@@ -53087,6 +54046,12 @@
         },
         {
           "name": "bAnswered",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bRaised",
           "type": "bool",
           "static": false,
           "uproperty": false
@@ -54007,21 +54972,6 @@
       "enumerators": [],
       "module": "CrowdyServices",
       "header": "CrowdyServices/Public/Subsystem/CrowdyModScriptHost.h",
-      "editor_module": false
-    },
-    {
-      "id": "ICrowdyPersistentOwner",
-      "name": "ICrowdyPersistentOwner",
-      "kind": "class",
-      "scope": "",
-      "reflected": "",
-      "blueprint_type": false,
-      "template": false,
-      "bases": [],
-      "fields": [],
-      "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Core/Persistence/ICrowdyPersistentOwner.h",
       "editor_module": false
     },
     {
@@ -55125,6 +56075,12 @@
           "type": "int64",
           "static": false,
           "uproperty": true
+        },
+        {
+          "name": "Backend",
+          "type": "FString",
+          "static": false,
+          "uproperty": true
         }
       ],
       "enumerators": [],
@@ -55539,18 +56495,6 @@
         "UDataAsset"
       ],
       "fields": [
-        {
-          "name": "PersistentStructs",
-          "type": "TArray<FSoftObjectPath>",
-          "static": false,
-          "uproperty": true
-        },
-        {
-          "name": "SingletonStructs",
-          "type": "TArray<FSoftObjectPath>",
-          "static": false,
-          "uproperty": true
-        },
         {
           "name": "RpcFunctions",
           "type": "TArray<FCrowdyBakedRpcFunction>",
@@ -56593,6 +57537,12 @@
           "uproperty": true
         },
         {
+          "name": "OnConnectFailed",
+          "type": "FOnCrowdyCppConnectFailed",
+          "static": false,
+          "uproperty": false
+        },
+        {
           "name": "OnTrackedSend",
           "type": "FOnCrowdyTrackedSend",
           "static": false,
@@ -57255,6 +58205,12 @@
         {
           "name": "OnAccessEnded",
           "type": "FOnCrowdyAccessEnded",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "OnPresenceChanged",
+          "type": "FOnCrowdyPresenceChanged",
           "static": false,
           "uproperty": true
         }
@@ -58555,6 +59511,12 @@
           "uproperty": true
         },
         {
+          "name": "bDerivedRowsCastShadows",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        },
+        {
           "name": "NearTierDistance",
           "type": "float",
           "static": false,
@@ -58688,6 +59650,12 @@
         "ICrowdyEntityEventHandler"
       ],
       "fields": [
+        {
+          "name": "OnNearTierBindingChanged",
+          "type": "FCrowdyMassNearTierActorBindingChanged",
+          "static": false,
+          "uproperty": true
+        },
         {
           "name": "OnRowClassRecorded",
           "type": "FOnCrowdyMassRowClassRecorded",
@@ -58875,6 +59843,12 @@
         {
           "name": "bApplyTraceCollision",
           "type": "bool",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "OnEntityBindingChanged",
+          "type": "FCrowdyMassNearTierBindingChanged",
           "static": false,
           "uproperty": true
         },
@@ -59341,40 +60315,6 @@
       "editor_module": false
     },
     {
-      "id": "UCrowdyPersistenceSubsystem",
-      "name": "UCrowdyPersistenceSubsystem",
-      "kind": "class",
-      "scope": "",
-      "reflected": "UCLASS",
-      "blueprint_type": false,
-      "template": false,
-      "bases": [
-        "UGameInstanceSubsystem"
-      ],
-      "fields": [],
-      "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyPersistentOwner",
-      "name": "UCrowdyPersistentOwner",
-      "kind": "class",
-      "scope": "",
-      "reflected": "UINTERFACE",
-      "blueprint_type": true,
-      "template": false,
-      "bases": [
-        "UInterface"
-      ],
-      "fields": [],
-      "enumerators": [],
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Core/Persistence/ICrowdyPersistentOwner.h",
-      "editor_module": false
-    },
-    {
       "id": "UCrowdyPlayer",
       "name": "UCrowdyPlayer",
       "kind": "class",
@@ -59413,6 +60353,36 @@
       "enumerators": [],
       "module": "CrowdyServices",
       "header": "CrowdyServices/Public/Subsystem/CrowdyPlayers.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyPlayers_GetMyAppState",
+      "name": "UCrowdyPlayers_GetMyAppState",
+      "kind": "class",
+      "scope": "",
+      "reflected": "UCLASS",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [
+        "UBlueprintAsyncActionBase"
+      ],
+      "fields": [
+        {
+          "name": "OnSuccess",
+          "type": "FPlayerAppStateAsyncResult",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "OnError",
+          "type": "FPlayerAppStateAsyncResult",
+          "static": false,
+          "uproperty": true
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
       "editor_module": false
     },
     {
@@ -59466,6 +60436,36 @@
         {
           "name": "OnError",
           "type": "FPlayerProfilesAsyncResult",
+          "static": false,
+          "uproperty": true
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyPlayers_SetMyAppState",
+      "name": "UCrowdyPlayers_SetMyAppState",
+      "kind": "class",
+      "scope": "",
+      "reflected": "UCLASS",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [
+        "UBlueprintAsyncActionBase"
+      ],
+      "fields": [
+        {
+          "name": "OnSuccess",
+          "type": "FPlayerAppStateWriteAsyncResult",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "OnError",
+          "type": "FPlayerAppStateWriteAsyncResult",
           "static": false,
           "uproperty": true
         }
@@ -60187,12 +61187,6 @@
           "uproperty": true
         },
         {
-          "name": "bAutoClearPersistentStateOnShutdown",
-          "type": "bool",
-          "static": false,
-          "uproperty": true
-        },
-        {
           "name": "bShowConsentPrompt",
           "type": "bool",
           "static": false,
@@ -60269,6 +61263,12 @@
           "type": "TArray<TSoftClassPtr<AActor>>",
           "static": false,
           "uproperty": true
+        },
+        {
+          "name": "CarriedStructTypes",
+          "type": "TArray<TSoftObjectPtr<UScriptStruct>>",
+          "static": false,
+          "uproperty": true
         }
       ],
       "enumerators": [],
@@ -60333,6 +61333,12 @@
         {
           "name": "OnUDPSessionInactive",
           "type": "FOnUDPSessionInactive",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "OnConnectFailed",
+          "type": "FOnConnectFailed",
           "static": false,
           "uproperty": true
         },
@@ -63142,8 +64148,26 @@
           "uproperty": true
         },
         {
+          "name": "RaisedVoiceAttenuation",
+          "type": "TSoftObjectPtr<USoundAttenuation>",
+          "static": false,
+          "uproperty": true
+        },
+        {
           "name": "OcclusionChecksPerSecond",
           "type": "int32",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "bDirectionalChannelVoice",
+          "type": "bool",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "ChannelAttenuation",
+          "type": "TSoftObjectPtr<USoundAttenuation>",
           "static": false,
           "uproperty": true
         },
@@ -63444,6 +64468,12 @@
           "uproperty": false
         },
         {
+          "name": "OnLocalVoiceFrame",
+          "type": "FOnCrowdyLocalVoiceFrame",
+          "static": false,
+          "uproperty": false
+        },
+        {
           "name": "LocateSpeaker",
           "type": "TFunction<bool(const FGuid& SpeakerId, FVector& OutLocation)>",
           "static": false,
@@ -63464,6 +64494,12 @@
         {
           "name": "MaxUserVolume",
           "type": "float",
+          "static": true,
+          "uproperty": false
+        },
+        {
+          "name": "RaisedHoldMs",
+          "type": "int64",
           "static": true,
           "uproperty": false
         }
@@ -66875,6 +67911,98 @@
       "editor_module": false
     },
     {
+      "id": "CrowdyNameBudget::Admit",
+      "owner": "CrowdyNameBudget",
+      "owner_kind": "namespace",
+      "name": "Admit",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool Admit(FStringView Text)",
+      "return_type": "bool",
+      "params": "FStringView Text",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyNameBudget.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyNameBudget::ResetForTest",
+      "owner": "CrowdyNameBudget",
+      "owner_kind": "namespace",
+      "name": "ResetForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void ResetForTest(int64 SpentChars = 0)",
+      "return_type": "void",
+      "params": "int64 SpentChars = 0",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyNameBudget.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyNameBudget::SpentForTest",
+      "owner": "CrowdyNameBudget",
+      "owner_kind": "namespace",
+      "name": "SpentForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "int64 SpentForTest()",
+      "return_type": "int64",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyNameBudget.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyNameBudget::TryMake",
+      "owner": "CrowdyNameBudget",
+      "owner_kind": "namespace",
+      "name": "TryMake",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool TryMake(FStringView Text, FName& OutName)",
+      "return_type": "bool",
+      "params": "FStringView Text, FName& OutName",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyNameBudget.h",
+      "editor_module": false
+    },
+    {
       "id": "CrowdyNativeExec::JsonToMsgpack",
       "owner": "CrowdyNativeExec",
       "owner_kind": "namespace",
@@ -68278,6 +69406,29 @@
       "editor_module": false
     },
     {
+      "id": "CrowdyStructCodec::HasMarker",
+      "owner": "CrowdyStructCodec",
+      "owner_kind": "namespace",
+      "name": "HasMarker",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool HasMarker(TConstArrayView<uint8> Bytes)",
+      "return_type": "bool",
+      "params": "TConstArrayView<uint8> Bytes",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyReplication",
+      "header": "CrowdyReplication/Public/Codec/CrowdyStructCodec.h",
+      "editor_module": false
+    },
+    {
       "id": "CrowdyStudioAuth::FetchAppChannelNames",
       "owner": "CrowdyStudioAuth",
       "owner_kind": "namespace",
@@ -69359,6 +70510,305 @@
       "editor_module": false
     },
     {
+      "id": "CrowdyWirePlan::CanCarry",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "CanCarry",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool CanCarry(const FProperty* Property, ECrowdyWireForm Form, FString& OutReason)",
+      "return_type": "bool",
+      "params": "const FProperty* Property, ECrowdyWireForm Form, FString& OutReason",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::CanCarry",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "CanCarry",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool CanCarry(const UScriptStruct* Struct, FString& OutReason)",
+      "return_type": "bool",
+      "params": "const UScriptStruct* Struct, FString& OutReason",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::Find",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "Find",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "FCrowdyWirePlanRef Find(const UScriptStruct* Struct)",
+      "return_type": "FCrowdyWirePlanRef",
+      "params": "const UScriptStruct* Struct",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::FindForProperties",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "FindForProperties",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "FCrowdyWirePlanRef FindForProperties(const UStruct* Owner, int64 Key, ECrowdyWireForm Form, TFunctionRef<void(TArray<const FProperty*>&)> GatherProperties)",
+      "return_type": "FCrowdyWirePlanRef",
+      "params": "const UStruct* Owner, int64 Key, ECrowdyWireForm Form, TFunctionRef<void(TArray<const FProperty*>&)> GatherProperties",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::MakeSoftPath",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "MakeSoftPath",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool MakeSoftPath(FStringView Text, FSoftObjectPath& Out)",
+      "return_type": "bool",
+      "params": "FStringView Text, FSoftObjectPath& Out",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::Read",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "Read",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "ECrowdyWireRead Read(const FCrowdyWirePlan& Plan, FCrowdyWireReader& Reader, void* Base)",
+      "return_type": "ECrowdyWireRead",
+      "params": "const FCrowdyWirePlan& Plan, FCrowdyWireReader& Reader, void* Base",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::Read",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "Read",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "ECrowdyWireRead Read(const FCrowdyWirePlan& Plan, int32 First, int32 End, FCrowdyWireReader& Reader, void* Base)",
+      "return_type": "ECrowdyWireRead",
+      "params": "const FCrowdyWirePlan& Plan, int32 First, int32 End, FCrowdyWireReader& Reader, void* Base",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::ReadAt",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "ReadAt",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "ECrowdyWireRead ReadAt(const FCrowdyWirePlan& Plan, int32 First, int32 End, TConstArrayView<uint8> Bytes, FArchive& Ar, void* Base)",
+      "return_type": "ECrowdyWireRead",
+      "params": "const FCrowdyWirePlan& Plan, int32 First, int32 End, TConstArrayView<uint8> Bytes, FArchive& Ar, void* Base",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::ReadString",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "ReadString",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "ECrowdyWireRead ReadString(FCrowdyWireReader& Reader, FString& Out)",
+      "return_type": "ECrowdyWireRead",
+      "params": "FCrowdyWireReader& Reader, FString& Out",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::StateUsesEngineNetSerialize",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "StateUsesEngineNetSerialize",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool StateUsesEngineNetSerialize(const UScriptStruct* Struct)",
+      "return_type": "bool",
+      "params": "const UScriptStruct* Struct",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::TravelsAsFields",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "TravelsAsFields",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool TravelsAsFields(const UScriptStruct* Struct)",
+      "return_type": "bool",
+      "params": "const UScriptStruct* Struct",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::Write",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "Write",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool Write(const FCrowdyWirePlan& Plan, FArchive& Ar, const void* Base)",
+      "return_type": "bool",
+      "params": "const FCrowdyWirePlan& Plan, FArchive& Ar, const void* Base",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyWirePlan::Write",
+      "owner": "CrowdyWirePlan",
+      "owner_kind": "namespace",
+      "name": "Write",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool Write(const FCrowdyWirePlan& Plan, int32 First, int32 End, FArchive& Ar, const void* Base)",
+      "return_type": "bool",
+      "params": "const FCrowdyWirePlan& Plan, int32 First, int32 End, FArchive& Ar, const void* Base",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
       "id": "DECLARE_LOG_CATEGORY_EXTERN",
       "owner": "",
       "owner_kind": "namespace",
@@ -69609,52 +71059,6 @@
       "blueprint": false,
       "module": "CrowdyNet",
       "header": "CrowdyNet/Public/Utils/SerializationFunctionLibrary.h",
-      "editor_module": false
-    },
-    {
-      "id": "FActorState::DeserializeActorState",
-      "owner": "FActorState",
-      "owner_kind": "struct",
-      "name": "DeserializeActorState",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "FActorState DeserializeActorState(const TConstArrayView<uint8> Payload, const int32 Offset)",
-      "return_type": "FActorState",
-      "params": "const TConstArrayView<uint8> Payload, const int32 Offset",
-      "access": "public",
-      "static": true,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CKSharedTypes",
-      "header": "CKSharedTypes/Public/Shared/Types/Structures/Actors/FActorState.h",
-      "editor_module": false
-    },
-    {
-      "id": "FActorState::SerializeActorState",
-      "owner": "FActorState",
-      "owner_kind": "struct",
-      "name": "SerializeActorState",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "TArray<uint8> SerializeActorState(const FActorState& ActorState)",
-      "return_type": "TArray<uint8>",
-      "params": "const FActorState& ActorState",
-      "access": "public",
-      "static": true,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CKSharedTypes",
-      "header": "CKSharedTypes/Public/Shared/Types/Structures/Actors/FActorState.h",
       "editor_module": false
     },
     {
@@ -71820,6 +73224,29 @@
       "editor_module": false
     },
     {
+      "id": "FCrowdyCppClient::FetchComputeCeiling",
+      "owner": "FCrowdyCppClient",
+      "owner_kind": "class",
+      "name": "FetchComputeCeiling",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "FCrowdyCppRequestHandle FetchComputeCeiling(int64 OrgId, TFunction<void(FCrowdyCppComputeCeiling)> OnDone)",
+      "return_type": "FCrowdyCppRequestHandle",
+      "params": "int64 OrgId, TFunction<void(FCrowdyCppComputeCeiling)> OnDone",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppClient.h",
+      "editor_module": false
+    },
+    {
       "id": "FCrowdyCppClient::FetchModClientArtifact",
       "owner": "FCrowdyCppClient",
       "owner_kind": "class",
@@ -72542,6 +73969,29 @@
       "signature": "FCrowdyCppRequestHandle RegisterWithPassword(const FString& Email, const FString& Password, const FString& Gamertag, TFunction<void(FCrowdyCppAuthResult)> OnDone)",
       "return_type": "FCrowdyCppRequestHandle",
       "params": "const FString& Email, const FString& Password, const FString& Gamertag, TFunction<void(FCrowdyCppAuthResult)> OnDone",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppClient.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyCppClient::RemoveManagedPlayers",
+      "owner": "FCrowdyCppClient",
+      "owner_kind": "class",
+      "name": "RemoveManagedPlayers",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "FCrowdyCppRequestHandle RemoveManagedPlayers(int64 OrgId, const TArray<FString>& ExternalIds, TFunction<void(FCrowdyCppManagedPlayersRemoved)> OnDone)",
+      "return_type": "FCrowdyCppRequestHandle",
+      "params": "int64 OrgId, const TArray<FString>& ExternalIds, TFunction<void(FCrowdyCppManagedPlayersRemoved)> OnDone",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -73683,6 +75133,29 @@
       "editor_module": false
     },
     {
+      "id": "FCrowdyCppReplication::GetLastAssignmentFailure",
+      "owner": "FCrowdyCppReplication",
+      "owner_kind": "class",
+      "name": "GetLastAssignmentFailure",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "FCrowdyCppAssignmentFailure GetLastAssignmentFailure() const",
+      "return_type": "FCrowdyCppAssignmentFailure",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppReplication.h",
+      "editor_module": false
+    },
+    {
       "id": "FCrowdyCppReplication::GetState",
       "owner": "FCrowdyCppReplication",
       "owner_kind": "class",
@@ -73743,6 +75216,29 @@
       "virtual": false,
       "pure_virtual": false,
       "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppReplication.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyCppReplication::IsAssignedTo",
+      "owner": "FCrowdyCppReplication",
+      "owner_kind": "class",
+      "name": "IsAssignedTo",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool IsAssignedTo(const FString& Ip4, int32 ClientPort) const",
+      "return_type": "bool",
+      "params": "const FString& Ip4, int32 ClientPort",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
       "template": false,
       "ufunction": false,
       "deprecated": false,
@@ -73853,6 +75349,29 @@
       "signature": "int32 Poll(int32 MaxEvents = 256)",
       "return_type": "int32",
       "params": "int32 MaxEvents = 256",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyCppBridge",
+      "header": "CrowdyCppBridge/Public/CrowdyCppReplication.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyCppReplication::RequestReassignment",
+      "owner": "FCrowdyCppReplication",
+      "owner_kind": "class",
+      "name": "RequestReassignment",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void RequestReassignment()",
+      "return_type": "void",
+      "params": "",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -74034,8 +75553,8 @@
       "name": "SetToken",
       "test_helper": false,
       "implementation": false,
-      "signature": "void SetToken(const FCrowdyCppReplicationToken& Token)",
-      "return_type": "void",
+      "signature": "bool SetToken(const FCrowdyCppReplicationToken& Token)",
+      "return_type": "bool",
       "params": "const FCrowdyCppReplicationToken& Token",
       "access": "public",
       "static": false,
@@ -78542,9 +80061,9 @@
       "name": "CanonicalParamType",
       "test_helper": false,
       "implementation": false,
-      "signature": "FString CanonicalParamType(const FProperty* Prop)",
+      "signature": "FString CanonicalParamType(const FProperty* Prop, int32 Depth = 0)",
       "return_type": "FString",
-      "params": "const FProperty* Prop",
+      "params": "const FProperty* Prop, int32 Depth = 0",
       "access": "public",
       "static": true,
       "virtual": false,
@@ -80836,52 +82355,6 @@
       "editor_module": false
     },
     {
-      "id": "FCrowdyStructContextMenu::Register",
-      "owner": "FCrowdyStructContextMenu",
-      "owner_kind": "class",
-      "name": "Register",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void Register()",
-      "return_type": "void",
-      "params": "",
-      "access": "public",
-      "static": true,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdySDKEditor",
-      "header": "CrowdySDKEditor/Public/Menus/CrowdyStructContextMenu.h",
-      "editor_module": true
-    },
-    {
-      "id": "FCrowdyStructContextMenu::Unregister",
-      "owner": "FCrowdyStructContextMenu",
-      "owner_kind": "class",
-      "name": "Unregister",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void Unregister()",
-      "return_type": "void",
-      "params": "",
-      "access": "public",
-      "static": true,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdySDKEditor",
-      "header": "CrowdySDKEditor/Public/Menus/CrowdyStructContextMenu.h",
-      "editor_module": true
-    },
-    {
       "id": "FCrowdyStructCustomization::MakeInstance",
       "owner": "FCrowdyStructCustomization",
       "owner_kind": "class",
@@ -80902,52 +82375,6 @@
       "blueprint": false,
       "module": "CrowdySDKEditor",
       "header": "CrowdySDKEditor/Public/Customizations/CrowdyStructCustomization.h",
-      "editor_module": true
-    },
-    {
-      "id": "FCrowdyStructEditorToolbar::Register",
-      "owner": "FCrowdyStructEditorToolbar",
-      "owner_kind": "class",
-      "name": "Register",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void Register()",
-      "return_type": "void",
-      "params": "",
-      "access": "public",
-      "static": true,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdySDKEditor",
-      "header": "CrowdySDKEditor/Public/Menus/CrowdyStructEditorToolbar.h",
-      "editor_module": true
-    },
-    {
-      "id": "FCrowdyStructEditorToolbar::Unregister",
-      "owner": "FCrowdyStructEditorToolbar",
-      "owner_kind": "class",
-      "name": "Unregister",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void Unregister()",
-      "return_type": "void",
-      "params": "",
-      "access": "public",
-      "static": true,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdySDKEditor",
-      "header": "CrowdySDKEditor/Public/Menus/CrowdyStructEditorToolbar.h",
       "editor_module": true
     },
     {
@@ -82285,6 +83712,29 @@
       "editor_module": false
     },
     {
+      "id": "FCrowdyVoiceSettings::ClampPlaybackVolume",
+      "owner": "FCrowdyVoiceSettings",
+      "owner_kind": "struct",
+      "name": "ClampPlaybackVolume",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "float ClampPlaybackVolume(const float Volume)",
+      "return_type": "float",
+      "params": "const float Volume",
+      "access": "public",
+      "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/CrowdyVoiceSettings.h",
+      "editor_module": false
+    },
+    {
       "id": "FCrowdyVoiceSettings::ClampStreamTimeout",
       "owner": "FCrowdyVoiceSettings",
       "owner_kind": "struct",
@@ -82305,6 +83755,75 @@
       "blueprint": false,
       "module": "CrowdyVoice",
       "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/CrowdyVoiceSettings.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyWirePlan::IsValid",
+      "owner": "FCrowdyWirePlan",
+      "owner_kind": "struct",
+      "name": "IsValid",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool IsValid() const",
+      "return_type": "bool",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyWirePlanRef::IsValid",
+      "owner": "FCrowdyWirePlanRef",
+      "owner_kind": "struct",
+      "name": "IsValid",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool IsValid() const",
+      "return_type": "bool",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyWireReader::Left",
+      "owner": "FCrowdyWireReader",
+      "owner_kind": "struct",
+      "name": "Left",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "int32 Left() const",
+      "return_type": "int32",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Utils/CrowdyPodCopyPlan.h",
       "editor_module": false
     },
     {
@@ -83780,75 +85299,6 @@
       "editor_module": false
     },
     {
-      "id": "ICrowdyPersistentOwner::GetPersistentKey",
-      "owner": "ICrowdyPersistentOwner",
-      "owner_kind": "class",
-      "name": "GetPersistentKey",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "FString GetPersistentKey() const",
-      "return_type": "FString",
-      "params": "",
-      "access": "public",
-      "static": false,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": true,
-      "template": false,
-      "ufunction": true,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Core/Persistence/ICrowdyPersistentOwner.h",
-      "editor_module": false
-    },
-    {
-      "id": "ICrowdyPersistentOwner::GetPersistentKey_Implementation",
-      "owner": "ICrowdyPersistentOwner",
-      "owner_kind": "class",
-      "name": "GetPersistentKey_Implementation",
-      "test_helper": false,
-      "implementation": true,
-      "signature": "FString GetPersistentKey_Implementation() const",
-      "return_type": "FString",
-      "params": "",
-      "access": "public",
-      "static": false,
-      "virtual": true,
-      "pure_virtual": false,
-      "const": true,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Core/Persistence/ICrowdyPersistentOwner.h",
-      "editor_module": false
-    },
-    {
-      "id": "ICrowdyPersistentOwner::OnPersistentStateRestored",
-      "owner": "ICrowdyPersistentOwner",
-      "owner_kind": "class",
-      "name": "OnPersistentStateRestored",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void OnPersistentStateRestored(UScriptStruct* StructType, const FString& InstanceKey)",
-      "return_type": "void",
-      "params": "UScriptStruct* StructType, const FString& InstanceKey",
-      "access": "public",
-      "static": false,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": true,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Core/Persistence/ICrowdyPersistentOwner.h",
-      "editor_module": false
-    },
-    {
       "id": "ICrowdyPlayer::GetPlayerName",
       "owner": "ICrowdyPlayer",
       "owner_kind": "class",
@@ -84973,6 +86423,29 @@
       "blueprint": false,
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Assets/CrowdyMassAnimSet.h",
+      "editor_module": false
+    },
+    {
+      "id": "sizeof",
+      "owner": "",
+      "owner_kind": "namespace",
+      "name": "sizeof",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "int32 CROWDY_EVENT_HEADER_BYTES = sizeof(FCrowdyTypeID)",
+      "return_type": "int32 CROWDY_EVENT_HEADER_BYTES =",
+      "params": "FCrowdyTypeID",
+      "access": "public",
+      "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Core/FCrowdyTypeID.h",
       "editor_module": false
     },
     {
@@ -87759,6 +89232,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyActorTracker::GetTrackedRemoteEntities",
+      "owner": "UCrowdyActorTracker",
+      "owner_kind": "class",
+      "name": "GetTrackedRemoteEntities",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "TArray<FGuid> GetTrackedRemoteEntities() const",
+      "return_type": "TArray<FGuid>",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdyReplication",
+      "header": "CrowdyReplication/Public/Replication/Subsystems/CrowdyActorTracker.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyActorTracker::HandleActorLeftDelivery",
       "owner": "UCrowdyActorTracker",
       "owner_kind": "class",
@@ -89254,6 +90750,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyAuthentication::IsServerNamingDisabledForTest",
+      "owner": "UCrowdyAuthentication",
+      "owner_kind": "class",
+      "name": "IsServerNamingDisabledForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "bool IsServerNamingDisabledForTest() const",
+      "return_type": "bool",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/CrowdyAuthentication.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyAuthentication::IsSignedIn",
       "owner": "UCrowdyAuthentication",
       "owner_kind": "class",
@@ -89438,6 +90957,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyAuthentication::RecoverRejectedAppToken",
+      "owner": "UCrowdyAuthentication",
+      "owner_kind": "class",
+      "name": "RecoverRejectedAppToken",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void RecoverRejectedAppToken()",
+      "return_type": "void",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/CrowdyAuthentication.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyAuthentication::RefreshAppToken",
       "owner": "UCrowdyAuthentication",
       "owner_kind": "class",
@@ -89594,6 +91136,29 @@
       "ufunction": true,
       "deprecated": false,
       "blueprint": true,
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/CrowdyAuthentication.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyAuthentication::ResetExpiryPacingForTest",
+      "owner": "UCrowdyAuthentication",
+      "owner_kind": "class",
+      "name": "ResetExpiryPacingForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void ResetExpiryPacingForTest()",
+      "return_type": "void",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
       "module": "CrowdyServices",
       "header": "CrowdyServices/Public/Subsystem/CrowdyAuthentication.h",
       "editor_module": false
@@ -89852,6 +91417,52 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyAutoRegistry::HasCachedRepLayoutForTest",
+      "owner": "UCrowdyAutoRegistry",
+      "owner_kind": "class",
+      "name": "HasCachedRepLayoutForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "bool HasCachedRepLayoutForTest(const UClass* Class) const",
+      "return_type": "bool",
+      "params": "const UClass* Class",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyReplication",
+      "header": "CrowdyReplication/Public/Subsystem/CrowdyAutoRegistry.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyAutoRegistry::RegisterCarriedStructTypes",
+      "owner": "UCrowdyAutoRegistry",
+      "owner_kind": "class",
+      "name": "RegisterCarriedStructTypes",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void RegisterCarriedStructTypes()",
+      "return_type": "void",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyReplication",
+      "header": "CrowdyReplication/Public/Subsystem/CrowdyAutoRegistry.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyAutoRegistry::RegisterLoadedPayloadTypes",
       "owner": "UCrowdyAutoRegistry",
       "owner_kind": "class",
@@ -89958,6 +91569,29 @@
       "virtual": false,
       "pure_virtual": false,
       "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyReplication",
+      "header": "CrowdyReplication/Public/Subsystem/CrowdyAutoRegistry.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyAutoRegistry::SetSweepIncludesTestFixturesForTest",
+      "owner": "UCrowdyAutoRegistry",
+      "owner_kind": "class",
+      "name": "SetSweepIncludesTestFixturesForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void SetSweepIncludesTestFixturesForTest(bool bInclude)",
+      "return_type": "void",
+      "params": "bool bInclude",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
       "template": false,
       "ufunction": false,
       "deprecated": false,
@@ -91186,29 +92820,6 @@
       "editor_module": false
     },
     {
-      "id": "UCrowdyBakedRegistry::IsPersistentStruct",
-      "owner": "UCrowdyBakedRegistry",
-      "owner_kind": "class",
-      "name": "IsPersistentStruct",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "bool IsPersistentStruct(const UScriptStruct* Struct)",
-      "return_type": "bool",
-      "params": "const UScriptStruct* Struct",
-      "access": "public",
-      "static": true,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdyReplication",
-      "header": "CrowdyReplication/Public/Utils/CrowdyBakedRegistry.h",
-      "editor_module": false
-    },
-    {
       "id": "UCrowdyBakedRegistry::IsReplicatedEventFunction",
       "owner": "UCrowdyBakedRegistry",
       "owner_kind": "class",
@@ -91218,29 +92829,6 @@
       "signature": "bool IsReplicatedEventFunction(const UFunction* Function)",
       "return_type": "bool",
       "params": "const UFunction* Function",
-      "access": "public",
-      "static": true,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdyReplication",
-      "header": "CrowdyReplication/Public/Utils/CrowdyBakedRegistry.h",
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyBakedRegistry::IsSingletonStruct",
-      "owner": "UCrowdyBakedRegistry",
-      "owner_kind": "class",
-      "name": "IsSingletonStruct",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "bool IsSingletonStruct(const UScriptStruct* Struct)",
-      "return_type": "bool",
-      "params": "const UScriptStruct* Struct",
       "access": "public",
       "static": true,
       "virtual": false,
@@ -93992,6 +95580,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyCppReplicationSubsystem::KeepsServerAfterInstallForTest",
+      "owner": "UCrowdyCppReplicationSubsystem",
+      "owner_kind": "class",
+      "name": "KeepsServerAfterInstallForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "bool KeepsServerAfterInstallForTest(ECrowdyCppConnState State, bool bAssignedWhereAuthorized)",
+      "return_type": "bool",
+      "params": "ECrowdyCppConnState State, bool bAssignedWhereAuthorized",
+      "access": "public",
+      "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Network/CrowdyCpp/CrowdyCppReplicationSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyCppReplicationSubsystem::NewSendTicket",
       "owner": "UCrowdyCppReplicationSubsystem",
       "owner_kind": "class",
@@ -94116,6 +95727,29 @@
       "signature": "void SetConnection(TSharedPtr<FCrowdyCppReplication> InConnection)",
       "return_type": "void",
       "params": "TSharedPtr<FCrowdyCppReplication> InConnection",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Network/CrowdyCpp/CrowdyCppReplicationSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyCppReplicationSubsystem::SetGameSessionForTest",
+      "owner": "UCrowdyCppReplicationSubsystem",
+      "owner_kind": "class",
+      "name": "SetGameSessionForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void SetGameSessionForTest(UCrowdyGameSession* Session)",
+      "return_type": "void",
+      "params": "UCrowdyGameSession* Session",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -97603,6 +99237,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyGameSession::ClearNotPresent",
+      "owner": "UCrowdyGameSession",
+      "owner_kind": "class",
+      "name": "ClearNotPresent",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void ClearNotPresent()",
+      "return_type": "void",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyGameSession::EndSignIn",
       "owner": "UCrowdyGameSession",
       "owner_kind": "class",
@@ -97634,6 +99291,29 @@
       "implementation": false,
       "signature": "FGuid EnsureActorID()",
       "return_type": "FGuid",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyGameSession::ForgetNotPresent",
+      "owner": "UCrowdyGameSession",
+      "owner_kind": "class",
+      "name": "ForgetNotPresent",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void ForgetNotPresent()",
+      "return_type": "void",
       "params": "",
       "access": "public",
       "static": false,
@@ -98063,6 +99743,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyGameSession::GetNotPresentChunk",
+      "owner": "UCrowdyGameSession",
+      "owner_kind": "class",
+      "name": "GetNotPresentChunk",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool GetNotPresentChunk(int64& ChunkX, int64& ChunkY, int64& ChunkZ) const",
+      "return_type": "bool",
+      "params": "int64& ChunkX, int64& ChunkY, int64& ChunkZ",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyGameSession::GetPlayerCurrentChunkCoordinates",
       "owner": "UCrowdyGameSession",
       "owner_kind": "class",
@@ -98254,6 +99957,29 @@
       "test_helper": false,
       "implementation": false,
       "signature": "bool IsAppPaused() const",
+      "return_type": "bool",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyGameSession::IsPresentHere",
+      "owner": "UCrowdyGameSession",
+      "owner_kind": "class",
+      "name": "IsPresentHere",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool IsPresentHere() const",
       "return_type": "bool",
       "params": "",
       "access": "public",
@@ -98633,6 +100359,29 @@
       "ufunction": true,
       "deprecated": false,
       "blueprint": true,
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyGameSession::SetPresence",
+      "owner": "UCrowdyGameSession",
+      "owner_kind": "class",
+      "name": "SetPresence",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetPresence(bool bPresent, FInt64Vector Chunk, ECrowdyPresenceChange Reason)",
+      "return_type": "void",
+      "params": "bool bPresent, FInt64Vector Chunk, ECrowdyPresenceChange Reason",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
       "module": "CrowdyNet",
       "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h",
       "editor_module": false
@@ -103183,6 +104932,29 @@
       "virtual": false,
       "pure_virtual": false,
       "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Subsystems/CrowdyMassEntitySubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyMassEntitySubsystem::QueueNearTierBindingChange",
+      "owner": "UCrowdyMassEntitySubsystem",
+      "owner_kind": "class",
+      "name": "QueueNearTierBindingChange",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool QueueNearTierBindingChange(UCrowdyMassNearTierComponent& Component, const FGuid& UUID, bool bBound)",
+      "return_type": "bool",
+      "params": "UCrowdyMassNearTierComponent& Component, const FGuid& UUID, bool bBound",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
       "template": false,
       "ufunction": false,
       "deprecated": false,
@@ -107884,164 +109656,26 @@
       "editor_module": false
     },
     {
-      "id": "UCrowdyPersistenceSubsystem::ClearAllState",
-      "owner": "UCrowdyPersistenceSubsystem",
+      "id": "UCrowdyPlayers_GetMyAppState::GetMyAppState",
+      "owner": "UCrowdyPlayers_GetMyAppState",
       "owner_kind": "class",
-      "name": "ClearAllState",
+      "name": "GetMyAppState",
       "test_helper": false,
       "implementation": false,
-      "signature": "void ClearAllState()",
-      "return_type": "void",
-      "params": "",
-      "access": "public",
-      "static": false,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": true,
-      "deprecated": false,
-      "blueprint": true,
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyPersistenceSubsystem::DeriveInstanceKey",
-      "owner": "UCrowdyPersistenceSubsystem",
-      "owner_kind": "class",
-      "name": "DeriveInstanceKey",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "FString DeriveInstanceKey(const UObject* Owner)",
-      "return_type": "FString",
-      "params": "const UObject* Owner",
+      "signature": "UCrowdyPlayers_GetMyAppState* GetMyAppState(UObject* WorldContextObject)",
+      "return_type": "UCrowdyPlayers_GetMyAppState*",
+      "params": "UObject* WorldContextObject",
       "access": "public",
       "static": true,
       "virtual": false,
       "pure_virtual": false,
       "const": false,
       "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyPersistenceSubsystem::InitialSetup",
-      "owner": "UCrowdyPersistenceSubsystem",
-      "owner_kind": "class",
-      "name": "InitialSetup",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void InitialSetup(UCrowdySDKBridgeSubsystem* Bridge, UCrowdyGameSession* Session)",
-      "return_type": "void",
-      "params": "UCrowdySDKBridgeSubsystem* Bridge, UCrowdyGameSession* Session",
-      "access": "public",
-      "static": false,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyPersistenceSubsystem::K2_PullState",
-      "owner": "UCrowdyPersistenceSubsystem",
-      "owner_kind": "class",
-      "name": "K2_PullState",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void K2_PullState(FLatentActionInfo LatentInfo, UObject* Subject, FCrowdyWildcardStruct& OutState, EPullStateResult& Result)",
-      "return_type": "void",
-      "params": "FLatentActionInfo LatentInfo, UObject* Subject, FCrowdyWildcardStruct& OutState, EPullStateResult& Result",
-      "access": "public",
-      "static": false,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
       "ufunction": true,
       "deprecated": false,
       "blueprint": true,
       "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyPersistenceSubsystem::K2_PushState",
-      "owner": "UCrowdyPersistenceSubsystem",
-      "owner_kind": "class",
-      "name": "K2_PushState",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void K2_PushState(const FCrowdyWildcardStruct& State, UObject* Subject)",
-      "return_type": "void",
-      "params": "const FCrowdyWildcardStruct& State, UObject* Subject",
-      "access": "public",
-      "static": false,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": false,
-      "ufunction": true,
-      "deprecated": false,
-      "blueprint": true,
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyPersistenceSubsystem::PullState",
-      "owner": "UCrowdyPersistenceSubsystem",
-      "owner_kind": "class",
-      "name": "PullState",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void PullState(UObject* Subject, TFunction<void(bool bSuccess, const T&)> Callback)",
-      "return_type": "void",
-      "params": "UObject* Subject, TFunction<void(bool bSuccess, const T&)> Callback",
-      "access": "public",
-      "static": false,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": true,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
-      "editor_module": false
-    },
-    {
-      "id": "UCrowdyPersistenceSubsystem::PushState",
-      "owner": "UCrowdyPersistenceSubsystem",
-      "owner_kind": "class",
-      "name": "PushState",
-      "test_helper": false,
-      "implementation": false,
-      "signature": "void PushState(const T& Data, UObject* Subject = nullptr)",
-      "return_type": "void",
-      "params": "const T& Data, UObject* Subject = nullptr",
-      "access": "public",
-      "static": false,
-      "virtual": false,
-      "pure_virtual": false,
-      "const": false,
-      "template": true,
-      "ufunction": false,
-      "deprecated": false,
-      "blueprint": false,
-      "module": "CrowdyServices",
-      "header": "CrowdyServices/Public/Subsystem/CrowdyPersistenceSubsystem.h",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
       "editor_module": false
     },
     {
@@ -108091,6 +109725,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyPlayers_SetMyAppState::SetMyAppState",
+      "owner": "UCrowdyPlayers_SetMyAppState",
+      "owner_kind": "class",
+      "name": "SetMyAppState",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "UCrowdyPlayers_SetMyAppState* SetMyAppState(UObject* WorldContextObject, const FString& State)",
+      "return_type": "UCrowdyPlayers_SetMyAppState*",
+      "params": "UObject* WorldContextObject, const FString& State",
+      "access": "public",
+      "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyPlayers_SetPlayerName::SetPlayerName",
       "owner": "UCrowdyPlayers_SetPlayerName",
       "owner_kind": "class",
@@ -108111,6 +109768,29 @@
       "blueprint": true,
       "module": "CrowdyServices",
       "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyPlayers::GetMyAppState",
+      "owner": "UCrowdyPlayers",
+      "owner_kind": "class",
+      "name": "GetMyAppState",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void GetMyAppState(FOnPlayerAppStateRead OnResult, FOnPlayersError OnError)",
+      "return_type": "void",
+      "params": "FOnPlayerAppStateRead OnResult, FOnPlayersError OnError",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/CrowdyPlayers.h",
       "editor_module": false
     },
     {
@@ -108169,6 +109849,29 @@
       "signature": "void InitializeForTest(const TSharedPtr<FCrowdyCppClient>& Client)",
       "return_type": "void",
       "params": "const TSharedPtr<FCrowdyCppClient>& Client",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/CrowdyPlayers.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyPlayers::SetMyAppState",
+      "owner": "UCrowdyPlayers",
+      "owner_kind": "class",
+      "name": "SetMyAppState",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetMyAppState(const FString& State, FOnPlayerAppStateWritten OnDone, FOnPlayersError OnError)",
+      "return_type": "void",
+      "params": "const FString& State, FOnPlayerAppStateWritten OnDone, FOnPlayersError OnError",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -109931,6 +111634,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::AddReferencedObjects",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "AddReferencedObjects",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void AddReferencedObjects(UObject* InThis, FReferenceCollector& Collector)",
+      "return_type": "void",
+      "params": "UObject* InThis, FReferenceCollector& Collector",
+      "access": "public",
+      "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::BeginMagicLinkSignIn",
       "owner": "UCrowdySDKSubsystem",
       "owner_kind": "class",
@@ -110014,6 +111740,29 @@
       "virtual": false,
       "pure_virtual": false,
       "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::ClearVoiceChannelBusSend",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "ClearVoiceChannelBusSend",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void ClearVoiceChannelBusSend(int64 ChannelId)",
+      "return_type": "void",
+      "params": "int64 ChannelId",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
       "template": false,
       "ufunction": true,
       "deprecated": false,
@@ -110184,6 +111933,52 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::GetLastConnectFailure",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "GetLastConnectFailure",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "FCrowdyConnectFailure GetLastConnectFailure() const",
+      "return_type": "FCrowdyConnectFailure",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::GetReconnectDelaySecondsForTest",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "GetReconnectDelaySecondsForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "float GetReconnectDelaySecondsForTest(const FCrowdyConnectFailure& Failure)",
+      "return_type": "float",
+      "params": "const FCrowdyConnectFailure& Failure",
+      "access": "public",
+      "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::GetServiceRegistry",
       "owner": "UCrowdySDKSubsystem",
       "owner_kind": "class",
@@ -110216,6 +112011,29 @@
       "signature": "EUDPConnectionState GetUDPConnectionState() const",
       "return_type": "EUDPConnectionState",
       "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::GetVoiceChannelBusSend",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "GetVoiceChannelBusSend",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "UAudioBus* GetVoiceChannelBusSend(int64 ChannelId, float& SendLevel, bool& bOutputToBusOnly) const",
+      "return_type": "UAudioBus*",
+      "params": "int64 ChannelId, float& SendLevel, bool& bOutputToBusOnly",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -110276,6 +112094,52 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::GetVoiceInputDevice",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "GetVoiceInputDevice",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "FString GetVoiceInputDevice() const",
+      "return_type": "FString",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::GetVoiceInputDevices",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "GetVoiceInputDevices",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "TArray<FCrowdyVoiceInputDevice> GetVoiceInputDevices() const",
+      "return_type": "TArray<FCrowdyVoiceInputDevice>",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::GetVoiceMicState",
       "owner": "UCrowdySDKSubsystem",
       "owner_kind": "class",
@@ -110284,6 +112148,29 @@
       "implementation": false,
       "signature": "ECrowdyVoiceMicState GetVoiceMicState() const",
       "return_type": "ECrowdyVoiceMicState",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::GetVoicePlaybackVolume",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "GetVoicePlaybackVolume",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "float GetVoicePlaybackVolume() const",
+      "return_type": "float",
       "params": "",
       "access": "public",
       "static": false,
@@ -110340,6 +112227,52 @@
       "ufunction": true,
       "deprecated": false,
       "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::HandleConnectedForTest",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "HandleConnectedForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void HandleConnectedForTest()",
+      "return_type": "void",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::HandleConnectFailedForTest",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "HandleConnectFailedForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void HandleConnectFailedForTest(const FCrowdyCppAssignmentFailure& Why)",
+      "return_type": "void",
+      "params": "const FCrowdyCppAssignmentFailure& Why",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
       "module": "CrowdySDK",
       "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
       "editor_module": false
@@ -110444,6 +112377,29 @@
       "test_helper": false,
       "implementation": false,
       "signature": "bool IsVoiceSpeakerMuted(int64 UserId) const",
+      "return_type": "bool",
+      "params": "int64 UserId",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::IsVoiceSpeakerSpatialMuted",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "IsVoiceSpeakerSpatialMuted",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool IsVoiceSpeakerSpatialMuted(int64 UserId) const",
       "return_type": "bool",
       "params": "int64 UserId",
       "access": "public",
@@ -110966,6 +112922,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::SetVoiceChannelBusSend",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "SetVoiceChannelBusSend",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetVoiceChannelBusSend(int64 ChannelId, UAudioBus* Bus, float SendLevel = 1.0f, bool bOutputToBusOnly = false)",
+      "return_type": "void",
+      "params": "int64 ChannelId, UAudioBus* Bus, float SendLevel = 1.0f, bool bOutputToBusOnly = false",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::SetVoiceChannelMuted",
       "owner": "UCrowdySDKSubsystem",
       "owner_kind": "class",
@@ -111058,6 +113037,52 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdySDKSubsystem::SetVoiceInputDevice",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "SetVoiceInputDevice",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetVoiceInputDevice(const FString& DeviceId)",
+      "return_type": "void",
+      "params": "const FString& DeviceId",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::SetVoicePlaybackVolume",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "SetVoicePlaybackVolume",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetVoicePlaybackVolume(float Volume)",
+      "return_type": "void",
+      "params": "float Volume",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdySDKSubsystem::SetVoiceSpeakerMuted",
       "owner": "UCrowdySDKSubsystem",
       "owner_kind": "class",
@@ -111090,6 +113115,29 @@
       "signature": "bool SetVoiceSpeakers(const TArray<FString>& SpeakerUuids)",
       "return_type": "bool",
       "params": "const TArray<FString>& SpeakerUuids",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdySDKSubsystem::SetVoiceSpeakerSpatialMuted",
+      "owner": "UCrowdySDKSubsystem",
+      "owner_kind": "class",
+      "name": "SetVoiceSpeakerSpatialMuted",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetVoiceSpeakerSpatialMuted(int64 UserId, bool bMuted)",
+      "return_type": "void",
+      "params": "int64 UserId, bool bMuted",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -120580,6 +122628,29 @@
       "editor_module": false
     },
     {
+      "id": "UVoiceChatSubsystem::BusLevelForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "BusLevelForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "float BusLevelForTest(const FString& SpeakerKey, const UAudioBus* Bus) const",
+      "return_type": "float",
+      "params": "const FString& SpeakerKey, const UAudioBus* Bus",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UVoiceChatSubsystem::ChannelStreamKey",
       "owner": "UVoiceChatSubsystem",
       "owner_kind": "class",
@@ -120614,6 +122685,29 @@
       "params": "int64 UserId",
       "access": "public",
       "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::EndPlaybackForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "EndPlaybackForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void EndPlaybackForTest()",
+      "return_type": "void",
+      "params": "",
+      "access": "public",
+      "static": false,
       "virtual": false,
       "pure_virtual": false,
       "const": false,
@@ -120663,6 +122757,29 @@
       "virtual": false,
       "pure_virtual": false,
       "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::FindChannelBusSend",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "FindChannelBusSend",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "const FCrowdyVoiceBusSend* FindChannelBusSend(int64 ChannelId) const",
+      "return_type": "const FCrowdyVoiceBusSend*",
+      "params": "int64 ChannelId",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
       "template": false,
       "ufunction": false,
       "deprecated": false,
@@ -120741,6 +122858,75 @@
       "editor_module": false
     },
     {
+      "id": "UVoiceChatSubsystem::GetInputDevice",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "GetInputDevice",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "FString GetInputDevice() const",
+      "return_type": "FString",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::GetInputDevices",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "GetInputDevices",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "TArray<FCrowdyVoiceInputDevice> GetInputDevices()",
+      "return_type": "TArray<FCrowdyVoiceInputDevice>",
+      "params": "",
+      "access": "public",
+      "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::GetMapDistance",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "GetMapDistance",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "int32 GetMapDistance() const",
+      "return_type": "int32",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UVoiceChatSubsystem::GetMicState",
       "owner": "UVoiceChatSubsystem",
       "owner_kind": "class",
@@ -120749,6 +122935,29 @@
       "implementation": false,
       "signature": "ECrowdyVoiceMicState GetMicState() const",
       "return_type": "ECrowdyVoiceMicState",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::GetPlaybackVolume",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "GetPlaybackVolume",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "float GetPlaybackVolume() const",
+      "return_type": "float",
       "params": "",
       "access": "public",
       "static": false,
@@ -120824,6 +123033,29 @@
       "virtual": false,
       "pure_virtual": false,
       "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::HandleAudioForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "HandleAudioForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void HandleAudioForTest(const FClientAudioNotification& Notification, int64 NowMs)",
+      "return_type": "void",
+      "params": "const FClientAudioNotification& Notification, int64 NowMs",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
       "template": false,
       "ufunction": false,
       "deprecated": false,
@@ -120971,6 +123203,29 @@
       "editor_module": false
     },
     {
+      "id": "UVoiceChatSubsystem::IsStreamRaisedForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "IsStreamRaisedForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "bool IsStreamRaisedForTest(const FString& SpeakerKey) const",
+      "return_type": "bool",
+      "params": "const FString& SpeakerKey",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UVoiceChatSubsystem::IsUserMuted",
       "owner": "UVoiceChatSubsystem",
       "owner_kind": "class",
@@ -120980,6 +123235,52 @@
       "signature": "bool IsUserMuted(int64 UserId) const",
       "return_type": "bool",
       "params": "int64 UserId",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::IsUserSpatialMuted",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "IsUserSpatialMuted",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool IsUserSpatialMuted(int64 UserId) const",
+      "return_type": "bool",
+      "params": "int64 UserId",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::LocateChannelSpeakerForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "LocateChannelSpeakerForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "bool LocateChannelSpeakerForTest(const FString& SpeakerKey, FVector& OutLocation) const",
+      "return_type": "bool",
+      "params": "const FString& SpeakerKey, FVector& OutLocation",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -121017,6 +123318,52 @@
       "editor_module": false
     },
     {
+      "id": "UVoiceChatSubsystem::PlaceChannelStreamForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "PlaceChannelStreamForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "bool PlaceChannelStreamForTest(const FString& SpeakerKey, FCrowdyVoiceSpeakerStream& Stream, int64 NowMs, bool bForce)",
+      "return_type": "bool",
+      "params": "const FString& SpeakerKey, FCrowdyVoiceSpeakerStream& Stream, int64 NowMs, bool bForce",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::PlaysOutputForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "PlaysOutputForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "bool PlaysOutputForTest(const FString& SpeakerKey) const",
+      "return_type": "bool",
+      "params": "const FString& SpeakerKey",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UVoiceChatSubsystem::PlayVoiceChat",
       "owner": "UVoiceChatSubsystem",
       "owner_kind": "class",
@@ -121026,6 +123373,190 @@
       "signature": "void PlayVoiceChat()",
       "return_type": "void",
       "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::PumpMicForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "PumpMicForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void PumpMicForTest(int64 NowMs)",
+      "return_type": "void",
+      "params": "int64 NowMs",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::PushSpatialAudioForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "PushSpatialAudioForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void PushSpatialAudioForTest(const FString& SpeakerUuid, TConstArrayView<uint8> Payload, int64 NowMs)",
+      "return_type": "void",
+      "params": "const FString& SpeakerUuid, TConstArrayView<uint8> Payload, int64 NowMs",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::ReadChannelAttenuationForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "ReadChannelAttenuationForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "const FSoundAttenuationSettings& ReadChannelAttenuationForTest()",
+      "return_type": "const FSoundAttenuationSettings&",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::ReadListenerChunkForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "ReadListenerChunkForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void ReadListenerChunkForTest(UCrowdyGameSession* InSession)",
+      "return_type": "void",
+      "params": "UCrowdyGameSession* InSession",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::ReadSettingsForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "ReadSettingsForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void ReadSettingsForTest()",
+      "return_type": "void",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::ReceiveChannelAudioForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "ReceiveChannelAudioForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void ReceiveChannelAudioForTest(const int64 ChannelId, const FString& SpeakerUuid, const TConstArrayView<uint8> Payload, const int64 NowMs)",
+      "return_type": "void",
+      "params": "const int64 ChannelId, const FString& SpeakerUuid, const TConstArrayView<uint8> Payload, const int64 NowMs",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::RouteBusOnlyForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "RouteBusOnlyForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void RouteBusOnlyForTest(UAudioComponent& Component)",
+      "return_type": "void",
+      "params": "UAudioComponent& Component",
+      "access": "public",
+      "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::SetChannelBusSend",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "SetChannelBusSend",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetChannelBusSend(int64 ChannelId, UAudioBus* Bus, float SendLevel = 1.0f, bool bOutputToBusOnly = false)",
+      "return_type": "void",
+      "params": "int64 ChannelId, UAudioBus* Bus, float SendLevel = 1.0f, bool bOutputToBusOnly = false",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -121132,6 +123663,75 @@
       "editor_module": false
     },
     {
+      "id": "UVoiceChatSubsystem::SetInputDevice",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "SetInputDevice",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetInputDevice(const FString& DeviceId)",
+      "return_type": "void",
+      "params": "const FString& DeviceId",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::SetListenerChunkForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "SetListenerChunkForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void SetListenerChunkForTest(const FInt64Vector& Chunk)",
+      "return_type": "void",
+      "params": "const FInt64Vector& Chunk",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::SetMapDistance",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "SetMapDistance",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetMapDistance(int32 Chunks)",
+      "return_type": "void",
+      "params": "int32 Chunks",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UVoiceChatSubsystem::SetOwnerEcho",
       "owner": "UVoiceChatSubsystem",
       "owner_kind": "class",
@@ -121155,6 +123755,29 @@
       "editor_module": false
     },
     {
+      "id": "UVoiceChatSubsystem::SetPlaybackVolume",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "SetPlaybackVolume",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetPlaybackVolume(float Volume)",
+      "return_type": "void",
+      "params": "float Volume",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UVoiceChatSubsystem::SetSpatialVoiceEnabled",
       "owner": "UVoiceChatSubsystem",
       "owner_kind": "class",
@@ -121164,6 +123787,29 @@
       "signature": "void SetSpatialVoiceEnabled(bool bEnabled)",
       "return_type": "void",
       "params": "bool bEnabled",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::SetStreamComponentForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "SetStreamComponentForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void SetStreamComponentForTest(const FString& SpeakerKey, UAudioComponent* Component)",
+      "return_type": "void",
+      "params": "const FString& SpeakerKey, UAudioComponent* Component",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -121224,6 +123870,29 @@
       "editor_module": false
     },
     {
+      "id": "UVoiceChatSubsystem::SetUserSpatialMuted",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "SetUserSpatialMuted",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void SetUserSpatialMuted(int64 UserId, bool bMuted)",
+      "return_type": "void",
+      "params": "int64 UserId, bool bMuted",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
       "id": "UVoiceChatSubsystem::SetUserVolume",
       "owner": "UVoiceChatSubsystem",
       "owner_kind": "class",
@@ -121233,6 +123902,75 @@
       "signature": "void SetUserVolume(int64 UserId, float Volume)",
       "return_type": "void",
       "params": "int64 UserId, float Volume",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::SpeakerVolumeForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "SpeakerVolumeForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "float SpeakerVolumeForTest(const FString& SpeakerKey) const",
+      "return_type": "float",
+      "params": "const FString& SpeakerKey",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::StartPlaybackForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "StartPlaybackForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void StartPlaybackForTest()",
+      "return_type": "void",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::StartSendingForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "StartSendingForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void StartSendingForTest(TUniquePtr<ICrowdyVoiceMicDevice> MicDevice, UCrowdyGameSession* InSession, UCrowdySDKBridgeSubsystem* InBridge, const FString& SenderUuid)",
+      "return_type": "void",
+      "params": "TUniquePtr<ICrowdyVoiceMicDevice> MicDevice, UCrowdyGameSession* InSession, UCrowdySDKBridgeSubsystem* InBridge, const FString& SenderUuid",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -121348,6 +124086,52 @@
       "signature": "bool TrackSpeakerForTest(const FString& SpeakerKey, const int64 NowMs, const int64 ChannelId = 0)",
       "return_type": "bool",
       "params": "const FString& SpeakerKey, const int64 NowMs, const int64 ChannelId = 0",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::UpdatePlaybackForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "UpdatePlaybackForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "void UpdatePlaybackForTest(int64 NowMs)",
+      "return_type": "void",
+      "params": "int64 NowMs",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "UVoiceChatSubsystem::WriteMicForTest",
+      "owner": "UVoiceChatSubsystem",
+      "owner_kind": "class",
+      "name": "WriteMicForTest",
+      "test_helper": true,
+      "implementation": false,
+      "signature": "bool WriteMicForTest(TConstArrayView<float> Samples)",
+      "return_type": "bool",
+      "params": "TConstArrayView<float> Samples",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -121988,6 +124772,40 @@
       ],
       "module": "CrowdyReplication",
       "header": "CrowdyReplication/Public/Subsystem/CrowdyKitEmotes.h"
+    },
+    {
+      "id": "FCrowdyMassNearTierActorBindingChanged",
+      "name": "FCrowdyMassNearTierActorBindingChanged",
+      "owner": "",
+      "dynamic": true,
+      "multicast": true,
+      "return_value": false,
+      "params": [
+        "AActor*",
+        "Actor",
+        "FGuid",
+        "EntityUUID",
+        "bool",
+        "bBound"
+      ],
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Subsystems/CrowdyMassEntitySubsystem.h"
+    },
+    {
+      "id": "FCrowdyMassNearTierBindingChanged",
+      "name": "FCrowdyMassNearTierBindingChanged",
+      "owner": "",
+      "dynamic": true,
+      "multicast": true,
+      "return_value": false,
+      "params": [
+        "FGuid",
+        "EntityUUID",
+        "bool",
+        "bBound"
+      ],
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Components/CrowdyMassNearTierComponent.h"
     },
     {
       "id": "FCrowdyMassNearTierServerValuesChanged",
@@ -123132,6 +125950,20 @@
       "header": "CrowdyServices/Public/Subsystem/CrowdySafety.h"
     },
     {
+      "id": "FOnConnectFailed",
+      "name": "FOnConnectFailed",
+      "owner": "",
+      "dynamic": true,
+      "multicast": true,
+      "return_value": false,
+      "params": [
+        "const FCrowdyConnectFailure&",
+        "Failure"
+      ],
+      "module": "CrowdySDK",
+      "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h"
+    },
+    {
       "id": "FOnConnectionStatusChange",
       "name": "FOnConnectionStatusChange",
       "owner": "",
@@ -123244,6 +126076,19 @@
       ],
       "module": "CrowdyVoice",
       "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h"
+    },
+    {
+      "id": "FOnCrowdyCppConnectFailed",
+      "name": "FOnCrowdyCppConnectFailed",
+      "owner": "",
+      "dynamic": false,
+      "multicast": true,
+      "return_value": false,
+      "params": [
+        "const FCrowdyCppAssignmentFailure&"
+      ],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Network/CrowdyCpp/CrowdyCppReplicationSubsystem.h"
     },
     {
       "id": "FOnCrowdyEntityDestroyed",
@@ -123398,6 +126243,20 @@
       ],
       "module": "CrowdyReplication",
       "header": "CrowdyReplication/Public/Replication/Subsystems/CrowdyEntitySubsystem.h"
+    },
+    {
+      "id": "FOnCrowdyLocalVoiceFrame",
+      "name": "FOnCrowdyLocalVoiceFrame",
+      "owner": "",
+      "dynamic": false,
+      "multicast": true,
+      "return_value": false,
+      "params": [
+        "TConstArrayView<int16>",
+        "bool"
+      ],
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoice/Public/Core/Audio/VoiceChat/VoiceChatSubsystem.h"
     },
     {
       "id": "FOnCrowdyMassRowClassRecorded",
@@ -123563,6 +126422,28 @@
       ],
       "module": "CrowdyExec",
       "header": "CrowdyExec/Public/CrowdyServerObjectComponent.h"
+    },
+    {
+      "id": "FOnCrowdyPresenceChanged",
+      "name": "FOnCrowdyPresenceChanged",
+      "owner": "",
+      "dynamic": true,
+      "multicast": true,
+      "return_value": false,
+      "params": [
+        "bool",
+        "bPresent",
+        "int64",
+        "ChunkX",
+        "int64",
+        "ChunkY",
+        "int64",
+        "ChunkZ",
+        "ECrowdyPresenceChange",
+        "Reason"
+      ],
+      "module": "CrowdyNet",
+      "header": "CrowdyNet/Public/Subsystem/CrowdyGameSession.h"
     },
     {
       "id": "FOnCrowdyProximityTextReceived",
@@ -124127,6 +127008,31 @@
       "header": "CrowdyServices/Public/Subsystem/CrowdyAuthentication.h"
     },
     {
+      "id": "FOnPlayerAppStateRead",
+      "name": "FOnPlayerAppStateRead",
+      "owner": "",
+      "dynamic": true,
+      "multicast": false,
+      "return_value": false,
+      "params": [
+        "const FString&",
+        "State"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/CrowdyPlayers.h"
+    },
+    {
+      "id": "FOnPlayerAppStateWritten",
+      "name": "FOnPlayerAppStateWritten",
+      "owner": "",
+      "dynamic": true,
+      "multicast": false,
+      "return_value": false,
+      "params": [],
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/CrowdyPlayers.h"
+    },
+    {
       "id": "FOnPlayerBlocks",
       "name": "FOnPlayerBlocks",
       "owner": "",
@@ -124532,6 +127438,40 @@
       ],
       "module": "CrowdySDK",
       "header": "CrowdySDK/Public/Subsystem/CrowdySDKSubsystem.h"
+    },
+    {
+      "id": "FPlayerAppStateAsyncResult",
+      "name": "FPlayerAppStateAsyncResult",
+      "owner": "",
+      "dynamic": true,
+      "multicast": true,
+      "return_value": false,
+      "params": [
+        "const FString&",
+        "State",
+        "FCrowdyAccountError",
+        "Error",
+        "FString",
+        "Message"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h"
+    },
+    {
+      "id": "FPlayerAppStateWriteAsyncResult",
+      "name": "FPlayerAppStateWriteAsyncResult",
+      "owner": "",
+      "dynamic": true,
+      "multicast": true,
+      "return_value": false,
+      "params": [
+        "FCrowdyAccountError",
+        "Error",
+        "FString",
+        "Message"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyServices/Public/Subsystem/AsyncActions/CrowdyPlayersActions.h"
     },
     {
       "id": "FPlayerBlocksAsyncResult",

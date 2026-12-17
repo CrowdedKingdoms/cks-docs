@@ -33,7 +33,7 @@ sign-in only in the browser — the page never collects a password).
 Clone The Construct's default branch, `prod`, which matches this site (production).
 
 ```bash
-git clone https://github.com/CrowdedKingdoms/the-construct.git
+git clone -b prod https://github.com/CrowdedKingdoms/the-construct.git
 cd the-construct
 npm install
 npm run dev

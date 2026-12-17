@@ -3,20 +3,13 @@ id: register
 title: register
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Registers a new email + password account: creates the (initially unconfirmed) account, emails a confirmation link, and returns an AuthResponse with a session `token` for immediate use (send as `Authorization: Bearer <token>`). Since 2026-11-11 a gameplay token (mintAppToken, the hosted sign-in) is refused with EMAIL&#x005F;CONFIRMATION&#x005F;REQUIRED until the account confirms its address (confirmEmail with the emailed link); dev and test accounts made with a provisioning token are not asked. If an account already exists for the email it is refused with extensions.code EMAIL&#x005F;ALREADY&#x005F;REGISTERED (409) and no session is returned: an account that already has a password is left exactly as it was (sign in, or use the emailed reset), and only a password-less account (created via magic link/social) gets the password attached pending email confirmation. It is a routine outcome rather than a fault, and it reached clients as INTERNAL&#x005F;SERVER&#x005F;ERROR before v1.60.0, which is why several of them match it by its message text. A browser request (Origin header present) must send acceptLegal and attestAgeOfMajority both true or it is refused with LEGAL&#x005F;ACCEPTANCE&#x005F;REQUIRED before an account is created; a request with no Origin may omit them, and gameplay tokens stay refused until the documents are stored. Public; first-party origins only (HOSTED&#x005F;SIGN&#x005F;IN&#x005F;REQUIRED otherwise); rate-limited.
-
 
 ```graphql
 register(
@@ -24,16 +17,14 @@ register(
 ): AuthResponse!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>register.<b>registerUserInput</b></code>](#register-user-input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>RegisterUserInput!</b></code>](/reference/graphql/types/inputs/register-user-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #register-user-input */} 
+#### [<code style={{ fontWeight: 'normal' }}>register.<b>registerUserInput</b></code>](#register-user-input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>RegisterUserInput!</b></code>](/reference/graphql/types/inputs/register-user-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #register-user-input */}
+
 Wraps the new-account credentials (email, password, optional gamertag). (Argument name is non-standard but required.)
-
-
-
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>AuthResponse</b></code>](/reference/graphql/types/objects/auth-response.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>AuthResponse</b></code>](/reference/graphql/types/objects/auth-response.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 Result of a successful login or registration: a session token plus the authenticated user.

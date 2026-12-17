@@ -3,20 +3,13 @@ id: auth-method-result
 title: AuthMethodResult
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Whether the account has a password set. Does not reveal whether the email is registered.
-
 
 ```graphql
 type AuthMethodResult {
@@ -24,14 +17,11 @@ type AuthMethodResult {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>AuthMethodResult.<b>hasPassword</b></code>](#has-password)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #has-password */} 
+#### [<code style={{ fontWeight: 'normal' }}>AuthMethodResult.<b>hasPassword</b></code>](#has-password)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #has-password */}
+
 True when the account exists and has a password hash; false otherwise (including unknown emails).
-
-
-
 
 ### Returned By
 

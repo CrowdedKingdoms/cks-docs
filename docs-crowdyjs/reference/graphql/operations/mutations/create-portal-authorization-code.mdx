@@ -3,20 +3,13 @@ id: create-portal-authorization-code
 title: createPortalAuthorizationCode
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Create a one-time, PKCE-bound portal authorization code (browser handoff). The identity origin that holds the player's SESSION token (Studio's hosted sign-in, or a native launcher) calls this; redirect the player to the destination game carrying the code, which the game exchanges via exchangePortalCode. An untrusted app needs the player's consent grant first (authorizeApp), else FORBIDDEN prefixed CONSENT&#x005F;REQUIRED. Refused like mintAppToken before any code exists: TERRITORY&#x005F;NOT&#x005F;SUPPORTED, AGE&#x005F;REQUIRED, AGE&#x005F;REQUIREMENT&#x005F;NOT&#x005F;MET, LEGAL&#x005F;ACCEPTANCE&#x005F;REQUIRED and EMAIL&#x005F;CONFIRMATION&#x005F;REQUIRED, and for a player under 18 SAFETY&#x005F;LOG&#x005F;REQUIRED (the app keeps no safety log) then SAFETY&#x005F;MODERATOR&#x005F;REQUIRED (its organization has no safety moderator), with the same neutral messages. Requires a SESSION token.
-
 
 ```graphql
 createPortalAuthorizationCode(
@@ -24,16 +17,12 @@ createPortalAuthorizationCode(
 ): PortalAuthorizationCode!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>createPortalAuthorizationCode.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CreatePortalAuthorizationCodeInput!</b></code>](/reference/graphql/types/inputs/create-portal-authorization-code-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
-
-
-
-
+#### [<code style={{ fontWeight: 'normal' }}>createPortalAuthorizationCode.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CreatePortalAuthorizationCodeInput!</b></code>](/reference/graphql/types/inputs/create-portal-authorization-code-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>PortalAuthorizationCode</b></code>](/reference/graphql/types/objects/portal-authorization-code.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>PortalAuthorizationCode</b></code>](/reference/graphql/types/objects/portal-authorization-code.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 A one-time portal authorization code. Redirect the player to `redirectUri` carrying `code`; the destination game exchanges it (with its PKCE verifier) via exchangePortalCode for an app token. Single-use and short-lived.

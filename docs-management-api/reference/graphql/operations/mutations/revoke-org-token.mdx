@@ -3,20 +3,13 @@ id: revoke-org-token
 title: revokeOrgToken
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Permanently deactivates an org token so it can no longer authenticate. With `endSessions: true` it also ends every managed player session the token signed in. From that moment the API refuses each of those sessions and refreshes no app token from it. It then ends the players' app tokens and their realtime and ck-exec connections in batches. The mutation waits a few seconds for the batches and answers, and the ones still to do go on after the answer. A player whose batch has not been reached holds an app token that works until it is. That token can no longer be refreshed, so it ends at its own `expiresAt` at the latest. Without `endSessions` those sessions run until they lapse. Requires the 'manage&#x005F;tokens' permission on the token's org (super admins bypass). DESTRUCTIVE and irreversible; the secret cannot be reactivated. Returns false if the token does not exist.
-
 
 ```graphql
 revokeOrgToken(
@@ -26,24 +19,22 @@ revokeOrgToken(
 ): Boolean!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>revokeOrgToken.<b>orgTokenId</b></code>](#org-token-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-token-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>revokeOrgToken.<b>orgTokenId</b></code>](#org-token-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-token-id */}
+
 Org token id (BigInt as string).
 
+#### [<code style={{ fontWeight: 'normal' }}>revokeOrgToken.<b>idempotencyKey</b></code>](#idempotency-key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #idempotency-key */}
 
-#### [<code style={{ fontWeight: 'normal' }}>revokeOrgToken.<b>idempotencyKey</b></code>](#idempotency-key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #idempotency-key */} 
 Optional idempotency key. Recommended for retries: replaying with the same key and identical arguments returns the first result instead of re-applying; the same key with different arguments returns IDEMPOTENCY&#x005F;CONFLICT. Keys expire after 24h.
 
+#### [<code style={{ fontWeight: 'normal' }}>revokeOrgToken.<b>endSessions</b></code>](#end-sessions)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #end-sessions */}
 
-#### [<code style={{ fontWeight: 'normal' }}>revokeOrgToken.<b>endSessions</b></code>](#end-sessions)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #end-sessions */} 
 Also end every managed player session this token signed in. Default false.
-
-
-
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/>
+
 The `Boolean` scalar type represents `true` or `false`.
