@@ -43,8 +43,12 @@ is 5 seconds, so the floor already keeps it above. Too low and the SDK would re-
 normal traffic instead of only after a real drop.
 :::
 
-:::warning[`bAutoClearPersistentStateOnShutdown` fires only while UDP is still connected.]
-It is not guaranteed at shutdown. For cleanup you can rely on, call `ClearAllState` before logout instead.
+:::info[`bAutoClearPersistentStateOnShutdown` is gone.]
+It went with the persistence subsystem, removed in 2.34.0. A `DefaultGame.ini` that still sets it is ignored, so you can delete the line. See [What's Changed](../guides/whats-changed.md#persistence).
+:::
+
+:::info[`CarriedStructTypes` (**Carried Struct Types**, Replication) lists structs that travel only inside an Instanced Struct field.]
+Every client registers the listed structs at startup. A struct that some event handler or CrowdyState field already uses needs no entry. A listed struct that cannot travel is skipped with a warning, and a Blueprint struct listed here is cooked into packaged builds. See [Send an Instanced Struct](../runtime/rpc-events-cpp.md#instanced-structs).
 :::
 
 :::info[`bShowConsentPrompt` is on by default.]

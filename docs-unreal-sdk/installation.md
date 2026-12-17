@@ -2,7 +2,7 @@
 slug: installation
 sidebar_position: 2
 title: Installation
-description: Add the CrowdySDK plugin to a UE 5.8 C++ project, add its module dependencies, and connect it to your app with Crowdy Studio.
+description: Add the CrowdySDK plugin to a UE 5.8 or 5.9 C++ project, add its module dependencies, and connect it to your app with Crowdy Studio.
 ---
 
 # Installation
@@ -11,7 +11,7 @@ This page adds the CrowdySDK plugin to your project, enables it, adds the module
 
 ## Prerequisites
 
-- Unreal Engine 5.8.
+- Unreal Engine 5.8 or 5.9. SDK 2.34.0 is the last release that supports 5.8; later releases need Unreal Engine 5.9 or newer, so move your project to 5.9 before you take the next one.
 - A C++ project (Visual Studio 2022 with the Desktop C++ workload). Gameplay can be driven entirely from Blueprint, but the plugin compiles as C++.
 
 :::caution[The plugin compiles C++ modules, so a Blueprint only project cannot use it.]
@@ -22,12 +22,12 @@ Add a C++ class to a Blueprint project once (File, New C++ Class) and it becomes
 
 Download the plugin from its public repository on GitHub, [CrowdedKingdoms/CrowdySDK-Unreal](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal):
 
-- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.33.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.33.0`; rename that folder to `CrowdySDK`.
-- **Or with git:** `git clone --branch v2.33.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
+- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.34.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.34.0`; rename that folder to `CrowdySDK`.
+- **Or with git:** `git clone --branch v2.34.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
 
 The repository's root is the plugin root: the folder you download is the one that goes at `Plugins/CrowdySDK` in Step 2.
 
-:::note[The release you install must match the version this guide describes (2.33).]
+:::note[The release you install must match the version this guide describes (2.34).]
 :::
 
 From 2.24.0 the plugin root also carries a `MIGRATION.md` that lists, per release, what changed and the exact steps to migrate; read it when you update an existing project. The packaged zip of 2.24.0 is the first to include the plugin's `Config/` folder (see [What's Changed](./guides/whats-changed.md#2026-11-02-sdk-v2240)).
@@ -117,7 +117,7 @@ Regenerate project files and build:
 Or from a command line, which is what a build machine runs:
 
 ```text
-"C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" YourProjectEditor Win64 Development -Project="C:\Path\To\YourProject.uproject" -WaitMutex
+"C:\Program Files\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" YourProjectEditor Win64 Development -Project="C:\Path\To\YourProject.uproject" -WaitMutex
 ```
 
 The first build compiles the whole plugin and takes a few minutes. The log ends with `Link [x64] UnrealEditor-CrowdyStudio.dll` and `Result: Succeeded`. Expect a few warnings from a third-party header inside the plugin (a `C4324` padding warning from the vendored client's `spsc.hpp`); they are harmless and repeat on every build.

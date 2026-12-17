@@ -153,7 +153,7 @@ on purpose. Raise `CrowdyDistance` (values run `None` to `Eight_Chunks`, default
 If you need delivery at any distance, switch to `Multicast` with a `CrowdyChannel`, or use `OwningClient` for
 targeted delivery.
 
-:::note[The owner of a SpatialMulticast event runs the body locally and announces to the others. The owner never runs its own `Name_Implementation` from the network: an event is not delivered back to its sender, even where the owner of an entity that replicates movement draws its own echoed proxy (Render Local Owner on the actor pool).]
+:::note[The owner of a SpatialMulticast event runs the body locally and announces to the others. The owner never runs its own `Name_Implementation` from the network: the SDK drops your own event when it comes back, even where the owner of an entity that replicates movement draws its own echoed proxy (Render Local Owner on the actor pool).]
 :::
 
 ### The event was never registered, or the receiving function cannot be found

@@ -73,7 +73,7 @@ These subsystem classes do not appear in the table above:
 - `UCrowdyCppClientSubsystem`, `UCrowdyCppReplicationSubsystem`, `UCrowdySDKBridgeSubsystem`, `UCrowdyWorkerThreadsSubsystem`: the vendored CrowdyCPP bridge and its worker threads. The game-facing surface is `UCrowdySDKSubsystem`; see [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - `UCrowdyConnectionMonitor`: the SDK reconnects on its own after a timeout, so starting the monitor adds a second retry loop. What it reports is covered on [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - Two test harnesses in the Mass module that the SDK uses to verify itself, and `UCrowdyMassVisualReleaseQueue`, bookkeeping the Mass backend runs. None of them is part of the surface a game uses.
-- `UCrowdyPersistenceSubsystem`: superseded by server code on ck-exec; still present and working, and the plugin does not mark it deprecated. It reads the `CrowdyPersistent` and `CrowdySingleton` struct tags. See [What's Changed](../guides/whats-changed.md#persistence) for what still works and what does not get further development.
+- `UCrowdyPersistenceSubsystem` is removed in 2.34.0; keep saved state in a [Server Object](../exec/overview.md). See [What's Changed](../guides/whats-changed.md#persistence).
 
 ## The Leader on the game session
 
@@ -335,8 +335,12 @@ is 5 seconds, so the floor already keeps it above. Too low and the SDK would re-
 normal traffic instead of only after a real drop.
 :::
 
-:::warning[`bAutoClearPersistentStateOnShutdown` fires only while UDP is still connected.]
-It is not guaranteed at shutdown. For cleanup you can rely on, call `ClearAllState` before logout instead.
+:::info[`bAutoClearPersistentStateOnShutdown` is gone.]
+It went with the persistence subsystem, removed in 2.34.0. A `DefaultGame.ini` that still sets it is ignored, so you can delete the line. See [What's Changed](../guides/whats-changed.md#persistence).
+:::
+
+:::info[`CarriedStructTypes` (**Carried Struct Types**, Replication) lists structs that travel only inside an Instanced Struct field.]
+Every client registers the listed structs at startup. A struct that some event handler or CrowdyState field already uses needs no entry. A listed struct that cannot travel is skipped with a warning, and a Blueprint struct listed here is cooked into packaged builds. See [Send an Instanced Struct](../runtime/rpc-events-cpp.md#instanced-structs).
 :::
 
 :::info[`bShowConsentPrompt` is on by default.]
@@ -722,7 +726,7 @@ The nine above, and `ECrowdyOwnership` below, are the ones this page explains in
 
 <SurfaceTable table="enums" group="module" />
 
-Some enums the manifest reports are excluded from the table above: two belong to superseded features (the persistence pull result and the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and the rest belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
+Some enums the manifest reports are excluded from the table above: one belongs to a superseded feature (the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and the rest belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
 
 ## ECrowdyOwnership
 
