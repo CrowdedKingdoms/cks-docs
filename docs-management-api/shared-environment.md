@@ -205,7 +205,8 @@ egress. A client-side byte counter will not match it. The full basis is in the
 **Estimating a game's bill.** The pricing page's
 [cost estimator](https://crowdedkingdoms.com/pricing.html#calculator) counts wire bytes
 the way the meter does: each delivered message's 79 bytes of framing and its share of
-its datagram's 75, and the copy of each update that comes back to its sender. Its
+its datagram's 75, and the copy of each update that comes back to its sender. Your own
+spatial voice and video aren't counted, because they don't come back by default. Its
 Guided mode walks through a game a step at a time, and its
 [scenario library](https://crowdedkingdoms.com/pricing.html#scenarios) starts from 62
 kinds of game at four sizes under 12 usage patterns. Both price at the published rate
