@@ -3,20 +3,13 @@ id: crowdy-studio-agent-mode
 title: CrowdyStudioAgentMode
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Human-selected authority mode. The model cannot change modes or elevate itself.
-
 
 ```graphql
 enum CrowdyStudioAgentMode {
@@ -26,22 +19,19 @@ enum CrowdyStudioAgentMode {
 }
 ```
 
-
 ### Values
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentMode.<b>ASK</b></code>](#ask) {/* #ask */} 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentMode.<b>ASK</b></code>](#ask) {/* #ask */}
+
 Read bounded project, diagnostics, policy, and host context; no project or game writes.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentMode.<b>BUILD</b></code>](#build) {/* #build */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentMode.<b>BUILD</b></code>](#build) {/* #build */} 
 Permit routine checkpointed project edits and draft tests under target write/run permissions and a workspace lease; live deployment is available only through an exact human approval.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentMode.<b>PLAY</b></code>](#play) {/* #play */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentMode.<b>PLAY</b></code>](#play) {/* #play */} 
 Permit bounded browser-host observation and gameplay tools only through a visible, human-granted, scoped lease; human input and policy/context changes preempt control immediately.
-
-
-
 
 ### Member Of
 

@@ -3,20 +3,13 @@ id: org-managed-player-settings
 title: OrgManagedPlayerSettings
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 An organization's org-managed player settings, and where it stands on the Org-Managed Players Addendum. A Crowded Kingdoms operator sets the settings; an admin of the organization accepts the addendum.
-
 
 ```graphql
 type OrgManagedPlayerSettings {
@@ -41,82 +34,77 @@ type OrgManagedPlayerSettings {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */}
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>enabled</b></code>](#enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #enabled */}
 
-
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>enabled</b></code>](#enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #enabled */} 
 Whether the org may sign its own players in (mintManagedPlayerToken, exchangeManagedPlayerAssertion).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>maxPlayers</b></code>](#max-players)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-players */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>maxPlayers</b></code>](#max-players)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-players */} 
 How many managed players the org may hold.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>playerCount</b></code>](#player-count)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #player-count */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>playerCount</b></code>](#player-count)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #player-count */} 
 How many managed players it holds now.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>mintsPerMinute</b></code>](#mints-per-minute)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #mints-per-minute */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>mintsPerMinute</b></code>](#mints-per-minute)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #mints-per-minute */} 
 Sign-ins a minute, fleet-wide.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>defaultSessionTtlSeconds</b></code>](#default-session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #default-session-ttl-seconds */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>defaultSessionTtlSeconds</b></code>](#default-session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #default-session-ttl-seconds */} 
 How long one sign-in lasts (seconds) when the org does not ask for less: app tokens refresh until then.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>maxSessionTtlSeconds</b></code>](#max-session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-session-ttl-seconds */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>maxSessionTtlSeconds</b></code>](#max-session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-session-ttl-seconds */} 
 The longest sign-in the org may ask for (seconds).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>fleetSessionsEnabled</b></code>](#fleet-sessions-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #fleet-sessions-enabled */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>fleetSessionsEnabled</b></code>](#fleet-sessions-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #fleet-sessions-enabled */} 
 Whether the organization's game servers may open fleet sessions (openFleetSession): one realtime session a server, carrying the server's players. An operator switches it on; it needs org-managed players enabled too.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>maxFleetSessions</b></code>](#max-fleet-sessions)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-fleet-sessions */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>maxFleetSessions</b></code>](#max-fleet-sessions)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-fleet-sessions */} 
 Fleet sessions the organization may hold at once, over all its apps (512 unless an operator set another, 1 to 65,536). An organization grows by adding game servers, so an operator raises this when it needs more.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>maxFleetPlayers</b></code>](#max-fleet-players)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-fleet-players */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>maxFleetPlayers</b></code>](#max-fleet-players)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-fleet-players */} 
 Players one fleet session may carry at once (256 unless an operator set another, 1 to 1,024). A session that is already open takes the new number at its next refresh; the maxPlayers of an open or refresh answer is the one that applies.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsVersion</b></code>](#terms-version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-version */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsVersion</b></code>](#terms-version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-version */} 
 The current version of the Org-Managed Players Addendum, which an admin of the organization accepts (acceptManagedPlayerTerms) before its players are created or signed in.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsUrl</b></code>](#terms-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-url */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsUrl</b></code>](#terms-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-url */} 
 Where the current addendum is published.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsAccepted</b></code>](#terms-accepted)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-accepted */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsAccepted</b></code>](#terms-accepted)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-accepted */} 
 Whether the organization has accepted the current version. Until it has, its managed players are neither created nor signed in (ORG&#x005F;LEGAL&#x005F;ACCEPTANCE&#x005F;REQUIRED); a player signed in under an earlier acceptance keeps playing until its session expires.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsAcceptedVersion</b></code>](#terms-accepted-version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-accepted-version */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsAcceptedVersion</b></code>](#terms-accepted-version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-accepted-version */} 
 The version the organization accepted most recently, or null if it never accepted one.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsAcceptedAt</b></code>](#terms-accepted-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-accepted-at */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsAcceptedAt</b></code>](#terms-accepted-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-accepted-at */} 
 When it accepted that version.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsAcceptedByUserId</b></code>](#terms-accepted-by-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-accepted-by-user-id */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>termsAcceptedByUserId</b></code>](#terms-accepted-by-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #terms-accepted-by-user-id */} 
 The user id of the admin who accepted that version.
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>viewerMayAcceptTerms</b></code>](#viewer-may-accept-terms)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #viewer-may-accept-terms */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>viewerMayAcceptTerms</b></code>](#viewer-may-accept-terms)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #viewer-may-accept-terms */} 
 Whether the signed-in user may accept the addendum for this organization: an admin of it, by the organization's own grant (a super admin's or an operator's access does not count).
 
+#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>fleetSessionsOpen</b></code>](#fleet-sessions-open)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #fleet-sessions-open */}
 
-#### [<code style={{ fontWeight: 'normal' }}>OrgManagedPlayerSettings.<b>fleetSessionsOpen</b></code>](#fleet-sessions-open)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #fleet-sessions-open */} 
 Fleet sessions the organization holds now, over all its apps: what maxFleetSessions is counted against. A session a killed game server left open counts until it expires or is closed (fleetSessions lists them).
-
-
-
 
 ### Returned By
 

@@ -3,20 +3,13 @@ id: create-avatar
 title: createAvatar
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Creates a new avatar owned by the authenticated user and returns it. Requires a valid game token; the new avatar is always owned by the caller. `input.name` is optional, at most 64 characters, and defaults to "Default Avatar". An account may have 100 avatars: one more is refused AVATAR&#x005F;LIMIT&#x005F;REACHED (409, `extensions.max`) until one is deleted; an account that already has more keeps them and can read, change and delete them.
-
 
 ```graphql
 createAvatar(
@@ -24,14 +17,11 @@ createAvatar(
 ): Avatar!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>createAvatar.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CreateAvatarInput!</b></code>](/reference/graphql/types/inputs/create-avatar-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+#### [<code style={{ fontWeight: 'normal' }}>createAvatar.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CreateAvatarInput!</b></code>](/reference/graphql/types/inputs/create-avatar-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
 Avatar creation fields (see CreateAvatarInput).
-
-
-
 
 ### Type
 

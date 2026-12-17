@@ -3,20 +3,13 @@ id: input-log-session-filter
 title: InputLogSessionFilter
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Narrows inputLogSessions. All fields are optional and AND-combined.
-
 
 ```graphql
 input InputLogSessionFilter {
@@ -27,26 +20,23 @@ input InputLogSessionFilter {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>InputLogSessionFilter.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */} 
+#### [<code style={{ fontWeight: 'normal' }}>InputLogSessionFilter.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
+
 Only this user's sessions. On an app for adults, without manage&#x005F;apps only your own user id is accepted (and is the default). On an app that admits players under 18, a moderator (moderate&#x005F;safety) may name any player to narrow the reported sessions, and everyone else only their own.
 
+#### [<code style={{ fontWeight: 'normal' }}>InputLogSessionFilter.<b>from</b></code>](#from)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #from */}
 
-#### [<code style={{ fontWeight: 'normal' }}>InputLogSessionFilter.<b>from</b></code>](#from)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #from */} 
 Only sessions still active at or after this instant.
 
+#### [<code style={{ fontWeight: 'normal' }}>InputLogSessionFilter.<b>to</b></code>](#to)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #to */}
 
-#### [<code style={{ fontWeight: 'normal' }}>InputLogSessionFilter.<b>to</b></code>](#to)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #to */} 
 Only sessions started at or before this instant.
 
+#### [<code style={{ fontWeight: 'normal' }}>InputLogSessionFilter.<b>messageType</b></code>](#message-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #message-type */}
 
-#### [<code style={{ fontWeight: 'normal' }}>InputLogSessionFilter.<b>messageType</b></code>](#message-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #message-type */} 
 Only sessions containing this client message type (0-255).
-
-
-
 
 ### Member Of
 

@@ -3,20 +3,13 @@ id: crowdy-studio-git-hub-tree
 title: crowdyStudioGitHubTree
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Recursive file list of the repository bound to the project at one commit (default: githubSha, the mirror commit).
-
 
 ```graphql
 crowdyStudioGitHubTree(
@@ -24,16 +17,12 @@ crowdyStudioGitHubTree(
 ): CrowdyStudioGitHubTree!
 ```
 
-
 ### Arguments
 
-#### [<code style={{ fontWeight: 'normal' }}>crowdyStudioGitHubTree.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubAtCommitInput!</b></code>](/reference/graphql/types/inputs/crowdy-studio-git-hub-at-commit-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
-
-
-
-
+#### [<code style={{ fontWeight: 'normal' }}>crowdyStudioGitHubTree.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubAtCommitInput!</b></code>](/reference/graphql/types/inputs/crowdy-studio-git-hub-at-commit-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
 
 ### Type
 
-#### [<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubTree</b></code>](/reference/graphql/types/objects/crowdy-studio-git-hub-tree.mdx) <Badge class="badge badge--secondary " text="object"/> 
+#### [<code style={{ fontWeight: 'normal' }}><b>CrowdyStudioGitHubTree</b></code>](/reference/graphql/types/objects/crowdy-studio-git-hub-tree.mdx) <Badge class="badge badge--secondary " text="object"/>
+
 Recursive listing of the bound repository at one commit. The commit is the one the paths were read at, so a follow-up file read can pin it.

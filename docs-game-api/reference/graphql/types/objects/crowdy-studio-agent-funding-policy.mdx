@@ -3,20 +3,13 @@ id: crowdy-studio-agent-funding-policy
 title: CrowdyStudioAgentFundingPolicy
 ---
 
-
 export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
 
 export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-
-
-
-
-
 Funding for Agentic Studio model usage. PLATFORM&#x005F;FUNDED (the pilot default) means the platform absorbs provider cost; METERED means each model request is priced at the agent rate card and charged to the payer: the PLAYER's own wallet by default, or the app's ORG wallet when an org billing admin elected that. Set at the platform layer (billingMode, walletDebitEnabled) and the app layer (payerKind).
-
 
 ```graphql
 type CrowdyStudioAgentFundingPolicy {
@@ -27,26 +20,23 @@ type CrowdyStudioAgentFundingPolicy {
 }
 ```
 
-
 ### Fields
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentFundingPolicy.<b>billingMode</b></code>](#billing-mode)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #billing-mode */} 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentFundingPolicy.<b>billingMode</b></code>](#billing-mode)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #billing-mode */}
+
 'PLATFORM&#x005F;FUNDED' or 'METERED'.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentFundingPolicy.<b>payerKind</b></code>](#payer-kind)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #payer-kind */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentFundingPolicy.<b>payerKind</b></code>](#payer-kind)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #payer-kind */} 
 Who pays under METERED: 'PLAYER' (default) or 'ORG'. 'PLATFORM' while platform-funded.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentFundingPolicy.<b>rateCardId</b></code>](#rate-card-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #rate-card-id */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentFundingPolicy.<b>rateCardId</b></code>](#rate-card-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #rate-card-id */} 
 Rate-card UUID pinned by policy; null means the ACTIVE per-model card at request time.
 
+#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentFundingPolicy.<b>walletDebitEnabled</b></code>](#wallet-debit-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #wallet-debit-enabled */}
 
-#### [<code style={{ fontWeight: 'normal' }}>CrowdyStudioAgentFundingPolicy.<b>walletDebitEnabled</b></code>](#wallet-debit-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #wallet-debit-enabled */} 
 Whether metered usage debits the payer wallet. False while platform-funded.
-
-
-
 
 ### Member Of
 
