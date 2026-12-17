@@ -1,0 +1,78 @@
+---
+id: seat-plan-payment
+title: SeatPlanPayment
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+One payment the seller reported for a seat plan.
+
+
+```graphql
+type SeatPlanPayment {
+  transactionId: String!
+  paidAt: DateTime!
+  periodEnd: DateTime!
+  periodSource: String!
+  status: String!
+  statusAt: DateTime!
+  amount: String
+  currency: String
+  methodName: String
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanPayment.<b>transactionId</b></code>](#transaction-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #transaction-id */} 
+The seller's transaction id.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanPayment.<b>paidAt</b></code>](#paid-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #paid-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanPayment.<b>periodEnd</b></code>](#period-end)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #period-end */} 
+The end of the period this payment bought.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanPayment.<b>periodSource</b></code>](#period-source)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #period-source */} 
+Where `periodEnd` comes from: provider (the seller's next payment date), estimate (one month after the payment, until the seller says) or manual.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanPayment.<b>status</b></code>](#status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #status */} 
+paid, disputed, refunded or chargeback.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanPayment.<b>statusAt</b></code>](#status-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #status-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanPayment.<b>amount</b></code>](#amount)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #amount */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanPayment.<b>currency</b></code>](#currency)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #currency */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanPayment.<b>methodName</b></code>](#method-name)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #method-name */} 
+
+
+
+
+
+### Member Of
+
+[`SeatPlanRecord`](/reference/graphql/types/objects/seat-plan-record.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

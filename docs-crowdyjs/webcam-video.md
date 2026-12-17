@@ -21,9 +21,16 @@ deliberately (`appAccess.updateTier`); the default world grid and a player's
 self-claimed chunk then follow the tier. A send without it is refused with
 `UNAUTHORIZED` (error code 7) on the `genericError` / `errors` lane.
 
+From replication server v0.43.0, a viewer needs `use_video_chat` too, and
+each player's video settings, contacts and blocks decide who sees whom; a player under 18 has
+video off until a parent consents. `game.safety.commSettings(appId)` says what applies to the
+player now, and `game.safety.setCommSettings` lowers it (CrowdyJS 18.24.0). See
+[Voice, video, contacts and blocks](/application-api/communication).
+
 If the app has [replay logging](/replication-api/input-logging) on, video is recorded with
-the player's other inputs unless the app leaves voice and video out
-(`replayLoggingRecordsMedia: false`).
+the player's other inputs unless the app leaves it out (`replayLoggingRecordsVideo: false`).
+While it records video, your game shows players a notice and an indicator
+([the safety log](/replication-api/input-logging#the-safety-log)).
 
 ## Sending: `udp.sendVideoFrame`
 
@@ -59,8 +66,17 @@ setInterval(async () => {
 ```
 
 `sendVideoFrame` resolves to the number of fragments sent. Like audio, your own
-fragments come back only when your actor is near the target chunk, so an echo is
-not an acknowledgment; a refusal arrives as a correlated error.
+fragments do not come back from replication server v0.48.0 unless you ask with
+`game.udp.setOwnMediaEcho(true)`, and even then only when your actor is near the
+target chunk, so an echo is not an acknowledgment; a refusal arrives as a
+correlated error.
+
+Each player receives the camera of every actor in range unless your game names
+whose it receives: `game.udp.setSpeakers({ video: presenterAndRow })` (CrowdyJS
+18.38.0, replication server v0.49.0), `video: []` for none, `video: null` for
+everyone again. A list names at most the app's
+`gameClientBootstrap.maxVideoSpeakers`, and video it leaves out is not sent or
+billed. See [choosing whom each player hears](/crowdyjs/voice-chat#choosing-whom-each-player-hears).
 
 ## Receiving: `handlers.video` + `VideoFrameAssembler`
 

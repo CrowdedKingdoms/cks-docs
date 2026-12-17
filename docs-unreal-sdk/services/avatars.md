@@ -32,7 +32,7 @@ When you build a profile or loadout screen, when a player changes a cosmetic or 
 Per-app data is a separate record, `FCrowdyAppAvatarState`, keyed by `AppId` and `AvatarId`: `RawState` (base64, empty string means not set), `CreatedAt`, `UpdatedAt`. This is the slot for cosmetics, settings, or any small struct your game defines; the avatar record's own fields do not hold arbitrary game data.
 
 :::warning[Only the owner may write an avatar, and the SDK does not check locally.]
-Every write, `UpdateAvatar`, `UpdateAvatarState`, `UpdatePublicAvatarState`, `UpdatePrivateAvatarState`, `UpdateAvatarAppState`, `DeleteAvatar`, is owner-only, enforced by the Game API against the caller's app-scoped token. `UCrowdyAvatars` performs no local ownership check: a write for an avatar the signed-in player does not own is sent over the wire and refused server-side, surfaced through `OnError` and usually classified `Forbidden`.
+Every write, `UpdateAvatar`, `UpdateAvatarState`, `UpdatePublicAvatarState`, `UpdatePrivateAvatarState`, `UpdateAvatarAppState`, `DeleteAvatar`, is owner-only, enforced by the Application API against the caller's app-scoped token. `UCrowdyAvatars` performs no local ownership check: a write for an avatar the signed-in player does not own is sent over the wire and refused server-side, surfaced through `OnError` and usually classified `Forbidden`.
 :::
 
 ## Reading avatars: cache versus network
@@ -44,6 +44,8 @@ Every write, `UpdateAvatar`, `UpdateAvatarState`, `UpdatePublicAvatarState`, `Up
 ## Reading and writing per-app state
 
 `GetAvatarAppState` and `GetAvatarAppStates` (batch) read the calling app's slot for one or many avatars. `UpdateAvatarAppState` replaces it.
+
+An avatar that has never saved state in this app is not an error. `GetAvatarAppState` and the **Get Avatar App State** node succeed with an empty `RawState` and that avatar's `AvatarId` and `AppId`; `GetAvatarAppStates` leaves the avatar out of its list; **Get Avatar App State As** succeeds with its state output set to the type's default. Only a refusal, a failed request or an answer that cannot be read reaches `On Error`, and **Get Avatar App State As** also fails when a saved state's size does not match the struct you connected. **Deserialize Avatar State to Struct** returns false in the same case. Either way the struct is left as it was. The state is stored by position with no field names, so a change to the struct that keeps its size (a field retyped to one of the same size, two fields swapped) still reads, with wrong values.
 
 :::warning[AppId always comes from project settings; there is no per-call override.]
 `GetAvatarAppState`, `GetAvatarAppStates`, and `UpdateAvatarAppState` resolve `AppId` from project settings, not a parameter. This subsystem cannot target a different app's slot.

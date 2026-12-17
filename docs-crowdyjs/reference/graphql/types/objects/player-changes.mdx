@@ -1,0 +1,43 @@
+---
+id: player-changes
+title: PlayerChanges
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The answer of playerChanges: the players with something changed, and the time to ask from next.
+
+
+```graphql
+type PlayerChanges {
+  asOf: DateTime!
+  players: [PlayerChange!]!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerChanges.<b>asOf</b></code>](#as-of)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #as-of */} 
+Pass this as `since` in the next call. It is the database clock when this answer was read, less 30 seconds. A change is stamped when it is made and is answered once it is saved, so the next call looks back far enough to include one that was being saved during this call. A change made in those 30 seconds is therefore answered more than once: compare each time with the one you hold.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerChanges.<b>players</b></code>](#players)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[PlayerChange!]!</b></code>](/reference/graphql/types/objects/player-change.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #players */} 
+One entry for each player named that has a time to answer, in order of userId. With `since`, only the players with a time at or after it.
+
+
+
+
+### Returned By
+
+[`playerChanges`](/reference/graphql/operations/queries/player-changes.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

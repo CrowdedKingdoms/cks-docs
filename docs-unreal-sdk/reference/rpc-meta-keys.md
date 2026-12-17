@@ -47,8 +47,9 @@ Blueprint one also needs `CrowdyReplicates` sitting next to it, because a Bluepr
 tell the router this custom event is RPC-style rather than a struct handler.
 
 `CrowdyRecipient` takes an `ECrowdyEventRecipient` name and defaults to `SpatialMulticast`. The enumerators,
-in declared order, are `SpatialMulticast`, `Multicast`, `OwningClient`, and `Host`. See
-[enums](/unreal-sdk/reference/enums) for the full type.
+in declared order, are `SpatialMulticast`, `Multicast`, and `OwningClient`. See
+[enums](/unreal-sdk/reference/enums) for the full type. There is no `Host` value: a saved
+`CrowdyRecipient = "Host"` reads as `OwningClient` and logs a warning that names the function.
 
 `CrowdyDecay` takes an `ECrowdyDecayRate` name and defaults to `No_Decay`. The enumerators are `No_Decay`,
 `Exponential_Decay`, `Linear_50`, `Linear_25`, `Linear_10`, and `Linear_5`. It applies only to
@@ -79,13 +80,6 @@ state property never carries it. See [state metadata keys](./state-meta-keys.md)
 :::caution[The receiver must be a real `UFUNCTION`. The `CROWDY_EVENT(Name)` macro only generates the call
 site. It cannot emit the `UFUNCTION`, because UnrealHeaderTool does not expand macros when it scans for
 reflected functions.]
-:::
-
-:::warning[`CrowdyRecipient = "Host"` addresses the elected host. Election is a convention, not an
-enforcement boundary, so do not treat Host-only delivery as a security control.]
-Anyone can hold the host role at some point in a session. If a call must only take effect for a
-server-validated reason, check that reason on the receiving end; do not rely on the recipient filter alone
-to keep an untrusted client from reaching the logic.
 :::
 
 ## Gotchas

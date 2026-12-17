@@ -60,7 +60,29 @@ running mod restarts it on that version. A mod's name is 1 to 48 lowercase lette
 `execMyMods(appId)` lists yours on every grid. `execModDelete(appId, gridId, name)` stops a mod
 and removes it, with its state and its versions.
 
-From CrowdyJS, `client.exec` has the same calls (`modStarter`, `modBuild`, `waitForModBuild`,
+### Which Studio revision a mod runs
+
+A build can name the [Crowdy Studio](/crowdyjs/player-client-mods) project and saved revision its
+crate is, so anyone who reads the grid's mods can tell which revision runs there:
+
+```graphql
+mutation {
+  execModBuild(appId: "…", crate: { … }, studio: { projectId: "…", revision: "4" }) {
+    buildId studioProjectId studioRevision
+  }
+}
+```
+
+The project must be yours and in the app, at a revision it has reached: another player's project
+is `NOT_FOUND`, a revision past the project's `BAD_REQUEST`. The mod version you deploy from the
+build reports the same two fields in `execModDeploy`, `execMods` and `execMyMods`; a version
+installed from a listing, built without a project, or deployed before the field existed reports
+null. The project id identifies the project only: what is in it stays private to its owner. From
+CrowdyJS 18.33.0 and CrowdyCPP 0.87.0, Crowdy Studio sends both on every draft test and live
+deploy.
+
+From CrowdyJS, `client.exec` has the same calls (`modStarter`, `modBuild` with an optional
+`{ projectId, revision }`, `waitForModBuild`,
 `modDeploy`, `modSetEnabled`, `mods`, `myMods`, `modDelete`, and the rest below). In [Crowdy
 Studio](/crowdyjs/player-client-mods), a project's SERVER target runs as a mod on the grid, and
 from CrowdyJS 17.14.0 its CLIENT target as that mod's [CLIENT
@@ -82,20 +104,33 @@ A mod is a hub with the platform's mod limits: 32 MiB of memory, 20 million fuel
 a call, 20 calls a second, and a module of at most 4 MiB.
 
 - **Its grid, through the node API**: `world.chunk`, `world.voxels`, `world.actors` and
-  `world.actors_radius` inside the grid's bounds; `world.set_voxels` inside them, in each
-  chunk while its owner holds `update_voxel_data` on the most specific grid covering that
-  chunk (the mod's grid, or a smaller grid nested in it, which decides its own chunks); and `grids.get` and `grids.check_permission`
-  for its own grid. It has no player data and no permission grants.
+  `world.actors_radius` inside the grid's bounds; `world.set_voxels` and `world.set_chunk`
+  inside them, in each chunk while its owner holds `update_voxel_data` on the most specific grid
+  covering that chunk (the mod's grid, or a smaller grid nested in it, which decides its own
+  chunks); and `grids.get` and `grids.check_permission` for its own grid. It has no player data
+  and no permission grants. `world.set_voxels` takes up to 4,096 writes and `world.set_chunk`
+  replaces a whole chunk (Application API v2.68.1; see [world and platform
+  data](world-and-platform-data)). Use `ckx-sdk` 0.14.1 or later for large batches: 0.14.0 built
+  each write as a JSON tree and ran out of a mod's 20 million fuel past about 750 writes;
+  0.14.1 sends 4,096 in about 10 million.
+- **When it runs**: a switched-on mod starts when a player is in its grid: when it is switched on
+  with a player already inside, when a player appears there, and when one walks in from outside
+  (Application API v2.66.0). A player's realtime presence is what counts (their actor updates); the game
+  needs no heartbeat call for it. Before v2.66.0 a mod switched on with players already inside
+  waited for their next movement event, or for a call.
 - **What happens in its grid**: `Hub::on_world` receives the grid's world events in batches:
   actors moving into or out of a chunk (`actors`) and voxel changes (`voxels`), each with its
-  chunk. An actor arriving starts a mod that is switched on but not running. Events can be lost.
-  `voxels` reports the writes the Game API makes: `updateVoxel`, `updateChunk`, a rollback, and
-  `world.set_voxels` from the app's hubs and from mods, the mod's own included (so a mod that
-  writes on every `voxels` event never stops). A player's realtime voxel edit
-  (`sendVoxelUpdate`) produces no event yet; read the chunk's edits with `world.voxels` when
-  your mod needs them.
+  chunk. Events can be lost. `voxels` reports every write the Application API makes (`updateVoxel`,
+  `updateChunk`, a rollback, and `world.set_voxels` and `world.set_chunk` from the app's hubs and
+  from mods, the mod's own included, so a mod that writes on every `voxels` event never stops),
+  and, from Application API v2.68.1 with replication servers v0.45.0, players' realtime voxel edits
+  (`sendVoxelUpdate`); several edits of one chunk may arrive as one event.
 - **Nothing else**: a mod calls no other node, subscribes to no topic, and sends no realtime
   events. Only players call it.
+
+Like the app's own hubs, a mod hears a player's erasure and data export (`on_player_erased`,
+`on_player_export`), even while it is switched off: a mod that keeps anything about the players
+who visit implements them. See [players' data, blocks and reports](players-and-safety).
 
 ## CLIENT halves
 
@@ -206,10 +241,15 @@ agrees to it afresh.
 
 A mod bills its **owner**, not the app. Its compute is metered per owner and charged to the
 owner's [player wallet](/management-api/player-billing) at the player rate card, once the
-owner's monthly trial is used (250,000 compute units in each app). What its realtime streams
-send counts as the owner's player egress. The app's
-organization pays nothing for the mods its players run, and they don't count against the
-app's budget. A CLIENT half runs on the visitor's own hardware.
+owner's monthly trial is used (250,000 compute units a month: in each app until November 30,
+2026, then one trial across all of an organization's apps). From ck-exec 0.28.0 that
+compute includes the mod's starts, snapshots, and stops, as it does for an app's own code
+([Usage and budgets](operations#usage-and-budgets)). What its realtime streams
+send counts as the owner's player egress. The one exception is the memory a mod reserves,
+32 MiB while it runs: it counts toward the app's organization, in its reserved memory
+([Usage and budgets](operations#usage-and-budgets)). Otherwise the app's organization pays
+nothing for the mods its players run, and they don't count against the app's budget. A
+CLIENT half runs on the visitor's own hardware.
 
 When the owner's wallet is empty, or they reach a spend cap they set, billing switches that
 owner's mods off in that app. It uses the kill ladder: `execModSwitches` shows a `PLAYER`

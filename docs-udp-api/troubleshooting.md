@@ -71,7 +71,19 @@ never reach your handler. Use one socket for both directions, and **accept datag
 from the Buddy host IP regardless of the exact source** — a server may reply from a
 different internal interface than the one you addressed.
 
-### 6. If everything above checks out — it's server-side
+### 6. Is the other player allowed to receive it?
+
+From replication server v0.43.0, some traffic is dropped at the receiver, silently, and the sender
+hears nothing: communication between two players when either has blocked the other (movement and
+world edits still pass); voice, video, text or a direct message to a player who lacks the matching
+permission key (`use_voice_chat`, `use_video_chat`, `use_text_chat`, `use_direct_messages`); voice
+and video that the two players' settings do not admit; and a direct message to a player under 18.
+If one receiver gets nothing while others do, check that player's tier keys and
+`myCommSettings`. Voice or video sent with its send setting off, a minor's direct message and a
+send under another player's actor are refused instead, with `UNAUTHORIZED` (7). See
+[Voice, video, contacts and blocks](/application-api/communication#what-the-realtime-servers-do).
+
+### 7. If everything above checks out — it's server-side
 
 If you have a clean `serverWithLeastClients` (no errors, `ReadyForClients`), waited,
 are sending HMAC-valid `ACTOR_UPDATE_REQUEST_2` to `ip4:clientPort`, and listening on
@@ -83,6 +95,25 @@ this exact symptom:
 - The game-api process is missing a required secret and can't complete the
   session-install packet.
 - A version/routing mismatch between game-api and Buddy.
+
+## Every heartbeat is answered `UNAUTHORIZED`
+
+From replication server v0.51.0, a heartbeat (`CLIENT_ACTOR_HEARTBEAT`, 26) is accepted only
+where the player's actor update would be. If each heartbeat comes back as `[3][seq][7]`, the
+player has no `access` for the chunk it names. The player is not present there, and the
+session is sent nothing of the place.
+
+- **Check the player's access** for that chunk: their tier's `access` key, and the grid that
+  covers the chunk ([Grids and permissions](/application-api/grids-and-permissions)).
+- **Keep sending at the normal cadence**, never faster, and do not reconnect. The session is
+  still connected. After access is granted, the next heartbeat is admitted within about 6
+  seconds.
+- **Do not show the player as present** in that place until a heartbeat or an update there is
+  accepted.
+
+A server before v0.51.0 accepted the same heartbeat, so a client that relied on heartbeats to
+stay in a place its player may not enter sees this for the first time. See
+[A heartbeat is accepted only where the actor's update would be](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be).
 
 ## Error codes
 
@@ -104,4 +135,4 @@ resolves it on the management API. See
 ## Browser clients
 
 If you cannot open raw UDP sockets, none of the above applies — use the
-**[GraphQL UDP proxy](/game-api/graphql-udp-proxy-api)** instead.
+**[GraphQL UDP proxy](/application-api/graphql-udp-proxy-api)** instead.

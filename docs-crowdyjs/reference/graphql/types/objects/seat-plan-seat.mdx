@@ -1,0 +1,63 @@
+---
+id: seat-plan-seat
+title: SeatPlanSeat
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+One seat of a plan, as its holder sees it. It says whether the seat is taken, never by whom: a seat code tells the buyer nothing about the player who used it.
+
+
+```graphql
+type SeatPlanSeat {
+  seatNo: Int!
+  taken: Boolean!
+  takenByHolder: Boolean!
+  codeOutstanding: Boolean!
+  codeExpiresAt: DateTime
+  movableAt: DateTime
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeat.<b>seatNo</b></code>](#seat-no)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #seat-no */} 
+The seat within its plan, from 1.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeat.<b>taken</b></code>](#taken)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #taken */} 
+Whether a player holds the seat.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeat.<b>takenByHolder</b></code>](#taken-by-holder)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #taken-by-holder */} 
+Whether the player who holds it is the plan's own holder.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeat.<b>codeOutstanding</b></code>](#code-outstanding)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #code-outstanding */} 
+Whether an unused code for the seat is out. The code itself is shown only when it is made.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeat.<b>codeExpiresAt</b></code>](#code-expires-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #code-expires-at */} 
+When the unused code stops working.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeat.<b>movableAt</b></code>](#movable-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #movable-at */} 
+When the holder may next free this seat. Null: now. A seat can be freed 30 days after it was last freed.
+
+
+
+
+### Member Of
+
+[`SeatPlan`](/reference/graphql/types/objects/seat-plan.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

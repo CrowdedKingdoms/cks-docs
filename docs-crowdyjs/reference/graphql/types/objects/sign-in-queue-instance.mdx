@@ -1,0 +1,53 @@
+---
+id: sign-in-queue-instance
+title: SignInQueueInstance
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+An API instance, as the sign-in line hears from it.
+
+
+```graphql
+type SignInQueueInstance {
+  id: String!
+  ratePerSecond: Float!
+  mojangRatePerSecond: Float!
+  heardMsAgo: Int!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueInstance.<b>id</b></code>](#id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #id */} 
+The instance: its host, process and a random tag.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueInstance.<b>ratePerSecond</b></code>](#rate-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #rate-per-second */} 
+Sign-ins a second it says it can take.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueInstance.<b>mojangRatePerSecond</b></code>](#mojang-rate-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #mojang-rate-per-second */} 
+Checks of a Minecraft account a second it may ask of Mojang. 0 while it is backing off after Mojang refused it.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueInstance.<b>heardMsAgo</b></code>](#heard-ms-ago)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #heard-ms-ago */} 
+Milliseconds since it was last heard from.
+
+
+
+
+### Member Of
+
+[`SignInQueueState`](/reference/graphql/types/objects/sign-in-queue-state.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

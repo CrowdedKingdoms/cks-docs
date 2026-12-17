@@ -1,6 +1,6 @@
 {
-  "generated_from": "2026-10-29T06:42:10Z",
-  "sdk_version": "2.21.2",
+  "generated_from": "2026-11-23T17:16:40Z",
+  "sdk_version": "2.28.0",
   "table": "settings",
   "columns": [
     {
@@ -401,18 +401,6 @@
       "allowlist": ""
     },
     {
-      "id": "UCrowdySDKDeveloperSettings::HostPollIntervalSeconds",
-      "class": "UCrowdySDKDeveloperSettings",
-      "property": "HostPollIntervalSeconds",
-      "type": "float",
-      "category": "Crowdy SDK|Developer|Network",
-      "config": true,
-      "written_by": "Config Sync",
-      "module": "CrowdyReplication",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
       "id": "UCrowdySDKDeveloperSettings::bAutoClearPersistentStateOnShutdown",
       "class": "UCrowdySDKDeveloperSettings",
       "property": "bAutoClearPersistentStateOnShutdown",
@@ -565,6 +553,102 @@
       "config": true,
       "written_by": "you",
       "module": "CrowdyReplication",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoiceDeveloperSettings::PlaybackMode",
+      "class": "UCrowdyVoiceDeveloperSettings",
+      "property": "PlaybackMode",
+      "type": "ECrowdyVoicePlaybackMode",
+      "category": "Playback",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyVoice",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoiceDeveloperSettings::MaxSpeakers",
+      "class": "UCrowdyVoiceDeveloperSettings",
+      "property": "MaxSpeakers",
+      "type": "int32",
+      "category": "Playback",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyVoice",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoiceDeveloperSettings::Attenuation",
+      "class": "UCrowdyVoiceDeveloperSettings",
+      "property": "Attenuation",
+      "type": "TSoftObjectPtr<USoundAttenuation>",
+      "category": "Playback",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyVoice",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoiceDeveloperSettings::OcclusionChecksPerSecond",
+      "class": "UCrowdyVoiceDeveloperSettings",
+      "property": "OcclusionChecksPerSecond",
+      "type": "int32",
+      "category": "Playback",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyVoice",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoiceDeveloperSettings::PlayoutDelayMs",
+      "class": "UCrowdyVoiceDeveloperSettings",
+      "property": "PlayoutDelayMs",
+      "type": "int32",
+      "category": "Playback",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyVoice",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoiceDeveloperSettings::SilenceGateDb",
+      "class": "UCrowdyVoiceDeveloperSettings",
+      "property": "SilenceGateDb",
+      "type": "float",
+      "category": "Microphone",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyVoice",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoiceDeveloperSettings::SilenceHoldMs",
+      "class": "UCrowdyVoiceDeveloperSettings",
+      "property": "SilenceHoldMs",
+      "type": "int32",
+      "category": "Microphone",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyVoice",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoiceDeveloperSettings::BitrateBps",
+      "class": "UCrowdyVoiceDeveloperSettings",
+      "property": "BitrateBps",
+      "type": "int32",
+      "category": "Microphone",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyVoice",
       "editor": false,
       "allowlist": ""
     }

@@ -7,8 +7,7 @@ description: "The BlueprintType enums you reach for most often while working wit
 
 # Enums
 
-The enums you reach for most often when working with entities, RPC events, and Crowdy State properties, described in full below. Every other BlueprintType enum the SDK exposes is in the generated table at the end of this page, so a name you cannot find in the ten sections here is still worth a search there before you open a header.
-
+The enums you reach for most often when working with entities, RPC events, and Crowdy State properties, described in full below. Every other BlueprintType enum the SDK exposes is in the generated table at the end of this page, so a name you cannot find in the nine sections here is still worth a search there before you open a header.
 ## ECrowdyEventRecipient
 
 Who runs a CrowdyEvent, and over which transport.
@@ -20,7 +19,8 @@ Header: `Core/UDP/Enums/ECrowdyMessageType.h`.
 | `SpatialMulticast` | Everyone in range runs it, over the spatial path, thinned by decay and distance. The default. |
 | `Multicast` | Every member of the session channel runs it, over the channel transport, at any distance with no decay. |
 | `OwningClient` | Only the client that owns the target entity runs it. |
-| `Host` | Only the elected host runs it. The host may act on any entity it has locally. |
+
+There is no Host value: a saved one reads as `OwningClient`, as [Recipients and Routing](../runtime/recipients-and-routing.md) says.
 
 :::note[`SpatialMulticast` is the default recipient. For a full walkthrough of how each value selects its transport, see [Recipients and Routing](/unreal-sdk/runtime/recipients-and-routing).]
 :::
@@ -49,16 +49,19 @@ Values: `None`, `One_Chunk`, `Two_Chunks`, `Three_Chunks`, `Four_Chunks`, `Five_
 
 `Eight_Chunks` is the default.
 
-## ECrowdyEntityMode
+## ECrowdyReplicateMovement
 
-How an entity replicates. Set it on `UCrowdyEntityComponent`.
+Whether an entity sends its movement. Set it as **Replicate Movement** (`ReplicateMovement`) on `UCrowdyEntityComponent`. Events and Crowdy State work whichever value it has.
 
 Header: `Replication/Components/CrowdyEntityComponent.h`.
 
 | Value | Meaning |
 | --- | --- |
-| `Dynamic` | The continuous state channel streams the executor's snapshot every interval. Use it for movement and anything high frequency. |
-| `Static` | Event only. State travels through `SendEvent` and CrowdyEvent handlers. |
+| `Auto` | The default. On for a pawn with a movement component (a Character, for one), off for anything else. |
+| `On` | The continuous state channel streams the executor's snapshot every interval. A plain actor that should move needs this. |
+| `Off` | No movement is sent. State travels through CrowdyEvent handlers and Crowdy State. |
+
+`ReplicatesMovement()` (Blueprint node **Replicates Movement**) reads the resolved answer.
 
 ## ECrowdyIdentityPolicy
 
@@ -66,7 +69,7 @@ How an entity gets its `NetID`.
 
 | Value | Meaning |
 | --- | --- |
-| `PlayerDerived` | From the signed in user id. Only valid on the locally controlled player pawn. |
+| `PlayerDerived` | A random id the game session keeps for one sign-in (a new one at each sign-in), reused by a respawn. Only valid on the locally controlled player pawn. |
 | `Stable` | Hashed from the actor's level path. Every client computes the same id for a level placed actor. |
 | `Random` | A fresh id each session. Use for runtime spawns. |
 
@@ -81,32 +84,20 @@ Header: `Data/CrowdyEntityTypes.h`.
 | `None` | Not registered. |
 | `Owner` | This client simulates the entity and sends its state and events. |
 | `RemoteProxy` | This client receives state and events from the network. |
-| `HostOwned` | Owned by whoever is host. Reassigned on host migration. |
+| `WorldOwned` | A World entity, which no client writes, or a replicated subsystem, which the Leader writes. Named `HostOwned` before 2.26; saved Blueprints load through a redirect, C++ renames it. |
 
-## ECrowdyOwnership
+## ECrowdyOwnedBy
 
-The authority axis for an entity: who owns and simulates it. Set it on `UCrowdyEntityComponent`. It is orthogonal to `ECrowdyEntityMode` and `ECrowdyIdentityPolicy`, and mostly matters for level placed world entities (a runtime host spawn is already owner on the host).
-
-Header: `Replication/Components/CrowdyEntityComponent.h`.
-
-| Value | Meaning |
-| --- | --- |
-| `LocalClient` | This client owns and simulates the entity (`Role=Owner`). The default. |
-| `Host` | Owned by whichever client is currently host (`Role=HostOwned`, no per client owner). Use it for world or AI entities that must share one authority across every client. |
-
-## ECrowdyHostOverride
-
-Whether the elected host may super-user-write a client owned entity's Crowdy State. Set it on `UCrowdyEntityComponent`. Only meaningful when `Ownership` is `LocalClient`.
+Who owns an entity: the client that writes its view state. Set it as **Owned By** on `UCrowdyEntityComponent`. It is orthogonal to `ECrowdyReplicateMovement` and `ECrowdyIdentityPolicy`.
 
 Header: `Replication/Components/CrowdyEntityComponent.h`.
 
 | Value | Meaning |
 | --- | --- |
-| `Allow` | The host may override this entity's Crowdy State as a super-user, and the owner adopts the correction. The default. |
-| `OwnerOnly` | Only the owning client may change this entity. Even a host-sourced correction is dropped. |
-
-:::note[Host authority on the Crowdy State plane is a precedence-by-convention, not a server-enforced boundary. Keep authoritative or cheat-sensitive state off this plane. See [host authority](/unreal-sdk/runtime/host-authority).]
-:::
+| `Auto` | World for an actor placed in the level, Player for one spawned during play. The default. |
+| `Player` | The client that placed or spawned it owns and simulates it (`Role=Owner`). |
+| `World` | No client writes it (`Role=WorldOwned`, no per-client owner), and every client ignores Crowdy State sent for it; keep what changes about it in a Server Object. It applies to placed actors; one spawned during play belongs to its spawner. |
+| `Leader` | Whichever client [leads](../runtime/leader.md#an-npc-the-leader-simulates) writes it, placed or spawned, and the next Leader takes it over. For players who share a map; only the Leader spawns or destroys one. |
 
 ## ECrowdyStateHeartbeat
 
@@ -135,21 +126,25 @@ Header: `Customizations/CrowdyReplicationMode.h`.
 
 ## Every BlueprintType enum
 
-The ten above are the ones this page explains in prose. The table below is generated from the same manifest that backs the rest of this reference section, grouped by module, and it lists every BlueprintType enum the manifest reports, including ones no page describes in words. Two wire-level enums no Blueprint-callable takes, `ECrowdyMessageType` and `ECrowdyErrorCode`, are BlueprintType in the header but missing from the manifest's enum group in this export, so they are absent below. The manifest carries each enum's name, its enumerator list, and where it lives, but not a meaning for each value, so for the "why" behind a value you still want the sections above or the concept page a row links to.
+The nine above, and `ECrowdyOwnership` below, are the ones this page explains in prose. The table below is generated from the same manifest that backs the rest of this reference section, grouped by module, and it lists every BlueprintType enum the manifest reports, including ones no page describes in words. Two wire-level enums no Blueprint-callable takes, `ECrowdyMessageType` and `ECrowdyErrorCode`, are BlueprintType in the header but missing from the manifest's enum group in this export, so they are absent below. The manifest carries each enum's name, its enumerator list, and where it lives, but not a meaning for each value, so for the "why" behind a value you still want the sections above or the concept page a row links to.
 
 <SurfaceTable table="enums" group="module" />
 
-Thirteen enums the manifest reports are excluded from the table above: two are deprecated (the persistence pull result and the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and ten belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
+Some enums the manifest reports are excluded from the table above: two belong to superseded features (the persistence pull result and the connection monitor's reconnect state), one is a transport protocol enumeration nothing game-facing selects, and the rest belong to another first-party module that rides in the same plugin build and are outside this SDK's own contract. None of them is part of the surface a game calls.
+
+## ECrowdyOwnership
+
+The entity component no longer has an `Ownership` setting: [`ECrowdyOwnedBy`](#ecrowdyownedby) is how an entity says who writes it, and `ECrowdyEntityMode` is gone, replaced by `ECrowdyReplicateMovement` (`Dynamic` is `On`; `Static` is `Off`, except on a pawn with a movement component, which already sent movement in 2.25.x: there it is `On` or Auto). `ECrowdyOwnership` (`LocalClient`, `Host`) stays only as the argument of `UCrowdyEntitySubsystem::RegisterParticipant`.
 
 ## Gotchas
 
 - The generated table's page column is blank where no other page mentions the enum by name; that is a gap in the docs, not a sign the enum does not exist.
-- A value's meaning lives in the ten prose sections above or on the concept page it links to, never in the generated table, which only has names.
+- A value's meaning lives in the prose sections above or on the concept page it links to, never in the generated table, which only has names.
 
 ## Related
 
 - [Recipients and routing](../runtime/recipients-and-routing.md)
 - [Entities, identity, and ownership](../concepts/entities-identity-ownership.md)
 - [Crowdy State](../runtime/crowdy-state.md)
-- [Host authority](../runtime/host-authority.md)
+- [The Leader](../runtime/leader.md)
 - [SDK surface manifest](./sdk-surface.md): what the generated table above is built from.

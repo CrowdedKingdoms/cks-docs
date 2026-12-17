@@ -1,0 +1,48 @@
+---
+id: set-tebex-seats-input
+title: SetTebexSeatsInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+No description
+
+
+```graphql
+input SetTebexSeatsInput {
+  webhookEnabled: Boolean
+  acceptTestPayments: Boolean
+  reason: String!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetTebexSeatsInput.<b>webhookEnabled</b></code>](#webhook-enabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #webhook-enabled */} 
+False refuses deliveries with 503, so Tebex sends them again later.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetTebexSeatsInput.<b>acceptTestPayments</b></code>](#accept-test-payments)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #accept-test-payments */} 
+False ignores payments made with Tebex's Test Payments method. A production environment sets it.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetTebexSeatsInput.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+
+
+
+
+
+### Member Of
+
+[`setTebexSeats`](/reference/graphql/operations/mutations/set-tebex-seats.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

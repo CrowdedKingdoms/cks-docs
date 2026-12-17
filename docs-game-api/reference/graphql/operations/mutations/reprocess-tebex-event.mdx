@@ -1,0 +1,39 @@
+---
+id: reprocess-tebex-event
+title: reprocessTebexEvent
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Operator only. Applies a stored Tebex event again and answers its outcome: for one that failed, or one that was ignored before its package was mapped. Applying an event that was already applied changes nothing. NOT&#x005F;FOUND for an id that was never stored.
+
+
+```graphql
+reprocessTebexEvent(
+  eventId: String!
+): String!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>reprocessTebexEvent.<b>eventId</b></code>](#event-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #event-id */} 
+Tebex's id of the stored event, as tebexWebhookEvents gives it in eventId. The API drops the spaces around it.
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> 
+The `String` scalar type represents textual data, represented as UTF-8 character sequences. The String type is most often used by GraphQL to represent free-form human-readable text.

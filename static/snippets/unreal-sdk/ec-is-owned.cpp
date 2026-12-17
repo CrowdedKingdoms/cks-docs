@@ -4,11 +4,11 @@ void ShowRole();
 // LanternPost.cpp
 void ALanternPost::ShowRole()
 {
-	// The same client can own, host, or only mirror this post; each reads a different brightness.
+	// A post a player spawned is Owner there and RemoteProxy elsewhere; a level-placed post is WorldOwned everywhere.
 	switch (CrowdyEntity->GetRole())
 	{
-	case ECrowdyRole::Owner:     Light->SetIntensity(8000.f); break;
-	case ECrowdyRole::HostOwned: Light->SetIntensity(4000.f); break;
-	default:                     Light->SetIntensity(1000.f); break;
+	case ECrowdyRole::Owner:      Light->SetIntensity(8000.f); break;
+	case ECrowdyRole::WorldOwned: Light->SetIntensity(4000.f); break;
+	default:                      Light->SetIntensity(1000.f); break;
 	}
 }

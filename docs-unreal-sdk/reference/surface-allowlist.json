@@ -2,6 +2,97 @@
   {
     "_comment": "Symbols from static/helpers/unreal-sdk/sdk-surface.json that check-unreal-surface.mjs must not report as undocumented. Each real entry is {\"id\": \"<surface id, e.g. UCrowdyTeams::GetMyTeamById or UCrowdySDKDeveloperSettings::AppId>\", \"reason\": \"internal|deprecated|mass|editor\", \"note\": \"<why a reader does not need it>\"}. A settings class id covers every property of that class. Entries without an id, like this one, are ignored."
   },
+  { "id": "ECrowdyModScriptExport", "reason": "internal", "note": "The Mod Script runtime's own export names; a game hosts scripts through UCrowdyModScripts." },
+  { "id": "ECrowdyModScriptOutcome", "reason": "internal", "note": "How one run of a Mod Script ended, inside the runtime; a game sees On Mod Script Stopped." },
+  { "id": "ECrowdyModScriptRunEnd", "reason": "internal", "note": "Why the runtime ended a Mod Script's run; a game sees the stop reason on On Mod Script Stopped." },
+  { "id": "FCrowdyModScriptAnswer", "reason": "internal", "note": "The runtime's handle for a host call answered later; UCrowdyModScripts uses it for the calls that wait on the platform." },
+  { "id": "FCrowdyModScriptAnswer::IsWaiting", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptAnswer::Send", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptHost", "reason": "internal", "note": "The runtime's callbacks for one module instance; a game implements ICrowdyModScriptHost instead." },
+  { "id": "FCrowdyModScriptInstance", "reason": "internal", "note": "One instantiated Mod Script module inside the runtime." },
+  { "id": "FCrowdyModScriptInstance::Create", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptInstance::GetMemoryBytes", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptInstance::GetSkippedDispatches", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptInstance::HasOnEvent", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptInstance::RequestStop", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptModule", "reason": "internal", "note": "A compiled Mod Script module inside the runtime." },
+  { "id": "FCrowdyModScriptModule::Compile", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptModuleCache", "reason": "internal", "note": "The runtime's cache of compiled modules by digest." },
+  { "id": "FCrowdyModScriptModuleCache::Get", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptModuleCache::GetAsync", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptModuleCache::Sha256Hex", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptResult", "reason": "internal", "note": "The result of one dispatch inside the runtime." },
+  { "id": "FCrowdyModScriptRun", "reason": "internal", "note": "One running Mod Script inside the runtime; UCrowdyModScripts owns every run." },
+  { "id": "FCrowdyModScriptRun::DeferHostCall", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::DrainHostCalls", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::GetEventDepth", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::GetGeneration", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::GetSkippedTicks", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::IsDispatching", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::IsRunning", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::QueueEvent", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::Start", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::Stop", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::Tick", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRun::UE_NONCOPYABLE", "reason": "internal", "note": "A macro the surface reader takes for a function." },
+  { "id": "FQueuedEvent", "reason": "internal", "note": "An event waiting on a Mod Script's run, inside the runtime." },
+  { "id": "FCrowdyModScriptRunHost", "reason": "internal", "note": "The callbacks UCrowdyModScripts gives each run." },
+  { "id": "FCrowdyModScriptRuntime", "reason": "internal", "note": "The Wasmtime engine behind Mod Scripts; a game checks Is Available on UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRuntime::Get", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRuntime::GetUnavailableReason", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptRuntime::IsAvailable", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts::IsAvailable." },
+  { "id": "FCrowdyModScriptRuntime::UnixNowMs", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptWorkerPool", "reason": "internal", "note": "The threads Mod Scripts run on." },
+  { "id": "FCrowdyModScriptWorkerPool::GetShared", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptWorkerPool::GetSkippedCount", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptWorkerPool::TryQueue", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "FCrowdyModScriptWorkerPool::UE_NONCOPYABLE", "reason": "internal", "note": "A macro the surface reader takes for a function." },
+  { "id": "FCrowdyModScriptWorkerPool::WaitOffSlot", "reason": "internal", "note": "Runtime internals behind UCrowdyModScripts." },
+  { "id": "CrowdyModScriptTrace::Enabled", "reason": "internal", "note": "The runtime's check of crowdy.modscripts.trace." },
+  { "id": "CrowdyModScriptTrace::Printable", "reason": "internal", "note": "The runtime's log-safe form of a script's text." },
+  { "id": "FCrowdyCppModClientArtifact", "reason": "internal", "note": "A fetched Mod Script module as the bridge hands it to UCrowdyModScripts." },
+  { "id": "FCrowdyCppClient::FetchModClientArtifact", "reason": "internal", "note": "The bridge's fetch of a Mod Script module; UCrowdyModScripts calls it." },
+  { "id": "FGameEventNotification::HasLengthedState", "reason": "internal", "note": "The client event decoder's check of which layout a frame uses." },
+  { "id": "FGameEventNotification::sizeof", "reason": "internal", "note": "A constant the surface reader takes for a function." },
+  { "id": "UCrowdyVoxelWorld::GetUnsentEditCount", "reason": "internal", "note": "How many voxel edits wait to be sent; Mod Scripts' voxel_set reads it to answer busy." },
+  { "id": "UCrowdyPersistenceSubsystem::DeriveInstanceKey", "reason": "internal", "note": "The persistence subsystem's per-instance key for a pushed struct, public so headless tests can check it without a world." },
+  { "id": "IsRecognisedCrowdyRecipient", "reason": "editor", "note": "The Blueprint compiler's check that a replicated event's Recipient is a known name; it warns on the node when not." },
+  { "id": "IsRecognisedCrowdyRoutingValue", "reason": "editor", "note": "The Blueprint compiler's check that a replicated event's Decay Rate or Replication Distance is a known name." },
+  { "id": "FCrowdyCppVoiceEncoder", "reason": "internal", "note": "The Opus voice encoder the voice subsystem uses to turn microphone frames into packets; the voice nodes and UVoiceChatSubsystem drive it." },
+  { "id": "FCrowdyCppVoiceEncoder::Encode", "reason": "internal", "note": "Encodes one microphone frame into a voice packet; the voice nodes and UVoiceChatSubsystem call it." },
+  { "id": "FCrowdyCppVoiceEncoder::IsValid", "reason": "internal", "note": "Whether the Opus encoder accepted its settings; the voice nodes and UVoiceChatSubsystem check it before sending." },
+  { "id": "FCrowdyCppVoiceEncoder::Skip", "reason": "internal", "note": "Advances the encoder's stream past silent frames that are not sent; the voice nodes and UVoiceChatSubsystem call it." },
+  { "id": "FCrowdyCppVoiceReceiver", "reason": "internal", "note": "Puts received voice packets in order per speaker, decodes them and conceals losses; the voice nodes and UVoiceChatSubsystem use it." },
+  { "id": "EPushResult", "reason": "internal", "note": "What the voice receiver made of one packet (buffered, late, duplicate or malformed); the voice nodes and UVoiceChatSubsystem count it." },
+  { "id": "FCrowdyCppVoicePlayout", "reason": "internal", "note": "One decoded voice frame ready to play, with its speaker and talk-spurt flags; the voice nodes and UVoiceChatSubsystem consume it." },
+  { "id": "FCrowdyCppVoiceReceiver::Forget", "reason": "internal", "note": "Drops one speaker's buffered frames and decoder; the voice nodes and UVoiceChatSubsystem call it when a stream is released." },
+  { "id": "FCrowdyCppVoiceReceiver::GetConcealedFrames", "reason": "internal", "note": "The voice receiver's running count of frames filled in by concealment; UVoiceChatSubsystem reads it into its stats." },
+  { "id": "FCrowdyCppVoiceReceiver::GetDuplicatePackets", "reason": "internal", "note": "The voice receiver's running count of duplicate packets it dropped; the voice nodes and UVoiceChatSubsystem read it." },
+  { "id": "FCrowdyCppVoiceReceiver::GetLatePackets", "reason": "internal", "note": "The voice receiver's running count of packets that arrived too late to play; the voice nodes and UVoiceChatSubsystem read it." },
+  { "id": "FCrowdyCppVoiceReceiver::GetMalformedPackets", "reason": "internal", "note": "The voice receiver's running count of packets it could not read; UVoiceChatSubsystem reads it into its stats." },
+  { "id": "FCrowdyCppVoiceReceiver::NumSpeakers", "reason": "internal", "note": "How many speakers the voice receiver is holding; UVoiceChatSubsystem reads it into its stats." },
+  { "id": "FCrowdyCppVoiceReceiver::Poll", "reason": "internal", "note": "Collects every voice frame now due to play, in order per speaker; UVoiceChatSubsystem calls it each tick." },
+  { "id": "FCrowdyCppVoiceReceiver::Push", "reason": "internal", "note": "Hands one received voice packet to the receiver for ordering and decoding; UVoiceChatSubsystem calls it for each incoming packet." },
+  { "id": "FCrowdyVoiceSettings", "reason": "internal", "note": "The voice requests that outlive one map (microphone wanted, echo, timeout), which UCrowdySDKSubsystem keeps and applies to each map's UVoiceChatSubsystem." },
+  { "id": "FCrowdyVoiceSettings::ApplyTo", "reason": "internal", "note": "Applies the kept voice requests to a new map's UVoiceChatSubsystem; UCrowdySDKSubsystem calls it as each map loads." },
+  { "id": "FCrowdyVoiceSettings::ClampStreamTimeout", "reason": "internal", "note": "Clamps the stream timeout to 0.5 seconds up to 1 hour; Set Voice Chat Stream Timeout Threshold goes through it and the page states the range." },
+  { "id": "FCrowdyVoiceSettings::ClampDistance", "reason": "internal", "note": "Clamps the voice distance to 0 to 8 chunks; Set Voice Chat Distance goes through it and the page states the range." },
+  { "id": "UCrowdyProximityChat::CheckText", "reason": "internal", "note": "Send Proximity Text's verdict before a send, public so headless tests can check every refusal; the page lists the results." },
+  { "id": "UCrowdyProximityChat::ReadReceivedText", "reason": "internal", "note": "Turns a received text message into the line On Proximity Text Received carries, dropping the player's own; public so headless tests can feed it." },
+  { "id": "UCrowdyProximityChat::IsTextRefusal", "reason": "internal", "note": "Whether a refused send is proximity text, so On Proximity Text Refused fires; public so headless tests can check it." },
+  { "id": "UCrowdyActorOwners::HandleSignedOut", "reason": "internal", "note": "Forgets the signed-out account's answers; the SDK's sign-out calls it." },
+  { "id": "UCrowdyVideoSender::SendFrame", "reason": "internal", "note": "Send Video Frame with its context already resolved, public so headless tests can check every refusal." },
+  { "id": "UCrowdyVideoSender::IsVideoRefusal", "reason": "internal", "note": "Whether a refused send is a video frame, so On Video Send Refused fires; public so headless tests can check it." },
+  { "id": "UCrowdyVideoSender::HandleSendRefused", "reason": "internal", "note": "The sender's binding to the realtime registry's refusals." },
+  { "id": "UCrowdyVideoSender::FrameIdSeedAt", "reason": "internal", "note": "The first frame id a sender uses, public so headless tests can check the wrap." },
+  { "id": "UCrowdyProximityChat::EnsureSubscription", "reason": "internal", "note": "Subscribes the subsystem to received lines; UCrowdySDKSubsystem calls it when it creates the realtime registry." },
+  { "id": "FCrowdyVoiceSpeakerStream", "reason": "internal", "note": "One remote speaker's playback (a procedural wave and an audio component, 2D or following the speaker) that UVoiceChatSubsystem keeps for itself." },
+  { "id": "FSpeakerInfo", "reason": "internal", "note": "UVoiceChatSubsystem's private record of one speaker stream: who it is, where it was sent from and whether its user is known." },
+  { "id": "UVoiceChatSubsystem::AdmitsSpeaker", "reason": "internal", "note": "The rule for whether a speaker's packets play while players are muted, public so headless tests can state it; voice-chat documents the behaviour." },
+  { "id": "UVoiceChatSubsystem::ChannelStreamKey", "reason": "internal", "note": "The key a channel speaker's stream plays under, public so headless tests can check it." },
+  { "id": "UVoiceChatSubsystem::ChannelStreamRank", "reason": "internal", "note": "How a channel stream ranks for a speaker place, public so headless tests can state it; voice-chat documents the behaviour." },
+  { "id": "UCrowdyMassEntitySubsystem::TryGetEntityLocation", "reason": "internal", "note": "Where a remote crowd row is drawn; the Mass backend's TryGetDrawnLocation answers from it, and rendering-backends documents that override." },
+  { "id": "CrowdyVoiceTrace::Voice", "reason": "internal", "note": "Whether crowdy.voice.trace is on, so the voice code logs its info lines; the page documents the CVar." },
   { "id": "FKindActors", "reason": "internal", "note": "The Crowdy Kit Actor subsystem's private list of one kind's kit actors; Get Kit Actor and ViewKitActors read it." },
   { "id": "FKitSlot", "reason": "internal", "note": "The Crowdy Kit Actor subsystem's private record of where one kit actor is held; nothing outside the class sees it." },
   { "id": "FKitEventRequest", "reason": "internal", "note": "The wire form of a Game Kit client event such as an emote; Send Emote builds and sends it." },
@@ -173,9 +264,49 @@
     "note": "The built-in consent prompt and the brand palette it draws with; the prompt is opened by the SDK, and a game that draws its own prompt uses the events and functions on UCrowdyAuthentication."
   },
   {
-    "id": "SCrowdyConsentPrompt::SetAgeChecked",
+    "id": "SCrowdyConsentPrompt::SetDocuments",
     "reason": "internal",
-    "note": "The built-in consent prompt and the brand palette it draws with; the prompt is opened by the SDK, and a game that draws its own prompt uses the events and functions on UCrowdyAuthentication."
+    "note": "Fills the built-in consent prompt; the prompt is opened by the SDK."
+  },
+  {
+    "id": "SCrowdyConsentPrompt::SetLoadingDocuments",
+    "reason": "internal",
+    "note": "Holds the built-in consent prompt's Accept button until its list has loaded."
+  },
+  {
+    "id": "FCrowdyCppLegalDocument",
+    "reason": "internal",
+    "note": "The bridge row behind FCrowdyLegalDocument."
+  },
+  {
+    "id": "FCrowdyCppLegalDocumentsResult",
+    "reason": "internal",
+    "note": "The bridge result behind RequestLegalDocuments."
+  },
+  {
+    "id": "CrowdyCppDeviceId",
+    "reason": "internal",
+    "note": "The install's random id, sent on sign-up and a recorded age; the authentication page describes the effect."
+  },
+  {
+    "id": "CrowdyCppRequestNeedsDeviceId",
+    "reason": "internal",
+    "note": "Picks the two calls that carry the install's id."
+  },
+  {
+    "id": "FCrowdyCppClient::ListLegalDocuments",
+    "reason": "internal",
+    "note": "The bridge call behind RequestLegalDocuments."
+  },
+  {
+    "id": "UCrowdyAuthentication::ClearAgeEntryLock",
+    "reason": "internal",
+    "note": "Behind the crowdy.auth.age.unlock console command, for testing a refusal."
+  },
+  {
+    "id": "UCrowdyAuthentication::IsAccessRefused",
+    "reason": "internal",
+    "note": "Lets the built-in age prompt tell a refusal from another failure."
   },
   {
     "id": "SCrowdyConsentPrompt::SetBusy",
@@ -289,6 +420,16 @@
   },
   {
     "id": "CrowdyAutoReplication::DecideSend",
+    "reason": "internal",
+    "note": "Cadence rule and storage of the continuous channel; the map profile fields that drive it are on continuous-state."
+  },
+  {
+    "id": "CrowdyAutoReplication::EdgeObserverGapSeconds",
+    "reason": "internal",
+    "note": "Cadence rule and storage of the continuous channel; the map profile fields that drive it are on continuous-state."
+  },
+  {
+    "id": "CrowdyAutoReplication::NextKeyframeDelay",
     "reason": "internal",
     "note": "Cadence rule and storage of the continuous channel; the map profile fields that drive it are on continuous-state."
   },
@@ -618,6 +759,16 @@
     "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
   },
   {
+    "id": "FChannelAudioNotification",
+    "reason": "internal",
+    "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
+  },
+  {
+    "id": "FChannelAudioRequest",
+    "reason": "internal",
+    "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
+  },
+  {
     "id": "FChannelMessageNotification",
     "reason": "internal",
     "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
@@ -633,22 +784,12 @@
     "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
   },
   {
-    "id": "FClientAudioBody::AppendBody",
-    "reason": "internal",
-    "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
-  },
-  {
     "id": "FClientAudioNotification",
     "reason": "internal",
     "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
   },
   {
     "id": "FClientAudioPacketMessageRequest",
-    "reason": "internal",
-    "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
-  },
-  {
-    "id": "FClientAudioPacketMessageRequest::GetAccumulatedMessageSize",
     "reason": "internal",
     "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
   },
@@ -671,11 +812,6 @@
     "id": "FCrowdyActorUpdate::ResolveState",
     "reason": "internal",
     "note": "Accessor on a data struct the SDK fills."
-  },
-  {
-    "id": "FCrowdyAudioFrame",
-    "reason": "internal",
-    "note": "Wire-format message struct the transport encodes and decodes; a game never builds one."
   },
   {
     "id": "FCrowdyBakedRepLayoutHash",
@@ -1068,11 +1204,6 @@
     "note": "Frame parsing and value serialization used by the transport."
   },
   {
-    "id": "FCrowdyMessageParser::SetExpectedActorStateSize",
-    "reason": "internal",
-    "note": "Frame parsing and value serialization used by the transport."
-  },
-  {
     "id": "FCrowdyNetModule",
     "reason": "internal",
     "note": "Module boilerplate."
@@ -1131,11 +1262,6 @@
     "id": "FCrowdyPayloadRoutes::FindOrAdd",
     "reason": "internal",
     "note": "The network router's routing table and service registry; crowdy.net.routes prints it, nothing in a game calls it."
-  },
-  {
-    "id": "FCrowdyPendingHostPush",
-    "reason": "internal",
-    "note": "Replicator internals; IsStateReplicated and GetLastSentStateBytes are the game-facing diagnostics and are on crowdy-state."
   },
   {
     "id": "FCrowdyPendingLocalNotify",
@@ -1359,11 +1485,6 @@
   },
   {
     "id": "FCrowdyRpcTarget::HasLocation",
-    "reason": "internal",
-    "note": "Helpers on the targeted-send address; the struct and its fields are on recipients-and-routing."
-  },
-  {
-    "id": "FCrowdyRpcTarget::IsOwnedBy",
     "reason": "internal",
     "note": "Helpers on the targeted-send address; the struct and its fields are on recipients-and-routing."
   },
@@ -2343,6 +2464,51 @@
     "note": "The vendored CrowdyCPP bridge and its worker threads; the game-facing surface is UCrowdySDKSubsystem and UCrowdyConnectionMonitor, documented on connection-and-reconnect."
   },
   {
+    "id": "UCrowdyCppReplicationSubsystem::ForgetSpeakers",
+    "reason": "internal",
+    "note": "Called by the SDK at sign-out and account switch; the speaker lists' lifetime is documented on voice-chat."
+  },
+  {
+    "id": "UCrowdyCppReplicationSubsystem::GetVideoSpeakers",
+    "reason": "internal",
+    "note": "The stored list behind Set Video Speakers on UCrowdySDKSubsystem, documented on video-frames."
+  },
+  {
+    "id": "UCrowdyCppReplicationSubsystem::GetVoiceSpeakers",
+    "reason": "internal",
+    "note": "The stored list behind Set Voice Speakers on UCrowdySDKSubsystem, documented on voice-chat."
+  },
+  {
+    "id": "UCrowdyCppReplicationSubsystem::HearAllVoiceSpeakers",
+    "reason": "internal",
+    "note": "Behind Hear All Voice Speakers on UCrowdySDKSubsystem, documented on voice-chat."
+  },
+  {
+    "id": "UCrowdyCppReplicationSubsystem::IsSameSpeakerList",
+    "reason": "internal",
+    "note": "How an unchanged list is recognised and not sent, documented on voice-chat."
+  },
+  {
+    "id": "UCrowdyCppReplicationSubsystem::SeeAllVideoSpeakers",
+    "reason": "internal",
+    "note": "Behind See All Video Speakers on UCrowdySDKSubsystem, documented on video-frames."
+  },
+  {
+    "id": "UCrowdyCppReplicationSubsystem::SetOwnMediaEcho",
+    "reason": "internal",
+    "note": "Behind Toggle Owner Echo on UCrowdySDKSubsystem, documented on voice-chat."
+  },
+  {
+    "id": "UCrowdyCppReplicationSubsystem::SetVideoSpeakers",
+    "reason": "internal",
+    "note": "Behind Set Video Speakers on UCrowdySDKSubsystem, documented on video-frames."
+  },
+  {
+    "id": "UCrowdyCppReplicationSubsystem::SetVoiceSpeakers",
+    "reason": "internal",
+    "note": "Behind Set Voice Speakers on UCrowdySDKSubsystem, documented on voice-chat."
+  },
+  {
     "id": "UCrowdyCppReplicationSubsystem::DescribeInboundDrainCost",
     "reason": "internal",
     "note": "The vendored CrowdyCPP bridge and its worker threads; the game-facing surface is UCrowdySDKSubsystem and UCrowdyConnectionMonitor, documented on connection-and-reconnect."
@@ -2543,19 +2709,44 @@
     "note": "Interfaces between the SDK's own subsystems (or the UInterface shell of one a game implements); ICrowdyEventSource and ICrowdyEntityComponentProvider are described where a game would implement them."
   },
   {
-    "id": "UCrowdyHostSubsystem::IsReady",
+    "id": "ACrowdyLeaderOwnedTestActor",
     "reason": "internal",
-    "note": "Election plumbing the SDK calls when a host response arrives."
+    "note": "Headless test fixture for Owned By Leader; not shipped as API."
   },
   {
-    "id": "UCrowdyHostSubsystem::SetHostUserID",
+    "id": "ACrowdyLeaderMovingTestActor",
     "reason": "internal",
-    "note": "Election plumbing the SDK calls when a host response arrives."
+    "note": "Headless test fixture for Owned By Leader; not shipped as API."
   },
   {
-    "id": "UCrowdyReplicatedSubsystemLibrary::RegisterReplicatedSubsystemInto",
+    "id": "FCrowdyActorId::ForOwner",
     "reason": "internal",
-    "note": "The injectable core the game-instance base and the tests use; the world-resolving wrappers are on replicated-subsystems."
+    "note": "The id an owner sends under; the SDK derives it, and ownership-transfer describes it without the call."
+  },
+  {
+    "id": "FCrowdyActorId::TryReadOwnerTaggedNetID",
+    "reason": "internal",
+    "note": "Reads the NetID back out of an owner's id, for the SDK's id conversion."
+  },
+  {
+    "id": "CrowdyActorPool::RestoreProxyMovement",
+    "reason": "internal",
+    "note": "The SDK calls it when a client takes an entity over."
+  },
+  {
+    "id": "UCrowdyEntityComponent::HasInjectedIdentity",
+    "reason": "internal",
+    "note": "Tells a placed body from a handed one for the actor manager."
+  },
+  {
+    "id": "UCrowdyEntitySubsystem::MakeLeaderOwned",
+    "reason": "internal",
+    "note": "Registration plumbing for a record Owned By Leader."
+  },
+  {
+    "id": "UCrowdyEntitySubsystem::RefusesLeaderBody",
+    "reason": "internal",
+    "note": "The rule the pool backend and spawn events share; the Leader page states it."
   },
   {
     "id": "UCrowdyReplicatedSubsystemLibrary::UnregisterReplicatedSubsystemInto",
@@ -2646,11 +2837,6 @@
     "id": "UCrowdyStatePartialNetTarget",
     "reason": "internal",
     "note": "Headless test fixture for the CrowdyState codec and replicator; not shipped as API."
-  },
-  {
-    "id": "UCrowdyStateReplicator::AdoptHostValues",
-    "reason": "internal",
-    "note": "Replicator internals; IsStateReplicated and GetLastSentStateBytes are the game-facing diagnostics and are on crowdy-state."
   },
   {
     "id": "UCrowdyStateReplicator::IsLoopbackEnabled",
@@ -3253,24 +3439,44 @@
     "note": "Installs the signed-in session's ids and tokens; UCrowdyAuthentication calls it after sign-in. A game never hand-feeds tokens here."
   },
   {
-    "id": "UCrowdySDKSubsystem::SetExpectedActorUpdateStateSize",
-    "reason": "internal",
-    "note": "Pre-size hint for the actor update parser; the SDK sets it from the registry, nothing a game measures."
-  },
-  {
     "id": "UCrowdySDKSubsystem::DispatchActorHeartbeat",
     "reason": "internal",
     "note": "Wire-level send below the entity component, which keeps its own actors present; recipients-and-routing documents the supported paths."
   },
   {
-    "id": "UCrowdySDKSubsystem::K2_DispatchGameEvent",
+    "id": "FCrowdyRPC::DecideOwnerRoute",
     "reason": "internal",
-    "note": "Raw wire send with explicit chunk coordinates; the documented paths are CrowdyEvents, Send Crowdy Event and the entity component's SendEvent."
+    "note": "The route to an entity's writer, table-tested; recipients-and-routing describes the routes."
   },
   {
-    "id": "UCrowdySDKSubsystem::DispatchActorUpdate",
+    "id": "UCrowdyActorTracker::HasHeardCurrentWireId",
     "reason": "internal",
-    "note": "Wire-level send below the entity component, C++ only; recipients-and-routing documents the supported paths."
+    "note": "Feeds the route to an entity's writer; recipients-and-routing describes the effect."
+  },
+  {
+    "id": "FMovedWireId",
+    "reason": "internal",
+    "note": "Private bookkeeping for an entity that changed hands."
+  },
+  {
+    "id": "UCrowdyEntitySubsystem::IsWireIdUnheard",
+    "reason": "internal",
+    "note": "Feeds the route to an entity's writer; recipients-and-routing describes the effect."
+  },
+  {
+    "id": "UCrowdyEntitySubsystem::DispatchGameEventToClientAt",
+    "reason": "internal",
+    "note": "Sends the spatial event an Owning Client call goes out as; recipients-and-routing describes the effect."
+  },
+  {
+    "id": "UCrowdyEntitySubsystem::ResolveEventAddressee",
+    "reason": "internal",
+    "note": "Picks the client an Owning Client call names; recipients-and-routing describes the effect."
+  },
+  {
+    "id": "UCrowdySDKSubsystem::K2_DispatchGameEvent",
+    "reason": "internal",
+    "note": "Raw wire send with explicit chunk coordinates; the documented paths are CrowdyEvents and Send Crowdy Event."
   },
   {
     "id": "UCrowdySDKSubsystem::DispatchGameEvent",
@@ -3328,117 +3534,7 @@
     "note": "Router subscription the SDK's own services use; a game receives through CrowdyEvents, the reception layer or the entity component."
   },
   {
-    "id": "AWinAudioDeviceMonitor::GetAvailableAudioDevices",
-    "reason": "internal",
-    "note": "Private, non-exported actor the voice subsystem spawns for itself; a game cannot include or reference it."
-  },
-  {
-    "id": "AWinAudioDeviceMonitor::InitializeAudioDeviceMonitoring",
-    "reason": "internal",
-    "note": "Private, non-exported actor the voice subsystem spawns for itself; a game cannot include or reference it."
-  },
-  {
-    "id": "AWinAudioDeviceMonitor::ShutdownAudioDeviceMonitoring",
-    "reason": "internal",
-    "note": "Private, non-exported actor the voice subsystem spawns for itself; a game cannot include or reference it."
-  },
-  {
-    "id": "AWinAudioDeviceMonitor::OnAudioDeviceConnected",
-    "reason": "internal",
-    "note": "Private, non-exported actor the voice subsystem spawns for itself; a game cannot include or reference it."
-  },
-  {
-    "id": "AWinAudioDeviceMonitor::OnAudioDeviceDisconnected",
-    "reason": "internal",
-    "note": "Private, non-exported actor the voice subsystem spawns for itself; a game cannot include or reference it."
-  },
-  {
-    "id": "FVoiceChatService::CleanupDecoder",
-    "reason": "internal",
-    "note": "Opus capture and playback service driven by UCrowdySDKSubsystem's six voice calls; not a game surface."
-  },
-  {
-    "id": "FVoiceChatService::CompressAudioData",
-    "reason": "internal",
-    "note": "Opus capture and playback service driven by UCrowdySDKSubsystem's six voice calls; not a game surface."
-  },
-  {
-    "id": "FVoiceChatService::DecompressAudioData",
-    "reason": "internal",
-    "note": "Opus capture and playback service driven by UCrowdySDKSubsystem's six voice calls; not a game surface."
-  },
-  {
-    "id": "FVoiceChatService::HandleClientAudioNotification",
-    "reason": "internal",
-    "note": "Opus capture and playback service driven by UCrowdySDKSubsystem's six voice calls; not a game surface."
-  },
-  {
-    "id": "FVoiceChatService::SendAudioData",
-    "reason": "internal",
-    "note": "Opus capture and playback service driven by UCrowdySDKSubsystem's six voice calls; not a game surface."
-  },
-  {
-    "id": "FVoiceChatService::SetVoiceChatManagerReference",
-    "reason": "internal",
-    "note": "Opus capture and playback service driven by UCrowdySDKSubsystem's six voice calls; not a game surface."
-  },
-  {
-    "id": "UVoiceChatSubsystem::HandleAudioGeneration",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::HandleIncomingAudio",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::InitializeAudioCapture",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::InitializeVoiceChatSubsystem",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::ManagePlaybackBuffer",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::ProcessAudioDataThread",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
     "id": "UVoiceChatSubsystem::SetStreamTimeoutThreshold",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::SetVoiceChatService",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::StartVoiceCapture",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::StopTicking",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::StopVoiceCapture",
-    "reason": "internal",
-    "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
-  },
-  {
-    "id": "UVoiceChatSubsystem::TickPlayback",
     "reason": "internal",
     "note": "Capture and playback plumbing behind UCrowdySDKSubsystem's six voice calls; voice-chat documents the reachable members."
   },
@@ -3928,6 +4024,11 @@
     "note": "CrowdyCppBridge internal vendored client/bridge implementation types and helpers (CrowdyCpp is read-only, vendored); not documented API."
   },
   {
+    "id": "FCrowdyCppClient::RunOpMsgpack",
+    "reason": "internal",
+    "note": "CrowdyCppBridge internal vendored client/bridge implementation types and helpers (CrowdyCpp is read-only, vendored); not documented API."
+  },
+  {
     "id": "FCrowdyCppClient::SetGameToken",
     "reason": "internal",
     "note": "CrowdyCppBridge internal vendored client/bridge implementation types and helpers (CrowdyCpp is read-only, vendored); not documented API."
@@ -4126,6 +4227,36 @@
     "id": "FCrowdyCppReplication::SendChannelMessage",
     "reason": "internal",
     "note": "CrowdyCppBridge internal vendored client/bridge implementation types and helpers (CrowdyCpp is read-only, vendored); not documented API."
+  },
+  {
+    "id": "FCrowdyCppReplication::SendChannelAudio",
+    "reason": "internal",
+    "note": "CrowdyCppBridge internal vendored client/bridge implementation types and helpers (CrowdyCpp is read-only, vendored); not documented API."
+  },
+  {
+    "id": "FCrowdyCppReplication::SetMediaSpeakers",
+    "reason": "internal",
+    "note": "The bridge under Set Voice Speakers and Set Video Speakers on UCrowdySDKSubsystem, documented on voice-chat and video-frames."
+  },
+  {
+    "id": "FCrowdyCppReplication::SetOwnMediaEcho",
+    "reason": "internal",
+    "note": "The bridge under Toggle Owner Echo on UCrowdySDKSubsystem, documented on voice-chat."
+  },
+  {
+    "id": "FCrowdyCppReplication::ValidateSpeakerUuids",
+    "reason": "internal",
+    "note": "The check behind Set Voice Speakers and Set Video Speakers returning false, documented on voice-chat."
+  },
+  {
+    "id": "FCrowdyCppSpeakerList",
+    "reason": "internal",
+    "note": "The bridge's speaker list argument; a game uses Set Voice Speakers and Set Video Speakers on UCrowdySDKSubsystem."
+  },
+  {
+    "id": "EMode",
+    "reason": "internal",
+    "note": "FCrowdyCppSpeakerList::EMode, the bridge's speaker list mode (the surface names a nested enum by its own name); a game uses Set Voice Speakers and Set Video Speakers on UCrowdySDKSubsystem."
   },
   {
     "id": "FCrowdyCppReplication::SendSpatial",
@@ -7401,5 +7532,228 @@
     "id": "UCrowdyKitActorSubsystem::TakeUpdates",
     "reason": "internal",
     "note": "The tracker hands the subsystem each batch of kit actor updates on the game thread; nothing for a game to call."
-  }
+  },
+  {
+    "id": "FCrowdyPresenceReply",
+    "reason": "internal",
+    "note": "The answer the Crowdy SDK's Leader type gets from the root type; nothing for a game to read."
+  },
+  {
+    "id": "FCrowdyLeaderState",
+    "reason": "internal",
+    "note": "The empty state struct of the Crowdy SDK's Leader type; a game reads the Leader through UCrowdyLeaderSubsystem."
+  },
+  {
+    "id": "UCrowdyLeaderSubsystem::HandleConnectionLost",
+    "reason": "internal",
+    "note": "Bound to the SDK's connection events so a client leaves the Leader type; nothing for a game to call."
+  },
+  {
+    "id": "UCrowdyLeaderSubsystem::HandleConnectionUp",
+    "reason": "internal",
+    "note": "Bound to the SDK's connection events so a client joins the Leader type; nothing for a game to call."
+  },
+  {
+    "id": "UCrowdyServerObjectLibrary::GetLeaderDefinition",
+    "reason": "internal",
+    "note": "The definition of the Crowdy SDK's Leader type, which the SDK deploys for you."
+  },
+  {
+    "id": "FCrowdyEntityRecord::IsReplicatedSubsystem",
+    "reason": "internal",
+    "note": "How the SDK tells a replicated subsystem's record from an actor's; a game asks IsCrowdyEntityLocallyOwned."
+  },
+  {
+    "id": "ECrowdyReplicateMovement",
+    "reason": "internal",
+    "note": "A saved setting nothing reads yet; it gets a page when the entity component starts using it."
+  },
+  {
+    "id": "FCrowdySDKCustomVersion",
+    "reason": "internal",
+    "note": "The SDK's save version, used by its own Serialize; What's Changed describes its effect on packages."
+  },
+  {
+    "id": "FHeldSpawnData",
+    "reason": "mass",
+    "note": "Spawn data the Mass backend keeps for an entity whose row does not exist yet; private bookkeeping."
+  },
+  {
+    "id": "UCrowdyEntityComponent::ResolveReplicatesMovement",
+    "reason": "internal",
+    "note": "The rule for a saved setting nothing reads yet; public so headless tests can check it."
+  },
+  {
+    "id": "UCrowdyEntityComponent::IsPawnWithMovement",
+    "reason": "internal",
+    "note": "A class fact for a saved setting nothing reads yet; public so headless tests can check it."
+  },
+  {
+    "id": "UCrowdyEntityComponent::DeliverSpawnData",
+    "reason": "internal",
+    "note": "The entity subsystem hands a spawned entity its spawn data; game code receives it through On Crowdy Spawned."
+  },
+  {
+    "id": "UCrowdyEntityComponent::EnablePresence",
+    "reason": "internal",
+    "note": "Spawn Crowdy Entity turns this on for the entities it spawns; nothing for a game to call."
+  },
+  {
+    "id": "ICrowdyReplicationSource::SendPresence",
+    "reason": "internal",
+    "note": "The auto replicator asks a presence entity to repeat its spawn event; nothing for a game to call."
+  },
+  {
+    "id": "CrowdyActorPool::DisableProxyMovement",
+    "reason": "internal",
+    "note": "The actor pool switches off a drawn copy's own movement; shared by the pool's activation paths."
+  },
+  {
+    "id": "UCrowdyActorManager::ActivateParked",
+    "reason": "internal",
+    "note": "The entity subsystem activates an update that waited for its class; nothing for a game to call."
+  },
+  {
+    "id": "UCrowdyActorManager::HandleRemoteDestroyEvent",
+    "reason": "internal",
+    "note": "The entity subsystem tells the rendering backend that a destroy event arrived; nothing for a game to call."
+  },
+  {
+    "id": "UCrowdyEntitySubsystem::SetActorManager",
+    "reason": "internal",
+    "note": "The actor manager binds itself to the entity subsystem; nothing for a game to call."
+  },
+  {
+    "id": "UCrowdyEntitySubsystem::WasRecentlyDestroyed",
+    "reason": "internal",
+    "note": "The window in which a late update cannot redraw a destroyed entity; read by the SDK and its tests."
+  },
+  {
+    "id": "UCrowdyUtilities::IsRecordLocallyOwned",
+    "reason": "internal",
+    "note": "The registry half of Is Crowdy Entity Locally Owned, public so headless tests can check it."
+  },
+  { "id": "CrowdyIsRetiredHostRecipient", "reason": "internal", "note": "Reads a saved Host recipient string as Owning Client; the SDK's own metadata reader calls it." },
+  { "id": "SCrowdyAgePrompt", "reason": "internal", "note": "The built-in age screen; the SDK and Studio open it." },
+  { "id": "FCrowdyCppClient::HasDeveloperAcceptance", "reason": "internal", "note": "Studio checks the developer documents with it; the Studio sign-in page describes the effect." },
+  { "id": "FCrowdyCppClient::ListDeveloperDocuments", "reason": "internal", "note": "Studio lists the developer documents with it." },
+  { "id": "FCrowdyCppClient::RecordDeveloperConsents", "reason": "internal", "note": "Studio records the developer documents with it." },
+  { "id": "UCrowdyAuthentication::IsAgeEntryLockedFor", "reason": "internal", "note": "The age lock for a screen outside a game instance; Studio uses it." },
+  { "id": "UCrowdyAuthentication::LockAgeEntryFor", "reason": "internal", "note": "The age lock for a screen outside a game instance; Studio uses it." },
+  { "id": "SCrowdyAgePrompt::CanContinue", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::Continue", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::DateNeedsParentalLine", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::Decline", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::GetBirthMonth", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::GetBirthYear", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::GetCountryCode", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::GetError", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::GetInitialFocus", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::HasParentalConfirmation", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::IsShowingRefusal", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::NeedsParentalLine", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::SetBusy", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::SetError", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::ShowRefusal", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "SCrowdyAgePrompt::SLATE_BEGIN_ARGS", "reason": "internal", "note": "Part of the built-in age screen; the SDK and Studio open it." },
+  { "id": "FCrowdyAppRecording::ParseFromJson", "reason": "internal", "note": "Reads the server's answer; a game gets the parsed value." },
+  { "id": "FCrowdyCommunicationSettings::ParseFromJson", "reason": "internal", "note": "Reads the server's answer; a game gets the parsed value." },
+  { "id": "FCrowdyContactRequest::ParseFromJson", "reason": "internal", "note": "Reads the server's answer; a game gets the parsed value." },
+  { "id": "FCrowdyPlayerBlock::ParseFromJson", "reason": "internal", "note": "Reads the server's answer; a game gets the parsed value." },
+  { "id": "FCrowdyPlayerContact::ParseFromJson", "reason": "internal", "note": "Reads the server's answer; a game gets the parsed value." },
+  { "id": "FCrowdySafetyError::FromFailure", "reason": "internal", "note": "Builds the error a safety call reports; a game reads it." },
+  { "id": "UCrowdySafety::HasWarnedAboutRecording", "reason": "internal", "note": "Only compiled for automation tests." },
+  { "id": "UCrowdySafety::SetVoiceCapturing", "reason": "internal", "note": "The SDK calls it when the microphone opens or closes." },
+  { "id": "crowdy.mass.crowdsim.extras", "reason": "internal", "note": "Developer test harness the SDK uses to verify itself; not part of the authoring surface." },
+  { "id": "ACrowdyStateSizeTestActor", "reason": "internal", "note": "Headless test fixture for the Crowdy State size limit; not shipped as API." },
+  { "id": "UCrowdyStateSizeTestSubsystem", "reason": "internal", "note": "Headless test fixture for the Crowdy State size limit; not shipped as API." },
+  { "id": "FOnActorAppearedExtras", "reason": "internal", "note": "Carries a new remote actor's extras from the tracker to the event router; a game marks properties CrowdyContinuous instead." },
+  { "id": "FOnCrowdyUpdateExtras", "reason": "internal", "note": "Carries an actor update's extras to the event router; a game marks properties CrowdyContinuous instead." },
+  { "id": "CrowdyUpdateExtras::AddEntry", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::AppendContinuousEntry", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::AppendEntry", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::FindEntry", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::FitsBesideState", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::ForEachEntry", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::GetMalformedCount", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::IsReceiveEnabled", "reason": "internal", "note": "Reads crowdy.net.receive.updateextras, which the console variables page documents." },
+  { "id": "CrowdyUpdateExtras::IsWellFormed", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::ReadContinuousEntry", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::ReportMalformed", "reason": "internal", "note": "The actor update's extras codec; the SDK writes and reads the entries for CrowdyContinuous properties." },
+  { "id": "CrowdyUpdateExtras::sizeof", "reason": "internal", "note": "A compile-time size check in the extras codec that the header scan reads as a function." },
+  { "id": "UCrowdyGameSession::GetAppWriterID", "reason": "internal", "note": "Who writes replicated subsystems, for the SDK's own routing; a game asks the Leader subsystem (Get Leader User ID, Is Local Leader)." },
+  { "id": "UCrowdyEntitySubsystem::GetAppWriterID", "reason": "internal", "note": "Who writes replicated subsystems, for the SDK's own routing; a game asks the Leader subsystem (Get Leader User ID, Is Local Leader)." },
+  { "id": "CrowdyAutoReplication::ShouldCarryExtras", "reason": "internal", "note": "The send side's choice of when an update carries CrowdyContinuous values; the continuous state page describes the behaviour." },
+  { "id": "FCrowdyActorUpdate::ResolveExtras", "reason": "internal", "note": "Points a pooled update at its extras bytes on receive." },
+  { "id": "FCrowdyRepLayout::HasContinuous", "reason": "internal", "note": "Whether a class's replicated layout has a CrowdyContinuous property; the SDK reads it when replication starts." },
+  { "id": "UCrowdyAutoReplicator::CarriesUpdatesOf", "reason": "internal", "note": "Which entity's movement updates the replicator sends, used to attach CrowdyContinuous values to them." },
+  { "id": "UCrowdyAutoReplicator::SetExtras", "reason": "internal", "note": "Hands the replicator the CrowdyContinuous bytes for its next update." },
+  { "id": "UCrowdyEntityComponent::NoteContinuousCarrier", "reason": "internal", "note": "Tells the Crowdy State replicator that this entity's movement updates carry its CrowdyContinuous values." },
+  { "id": "UCrowdyEventRouter::DispatchContinuousExtras", "reason": "internal", "note": "The receive side of CrowdyContinuous; a game reaches it only through its properties and OnRep functions." },
+  { "id": "UCrowdyStateReplicator::SetContinuousOnMovement", "reason": "internal", "note": "Moves CrowdyContinuous properties onto an entity's movement updates when it replicates movement." },
+  { "id":"CrowdyNativeExec::JsonToMsgpack","reason":"internal","note":"Converts JSON to MessagePack for the SDK bridge to its native client; the SDK calls it for the Game API and Server Object paths." },
+  { "id":"CrowdyNativeExec::MsgpackToJson","reason":"internal","note":"Converts a MessagePack reply back to JSON for the SDK bridge to its native client; the SDK calls it on each answer." },
+  { "id":"CrowdyNativeExec::StatusName","reason":"internal","note":"Names a native call status for the SDK bridge's log lines." },
+  { "id":"UCrowdyCppReplicationSubsystem::NewSendTicket","reason":"internal","note":"Hands out the next send ticket the SDK uses to match a send with its receipt." },
+  { "id":"FCrowdyTrackedSend","reason":"internal","note":"The sent, acknowledged or refused report for one send ticket; the SDK's own subsystems consume it, such as the voxel world matching an edit." },
+  { "id":"ECrowdyTrackedSendEvent","reason":"internal","note":"What happened to one tracked send; the SDK's own subsystems read it." },
+  { "id":"FOnCrowdyTrackedSend","reason":"internal","note":"The delegate that carries a tracked send report to the SDK's own subsystems." },
+  { "id":"FCrowdyCppSendReceipt","reason":"internal","note":"The native client's receipt for one send ticket; the SDK turns it into the tracked send report." },
+  { "id":"ECrowdyCppSendReceiptKind","reason":"internal","note":"The kind of receipt the native client gave for one send ticket; the SDK reads it." },
+  { "id":"FChunkChangedNotification","reason":"internal","note":"The wire message that tells clients a hub or mod replaced a whole chunk; the voxel world reacts to it, and games see On Chunk Changed." },
+  { "id":"EFetchAgain","reason":"internal","note":"The voxel world's record of whether a fetched chunk must be fetched again." },
+  { "id":"FChunkState","reason":"internal","note":"The voxel world's per-chunk bookkeeping." },
+  { "id":"FFollower","reason":"internal","note":"One actor the voxel world is following and the range it keeps loaded." },
+  { "id":"FLiveEdit","reason":"internal","note":"A live edit as the realtime notification carries it, held by the voxel world." },
+  { "id":"FPendingEdit","reason":"internal","note":"One of the player's own edits waiting for its answer, held by the voxel world." },
+  { "id":"FReload","reason":"internal","note":"One Reload Chunk request the voxel world is waiting to finish." },
+  { "id":"UCrowdyVoxelWorld::HandleChunkChanged","reason":"internal","note":"The voxel world's handler for the whole-chunk change notification." },
+  { "id":"UCrowdyVoxelWorld::HandleLiveEdit","reason":"internal","note":"The voxel world's handler for another player's live edit." },
+  { "id":"UCrowdyVoxelWorld::HandleTrackedSend","reason":"internal","note":"The voxel world's handler for the answer to one of its edit sends." },
+  { "id":"UCrowdyStateReplicator::SetLocalPlayerIdle","reason":"internal","note":"Stops the keyframe heartbeat while the local player is idle; the SDK calls it from its idle tracking." },
+  { "id":"UCrowdyCompilerTestDeprecatedAsyncAction","reason":"internal","note":"A hidden test fixture for the SDK's own compiler tests; it never appears in the palette." },
+  { "id":"UCrowdyCompilerTestDeprecatedAsyncAction::DeprecatedTestNode","reason":"internal","note":"The test fixture's factory; hidden and deprecated by design." },
+  { "id":"UCrowdyCompilerTestDeprecatedAsyncAction::OnDone","reason":"internal","note":"The test fixture's output pin." },
+  { "id":"UCrowdyCompilerTestDeprecatedDelegateOwner::OnDeprecatedTest","reason":"internal","note":"A hidden test fixture's deprecated delegate for the SDK's own compiler tests." },
+  { "id": "CrowdyCppStudio::ParseRustcDiagnostics", "reason": "internal", "note": "The bridge's parser for compiler output; a game reads the parsed diagnostics on Run Project's answer." },
+  { "id": "ECrowdyCppStudioDiagnosticSeverity", "reason": "internal", "note": "The bridge's own severity; a game reads ECrowdyModDiagnosticSeverity." },
+  { "id": "ECrowdyCppStudioDiagnosticSource", "reason": "internal", "note": "The bridge's own source; a game reads ECrowdyModDiagnosticSource." },
+  { "id": "ECrowdyCppStudioTarget", "reason": "internal", "note": "The bridge's own target; a game reads ECrowdyStudioTarget." },
+  { "id": "FCrowdyCppStudioDiagnostic", "reason": "internal", "note": "The bridge's diagnostic; a game reads FCrowdyModDiagnostic." },
+  { "id": "FCrowdyCppStudioModel", "reason": "internal", "note": "The bridge's model row; a game reads FCrowdyStudioModel." },
+  { "id": "FCrowdyCppStudioModelsResult", "reason": "internal", "note": "The bridge's model list; a game reads the models on Get Agent Boot." },
+  { "id": "FCrowdyCppClient::FetchStudioModels", "reason": "internal", "note": "The bridge call behind Get Agent Boot's model list." },
+  { "id": "FCrowdyModScriptLogEntry", "reason": "internal", "note": "One kept line inside the runtime; a game reads FCrowdyModScriptLogLine from Get Script Log." },
+  { "id": "FCrowdyModScriptLogRing", "reason": "internal", "note": "The runtime's in-memory log buffer behind Get Script Log." },
+  { "id": "FCrowdyModScriptLogRing::Add", "reason": "internal", "note": "Runtime internals behind Get Script Log." },
+  { "id": "FCrowdyModScriptLogRing::CountRateDropped", "reason": "internal", "note": "Runtime internals behind Get Script Log." },
+  { "id": "FCrowdyModScriptLogRing::Read", "reason": "internal", "note": "Runtime internals behind Get Script Log." },
+  { "id": "UCrowdyStudioAgent::HandleSignedOut", "reason": "internal", "note": "Hands the agent an empty token; the SDK's sign-out calls it." },
+  { "id": "FCrowdyLeaderEnterInputs", "reason": "internal", "note": "What a client sends to the SDK's Leader type to enter or exit it; the Leader subsystem sends it." },
+  { "id": "FRekeyedEntity", "reason": "internal", "note": "The entity subsystem's bookkeeping for an entity re-keyed while the connection was down." },
+  { "id": "FLateCreate", "reason": "internal", "note": "The actor owners subsystem's record of a create a sign-out left in flight." },
+  { "id": "FHeldSignIn", "reason": "internal", "note": "The authentication subsystem's bookkeeping for a sign-in held while the previous one ends." },
+  { "id": "CrowdyCppStudio::ClientStarterFiles", "reason": "internal", "note": "The bridge's offline copy of the client starter; Create Studio Project uses it when the platform serves none." },
+  { "id": "CrowdyCppStudio::OfflineStudioOrigin", "reason": "internal", "note": "The bridge's Studio address for an API address; Get Agent Boot answers it as Studio Origin." },
+  { "id": "CrowdyCppStudio::StudioWalletUrl", "reason": "internal", "note": "The bridge's wallet page for a Studio address; Get Agent Boot answers it as Wallet Url." },
+  { "id": "FCrowdyCppClient::RunOpWithBearer", "reason": "internal", "note": "The bridge call the SDK uses to finish a signed-out account's requests under its own token." },
+  { "id": "UCrowdyCppClientSubsystem::IsLive", "reason": "internal", "note": "Whether the bridge client is torn down; the SDK checks it before sending." },
+  { "id": "UCrowdyGameSession::BeginSignIn", "reason": "internal", "note": "The SDK's sign-in calls it to give the session this sign-in's actor id." },
+  { "id": "UCrowdyGameSession::EndSignIn", "reason": "internal", "note": "The SDK's sign-out calls it so the next sign-in mints a fresh actor id." },
+  { "id": "UCrowdyGameSession::ReplaceActorID", "reason": "internal", "note": "The SDK calls it when another player's record holds the id; a game never re-keys the player itself." },
+  { "id": "CrowdyGrantMayRepoint", "reason": "internal", "note": "The rule every client applies to an ownership grant; Ownership Transfer states its effect." },
+  { "id": "UCrowdyActorTracker::RepointWireId", "reason": "internal", "note": "Re-key plumbing: moves a kept wire id to the player's new id." },
+  { "id": "UCrowdyAutoReplicator::GetExtras", "reason": "internal", "note": "Reads the CrowdyContinuous bytes back so a re-key keeps them." },
+  { "id": "UCrowdyAutoReplicator::HoldsComponent", "reason": "internal", "note": "Re-key plumbing: whether the replicator registered a component." },
+  { "id": "UCrowdyEntitySubsystem::IsHeardUnderOwnerTag", "reason": "internal", "note": "How a client tells a spawned entity from a player's avatar; the identity page states the rule." },
+  { "id": "UCrowdyEventRouter::ForgetSender", "reason": "internal", "note": "Re-key plumbing: drops waiting events sent under an id that is no longer this client's." },
+  { "id": "UCrowdyOwnershipTransfer::ResolveGrantedWriterID", "reason": "internal", "note": "Which session a grant names; Grant Ownership Transfer states it." },
+  { "id": "UCrowdyStateReplicator::ForceFullState", "reason": "internal", "note": "Re-key plumbing: the next send of a re-keyed entity carries its full state." },
+  { "id": "UCrowdyStateReplicator::SeedFromLive", "reason": "internal", "note": "Re-key plumbing: a re-keyed entity's held values fire no RepNotify again." },
+  { "id": "UCrowdyConnectionMonitor::StopReconnecting", "reason": "internal", "note": "The SDK's sign-in and sign-out stop a running reconnect with it." },
+  { "id": "UCrowdyActorOwners::FinishSignOut", "reason": "internal", "note": "Ends a sign-out's wait for its record deletes; the SDK's sign-out calls it." },
+  { "id": "UCrowdyActorOwners::HandleSignedIn", "reason": "internal", "note": "Creates the player's actor record at sign-in; the SDK's sign-in calls it." },
+  { "id": "UCrowdyActorOwners::HasSettledSignIn", "reason": "internal", "note": "The gate the realtime connection waits on at sign-in." },
+  { "id": "UCrowdyActorOwners::IsSettlingSignIn", "reason": "internal", "note": "The gate the realtime connection waits on at sign-in." },
+  { "id": "UCrowdyAuthentication::EndPreviousSignIn", "reason": "internal", "note": "Ends a live sign-in before another replaces it; the SDK's sign-in calls it." }
 ]

@@ -25,7 +25,7 @@ Before mounting the panel, obtain an authoritative owned grid. In a
 `self_claim` app, an ordinary player can claim the unclaimed wilderness chunk
 they are standing in; a chunk inside another grid is refused
 `GRID_NOT_CLAIMABLE` ([claims are made in the
-wilderness](/game-api/grids-and-permissions#claims-are-made-in-the-wilderness)):
+wilderness](/application-api/grids-and-permissions#claims-are-made-in-the-wilderness)):
 
 ```ts
 const claim = await client.marketplace.claimGridChunk({
@@ -218,6 +218,13 @@ of it. See [serving CLIENT halves to visitors](/exec/client-halves#serving-it-to
   module's digest is checked and its fuel budget and tick interval forwarded
   to the glue worker. A full-stack project builds its CLIENT target first, so a
   CLIENT failure never deploys a new server version.
+
+From CrowdyJS 18.39.1 a build poll that gets no answer, an HTTP 5xx or 429 that
+is not the API's answer, or `PLATFORM_BUSY` is a missed poll: it counts toward
+`compilePollLimit`, and the deploy goes on. A CLIENT-only project's mod listing
+and mod starter get one more try, and `client.exec.waitForModBuild` reads again
+until its `timeoutMs`. A refusal still ends the deploy, and the controller never
+repeats a build, deploy, switch-on, attach, or consent call.
 
 A player has one build at a time, server or CLIENT, in this app and across
 every other (on each API instance): another is refused `RATE_LIMITED` until the

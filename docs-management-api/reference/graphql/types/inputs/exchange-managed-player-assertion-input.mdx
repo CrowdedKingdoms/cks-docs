@@ -22,6 +22,7 @@ No description
 input ExchangeManagedPlayerAssertionInput {
   appId: BigInt!
   assertion: String!
+  queueTicket: String
 }
 ```
 
@@ -34,6 +35,10 @@ The app to play.
 
 #### [<code style={{ fontWeight: 'normal' }}>ExchangeManagedPlayerAssertionInput.<b>assertion</b></code>](#assertion)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #assertion */} 
 The compact JWS your organization signed for this player (header alg EdDSA, ES256 or RS256 with a registered kid; claims iss, aud, sub, iat, exp at most 300 s after iat, a fresh jti, and optionally gamertag). Use each once.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ExchangeManagedPlayerAssertionInput.<b>queueTicket</b></code>](#queue-ticket)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #queue-ticket */} 
+The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM&#x005F;BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
 
 
 

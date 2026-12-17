@@ -1,0 +1,53 @@
+---
+id: set-seat-plan-revoked-input
+title: SetSeatPlanRevokedInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+No description
+
+
+```graphql
+input SetSeatPlanRevokedInput {
+  appId: BigInt!
+  planId: BigInt!
+  revoked: Boolean!
+  reason: String!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetSeatPlanRevokedInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetSeatPlanRevokedInput.<b>planId</b></code>](#plan-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #plan-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetSeatPlanRevokedInput.<b>revoked</b></code>](#revoked)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #revoked */} 
+True revokes the plan. False lifts an earlier revocation.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetSeatPlanRevokedInput.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why, for the audit trail.
+
+
+
+
+### Member Of
+
+[`setSeatPlanRevoked`](/reference/graphql/operations/mutations/set-seat-plan-revoked.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

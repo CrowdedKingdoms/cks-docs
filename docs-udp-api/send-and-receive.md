@@ -28,7 +28,7 @@ This registers your chunk position and validates your token.
 
 - Prefer authenticated messages until your session is stable.
 - Re-send actor updates about every **4 s** — actors not updated for **~5 s** may be evicted.
-- When the actor is **idle** (not moving), keep it alive cheaply with a `CLIENT_ACTOR_HEARTBEAT` (type `26`) instead of a full actor update — it refreshes only your own actor's presence (no fan-out). **Cross-server presence** is maintained by the server; you only ever talk to your own server. Each update still arrives at the rate you send it, thinned only by that message's distance and decay. See **[Actor presence and heartbeats](/replication-api/wire-formats#actor-presence-and-heartbeats)**.
+- When the actor is **idle** (not moving), keep it alive cheaply with a `CLIENT_ACTOR_HEARTBEAT` (type `26`) instead of a full actor update. It refreshes only your own actor's presence (no fan-out), and from server v0.51.0 it is accepted only where the actor's update would be: where the player has no `access` it is answered `UNAUTHORIZED` and the player is not present. **Cross-server presence** is maintained by the server; you only ever talk to your own server. Each update still arrives at the rate you send it, thinned only by that message's distance and decay. See **[Actor presence and heartbeats](/replication-api/wire-formats#actor-presence-and-heartbeats)**.
 - Any client traffic at least every **60 s** — silence beyond **~120 s** may evict the session.
 
 Beyond broadcast spatial traffic you can also send **direct actor-to-actor
@@ -37,6 +37,8 @@ messages** (`SINGLE_ACTOR_MESSAGE`, type `142`) and **channel messages**
 can also be limited by distance (`CHANNEL_MESSAGE_RANGED_REQUEST`, type `32`): it then
 reaches only the members with an actor within a straight-line number of chunks of an
 origin chunk. All three are detailed in **[Wire formats](/replication-api/wire-formats)**.
+A direct message reaches its target anywhere in the app, and only when it names the exact
+chunk the target's actor is in: a miss is dropped with no error to the sender.
 
 ## Receive notifications
 

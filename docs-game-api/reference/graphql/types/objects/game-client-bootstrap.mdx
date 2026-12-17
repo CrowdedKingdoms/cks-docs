@@ -33,10 +33,14 @@ type GameClientBootstrap {
   binaryRelayPath: String!
   binaryRelayProtocol: String!
   discoveryUrl: String
-  gameApiUrl: String
-  gameApiWsUrl: String
+  applicationApiUrl: String
+  gameApiUrl: String @deprecated
+  applicationApiWsUrl: String
+  gameApiWsUrl: String @deprecated
   runtimeGate: AppRuntimeGate!
   wildernessWritesOpen: Boolean!
+  maxVoiceSpeakers: Int!
+  maxVideoSpeakers: Int!
 }
 ```
 
@@ -92,14 +96,34 @@ Required WebSocket subprotocol for the binary realtime relay. The client must of
 
 
 #### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>discoveryUrl</b></code>](#discovery-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #discovery-url */} 
-Stable entry point that always resolves to SOME healthy API instance — the environment’s shared load balancer. Use this to RE-DISCOVER an endpoint when the instance you are connected to stops answering: call gameClientBootstrap (or mintAppToken) against it and use the gameApiUrl it returns. This is the recovery path for direct connect, where gameApiUrl is a single instance that can die; discoveryUrl is chosen so that it cannot die with it. Null only if the server has no public URL configured.
+Stable entry point that always resolves to SOME healthy API instance — the environment’s shared load balancer. Use this to RE-DISCOVER an endpoint when the instance you are connected to stops answering: call gameClientBootstrap (or mintAppToken) against it and use the applicationApiUrl it returns. This is the recovery path for direct connect, where applicationApiUrl is a single instance that can die; discoveryUrl is chosen so that it cannot die with it. Null only if the server has no public URL configured.
 
 
-#### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>gameApiUrl</b></code>](#game-api-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #game-api-url */} 
+#### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>applicationApiUrl</b></code>](#application-api-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #application-api-url */} 
 HTTPS origin the client should use for GraphQL right now: the app's OWN datacenter, because that is where its shards live and a query answered elsewhere crosses a WAN silently. Under direct connect it is one specific instance in that datacenter, which is NOT interchangeable with other instances for an open realtime session. Not to be confused with discoveryUrl, which is the shared origin resolving to every datacenter — fall back to that if requests here start failing.
 
 
-#### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>gameApiWsUrl</b></code>](#game-api-ws-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #game-api-ws-url */} 
+#### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>gameApiUrl</b></code>](#game-api-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--deprecated" text="deprecated"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #game-api-url */} 
+:::warning[DEPRECATED]
+
+Use applicationApiUrl: the Game API is now the Application API. Removed on January 1, 2027.
+
+:::
+
+HTTPS origin the client should use for GraphQL right now: the app's OWN datacenter, because that is where its shards live and a query answered elsewhere crosses a WAN silently. Under direct connect it is one specific instance in that datacenter, which is NOT interchangeable with other instances for an open realtime session. Not to be confused with discoveryUrl, which is the shared origin resolving to every datacenter — fall back to that if requests here start failing.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>applicationApiWsUrl</b></code>](#application-api-ws-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #application-api-ws-url */} 
+The wss:// form of applicationApiUrl, for the graphql-transport-ws subscription socket and the binary relay. Same origin, same caveat: under direct connect it is one instance.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>gameApiWsUrl</b></code>](#game-api-ws-url)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--deprecated" text="deprecated"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #game-api-ws-url */} 
+:::warning[DEPRECATED]
+
+Use applicationApiWsUrl: the Game API is now the Application API. Removed on January 1, 2027.
+
+:::
+
 The wss:// form of gameApiUrl, for the graphql-transport-ws subscription socket and the binary relay. Same origin, same caveat: under direct connect it is one instance.
 
 
@@ -109,6 +133,14 @@ The app's runtime gate. Bootstrap answers for a paused app too, so a client can 
 
 #### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>wildernessWritesOpen</b></code>](#wilderness-writes-open)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #wilderness-writes-open */} 
 Whether the app's wilderness (land no grid but the world grid covers) is open to players' voxel edits (App.wildernessWritesOpen). When false, edits there are refused, so a client can stop a player before sending one.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>maxVoiceSpeakers</b></code>](#max-voice-speakers)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-voice-speakers */} 
+The most speakers whose spatial voice this player's speaker list may name (App.effectiveMaxVoiceSpeakers, 1 to 32): the realtime servers refuse a longer list (CLIENT&#x005F;MEDIA&#x005F;SPEAKERS, opcode 47). A player whose game sends no list receives every speaker in range.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>GameClientBootstrap.<b>maxVideoSpeakers</b></code>](#max-video-speakers)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #max-video-speakers */} 
+The most speakers whose webcam video this player's speaker list may name (App.effectiveMaxVideoSpeakers, 1 to 32): the realtime servers refuse a longer list. A player whose game sends no list receives every camera in range.
 
 
 

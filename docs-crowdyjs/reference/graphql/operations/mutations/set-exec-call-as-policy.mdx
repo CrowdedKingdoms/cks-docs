@@ -1,0 +1,39 @@
+---
+id: set-exec-call-as-policy
+title: setExecCallAsPolicy
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Choose whether a hub call your game server makes for a player needs that player's pass. A game server holds one hub connection for itself (execConnectAsServer) and can make a call for a player it names. By default the hubs take the server's word for who that player is. With requiresPass true, the call is refused (PASS&#x005F;REQUIRED) unless the server has shown that player's pass on its connection: the playerPass that came with the player's app token, at sign-in and at each refresh. Use it when people play the app with their own Crowded Kingdoms accounts, so that holding your org token is not enough to act for them in your hubs. Turn it on after your servers show passes: from then on, a call for a player without one is refused. The change reaches the hubs within about a minute and needs no deploy. The app must have hubs deployed (NOT&#x005F;FOUND otherwise). On a tier whose hubs do not check passes yet, requiresPass true is refused with FEATURE&#x005F;DISABLED and nothing changes; false is always accepted. If the answer is another error, read execCallAsPolicy and call again. Requires manage&#x005F;apps on the app, with a session (super-admins bypass). An org token and an app token are refused.
+
+
+```graphql
+setExecCallAsPolicy(
+  input: SetExecCallAsPolicyInput!
+): ExecCallAsPolicy!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>setExecCallAsPolicy.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SetExecCallAsPolicyInput!</b></code>](/reference/graphql/types/inputs/set-exec-call-as-policy-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>ExecCallAsPolicy</b></code>](/reference/graphql/types/objects/exec-call-as-policy.mdx) <Badge class="badge badge--secondary " text="object"/> 
+An app's choice of whether a hub call a game server makes for a player needs that player's pass.

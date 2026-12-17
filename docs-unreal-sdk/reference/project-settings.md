@@ -78,8 +78,8 @@ default no longer applies.
 Two runtime setters on `UCrowdySDKSubsystem` look like a way to configure these values in code, but they
 are session-only overrides, not writes to the settings class: `SetDiscoveryUrl` stores a shared origin for
 the current session and is only read when `Environment` is Custom, and `SetGameApiUrl` stores one Game API
-HTTP endpoint for the session. `ReloadEndpointsFromSettings` is kept for old call sites and does nothing;
-the API client already re-reads both endpoints from the settings on every call.
+HTTP endpoint for the session. The API client re-reads both endpoints from the settings on every call, so a
+change to the settings needs no reload call.
 
 ### Server Object gateway domains
 
@@ -95,6 +95,10 @@ Two properties under **Crowdy SDK, Developer, Server Objects** set how long a Se
 - `ServerObjectOpenTimeoutSeconds` (**Server Object Open Timeout**) is how long opening the connection waits before the attempt fails: 1 to 60 seconds, 10 by default.
 
 Both apply from the next Play, and to the editor's developer connections. A dropped connection is always reopened; there is no setting for that.
+
+### Leader Source
+
+There is no Leader Source setting. The Leader is always chosen by a Server Object, and no client writes an entity Owned By World; see [The Leader](../runtime/leader.md). A project ini that still sets `LeaderSource=ElectedHost` is ignored, so you can delete the line.
 
 ## Gotchas
 

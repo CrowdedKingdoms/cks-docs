@@ -1,0 +1,44 @@
+---
+id: tebex-webhook-events
+title: tebexWebhookEvents
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+Operator only. Stored Tebex webhook events, newest first. With onlyUnapplied, those that failed, were ignored or are still marked received.
+
+
+```graphql
+tebexWebhookEvents(
+  limit: Int = 50
+  onlyUnapplied: Boolean = false
+): [TebexWebhookEvent!]!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>tebexWebhookEvents.<b>limit</b></code>](#limit)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #limit */} 
+The most events to return. 50 when left out. The API reads a number below 1 as 1 and a number above 200 as 200.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>tebexWebhookEvents.<b>onlyUnapplied</b></code>](#only-unapplied)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #only-unapplied */} 
+True returns only the events that were not applied: those that failed, were ignored, or are still marked received. False, the default, returns every stored event.
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>TebexWebhookEvent</b></code>](/reference/graphql/types/objects/tebex-webhook-event.mdx) <Badge class="badge badge--secondary " text="object"/> 
+One stored Tebex webhook event. Nothing about the buyer is kept.

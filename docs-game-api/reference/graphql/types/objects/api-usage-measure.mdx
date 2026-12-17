@@ -1,0 +1,53 @@
+---
+id: api-usage-measure
+title: ApiUsageMeasure
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+How a call to the Application API is measured for billing on this tier. From sentFrom, data out is the body of each answer as it was sent, data in is the body of each request as it arrived, and compute time is the time a resolver ran without the time it waited for a turn or for a database connection. Before sentFrom, and while it is null, an answer is measured from the value its resolver returned, which is fewer bytes than were sent for many answers and more for some.
+
+
+```graphql
+type ApiUsageMeasure {
+  sentFrom: DateTime
+  billedAsSentNow: Boolean!
+  serverCallsFrom: DateTime
+  serverCallsBilledNow: Boolean!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>ApiUsageMeasure.<b>sentFrom</b></code>](#sent-from)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #sent-from */} 
+Calls recorded in a minute that starts on or after this instant are billed as they were sent. Null: no date is set.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ApiUsageMeasure.<b>billedAsSentNow</b></code>](#billed-as-sent-now)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #billed-as-sent-now */} 
+Whether a call made now is billed as it was sent (sentFrom is set and has come).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ApiUsageMeasure.<b>serverCallsFrom</b></code>](#server-calls-from)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #server-calls-from */} 
+A call that one of an organization's own servers makes with an org token, and that names an app, is that app's usage. Such calls recorded in a minute that starts on or after this instant are billed like a player's call, as they were sent. Before it, and while it is null, they are recorded and not billed. Reads of an app's stored voxel edits are billed whatever this says.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>ApiUsageMeasure.<b>serverCallsBilledNow</b></code>](#server-calls-billed-now)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #server-calls-billed-now */} 
+Whether a call an organization's server makes now, naming an app, is billed (serverCallsFrom is set and has come).
+
+
+
+
+### Returned By
+
+[`apiUsageMeasure`](/reference/graphql/operations/queries/api-usage-measure.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`setApiUsageMeasure`](/reference/graphql/operations/mutations/set-api-usage-measure.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`setServerCallBilling`](/reference/graphql/operations/mutations/set-server-call-billing.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

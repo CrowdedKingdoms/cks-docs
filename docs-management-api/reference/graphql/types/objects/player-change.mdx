@@ -1,0 +1,58 @@
+---
+id: player-change
+title: PlayerChange
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+When the things a game server keeps about one player last changed in an app. Each time is null until that thing first changes. A time that differs from the one you hold means that thing is to be read again, with the player's app token.
+
+
+```graphql
+type PlayerChange {
+  userId: BigInt!
+  groupsChangedAt: DateTime
+  contactsChangedAt: DateTime
+  commChangedAt: DateTime
+  appStateChangedAt: DateTime
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerChange.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */} 
+The player (BigInt as a decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerChange.<b>groupsChangedAt</b></code>](#groups-changed-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #groups-changed-at */} 
+When what myTeams and myChannels answer for the player last changed: a team or channel joined, left or removed from, a ban set or lifted, the roles the player holds, the name, rank or rights of one of those roles, or a team or channel the player is in renamed, changed or deleted.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerChange.<b>contactsChangedAt</b></code>](#contacts-changed-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #contacts-changed-at */} 
+When what myContacts and myBlocks answer for the player last changed: a contact accepted or removed, or a block set or lifted, by the player or by the other player. A request that is still waiting moves nothing.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerChange.<b>commChangedAt</b></code>](#comm-changed-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #comm-changed-at */} 
+When the player's communication settings (myCommSettings) last changed: the player's choices, a parent's consent, or the player's age bracket.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerChange.<b>appStateChangedAt</b></code>](#app-state-changed-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-state-changed-at */} 
+When the player's app state (userAppState) was last written or deleted, by the player's client or by the app's own code.
+
+
+
+
+### Member Of
+
+[`PlayerChanges`](/reference/graphql/types/objects/player-changes.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

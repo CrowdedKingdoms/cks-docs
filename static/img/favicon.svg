@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="6" fill="#030405"/>
-  <text x="16" y="13" text-anchor="middle" font-family="Montserrat, Avenir Next, system-ui, sans-serif" font-weight="800" font-size="5.5" fill="#FFFFFF" letter-spacing="0.08em">CROWDED</text>
-  <text x="16" y="22" text-anchor="middle" font-family="Montserrat, Avenir Next, system-ui, sans-serif" font-weight="800" font-size="5.5" fill="#ED8B00" letter-spacing="0.08em">KINGDOMS</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32.000 32.000" width="32.000" height="32.000" role="img" aria-label="Crowded Kingdoms"><title>Crowded Kingdoms</title><rect width="32.000" height="32.000" rx="6.08" fill="#030405"/><path fill="#FFFFFF" d="M8 3 L8 13 L23 13 L23 3 L19.250 6.750 L15.500 3 L11.750 6.750 Z M8 14 L8 29 L23 29 L23 22.750 L19.250 26.500 L14.250 21.500 L19.250 16.500 L23 20.250 L23 14 Z"/></svg>

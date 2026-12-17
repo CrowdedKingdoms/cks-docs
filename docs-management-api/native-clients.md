@@ -19,7 +19,7 @@ The model is unchanged:
   gameplay**. Keep it in the OS secure store; never hand it to a game stack you
   don't control.
 - **App-scoped token** — short-lived (~30 min), confined to one app. The Bearer
-  for that app's Game API + realtime surface, and the HMAC key for its UDP
+  for that app's Application API + realtime surface, and the HMAC key for its UDP
   traffic. This is what a native game actually plays with.
 
 ```text
@@ -29,13 +29,13 @@ sign in                 ->  identity SESSION token
         |                   mint an APP-SCOPED token  (mintAppToken / portal code)
         v                         |
   OS secure store                 v
-                          Game API (Bearer) + UDP (HMAC)  ->  play
+                          Application API (Bearer) + UDP (HMAC)  ->  play
 ```
 
 ## Step 1 — Sign in
 
-There is no password. A native client runs one of the
-[the sign-in flows](/management-api/authentication) and stores the returned
+A native client runs one of
+[the sign-in flows](/management-api/authentication) (email and password, or a magic link) and stores the returned
 **session token** in the OS secure store (Keychain, Android Keystore, Windows
 DPAPI/Credential Manager, libsecret) — not a plaintext file.
 
@@ -52,7 +52,8 @@ token → `completeLoginLink(token)`. The token arrives only by email; an automa
 test should `register` an account it holds the password to rather than trying to
 skip the inbox.
 
-**Social / OIDC.** Drive the OAuth dance in the **system browser** —
+**Social / OIDC.** Crowded Kingdoms offers no social provider yet (`availableLoginProviders`
+is empty); this applies once one is turned on. Drive the OAuth dance in the **system browser** —
 `ASWebAuthenticationSession` (iOS/macOS), Chrome Custom Tabs (Android), or AppAuth
 — never an embedded webview (which can capture credentials):
 
@@ -68,8 +69,9 @@ redirect; finish with `socialLoginComplete({ provider, code, state })`.
 
 **Email + password.** `register({ email, password })` creates the account and
 returns a session; `login({ email, password })` returns to an existing one. This
-is the path that needs no browser and no inbox, so it is usually the right one
-for a headless or automated client.
+is the path that needs no browser, so it is usually the right one for a headless
+or automated client. A password account made since 2026-11-11 confirms its email
+(one link) before it can mint an app token (`EMAIL_CONFIRMATION_REQUIRED`).
 
 :::caution[Register your native redirect URIs]
 The server validates `redirectUri` **origins** for magic-link and social flows.
@@ -90,7 +92,7 @@ token. Mint a token for **its own** app and play with it.
 ```graphql
 mutation Enter($appId: BigInt!) {
   mintAppToken(input: { appId: $appId }) {
-    token gameTokenId appId expiresAt gameApiUrl gameApiWsUrl discoveryUrl launchUrl
+    token gameTokenId appId expiresAt applicationApiUrl applicationApiWsUrl discoveryUrl launchUrl
   }
 }
 ```
@@ -99,11 +101,18 @@ Send `Authorization: Bearer <session token>`. Free/open apps auto-grant on first
 mint; paid apps need an entitlement (else `FORBIDDEN`). The session token stays in
 your secure store to mint/refresh; the **app token** drives gameplay.
 
-**Ask for the terms first.** The mint answers `LEGAL_ACCEPTANCE_REQUIRED` until the
-player has agreed to the current required documents and attested the age of majority.
-A native client shows its own two checkboxes and calls `recordPlayerConsents` with the
-session token; `playerLegalAcceptance` says whether that is still needed. See
-[Terms and age of majority](/management-api/portals-and-app-tokens#terms-and-age-of-majority).
+**Ask for the age and the terms first.** The mint answers `AGE_REQUIRED` for an account with no
+age: ask the birth date and country as [the age screen](/management-api/age-and-territory#the-age-screen)
+describes, and record them with `recordPlayerAge`. It answers `LEGAL_ACCEPTANCE_REQUIRED` until the
+player has agreed to the current required documents: show your own checkboxes and call
+`recordPlayerConsents` with the session token; `playerLegalAcceptance` says whether that is still
+needed. See [Terms, age and country](/management-api/portals-and-app-tokens#terms-age-and-country).
+Last, since Application API v2.65.0, it answers `EMAIL_CONFIRMATION_REQUIRED` for a password account made
+since 2026-11-11 that has not confirmed its email: tell the player to open the link `register`
+emailed, offer `resendConfirmationEmail(email)`, and mint again when they say they have
+([Authentication](/management-api/authentication#a-new-account-confirms-its-email)).
+Send an `x-ck-device-id` header (a random id the install keeps) on `register` and
+`recordPlayerAge`, so an age refusal locks that device rather than its network.
 
 ### B. Native launcher → child game (local handoff)
 
@@ -149,14 +158,14 @@ the hub.
    ```graphql
    mutation Exchange($input: ExchangePortalCodeInput!) {
      exchangePortalCode(input: $input) {
-       token gameTokenId appId expiresAt gameApiUrl gameApiWsUrl discoveryUrl launchUrl
+       token gameTokenId appId expiresAt applicationApiUrl applicationApiWsUrl discoveryUrl launchUrl
      }
    }
    # { "input": { "code": "<one-time>", "codeVerifier": "<verifier>" } }
    ```
 
-Untrusted apps require consent first (`portalConsent` → `authorizeApp`); the
-identity hub (app 1) is trusted and skips it. See
+Untrusted apps require consent first (`portalConsent` → `authorizeApp`); a
+trusted app skips it. Pattern A and B mints (`mintAppToken`) never ask for consent. See
 [Consent and the OAuth client registry](/management-api/portals-and-app-tokens#consent-and-the-oauth-client-registry).
 
 ### Which pattern?
@@ -170,10 +179,10 @@ identity hub (app 1) is trusted and skips it. See
 ## Step 3 — Use the app token
 
 The returned `token` is the credential for the app's stack — use the
-`gameApiUrl`/`gameApiWsUrl` it came with:
+`applicationApiUrl`/`applicationApiWsUrl` it came with:
 
-- **Game API** — `Authorization: Bearer <app token>` on HTTP, and in the realtime
-  `connection_init` payload. See [Game API → Authentication](/game-api/authentication).
+- **Application API** — `Authorization: Bearer <app token>` on HTTP, and in the realtime
+  `connection_init` payload. See [Application API → Authentication](/application-api/authentication).
 - **UDP** — the app token is the **HMAC key** (the 64 characters **as-is**, do not
   hex-decode) and `serverWithLeastClients` installs your Buddy session;
   `gameTokenId` goes in the spatial message tail. Full steps in
@@ -182,7 +191,7 @@ The returned `token` is the credential for the app's stack — use the
 
 A session token (or a token for a different app) is rejected for gameplay:
 `APP_TOKEN_REQUIRED` / `APP_SCOPE_MISMATCH` on realtime, `INVALID_APP_ID` on UDP,
-`SCOPE_MISSING` on the Game API.
+`SCOPE_MISSING` on the Application API.
 
 ## Step 4 — Refresh and expiry
 
@@ -198,7 +207,8 @@ If a token lapses mid-session, Buddy drops the session and emits **`TOKEN_EXPIRE
 always gets a fresh per-app token (pattern A/B/C again). A refresh refused with
 `LEGAL_ACCEPTANCE_REQUIRED` cannot succeed on retry: the player has not stored the terms,
 or a required document has a new version. Ask for them, record them with the session
-token, and mint again. See
+token, and mint again. Neither can `TERRITORY_NOT_SUPPORTED` or `AGE_REQUIREMENT_NOT_MET`:
+tell the player, naming no age. See
 [Error codes](/overview/error-codes).
 
 ## Security checklist for native clients
@@ -209,7 +219,7 @@ token, and mint again. See
   pattern **C** (PKCE) for third-party native games so the session stays in the hub.
 - Use the **system browser** for social sign-in, never an embedded webview.
 - Register your native `redirectUri`s (custom scheme / loopback) on the app.
-- HTTPS only for Management/Game API calls.
+- HTTPS only for Management/Application API calls.
 
 ## SDKs
 

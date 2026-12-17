@@ -1,0 +1,43 @@
+---
+id: set-exec-call-as-policy-input
+title: SetExecCallAsPolicyInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+An app's choice of whether a hub call a game server makes for a player needs that player's pass.
+
+
+```graphql
+input SetExecCallAsPolicyInput {
+  appId: BigInt!
+  requiresPass: Boolean!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetExecCallAsPolicyInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */} 
+The app (BigInt as a decimal string).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetExecCallAsPolicyInput.<b>requiresPass</b></code>](#requires-pass)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #requires-pass */} 
+True to refuse a hub call a game server makes for a player whose pass it has not shown. False to take the server's word, as before.
+
+
+
+
+### Member Of
+
+[`setExecCallAsPolicy`](/reference/graphql/operations/mutations/set-exec-call-as-policy.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

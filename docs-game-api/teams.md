@@ -11,9 +11,11 @@ Teams are player groups inside one of your games (apps). A team has **members**,
 permissions over [grids](grids-and-permissions#group-grants-per-team-or-group),
 so a team can own and build in a region of the world.
 
-All team operations run on the Game API and require an **app-scoped token** for
+All team operations run on the Application API and require an **app-scoped token** for
 the app (send `Authorization: Bearer <token>`; mint one with `mintAppToken` — see
-**[Authentication](/game-api/authentication)**), not the identity session token.
+**[Authentication](/application-api/authentication)**), not the identity session token.
+An org token is refused with `ORG_TOKEN_NOT_ALLOWED`: a game server that manages teams calls
+with a player's app token or the app token of an account that is an admin of the app.
 
 ## Deciding who can create and join teams
 
@@ -24,6 +26,10 @@ Each app has a **team policy** with two settings:
 - **default membership policy** — how new teams accept members by default:
   `open` (join instantly), `request` (join request awaits approval),
   `invite` (managers add members), or `admin` (app admins only).
+
+**An app starts with creation `admin` and default membership `invite`.** Until an app admin
+sets a policy, a player's `createTeam` answers `FORBIDDEN`, and a new team takes members only
+when a manager adds them.
 
 App admins set the policy with `setTeamPolicy` (requires `manage_apps`):
 
@@ -39,8 +45,11 @@ mutation {
 }
 ```
 
-`maxMembers` and `maxGroupsPerUser` are optional limits — omit them (or pass
-`null`) for no cap. Read the current policy with `teamPolicy(appId)`.
+`maxMembers` and `maxGroupsPerUser` are optional limits; omit them (or pass
+`null`) for no cap. Read the current policy with `teamPolicy(appId)`. From Application API v2.77.0 they are enforced: a join, an add (including approving a
+request) or a creation past either fails with
+[`GROUP_LIMIT_REACHED`](/overview/error-codes), and `extensions.limit` says which. Only
+active members count, so a waiting request counts once a manager approves it.
 
 ## Creating a team
 
@@ -127,5 +136,5 @@ You can grant to the whole team or just to members holding a specific role
 
 ## Reference
 
-See the [Game API GraphQL reference](/game-api/reference/graphql/graphql-overview)
+See the [Application API GraphQL reference](/application-api/reference/graphql/graphql-overview)
 for the exact inputs and return types.

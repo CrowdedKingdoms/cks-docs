@@ -1,0 +1,29 @@
+---
+id: api-usage-measure
+title: apiUsageMeasure
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+PUBLIC: no authentication required. How a call to the Application API is measured for billing on this tier, and from when. Read-only.
+
+
+```graphql
+apiUsageMeasure: ApiUsageMeasure!
+```
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>ApiUsageMeasure</b></code>](/reference/graphql/types/objects/api-usage-measure.mdx) <Badge class="badge badge--secondary " text="object"/> 
+How a call to the Application API is measured for billing on this tier. From sentFrom, data out is the body of each answer as it was sent, data in is the body of each request as it arrived, and compute time is the time a resolver ran without the time it waited for a turn or for a database connection. Before sentFrom, and while it is null, an answer is measured from the value its resolver returned, which is fewer bytes than were sent for many answers and more for some.

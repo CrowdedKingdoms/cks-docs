@@ -6,14 +6,14 @@ title: Best practices
 # Replication API best practices
 
 Native UDP to Buddy. Browsers should use the
-[GraphQL UDP proxy](/game-api/graphql-udp-proxy-api) instead.
+[GraphQL UDP proxy](/application-api/graphql-udp-proxy-api) instead.
 
 ## Authenticate, then assign
 
 1. Sign in for an identity session token.
 2. Mint an **app-scoped token** for the app (`mintAppToken`). Buddy rejects
    the session token.
-3. Call `serverWithLeastClients` **on that app's** `gameApiUrl`.
+3. Call `serverWithLeastClients` **on that app's** `applicationApiUrl`.
 4. Wait **~1.5 seconds** after assignment before the first spatial send.
 5. Sign every datagram with HMAC-SHA256 over the app-scoped token.
    [HMAC](/replication-api/hmac).
@@ -25,12 +25,28 @@ Full sequence: [Authenticate and assign](/replication-api/authenticate-and-assig
 - Send a heartbeat at least every **4 seconds** while the actor is present,
   and some traffic at least every **60 seconds**.
   [Operations](/replication-api/operations).
+- When a heartbeat is answered `UNAUTHORIZED` (server v0.51.0), the player has no `access`
+  where the actor stands. Keep the same cadence, and do not treat the player as present
+  there. See
+  [the heartbeat rule](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be).
 - Refresh the app token before `expiresAt`. An expired token yields
   `TOKEN_EXPIRED`; mint/refresh and re-assign.
 - On `COMMAND_RECONNECT` (type 22), verify the HMAC and call
   `serverWithLeastClients` again. Do not keep sending to the old host.
-- Handle `WRONG_DATACENTER` by reconnecting to `extensions.gameApiUrl`.
-  [Datacenter routing](/game-api/datacenter-routing).
+- Bind the control frames to the assignment (replication server v0.45.0): send a new random
+  8-byte nonce in `CLIENT_CAPABILITIES` (bit 1) after each assignment, and accept a
+  `COMMAND_RECONNECT_BOUND` (44) or `COMMAND_SESSION_RELEASED_BOUND` (45) only with that nonce.
+  One carrying another nonce was captured earlier and sent again: drop it. Keep handling the
+  legacy 22 and 28 (older servers, and the Application API's proxy toward browsers still send them)
+  until the server acknowledges the nonce (`CONTROL_BOUND_ACK`, 46, replication server v0.46.0);
+  after that, drop every 22 and 28 on that assignment. Until then, treat a legacy idle release
+  (28, reason 5) that arrives within a minute of your own gameplay input as a reconnect rather
+  than the end of the session, since a captured one verifies too.
+  [Wire formats](/replication-api/wire-formats#bound-control-frames--command_reconnect_bound-44-and-command_session_released_bound-45).
+- On `CHUNK_CHANGED_NOTIFICATION` (146), read that chunk again: a hub or mod replaced it whole
+  and sends no voxel update per voxel.
+- Handle `WRONG_DATACENTER` by reconnecting to `extensions.applicationApiUrl`.
+  [Datacenter routing](/application-api/datacenter-routing).
 
 ## Permissions and silence
 

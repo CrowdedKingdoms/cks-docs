@@ -24,9 +24,10 @@ Only the two multicast recipients ever reach a crowd row. An entity drawn as a p
 | `SpatialMulticast` (the default) | Yes. |
 | `Multicast` | Yes. |
 | `OwningClient` | No. It is delivered to the entity's owner, who holds the entity as a real actor. |
-| `Host` | No. It is delivered to the elected host as a request addressed to an actor. |
 
-An `OwningClient` or `Host` event that arrives for an entity a client holds as a row is dropped, and the log says so at most once a second. The routing rules for all four recipients are on [Recipients and Routing](../runtime/recipients-and-routing.md#the-four-recipients).
+There is no `Host` recipient.
+
+A targeted `OwningClient` event that arrives for an entity a client holds as a row is dropped, and the log says so at most once a second. One named for another client, on the spatial path or the session channel, is ignored. The routing rules for every recipient are on [Recipients and Routing](../runtime/recipients-and-routing.md#the-recipients).
 
 ## What runs when one arrives
 
@@ -129,7 +130,7 @@ Two checks happen before the cap and cost no allowance: whether the event is mea
 ## Related
 
 - [RPC Events in Blueprint](../runtime/rpc-events-blueprint.md) and [RPC Events in C++](../runtime/rpc-events-cpp.md): declaring and calling events.
-- [Recipients and Routing](../runtime/recipients-and-routing.md): the four recipients and how far a spatial event travels.
+- [Recipients and Routing](../runtime/recipients-and-routing.md): the recipients and how far a spatial event travels.
 - [Play poses and one-shot actions](./play-poses-and-one-shot-actions.md): the action half of a marked event, and the `WaveTorch` declaration and body.
 - [Promote close entities to actors](./promote-close-entities-to-actors.md): what a close entity draws as.
 - [Receive its events, from Blueprint](./from-blueprint/receive-its-events.md) and [Receive its events, from C++](./from-cpp/receive-its-events.md): handlers.

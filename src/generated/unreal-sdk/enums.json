@@ -1,6 +1,6 @@
 {
-  "generated_from": "2026-10-29T06:42:10Z",
-  "sdk_version": "2.21.2",
+  "generated_from": "2026-11-23T17:16:40Z",
+  "sdk_version": "2.28.0",
   "table": "enums",
   "columns": [
     {
@@ -37,7 +37,8 @@
         "Disconnected",
         "Connecting",
         "Connected",
-        "Failed"
+        "Failed",
+        "Inactive"
       ],
       "module": "CrowdySDK",
       "header": "CrowdyConnectionMonitor.h",
@@ -113,7 +114,8 @@
         "NotMember",
         "NetworkError",
         "ServerError",
-        "Banned"
+        "Banned",
+        "LimitReached"
       ],
       "module": "CrowdyNet",
       "header": "FCrowdyChannelError.h",
@@ -144,92 +146,12 @@
         "ManageChannel",
         "ManageMembers",
         "ManageRoles",
-        "InviteMembers"
+        "InviteMembers",
+        "SendVoice"
       ],
       "module": "CrowdyNet",
       "header": "ECrowdyChannelPermission.h",
       "page": "runtime/channels",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
-      "id": "ECrowdyDecayRate",
-      "name": "ECrowdyDecayRate",
-      "values": [
-        "No_Decay",
-        "Exponential_Decay",
-        "Linear_50",
-        "Linear_25",
-        "Linear_10",
-        "Linear_5"
-      ],
-      "module": "CrowdyNet",
-      "header": "ECrowdyMessageType.h",
-      "page": "runtime/recipients-and-routing",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
-      "id": "ECrowdyEventRecipient",
-      "name": "ECrowdyEventRecipient",
-      "values": [
-        "SpatialMulticast",
-        "Multicast",
-        "OwningClient",
-        "Host"
-      ],
-      "module": "CrowdyNet",
-      "header": "ECrowdyMessageType.h",
-      "page": "runtime/recipients-and-routing",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
-      "id": "ECrowdyEventScope",
-      "name": "ECrowdyEventScope",
-      "values": [
-        "Everyone",
-        "OwnerOnly"
-      ],
-      "module": "CrowdyNet",
-      "header": "ECrowdyTarget.h",
-      "page": "runtime/entity-component",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
-      "id": "ECrowdyReplicationDistance",
-      "name": "ECrowdyReplicationDistance",
-      "values": [
-        "None",
-        "One_Chunk",
-        "Two_Chunks",
-        "Three_Chunks",
-        "Four_Chunks",
-        "Five_Chunks",
-        "Six_Chunks",
-        "Seven_Chunks",
-        "Eight_Chunks"
-      ],
-      "module": "CrowdyNet",
-      "header": "ECrowdyMessageType.h",
-      "page": "runtime/recipients-and-routing",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
-      "id": "ECrowdyTarget",
-      "name": "ECrowdyTarget",
-      "values": [
-        "Everyone",
-        "Entity",
-        "Owner",
-        "Host",
-        "AllExceptSender"
-      ],
-      "module": "CrowdyNet",
-      "header": "ECrowdyTarget.h",
-      "page": "runtime/recipients-and-routing",
       "editor": false,
       "allowlist": ""
     },
@@ -259,7 +181,8 @@
         "NotMember",
         "NetworkError",
         "ServerError",
-        "Banned"
+        "Banned",
+        "LimitReached"
       ],
       "module": "CrowdyNet",
       "header": "FCrowdyTeamError.h",
@@ -333,37 +256,12 @@
         "Connecting",
         "Connected",
         "Reconnecting",
-        "GateKeep"
+        "GateKeep",
+        "Inactive"
       ],
       "module": "CrowdyNet",
       "header": "CrowdyUDPSubsystem.h",
       "page": "runtime/connection-and-reconnect",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
-      "id": "ECrowdyEntityMode",
-      "name": "ECrowdyEntityMode",
-      "values": [
-        "Dynamic",
-        "Static"
-      ],
-      "module": "CrowdyReplication",
-      "header": "CrowdyEntityComponent.h",
-      "page": "runtime/continuous-state",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
-      "id": "ECrowdyHostOverride",
-      "name": "ECrowdyHostOverride",
-      "values": [
-        "Allow",
-        "OwnerOnly"
-      ],
-      "module": "CrowdyReplication",
-      "header": "CrowdyEntityComponent.h",
-      "page": "runtime/entity-component",
       "editor": false,
       "allowlist": ""
     },
@@ -395,17 +293,31 @@
       "allowlist": ""
     },
     {
+      "id": "ECrowdyReplicateMovement",
+      "name": "ECrowdyReplicateMovement",
+      "values": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "module": "CrowdyReplication",
+      "header": "CrowdyEntityComponent.h",
+      "page": "runtime/continuous-state",
+      "editor": false,
+      "allowlist": "internal"
+    },
+    {
       "id": "ECrowdyRole",
       "name": "ECrowdyRole",
       "values": [
         "None",
         "Owner",
         "RemoteProxy",
-        "HostOwned"
+        "WorldOwned"
       ],
       "module": "CrowdyReplication",
       "header": "CrowdyEntityTypes.h",
-      "page": "runtime/entity-component",
+      "page": "guides/whats-changed",
       "editor": false,
       "allowlist": ""
     },
@@ -460,6 +372,95 @@
       "allowlist": ""
     },
     {
+      "id": "ECrowdyActorOwnerResult",
+      "name": "ECrowdyActorOwnerResult",
+      "values": [
+        "Confirmed",
+        "Unknown",
+        "Failed"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyActorOwners.h",
+      "page": "services/player-safety",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyClaimResult",
+      "name": "ECrowdyClaimResult",
+      "values": [
+        "Success",
+        "NotSignedIn",
+        "NotClaimable",
+        "AlreadyClaimed",
+        "Refused",
+        "Failed",
+        "BadReply",
+        "NotBuilt"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyClaims.h",
+      "page": "runtime/chunk-claims",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyCommunicationScope",
+      "name": "ECrowdyCommunicationScope",
+      "values": [
+        "Off",
+        "Contacts",
+        "Everyone"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdySafety.h",
+      "page": "services/player-safety",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyCommunicationSetting",
+      "name": "ECrowdyCommunicationSetting",
+      "values": [
+        "VoiceSend",
+        "VoiceReceive",
+        "VideoSend",
+        "VideoReceive"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdySafety.h",
+      "page": "services/player-safety",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyConsentFeature",
+      "name": "ECrowdyConsentFeature",
+      "values": [
+        "Voice",
+        "Video"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdySafety.h",
+      "page": "services/player-safety",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyConsentStatus",
+      "name": "ECrowdyConsentStatus",
+      "values": [
+        "Requested",
+        "AlreadyGranted",
+        "NotRequired"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdySafety.h",
+      "page": "services/player-safety",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
       "id": "ECrowdyInputMode",
       "name": "ECrowdyInputMode",
       "values": [
@@ -490,6 +491,275 @@
       "allowlist": ""
     },
     {
+      "id": "ECrowdyModBuildStatus",
+      "name": "ECrowdyModBuildStatus",
+      "values": [
+        "Queued",
+        "Building",
+        "Succeeded",
+        "Failed"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyMods.h",
+      "page": "runtime/mods",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyModDiagnosticSeverity",
+      "name": "ECrowdyModDiagnosticSeverity",
+      "values": [
+        "Error",
+        "Warning",
+        "Info",
+        "Hint"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyMods.h",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyModDiagnosticSource",
+      "name": "ECrowdyModDiagnosticSource",
+      "values": [
+        "Rustc",
+        "Local",
+        "Runtime"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyMods.h",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyModResult",
+      "name": "ECrowdyModResult",
+      "values": [
+        "Success",
+        "NotSignedIn",
+        "Denied",
+        "NotFound",
+        "Refused",
+        "Failed",
+        "BadReply",
+        "Busy",
+        "RevisionChanged",
+        "NotBuilt"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyMods.h",
+      "page": "runtime/mods",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyModRunPhase",
+      "name": "ECrowdyModRunPhase",
+      "values": [
+        "NotStarted",
+        "Building",
+        "BuildFailed",
+        "Deploying",
+        "DeployFailed",
+        "Deployed",
+        "Running"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyMods.h",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyModScriptReadResult",
+      "name": "ECrowdyModScriptReadResult",
+      "values": [
+        "Success",
+        "NotInGrid",
+        "Failed",
+        "NotBuilt"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyModScriptTypes.h",
+      "page": "runtime/mod-scripts",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyModScriptShapeKind",
+      "name": "ECrowdyModScriptShapeKind",
+      "values": [
+        "Box",
+        "Sphere",
+        "Cylinder",
+        "Capsule",
+        "Plane"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyModScriptTypes.h",
+      "page": "runtime/mod-scripts",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyModScriptState",
+      "name": "ECrowdyModScriptState",
+      "values": [
+        "Running",
+        "Stopped",
+        "Erred",
+        "CircuitOpen"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyModScriptTypes.h",
+      "page": "runtime/mod-scripts",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyProximityChatResult",
+      "name": "ECrowdyProximityChatResult",
+      "values": [
+        "Sent",
+        "EmptyText",
+        "TooLong",
+        "NotConnected",
+        "NoPosition"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyProximityChat.h",
+      "page": "services/nearby-text-chat",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdySafetyErrorCode",
+      "name": "ECrowdySafetyErrorCode",
+      "values": [
+        "None",
+        "NetworkError",
+        "ServerError",
+        "ConsentUnavailable",
+        "LimitReached",
+        "RateLimited"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdySafety.h",
+      "page": "services/player-safety",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdySafetyReportReason",
+      "name": "ECrowdySafetyReportReason",
+      "values": [
+        "ChildSafety",
+        "Harassment",
+        "SexualContent",
+        "Hate",
+        "SelfHarm",
+        "Cheating",
+        "Other"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdySafety.h",
+      "page": "services/player-safety",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyStudioPayer",
+      "name": "ECrowdyStudioPayer",
+      "values": [
+        "Unknown",
+        "Player",
+        "App",
+        "Platform"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyStudioAgent.h",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyStudioProjectKind",
+      "name": "ECrowdyStudioProjectKind",
+      "values": [
+        "Server",
+        "Client",
+        "Paired",
+        "Independent"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyStudioProjects.h",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyStudioProjectSource",
+      "name": "ECrowdyStudioProjectSource",
+      "values": [
+        "Studio",
+        "GitHub"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyStudioProjects.h",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyStudioResult",
+      "name": "ECrowdyStudioResult",
+      "values": [
+        "Success",
+        "NotSignedIn",
+        "Denied",
+        "NotFound",
+        "Refused",
+        "Failed",
+        "BadReply",
+        "NotBuilt",
+        "NoModel"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyStudioTypes.h",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyStudioRunMode",
+      "name": "ECrowdyStudioRunMode",
+      "values": [
+        "DraftTest",
+        "Live"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyStudioTypes.h",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyStudioTarget",
+      "name": "ECrowdyStudioTarget",
+      "values": [
+        "Server",
+        "Client"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyStudioTypes.h",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
       "id": "ECrowdyUILayer",
       "name": "ECrowdyUILayer",
       "values": [
@@ -505,6 +775,41 @@
       "allowlist": ""
     },
     {
+      "id": "ECrowdyVideoSendResult",
+      "name": "ECrowdyVideoSendResult",
+      "values": [
+        "Sent",
+        "NotConnected",
+        "NoLocalPlayer",
+        "Empty",
+        "TooLarge",
+        "QueueFull",
+        "CodecNotSent"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyVideoSender.h",
+      "page": "runtime/video-frames",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyVoxelResult",
+      "name": "ECrowdyVoxelResult",
+      "values": [
+        "Ok",
+        "NotSignedIn",
+        "Refused",
+        "Failed",
+        "BadReply",
+        "NoAnswer"
+      ],
+      "module": "CrowdyServices",
+      "header": "CrowdyVoxels.h",
+      "page": "runtime/voxel-chunks",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
       "id": "EPullStateResult",
       "name": "EPullStateResult",
       "values": [
@@ -516,6 +821,32 @@
       "page": "",
       "editor": false,
       "allowlist": "deprecated"
+    },
+    {
+      "id": "ECrowdyChannelVoiceMode",
+      "name": "ECrowdyChannelVoiceMode",
+      "values": [
+        "Listen",
+        "Talk"
+      ],
+      "module": "CrowdyVoice",
+      "header": "CrowdyChannelVoiceMode.h",
+      "page": "services/voice-chat",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "ECrowdyVoicePlaybackMode",
+      "name": "ECrowdyVoicePlaybackMode",
+      "values": [
+        "Flat",
+        "Spatial"
+      ],
+      "module": "CrowdyVoice",
+      "header": "CrowdyVoiceDeveloperSettings.h",
+      "page": "services/voice-chat",
+      "editor": false,
+      "allowlist": ""
     },
     {
       "id": "E_MovementMode",

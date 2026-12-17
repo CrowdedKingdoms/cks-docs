@@ -1,0 +1,63 @@
+---
+id: seat-plan-seat-record
+title: SeatPlanSeatRecord
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+One seat of a plan, with the account that holds it.
+
+
+```graphql
+type SeatPlanSeatRecord {
+  seatNo: Int!
+  userId: BigInt
+  assignedAt: DateTime
+  releasedAt: DateTime
+  codeOutstanding: Boolean!
+  codeExpiresAt: DateTime
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeatRecord.<b>seatNo</b></code>](#seat-no)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #seat-no */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeatRecord.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeatRecord.<b>assignedAt</b></code>](#assigned-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #assigned-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeatRecord.<b>releasedAt</b></code>](#released-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #released-at */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeatRecord.<b>codeOutstanding</b></code>](#code-outstanding)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #code-outstanding */} 
+
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SeatPlanSeatRecord.<b>codeExpiresAt</b></code>](#code-expires-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #code-expires-at */} 
+
+
+
+
+
+### Member Of
+
+[`SeatPlanRecord`](/reference/graphql/types/objects/seat-plan-record.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

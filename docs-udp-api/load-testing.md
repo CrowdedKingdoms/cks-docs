@@ -21,10 +21,10 @@ Docker runs.
 ## How it works
 
 ```text
-Management API           Game API                     UDP
+Management API           Application API                     UDP
 ──────────────           ────────                     ─────────────
 login / register   ──▶   (per derived account)
-mintAppToken       ──▶   app token + gameApiUrl
+mintAppToken       ──▶   app token + applicationApiUrl
                          serverWithLeastClients ──▶   session registered
                          ◀── ip4, clientPort
 (wait ~1.5 s)
@@ -74,7 +74,10 @@ caps deliberately before testing on shared production capacity.
 
 Registration also sends one confirmation email per new account; with the
 default plus-addressing pattern they all land in the base inbox on the first
-run. Confirmation is not required for the test to run.
+run. A password account made since 2026-11-11 gets no app token until it
+confirms its email (`mintAppToken` answers `EMAIL_CONFIRMATION_REQUIRED`), so
+open the links in that inbox before the measured run, or run with accounts made
+before that date.
 
 ## Install and run
 
@@ -95,7 +98,7 @@ docker build -t cks-loadtest .
 Configure with CLI flags, `LT_*` environment variables, or a `KEY=VALUE`
 file (precedence: CLI > env > file). Point `--management-api-url` at the
 origin you use for your game — prefer
-`platformConfig.sharedGameApiUrl` or the URL `mintAppToken` returned, not
+`platformConfig.sharedApplicationApiUrl` or the URL `mintAppToken` returned, not
 a host copied from an old page.
 
 A minimal run:

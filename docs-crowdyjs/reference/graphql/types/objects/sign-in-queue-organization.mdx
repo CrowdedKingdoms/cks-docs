@@ -1,0 +1,48 @@
+---
+id: sign-in-queue-organization
+title: SignInQueueOrganization
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+An organization's own line: its players waiting because it is over its sign-ins a minute.
+
+
+```graphql
+type SignInQueueOrganization {
+  orgId: BigInt!
+  length: Int!
+  ratePerSecond: Float!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueOrganization.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */} 
+The organization.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueOrganization.<b>length</b></code>](#length)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #length */} 
+How many wait in it.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInQueueOrganization.<b>ratePerSecond</b></code>](#rate-per-second)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Float!</b></code>](/reference/graphql/types/scalars/float.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #rate-per-second */} 
+Sign-ins a second it moves at: the organization's sign-ins a minute, over 60.
+
+
+
+
+### Member Of
+
+[`SignInQueueState`](/reference/graphql/types/objects/sign-in-queue-state.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

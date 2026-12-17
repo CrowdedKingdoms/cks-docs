@@ -13,7 +13,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 // its SDL is now derived from the unified cks-game-api schema by sdl:gen, filtered to
 // scripts/management-surface.json.
 const managementSchema = './static/schema/management-api.graphql';
-const gameSchema = './static/schema/game-api.graphql';
+const gameSchema = './static/schema/application-api.graphql';
 const crowdyJsSchema = './static/schema/crowdyjs.graphql';
 
 // Old Unreal SDK URLs and where they moved. The map is a plain JSON file so a page move
@@ -44,6 +44,8 @@ const legacyEngineRedirects: {from: string; to: string}[] = JSON.parse(
 // 2026-10-09, and the page became the production client guide.
 const movedPageRedirects: {from: string; to: string}[] = [
   {from: '/management-ui/dev-tier', to: '/management-ui/client-integration'},
+  {from: '/unreal-sdk/runtime/host-authority', to: '/unreal-sdk/runtime/leader'},
+  {from: '/build-a-game/02-auto-guest-auth', to: '/build-a-game/02-sign-in'},
 ];
 
 // ---------------------------------------------------------------------------------------
@@ -221,7 +223,7 @@ const config: Config = {
         docsRouteBasePath: [
           '/overview',
           '/management-api',
-          '/game-api',
+          '/application-api',
           '/replication-api',
           '/crowdyjs',
           '/crowdycpp',
@@ -264,7 +266,9 @@ const config: Config = {
       {
         id: 'game-api',
         path: 'docs-game-api',
-        routeBasePath: '/game-api',
+        // "Game API" became "Application API" on 2026-11-22 (cks-biz BIZ-039 Q5); the old
+        // paths redirect (createRedirects below).
+        routeBasePath: '/application-api',
         sidebarPath: './sidebars/gameApi.ts',
       },
     ],
@@ -295,6 +299,19 @@ const config: Config = {
         sidebarPath: './sidebars/gameKit.ts',
       },
     ],
+    // The Minecraft server docs instance is off while its only page is a draft (2026-11-04): the
+    // page links the private mod repository's releases and describes features that are not
+    // publicly released, and an instance with no published page fails the build. Restore this
+    // block with the navbar item and footer column when docs-minecraft/intro.md goes public.
+    // [
+    //   '@docusaurus/plugin-content-docs',
+    //   {
+    //     id: 'minecraft',
+    //     path: 'docs-minecraft',
+    //     routeBasePath: '/minecraft',
+    //     sidebarPath: './sidebars/minecraft.ts',
+    //   },
+    // ],
     [
       '@docusaurus/plugin-content-docs',
       {
@@ -371,6 +388,10 @@ const config: Config = {
           const from = unrealSdkRedirects
             .filter((r) => r.to === existingPath)
             .map((r) => r.from);
+          // Every page of the Application API's section answers on its old /game-api path too.
+          if (existingPath === '/application-api' || existingPath.startsWith('/application-api/')) {
+            from.push(existingPath.replace(/^\/application-api/, '/game-api'));
+          }
           return from.length ? from : undefined;
         },
       },
@@ -515,6 +536,9 @@ const config: Config = {
           position: 'left',
           label: 'Portal',
         },
+        // The Minecraft server page is a draft (2026-11-04): it links the private mod repository's
+        // releases and describes features that are not publicly released, so it has no navbar
+        // item or footer link until it is public. See docs-minecraft/intro.md.
         {
           type: 'dropdown',
           label: 'SDKs',
@@ -572,7 +596,7 @@ const config: Config = {
           title: 'APIs',
           items: [
             {label: 'Management API', to: '/management-api/intro'},
-            {label: 'Game API', to: '/game-api/intro'},
+            {label: 'Application API', to: '/application-api/intro'},
             {label: 'Replication API', to: '/replication-api/intro'},
           ],
         },

@@ -1,6 +1,6 @@
 {
-  "generated_from": "2026-10-29T06:42:10Z",
-  "sdk_version": "2.21.2",
+  "generated_from": "2026-11-23T17:16:40Z",
+  "sdk_version": "2.28.0",
   "table": "subsystems",
   "columns": [
     {
@@ -116,7 +116,7 @@
       "base": "UTickableWorldSubsystem",
       "outer": "World",
       "module": "CrowdyReplication",
-      "page": "runtime/continuous-state",
+      "page": "runtime/rendering-backends",
       "editor": false,
       "allowlist": ""
     },
@@ -241,6 +241,16 @@
       "allowlist": ""
     },
     {
+      "id": "UCrowdyActorOwners",
+      "class": "UCrowdyActorOwners",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
+      "module": "CrowdyServices",
+      "page": "services/player-safety",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
       "id": "UCrowdyAuthentication",
       "class": "UCrowdyAuthentication",
       "base": "UGameInstanceSubsystem",
@@ -271,12 +281,12 @@
       "allowlist": ""
     },
     {
-      "id": "UCrowdyHostSubsystem",
-      "class": "UCrowdyHostSubsystem",
-      "base": "UWorldSubsystem",
-      "outer": "World",
+      "id": "UCrowdyClaims",
+      "class": "UCrowdyClaims",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
       "module": "CrowdyServices",
-      "page": "services/host-election",
+      "page": "runtime/chunk-claims",
       "editor": false,
       "allowlist": ""
     },
@@ -287,6 +297,26 @@
       "outer": "GameInstance",
       "module": "CrowdyServices",
       "page": "services/play-together",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyMods",
+      "class": "UCrowdyMods",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
+      "module": "CrowdyServices",
+      "page": "runtime/mods",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyModScripts",
+      "class": "UCrowdyModScripts",
+      "base": "UWorldSubsystem",
+      "outer": "World",
+      "module": "CrowdyServices",
+      "page": "runtime/mod-scripts",
       "editor": false,
       "allowlist": ""
     },
@@ -311,6 +341,46 @@
       "allowlist": ""
     },
     {
+      "id": "UCrowdyProximityChat",
+      "class": "UCrowdyProximityChat",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
+      "module": "CrowdyServices",
+      "page": "services/nearby-text-chat",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdySafety",
+      "class": "UCrowdySafety",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
+      "module": "CrowdyServices",
+      "page": "services/player-safety",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyStudioAgent",
+      "class": "UCrowdyStudioAgent",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
+      "module": "CrowdyServices",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyStudioProjects",
+      "class": "UCrowdyStudioProjects",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
+      "module": "CrowdyServices",
+      "page": "runtime/studio-dock",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
       "id": "UCrowdyTeams",
       "class": "UCrowdyTeams",
       "base": "UGameInstanceSubsystem",
@@ -321,12 +391,52 @@
       "allowlist": ""
     },
     {
+      "id": "UCrowdyVideoSender",
+      "class": "UCrowdyVideoSender",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
+      "module": "CrowdyServices",
+      "page": "runtime/video-frames",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoxels",
+      "class": "UCrowdyVoxels",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
+      "module": "CrowdyServices",
+      "page": "runtime/voxel-chunks",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyVoxelWorld",
+      "class": "UCrowdyVoxelWorld",
+      "base": "UTickableWorldSubsystem",
+      "outer": "World",
+      "module": "CrowdyServices",
+      "page": "runtime/voxel-chunks",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
       "id": "UVoiceChatSubsystem",
       "class": "UVoiceChatSubsystem",
       "base": "UTickableWorldSubsystem",
       "outer": "World",
       "module": "CrowdyVoice",
       "page": "services/voice-chat",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyLeaderSubsystem",
+      "class": "UCrowdyLeaderSubsystem",
+      "base": "UGameInstanceSubsystem",
+      "outer": "GameInstance",
+      "module": "CrowdyExec",
+      "page": "guides/troubleshooting",
       "editor": false,
       "allowlist": ""
     },

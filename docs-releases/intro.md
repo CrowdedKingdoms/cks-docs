@@ -9,7 +9,7 @@ title: Changelog
 Notable, consumer-facing changes to the public Crowded Kingdoms APIs (Management API,
 Game API, Replication API) and SDKs. Newest first.
 
-The intent is that a breaking change ships with a deprecation window — the field keeps
+The intent is that a breaking change ships with a deprecation window: the field keeps
 working and is marked `@deprecated` in the schema (visible in the
 [reference](/management-api/reference/graphql-overview) and the downloadable SDL) until
 a stated removal date. **Four removals did not get one**, and each is called out in
@@ -38,6 +38,1160 @@ own CLI is not published either. See
 on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
+
+## 2026-12-12 (Application API v2.103.0 to v2.105.0 on dev and test; realtime servers v0.53.0 on dev; off-platform player text rules)
+
+On dev and test: Application API v2.103.0 and v2.104.0 (v2.105.0 tagged on dev; production remains on v2.100.1 pending rollout). On dev: realtime servers v0.53.0.
+
+- **GraphQL and REST request ceilings and error truncation (Application API v2.103.0 and v2.104.0).** Requests that exceed structural ceilings on value count, nesting depth, or object key length answer `BAD_USER_INPUT` with `extensions.limit` (`requestValues`, `requestDepth`, or `requestKeyLength`) and `extensions.max`. Error replies cap at 20 variable errors and 100 total errors, marking the final error with `extensions.truncated`, `extensions.errorsNotShown`, and `extensions.errorsTotal`. Both GraphQL and REST endpoints require UTF-8 bodies (HTTP `415` otherwise); REST endpoints bound body sizes (HTTP `413`) and cap email addresses at 254 characters. See [Rate limits and query cost](/overview/rate-limits) and [Error codes](/overview/error-codes).
+- **Org-token load spreading and server-call metering preview (Application API v2.103.0).** HTTPS requests with an org token (without cookies, outside WebSockets) spread across API instances automatically, and any caller can request the same with `X-CK-Affinity: none` (never send with a player's app token). Server calls naming an app and credential-free sign-ins appear in `appGraphqlOperations` with `0` bytes and `0` compute time until server-call billing begins (`apiUsageMeasure` publishes `sentFrom` and `serverCallsFrom`, both currently null). See [Shared environment](/management-api/shared-environment#two-reads-count-your-calls-by-operation).
+- **Fleet carry retries and unread regions (realtime servers v0.53.0, on dev).** `FLEET_CARRY_RESULT` status `4` also indicates that the server cannot accept the carry right now (retry with backoff using a new timestamp and proof). A `FLEET_CARRY` is answered within 2 seconds or not at all, and a carried player's message for a region the server has not yet loaded may go unanswered briefly. See [Fleet sessions](/management-api/fleet-sessions#carry-each-player-who-arrives) and [Wire formats](/replication-api/wire-formats#fleet_carry_result-51-fleet_released-52-and-fleet_delivery-53-server--client).
+- **Player text carried outside Crowded Kingdoms (API ToS Section 6.11).** Documented on [Voice, video, contacts and blocks](/application-api/communication#player-text-carried-outside-crowded-kingdoms), [Fleet sessions](/management-api/fleet-sessions), [Input logging](/replication-api/input-logging#the-safety-log), and [Player safety](/overview/player-safety): in an app that admits players under 18, player-to-player text involving a minor or a player of unknown age must pass through Crowded Kingdoms; only text between two confirmed adults may travel on your own servers, under your own block enforcement.
+- **Hub clock source (`ctx.now_ms()`).** Documented on [Timers, subscriptions and presence](/exec/timers-and-presence#clock-source-ctxnow_ms): `ctx.now_ms()` reads the NTP-synced wall clock of the execution host running the hub.
+
+## 2026-12-07 (Application API v2.100.1: what the GraphQL WebSocket answers, and what goes over HTTPS)
+
+On test and production since December 7, 2026: Application API v2.100.1. The dev environment has the same
+rules in v2.101.1. No field, argument or type changed.
+
+- **Sign-in, sign-up, token and age calls are answered only over HTTPS.** Sent over the GraphQL WebSocket,
+  each of 20 calls is refused with the new code `HTTPS_REQUIRED` (403). Among them are `login`, `register`,
+  `mintAppToken`, `refreshAppToken`, `exchangePortalCode`, `exchangeManagedPlayerAssertion`, `signInQueue`
+  and `recordPlayerAge`. Over HTTPS nothing changed.
+- **An org token is taken over HTTPS only.** Over the WebSocket every call with one is refused with
+  `ORG_TOKEN_NOT_ALLOWED`.
+- **The acknowledgement of a WebSocket connection has no payload**: `{"type":"connection_ack"}`.
+- **An error over the WebSocket carries its `extensions`**, as the same refusal does over HTTPS: `code`,
+  `httpStatus`, `remediation`, and where they apply `requiredPermission`, `retryAfterMs` and `queue`.
+- **A document no operation can be picked from** is answered `OPERATION_RESOLUTION_FAILURE` over the
+  WebSocket, as over HTTPS.
+- **A WebSocket frame larger than 1 MiB closes the connection with code 1009.** A `connection_init` whose
+  `Authorization` is not text, or is longer than 4,096 characters, closes it with code 4403.
+- See [what the WebSocket answers](/application-api/graphql-udp-proxy-api#what-the-websocket-answers-and-what-goes-over-https)
+  for the full list, and [error codes](/overview/error-codes) for the two codes.
+- **What you do:** nothing, if you use CrowdyJS, CrowdyCPP or CrowdyPy. They send these calls over HTTPS,
+  send no org token over the socket, and read nothing from the acknowledgement. A client of your own sends
+  sign-in and token calls, and every call made with an org token, as HTTPS requests, and reads only the
+  `type` of the acknowledgement.
+
+## 2026-12-06 (Application API v2.100.0 and realtime servers v0.52.0: a fleet session hears which player changed and which player a refusal was for; the sign-in line)
+
+On dev, test, and production since December 6, 2026: Application API v2.100.0, realtime servers v0.52.0, and
+ck-exec 0.28.0. The entry of December 2 below describes Application API v2.97.0 and ck-exec 0.28.0, which
+reached production the same day. CrowdyJS 18.44.0, CrowdyCPP 0.98.0, and CrowdyPy 0.44.0 carry the fleet
+session's additions. They are on dev, and are not on test or production yet.
+
+- **A refusal can name its player** (realtime servers v0.52.0). A fleet session that sets capability bit 4
+  (`FLEET_NAMED_REFUSAL`) is sent every refusal in 11 bytes, with the `gameTokenId` of the player the refused
+  message was for. Every other session is sent the same three bytes as before.
+  See [why a send is refused](/management-api/fleet-sessions#why-a-send-is-refused-and-what-your-server-does).
+- **A notice tells a fleet session that a carried player changed** (realtime servers v0.52.0, Application API
+  v2.100.0). A session that sets capability bit 5 (`FLEET_PLAYER_NOTICES`) is sent `FLEET_PLAYER_CHANGED` (61)
+  when a carried player's teams and channels, contacts and blocks, or communication settings change. App
+  state is told only in an app that turned `appStateNotices` on with `updateApp`. A notice is a hint: keep
+  polling `playerChanges`, less often.
+  See [a notice tells the session](/management-api/fleet-sessions#a-notice-tells-the-session-when-a-carried-player-changed).
+- **An edit made over a realtime connection is stored within 5 seconds of its `createdAt`** (realtime servers
+  v0.52.0). A delayed edit is stored under a later `createdAt`. `completeThrough` is therefore 6 seconds behind
+  the platform's clock, where it was 30.
+  See [read world data](/application-api/examples#4-read-world-data).
+- **The sign-in line** (Application API v2.99.0). A managed player's sign-in that must wait can be told its
+  place and its wait (`extensions.queue`), and `signInQueue` reads places without trying a sign-in. **The line
+  is switched off in production**, where sign-ins are answered as before. It is on in the internal dev and
+  test environments. With the line on, `retryAfterMs` for a sign-in runs up to 30 seconds, and a sign-in past
+  your organization's sign-ins a minute waits in your organization's own line and is no longer answered
+  `RATE_LIMITED`.
+  See [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place).
+- **Corrected on these pages:**
+  - A direct message (`SINGLE_ACTOR_MESSAGE`, `sendSingleActorMessage`) reaches its target anywhere in the
+    app, on any realtime server or session, when it names the exact chunk the target's actor is in. A miss
+    is dropped and the sender is told nothing. The fleet sessions page said a direct message could not reach
+    a player elsewhere in the app.
+  - An app starts with the channel and team policy `admin` and `invite`, so a player's `createChannel` is
+    `FORBIDDEN` until an admin sets a policy. Channel and team calls answer `ORG_TOKEN_NOT_ALLOWED` to an org
+    token.
+  - The input log records a direct message that was accepted and then dropped, and records the target's
+    chunk and actor for it.
+  - `applicationApiUrl` and `applicationApiWsUrl` are origins. The GraphQL endpoint is the origin followed by
+    `/graphql`, which the SDKs add.
+- **What you do:** set capability bits 4 and 5 on a fleet session, or take the SDK release that does when it
+  reaches production. Read both refusal lengths. Read `extensions.queue` on a `PLATFORM_BUSY` from a sign-in
+  and send `queueTicket`, so that your server is ready when the line is switched on in production.
+
+## 2026-12-02 (Application API v2.97.0 and ck-exec 0.28.0: a hub that cannot start, which players changed, how far a read of edits is complete, calls by operation)
+
+On dev since December 2, 2026, on test since December 4, and on production since December 6: Application
+API v2.97.0 and ck-exec 0.28.0. Additions, and two changes in behavior: starts, snapshots, and stops are metered, and a voxel write that
+cannot be recorded in 5 seconds is refused.
+
+- **Changed: starts, snapshots, and stops are metered like calls** (ck-exec 0.28.0). Until this release a
+  host metered only handlers: calls and platform events. The fuel and the time of every start, snapshot,
+  and stop are now in the same per-minute usage, and are billed as compute at the same rate. A failed start
+  is metered for what it used. See [usage and budgets](/exec/operations#usage-and-budgets).
+- **Changed: a voxel write that cannot be recorded within 5 seconds is refused** (Application API v2.97.0).
+  `updateVoxel`, `updateChunk`, a hub's `world.set_voxels` and `world.set_chunk`, and `rollbackVoxelUpdates`
+  commit within 5 seconds of the edit's `createdAt`, or they write nothing. The refusal is `PLATFORM_BUSY`,
+  and a hub's write fails `Unavailable`. Send the write again.
+  See [read world data](/application-api/examples#4-read-world-data).
+- **A hub that cannot start is held back, longer after each failure.** A start that fails in the hub's own
+  code is tried again after 5 seconds, then 10, 20, 40, and so on, up to an hour by default, whatever asks
+  for the hub. Until this release it was tried again every 5 seconds, without end. A start that works, a
+  deploy that changes the node type, and `execRestartType` end the wait.
+  See [a hub that cannot start](/exec/operations#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you).
+- **The caller and the owner are told.** The caller's reply is still `Unavailable`, and its message now
+  starts `START_FAILED: `. Read a code only at the start of a message. The first failure writes an error
+  line to `execLogs`, then at most one an hour, and an info line when the hub starts again.
+- **One read shows what is held back.** `execAppStatus.heldBack` counts the instances and names the first
+  ten. `execInstances` takes `heldBack`, `nodeType`, and `key`, and each row adds `heldBackSince`,
+  `startFailures`, `nextStartAt`, `erasuresWaiting`, `lastStartFuel`, `lastStartFuelLimit`,
+  `lastSnapshotFuel`, `lastSnapshotBytes`, and `fuelPerCall`.
+- **A start from a snapshot has fuel for the snapshot.** It has one call's fuel plus 256 for each byte of
+  the snapshot. Until this release it had one call's fuel, so a hub could save more state than it could
+  load. A start or a snapshot that uses three quarters of its fuel writes a warning to `execLogs`. Hubs need
+  no rebuild: the guest ABI stays 6. The operations page now lists the fuel and the deadline of each kind
+  of run. See [each kind of run](/exec/operations#each-kind-of-run-has-a-fuel-budget-and-a-deadline).
+- **One query says which of a game server's players changed.** `playerChanges(appId, userIds, since)`
+  answers when each player's teams and channels, contacts and blocks, communication settings, and app state
+  last changed, for up to 1,000 players a call. It takes an org token with `fleet:session`, or an admin's
+  session with `manage_players`. The notice over the realtime session followed with realtime servers
+  v0.52.0: see the entry of December 6. See [fleet sessions](/management-api/fleet-sessions#one-query-says-which-of-your-players-changed).
+- **A read of recorded edits says how far it is complete.** `listVoxelUpdatesByDistance` answers
+  `completeThrough`: pass it as the next read's `since`, with no margin of your own. `voxelUpdateCount`
+  answers `newestCreatedAt`. A removal is still not reported to a reader.
+- **An organization can count its calls by operation.** `orgTokenOperations` counts what its servers called
+  with org tokens, and how many of those calls were answered with an error. `appGraphqlOperations` takes
+  `to` and answers `calls`; its `totalOps` counts each call twice.
+  See [calls by operation](/management-api/shared-environment#two-reads-count-your-calls-by-operation).
+- **What you do:** expect the work your hubs do in `spawn`, `load`, and `persist` on your compute usage. Send
+  a voxel write again when it is refused `PLATFORM_BUSY`, or `Unavailable` in a hub. Pass `completeThrough`
+  as `since` where a reader keeps a region current.
+
+## 2026-12-02 (Application API v2.96.0 and ck-exec 0.27.0: an app can require the player's pass)
+
+On dev, test, and production since December 2, 2026: Application API v2.96.0, ck-exec 0.27.0, and CrowdyJS
+18.43.0. CrowdyCPP 0.97.1 is on dev since December 2, 2026, and CrowdyPy 0.43.0 since December 3, 2026.
+Additions; nothing breaks. The calls of CrowdyJS 18.43.0, CrowdyCPP 0.97.1, and CrowdyPy 0.43.0 that answer
+an app token need Application API v2.96.0.
+
+- **An app can require the player's pass for the hub calls its game server makes for a player.** Until this
+  release a host took the server's word for the player a call-as names, which fits the players an organization
+  signs in itself. A pass is a token, signed by Crowded Kingdoms, that says this player is signed in to this
+  app. With the app's setting on, a call for a player is refused unless the server has shown that player's
+  pass on its hub connection. Use it where people play with their own Crowded Kingdoms accounts.
+  See [an app can require the player's pass](/exec/operations#an-app-can-require-the-players-pass).
+- **Every answer that carries an app token carries the pass.** `playerPass` on `AppTokenResponse`:
+  `mintAppToken`, `mintManagedPlayerToken`, `exchangeManagedPlayerAssertion`, `exchangePortalCode`,
+  `signInWithMinecraft`, and `refreshAppToken`. The pass expires when the token does, 30 minutes at most. The
+  query `playerPass` answers `{ pass, expiresAt }` for the app token sent as the bearer.
+  See [minting an app token](/management-api/portals-and-app-tokens#minting-an-app-token).
+- **A game server shows a pass with a new frame, vouch (`0x06`).** Its layout is rid `u32`, player `u64`, pass
+  `str16`, on a server connection only. The host answers `Ok`, or `Denied` with a message that starts
+  `PASS_INVALID: `. Where the app requires a pass, a call-as for a player with no live pass on that connection
+  is answered `Denied` with a message that starts `PASS_REQUIRED: `, before any handler runs. A vouch counts
+  as 4 calls of the connection's call budget. See [the wire protocol](/exec/intro#the-wire-protocol).
+- **The setting is the app's, and it is off by default.** `setExecCallAsPolicy(input: { appId, requiresPass })`
+  sets it and `execCallAsPolicy(appId)` reads it, with the session of a member who holds `manage_apps` on the
+  app. A change takes effect within about a minute, with no deploy of the app. With the setting off, nothing
+  changes. See
+  [what your organization can change](/overview/organization-limits#you-choose-whether-a-servers-call-for-a-player-needs-the-players-pass).
+- **A pass belongs to the connection it was shown on.** A server vouches again after a reconnect and after
+  each refresh of the player's token. The server's own calls need no pass.
+- **A server vouches only where passes are checked.** A host before ck-exec 0.27.0 closes a connection that
+  sends frame `0x06`, so no SDK vouches by itself: the server's code calls it. The setting can be turned on
+  only where the hosts check passes. Elsewhere, turning it on answers `FEATURE_DISABLED` and changes nothing.
+- **Hubs need no change.** The guest ABI stays 6 and `Caller` is the same. A hub that takes
+  `Caller::Org { player: Some(p) }` can rely on `p` when its app requires a pass.
+- **New error code:** `APP_TOKEN_REQUIRED` (403), for `playerPass` called with a session token. An org token is
+  refused with `ORG_TOKEN_NOT_ALLOWED`. See [Error codes](/overview/error-codes).
+- **Not in this release:** a sign-out does not end a pass before its expiry, 30 minutes at most.
+- **CrowdyJS 18.43.0** reads `playerPass` on every app-token answer and adds `portal.playerPass()`,
+  `hubs.vouch(player, pass)`, `passRequired` and `passInvalid` on `CrowdyExecError`, `exec.callAsPolicy(appId)`,
+  and `exec.setCallAsPolicy({ appId, requiresPass })`. Its calls that answer an app token select `playerPass`,
+  so they need Application API v2.96.0 or later: an earlier API refuses the selection.
+  See [the CrowdyJS overview](/crowdyjs/readme).
+- **CrowdyCPP 0.97.1** adds the same calls: `ExecConnection::vouch`, `ExecReply::passRequired()` and
+  `passInvalid()`, `portal().playerPass()`, and `exec().callAsPolicy` and `setCallAsPolicy`. Its token
+  answers carry the pass in `AppTokenResponse::playerPass`, so its calls that answer an app token need
+  Application API v2.96.0. 0.97.0 had the calls without the pass in its token answers, and stayed on dev.
+  See [CrowdyCPP compatibility](/crowdycpp/compatibility).
+- **CrowdyPy 0.43.0** adds them too: `hubs.vouch(player, pass_)`, which returns an `ExecVouchReply`,
+  `CrowdyExecError.pass_required()` and `pass_invalid()`, `portal.player_pass()`, `exec.call_as_policy(app_id)`,
+  `exec.set_call_as_policy(app_id, requires_pass)`, and `AppTokenResponse.player_pass`. Its calls that answer
+  an app token need Application API v2.96.0.
+  See [CrowdyPy compatibility](/crowdypy/compatibility).
+- **What you do:** nothing, unless your game servers make hub calls for players who have their own Crowded
+  Kingdoms accounts. Then have the servers vouch, and turn the setting on last.
+
+## 2026-12-02 (Application API v2.95.1: a lost refresh answer, the address a refresh answers, open fleet sessions, removing recorded edits)
+
+On dev, test, and production since December 2, 2026: Application API v2.95.1, CrowdyJS 18.42.0, CrowdyCPP 0.96.1,
+and CrowdyPy 0.42.1. Additions; nothing breaks.
+
+- **A token refresh whose answer never arrives can be sent again.** After `refreshAppToken` the old token
+  stays valid for one minute, or until its own `expiresAt` if that is sooner, and a second refresh with it
+  answers the same new token. Until this release the old token ended at once, so a client whose answer was
+  lost had to sign in again. Signing out with either token ends both.
+  See [staying connected](/management-api/portals-and-app-tokens#staying-connected-refresh).
+- **An `applicationApiUrl` is good for the life of the token it came with.** An API server that is about to
+  be removed stops being named in new answers and keeps answering until the tokens that named it have
+  expired or been refreshed.
+- **A refresh answers the address of the server that answered it** while that server stays in service
+  (v2.95.1). Until this release a refresh answer named the server with the fewest clients, usually another
+  one. Now the answered address differs from the one in use only when the server is about to be removed, or
+  the call came through the shared origin: use the address each refresh answers.
+  See [minting an app token](/management-api/portals-and-app-tokens#minting-an-app-token).
+- **An organization can list its open fleet sessions, and an admin can close any of them.**
+  `fleetSessions(orgId, appId)`, `closeFleetSession` for an admin with `manage_players`, and
+  `orgManagedPlayerSettings.fleetSessionsOpen`. They are for the session a killed game server leaves open.
+  See [fleet sessions](/management-api/fleet-sessions#end-a-session-a-stopped-server-left-open).
+- **An app's recorded voxel edits can be counted and removed.** `voxelUpdateCount` and
+  `deleteVoxelUpdates`, for an account with `manage_apps`. The description of `since` on
+  `listVoxelUpdatesByDistance` now says what a reader that keeps a region current can rely on.
+  See [read world data](/application-api/examples#4-read-world-data).
+- **Which of two carries wins.** The fleet sessions guide says it: the carry the realtime servers accepted
+  last, whichever session sent it. No behavior changed.
+- **CrowdyJS 18.42.0** wraps the new calls (`fleetSessions.list`, `voxels.count`, `voxels.delete`,
+  `voxels.deleteUntilComplete`), sends a refresh again when no answer came, uses the address a refresh
+  answers while it holds no realtime connection, and re-discovers after three requests in a row get no answer.
+  See [the CrowdyJS overview](/crowdyjs/readme).
+- **CrowdyCPP 0.96.1 and CrowdyPy 0.42.1** do the same, and
+  three things more: a refused realtime-server assignment is returned to the caller and not asked again at
+  once, a request waits 5 seconds for its connection apart from its own timeout, and CrowdyCPP's default
+  transport keeps its connections between calls and follows no redirect. See
+  [CrowdyCPP compatibility](/crowdycpp/compatibility) and [CrowdyPy compatibility](/crowdypy/compatibility).
+
+## 2026-12-01 (a saved card from an organization's 31st day)
+
+On production since December 1, 2026: Application API v2.91.0 and Studio v1.72.0 carry it, and the
+[Free Tier and Billing Basis](https://crowdedkingdoms.com/billing-basis.html) states it.
+
+- **An organization's first 30 days need no card.** From its 31st day its apps run only while it has a card
+  saved, whatever its wallet holds and whatever its free data tier. Saving a card charges nothing and does not
+  turn on auto-billing. Players are not asked.
+- **An organization that existed on December 1, 2026 has until December 31, 2026.**
+- **The owner is emailed a week before the date.** On the date, an organization with no saved card has its apps
+  paused: `runtimeDenialReason` is `payment_method_required`, and clients get `APP_PAUSED` with that reason.
+  They resume within about a minute of a card being saved.
+- **In the API:** `orgCardRequirement(orgId)` gives an organization's own date and whether it meets the
+  requirement; the public `freeTierCardRequirement` gives the start and the two periods
+  (`newOrganizationGraceDays`, new in v2.91.0, and `existingOrganizationGraceDays`).
+  See [the free tier](/management-api/shared-environment#free-tier) and
+  [what "access denied" means](/management-api/shared-environment#what-access-denied-means).
+
+## 2026-11-27 (a heartbeat is held to `access`; sign-ins take turns; players are deleted 100 at a time; an erasure finishes whatever the number of hubs)
+
+On dev, test, and production since November 27, 2026: Application API v2.90.0, realtime servers v0.51.0, ck-exec 0.26.1, CrowdyJS 18.41.0, and CrowdyCPP 0.95.0. CrowdyPy 0.41.0 followed on November 28, 2026.
+
+- **Realtime servers v0.51.0: a heartbeat is accepted only where the player's actor update would be.** A place is
+  private to heartbeats (`CLIENT_ACTOR_HEARTBEAT`, 26) exactly when it is private to updates. Where the player has no
+  `access`, every heartbeat is answered `UNAUTHORIZED` (`[3][seq][7]`): unsigned on a player's session, and inside
+  the signed bundle of a fleet session. The player is not present there and is sent nothing of the place, and the
+  session stays connected. A refused heartbeat is not gameplay input for the idle timeout and is not counted as data
+  in; its three-byte answer is data out. When access is granted, the next heartbeat is admitted within about 6
+  seconds, with no new sign-in. Before v0.51.0 a player without `access` to a region of their app could stay present
+  there by heartbeats, and was sent what happened there. The rule applies from the moment the realtime servers
+  run v0.51.0, with no deprecation window. See [the heartbeat rule](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be).
+  **What you do:** nothing, if your players only stand where they may enter. Otherwise expect `UNAUTHORIZED`, do not
+  treat the player as present there, and keep sending heartbeats at the normal cadence: never faster, and never
+  stop.
+- **Application API v2.90.0: every app-token answer carries `userId`.** `mintAppToken`, `refreshAppToken`,
+  `exchangePortalCode`, `mintManagedPlayerToken`, `exchangeManagedPlayerAssertion`, and `signInWithMinecraft` answer
+  the user the token signs in, the id `me` returns.
+  **What you do:** nothing. A server that called `me` only to learn who it signed in can read `userId` and drop
+  the call.
+- **Application API v2.90.0: `deleteManagedPlayers` deletes up to 100 players in one call.** It answers an outcome
+  for each `externalId`: `DELETED`, `NOT_FOUND`, or `LEGAL_HOLD`. A held player is kept and the others are still
+  deleted. See
+  [signing out and deleting](/management-api/org-managed-players#sessions-refresh-and-signing-out).
+  **What you do:** use it where you delete many players, and read the outcomes.
+- **Application API v2.90.0: an organization's sign-ins take turns.** A wave of sign-ins at one instant is held in a
+  line and served late, where part of it was refused before. A sign-in the line cannot take is answered
+  `PLATFORM_BUSY` with `extensions.retryAfterMs` from 200 ms to 10 seconds, worked out from how many are waiting.
+  Measured on a shared internal build machine, one API process for each version: of 9,600 sign-ins in waves of 120
+  joins, v2.89.1 refused 2,525 and v2.90.0 refused none. See
+  [sign-ins take turns](/management-api/org-managed-players#administering-your-players) for the four loads measured.
+  **What you do:** wait `retryAfterMs` as it is sent, then send the same call again.
+- **Application API v2.90.0: a stopped app or organization ends its game servers at once.** Archiving an app, and
+  freezing or closing an organization, end the fleet sessions and the game servers' hub connections where it
+  happens. Before, they ended within five minutes.
+  **What you do:** nothing.
+- **Application API v2.90.0: `refreshFleetSession` names its server by `ip4` or `ip6`.** `currentServer` takes
+  exactly one of the two. Before, it took an IPv4 address only.
+  **What you do:** nothing, unless your game server connects over IPv6. Then name `ip6`, and the session stays on
+  its server.
+- **ck-exec 0.26.0: the erasure of deleted players in an app's hubs finishes whatever the number of hubs and
+  players.** The platform asks an app's hubs about a set of deleted players in one pass, and carries on where it
+  stopped. A hub may hear `on_player_erased` for many players, one after the other. Measured on our internal dev
+  environment, in an app with a hub for each player: 60 calls deleted 6,000 players in 33 seconds, and their
+  erasure in the app's hubs finished 4 minutes later.
+  **What you do:** nothing, if your hubs implement `on_player_erased`.
+- **ck-exec 0.26.0: an erasure is complete only when every hub of the app that holds stored state has been
+  asked.** This rule is not new, and it is now written down. Stored state of a node type that the active version no
+  longer has cannot be asked, and it keeps the erasure of every deleted player of that app open. So does a hub
+  whose stored state its deployed code cannot load. See
+  [before you drop a node type](/exec/players-and-safety#an-erasure-is-complete-only-when-every-hub-with-stored-state-has-been-asked).
+  **What you do:** keep a node type that held player data in your manifest, with `on_player_erased`. If you have
+  dropped one, deploy a version that has it again.
+- **ck-exec 0.26.0: two limits on what a host queues for a connection that does not read.** A player's or a
+  developer's connection may have 16 MiB of answers and pushes queued. All of an organization's server connections
+  to one app through one host may have 256 MiB in total, past which the connection furthest behind is closed. A
+  failed start now names its hub: `start failed: app N, type T, key K:` and the reason. See
+  [call limits](/exec/operations#call-limits).
+  **What you do:** nothing, if your clients and servers read what they are sent.
+- **CrowdyJS 18.41.0.** A player's client drops and counts what does not verify and what names another app
+  (`client.realtime.receiveStats()`), and `genericError` receives `(event, verified)`. New:
+  `managedPlayers.deleteMany`, `userId` on app-token answers, `exec.orgComputeCeiling`, and the fleet settings on
+  `managedPlayers.settings()`. `FleetSession` reports a refused heartbeat once (`notPresent`, `notPresentEnded`) and
+  names `ip4` or `ip6` at a refresh. See [the SDK overview](/crowdyjs/readme#the-client-checks-what-it-receives-before-a-handler-runs).
+  **What you do:** update. 18.41.0 needs Application API v2.90.0 or later, because every call that answers an app
+  token selects `userId`.
+- **CrowdyCPP 0.95.0.** A player's `Connection` delivers only what the realtime server signed for its app, and
+  counts what it drops (`stats().unsignedNotifications`, `wrongApp`). It reassigns on `TOKEN_EXPIRED` only when the
+  frame is verified. One `pump()` reads 1,024 datagrams at most, and `disconnect()` returns within 100 milliseconds.
+  A refused heartbeat is reported once (`Handlers::notPresent`, `FleetHandlers::notPresent`,
+  `WorldSessionConfig::onNotPresent`). A refused server assignment or hub connection keeps the Application API's
+  code and wait (`ApiFailure`), and the SDK waits 30 seconds at most on a `retryAfterMs`. New:
+  `AppTokenResponse::userId`, `admin().managedPlayers().removeMany`, `exec().orgComputeCeiling`, a fleet refresh
+  that names `ip4` or `ip6`, and a fleet session's table limit (`FleetCarryStatus::TableFull`). See
+  [the replication client](/crowdycpp/replication-client#receive-path).
+  **What you do:** update and rebuild. 0.95.0 needs Application API v2.90.0 or later, because every call that
+  answers an app token selects `userId`. Six kinds of code need a change:
+  [compatibility](/crowdycpp/compatibility#server-compatibility) lists them.
+- **CrowdyPy 0.41.0**, released on November 28, 2026. It vendors CrowdyCPP 0.95.0, so a player's connection drops
+  and counts what nothing signed and what names another app (`unsigned_notifications` and `wrong_app` in
+  `connection.stats()`), and reassigns on `TOKEN_EXPIRED` only when the refusal arrived inside a signed bundle. A
+  refused heartbeat is reported once, through the `not_present` and `not_present_ended` handlers of `client.udp`,
+  of a world session (`session.on`), and of a fleet session. A refused server assignment or hub connection keeps
+  the Application API's code and wait (`ApiFailure`), and a wait on a server's `retryAfterMs` ends at 30 seconds.
+  New: `AppTokenResponse.user_id`, `client.managed_players.delete_many`, `client.exec.org_compute_ceiling`, a
+  fleet refresh that names `ip4` or `ip6`, and a fleet session's table limit (`FleetCarryOutcome.TABLE_FULL`).
+  See [CrowdyPy's replication page](/crowdypy/replication#a-connection-takes-only-what-the-realtime-server-signed-for-its-app).
+  **What you do:** update. 0.41.0 needs Application API v2.90.0 or later, because every call that answers an app
+  token selects `userId`. Two kinds of code need a change:
+  [compatibility](/crowdypy/compatibility#server-compatibility) lists them.
+
+## 2026-11-27 (a new page: what your organization can change, and what to ask Crowded Kingdoms for)
+
+A documentation page. Nothing changed in the platform.
+
+- **One page lists the settings Crowded Kingdoms holds for an organization.**
+  [What your organization can change](/overview/organization-limits) gives, for each one, the default, where to
+  read your organization's value, what you change yourself, what to send to hello@crowdedkingdoms.com when you ask
+  for a change, and the error code at the limit. It covers org-managed players, fleet sessions, the compute limit,
+  the free data tiers, the limit of 10 apps before funding, app trust, a dedicated environment, a player's data,
+  closing an organization, the largest crowd measured, and how to report a security problem.
+- **The pages that named these settings now link to it:** org-managed players, fleet sessions, the shared
+  environment, ck-exec operations, portals and app tokens, player safety, rate limits, and four rows of the error
+  codes.
+- **Corrected on those pages:** the compute limits read 1,024 MB and 65,536 MB, as `orgComputeCeiling` and
+  `execAppStatus` report them (they read "1 GB" and "64 GB"), and a managed-player sign-in past your organization's
+  rate is named: `RATE_LIMITED`.
+- **What you do:** nothing.
+
+## 2026-11-26 (fleet sessions, one realtime session for each of your game servers)
+
+Application API v2.89.1, realtime servers v0.50.3, ck-exec 0.25.0, and `ckx-sdk` 0.15.0 (guest ABI 6), in production
+since November 26, 2026. The guide is [Run your own game servers with a fleet session](/management-api/fleet-sessions).
+
+- **An organization's own game server can hold one realtime session and carry its players on it.**
+  `openFleetSession`, with an org token that holds the new scope `fleet:session`, answers a fleet token and a
+  realtime server. The server then carries each player with `FLEET_CARRY` and a proof made with that player's app
+  token, and sends and receives for the players it carries. A player still signs in once
+  (`mintManagedPlayerToken`), and the platform applies each carried player's own permissions, blocks, age rules,
+  speaker lists, send rate, and idle timeout.
+- **A player who moves between your servers needs no new sign-in.** The server they arrive on carries them, and the
+  server that carried them before is sent `FLEET_RELEASED` and has its next send for the player refused. No
+  Application API call is made.
+- **A session is told when it ends.** The realtime server sends `COMMAND_SESSION_RELEASED`, signed, with the reason.
+  A session also sends its capabilities every 15 seconds and treats 45 seconds without an acknowledgement
+  (`CONTROL_BOUND_ACK`) as its end. A refusal of a send reaches a session that advertised signed bundles inside its
+  signed bundle. See
+  [why a send is refused](/management-api/fleet-sessions#why-a-send-is-refused-and-what-your-server-does).
+- **Five messages and one capability bit:** `FLEET_CARRY` (49), `FLEET_RELEASE` (50), `FLEET_CARRY_RESULT` (51),
+  `FLEET_RELEASED` (52), `FLEET_DELIVERY` (53), and `FLEET_OWN_STATE` (bit 3 of `CLIENT_CAPABILITIES`). A fleet
+  session is sent shared state once, and communications inside `FLEET_DELIVERY` with the carried players who may
+  receive them. See [Wire formats](/replication-api/wire-formats#fleet-sessions-messages-49-to-53).
+- **A game server can call your hubs as itself.** `execConnectAsServer` gives it one hub connection, and the call-as
+  frame (`0x05`) makes a call for one player. A hub sees `Caller::Org { player }` and decides what a server may do. A
+  module built for guest ABI 5 or earlier answers a server's call `Denied` until it is built again. See
+  [your organization's game servers](/exec/operations#your-organizations-game-servers).
+- **A carried player is billed as a connected player.** For each fleet session and minute, the first 165,000 bytes
+  of data out for each carried player-minute are charged at the first band's rate and the rest at the second
+  band's. Nothing is added to the rate card. See
+  [data out for a fleet session](/management-api/shared-environment#data-out-for-a-fleet-session).
+- **Limits:** 256 players a session and 512 sessions an organization unless Crowded Kingdoms sets other numbers,
+  64 carries a second a session, and 24 hours from when a session was opened or last refreshed. A server's hub connection may make 2,000 calls a second. See
+  [Rate limits](/overview/rate-limits).
+- **New error code:** `FLEET_SESSION_LIMIT`. `ORG_TOKEN_REQUIRED` and `ORG_TOKEN_NOT_ALLOWED` now cover the four
+  game-server fields too. See [Error codes](/overview/error-codes).
+- **Off until switched on.** Crowded Kingdoms switches fleet sessions on for one organization at a time; ask at
+  hello@crowdedkingdoms.com.
+- **Two fixes for every game, in the same realtime release.** A client datagram of exactly 1232 bytes, the size
+  of a full video fragment and of the largest text, now reaches every player in range. Before, it reached only some
+  of them, depending on which part of a realtime server each player was connected through. In a crowd of thousands
+  spread over a wide area and moving, some updates were not delivered, and a player could be sent updates from a
+  place they had left. Both are fixed in realtime servers v0.50.3.
+- **SDKs.** CrowdyCPP 0.94.1, CrowdyJS 18.40.0, and CrowdyPy 0.40.0 carry fleet sessions:
+  `crowdy::replication::FleetSession`, `FleetSession` from `@crowdedkingdoms/crowdyjs/fleet`, and
+  `crowdypy.fleet.AsyncFleetSession`. The CrowdyJS session runs in Node only. Each SDK's steps are in
+  [the guide](/management-api/fleet-sessions#an-sdk-does-the-same-steps-for-you).
+- **What you do:** nothing, unless you run your own game servers. Then follow the guide, and build the hubs your
+  servers call again with `ckx-sdk` 0.15.0.
+
+## 2026-11-25 (a busy answer says how long to wait, and compute holds up under hubs that save often)
+
+Application API v2.88.0 and ck-exec 0.24.
+
+- **`PLATFORM_BUSY` carries `extensions.retryAfterMs`**, 1,000 to 1,999 and different for each refusal. CrowdyJS,
+  CrowdyCPP and CrowdyPy already report it on the error. See
+  [Error codes](/overview/error-codes#platform_busy-we-could-not-start-the-work).
+- **New managed players signing in at once no longer slow everyone else down.** The platform takes a few first
+  sign-ins at a time, for all organizations in turn, and answers the rest `PLATFORM_BUSY` with the wait. Returning
+  players are not held up. See [Org-managed players](/management-api/org-managed-players#administering-your-players).
+- **Hubs that save at every change keep answering.** A host sends one snapshot of an instance at a time, and the
+  newest one taken meanwhile goes next, so thousands of hubs calling `persist_now` every few seconds no longer crowd
+  out calls. In our test, 3,000 hubs that each saved every ten seconds answered 270,000 calls in 15 minutes with none
+  refused, and every change was in the stored snapshots at the end. A hub is still snapshotted on its interval, so
+  a change that can wait for that needs no `persist_now`.
+- **Crowded Kingdoms can raise an organization's compute limit.** The default stays 16,384 instances and 64 GB for
+  each app in each datacenter. `orgComputeCeiling(orgId)` shows what your organization has. See
+  [Operations](/exec/operations).
+- **What you do:** nothing. If your server retries `PLATFORM_BUSY` itself, read `retryAfterMs`.
+
+## 2026-11-25 (Unreal SDK v2.28.1: no avatar state is not an error, and a quiet PIE)
+
+A patch release. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-25-sdk-v2281).
+
+- **An avatar with no state for your app is no longer an error.** **Get Avatar App State** succeeds with an empty
+  `RawState`, and **Get Avatar App State As** succeeds with its output at the type's defaults. A saved state whose
+  size does not match the connected struct now fails instead of half-filling it.
+- **A PIE session no longer logs the plugin's own test errors**, so an automation test that starts PIE passes on a clean
+  project.
+- **The vendored CrowdyCPP is 0.93.0**, with no change to the plugin.
+
+## 2026-11-24 (the Profile tier needs approval, and the project profile asks seven questions)
+
+Application API v2.87.0 and Studio v1.71.0.
+
+- **The Profile tier needs Crowded Kingdoms' approval.** A complete project profile waits for review; approved, it
+  earns 200 GB of free data out and 200 GB of free data in a month from the start of the next month. No time is
+  promised for the review. `OrgProjectProfile.status` and `reviewedAt`, and `OrgFreeTier.profileStatus`, say where it
+  stands: `INCOMPLETE`, `WAITING_FOR_REVIEW`, `APPROVED` or `DECLINED`. See
+  [free data tiers](/management-api/shared-environment#free-data-tiers).
+- **The profile asks seven questions.** New answers: `agentsPerWorldLaunch` and `agentsPerWorldYear1` (AI agents that
+  act in one world), `startingFromScratch` (answers the networking question in place of the networking and its cost),
+  and `anythingElse` (optional). A profile saved before is incomplete until the agent counts are in.
+- **What you do:** nothing, unless your organization saved a profile. Then answer the new questions in Studio's
+  **Plan and Usage** tab.
+
+## 2026-11-23 (SDKs: a dropped build-status read no longer ends a Studio deploy)
+
+CrowdyJS 18.39.1, CrowdyCPP 0.93.0 and CrowdyPy 0.39.1. They work with every Application API.
+
+- **A Studio deploy survives a dropped read.** Until these releases, one build-status read that got no answer ended
+  a draft test or a live deploy. Now a read that gets no answer, an HTTP 5xx or 429 that is not the API's answer,
+  or `PLATFORM_BUSY` is a missed poll: it counts toward the poll limit, and the deploy goes on. The same holds in
+  `waitForModBuild` / `wait_for_mod_build`, up to its timeout. A refusal still ends the wait, and no build, deploy,
+  switch-on, attach, or consent call is repeated. **What you do:** nothing. See
+  [the deploy loop](/crowdyjs/player-client-mods#the-deploy-loop).
+- **CrowdyCPP's `CrowdyStudioModRunner` reports what each target holds.** Each target carries a `state` (for example
+  built but not attached, or switched on), the mod's id, and whether it is enabled, running, or blocked. A run whose
+  mod comes back blocked ends `Blocked` with the reason. A run can pin the module names the player saw, and
+  `createCrowdyStudioModRunner(appToken)` makes a runner that carries its own app token, for an engine that switches
+  one client between tokens. See [draft tests and live deploys](/crowdycpp/crowdy-studio#draft-tests-and-live-deploys).
+
+## 2026-11-23 (Unreal SDK v2.28.0: owner echo works again, and choose whose voice and video you receive)
+
+Needs Application API v2.85.0. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-23-sdk-v2280).
+
+- **Toggle Owner Echo plays your own voice back again** on realtime servers from v0.48.0: the plugin asks for the copy
+  while echo is on. Your own webcam video comes back too and is discarded. Nothing to do.
+- **Set Voice Speakers and Set Video Speakers** have the server send a player spatial voice or webcam video only from
+  the actor ids named, at most 32 (none for an empty list); **Hear All Voice Speakers** and **See All Video Speakers**
+  go back to everyone in range. The lists hold across map changes and reconnects until sign-out. Which players to name
+  is the game's choice.
+- **Studio says plainly when an organization has reached its app limit**, and how to make room.
+- **The plugin reads the app's API addresses under the Application API's new names**, falling back to the old ones.
+  Every tier you ship to must run Application API v2.85.0.
+
+## 2026-11-22 (app tokens on the REST sign-in routes)
+
+Application API v2.85.1.
+
+- **The REST routes that change an account refuse an app token.** `POST /auth/change-password`,
+  `POST /auth/set-initial-password`, and `POST /auth/logout-all-devices` answer `SCOPE_MISSING` (HTTP 403) to an
+  app token, as their GraphQL mutations always have. Until this release, an app token reached them. An app token can
+  still call `GET /auth/me`, `POST /auth/logout` (which ends only that token), and the
+  [model endpoint](/application-api/agentic-crowdy-studio) under `/v1/model`. **What you do:** if your code calls one
+  of the three routes with an app token, send the identity session token instead.
+- **REST returns a user with the GraphQL `User` fields only.** Until this release, `GET /auth/me`, and the `user` that
+  `POST /auth/login` and `POST /auth/register` return, also carried internal columns of the account record, the
+  password hash among them. GraphQL never sent them. **What you do:** if you stored or logged these responses, delete
+  those copies.
+
+## 2026-11-22 (the Game API is now the Application API)
+
+Application API v2.85.0, CrowdyJS 18.39.0, CrowdyCPP 0.92.0, CrowdyPy 0.39.0.
+
+- **"Game API" is now "Application API", field names included.** New fields carry the same values as the old ones:
+  `applicationApiUrl` and `applicationApiWsUrl` (on `mintAppToken`, `gameClientBootstrap`, `appDiscovery`,
+  `placeableDatacenters` and `App`) and `sharedApplicationApiUrl` and `sharedApplicationApiWsUrl` (on
+  `platformConfig`). A `WRONG_DATACENTER` error names `applicationApiUrl` and `applicationApiWsUrl` too.
+  **What you do:** move to the new names before **January 1, 2027**, when `gameApiUrl`, `gameApiWsUrl`,
+  `sharedGameApiUrl` and `sharedGameApiWsUrl` are removed. They are marked deprecated in the schema until then. The
+  SDK releases above use the new names and keep the old properties as deprecated aliases.
+- **This section moved to [`/application-api`](/application-api/intro).** Links to `/game-api` pages redirect. The
+  schema is published as [`/schema/application-api.graphql`](pathname:///schema/application-api.graphql), and
+  `/schema/game-api.graphql` is still served until January 1, 2027.
+
+## 2026-11-22 (the monthly budget stops spending, and other fixes)
+
+Game API v2.84.0.
+
+- **An app's monthly budget is enforced.** `setAppBudget` used to record the cap only. Now, once the app's spend this
+  calendar month (UTC) reaches it, the app is denied with `spend_cap`, as it is at an hourly or daily cap, until the
+  month ends or you raise the budget. `0` removes the budget. **What you do:** check any budget you set; an app at its
+  budget pauses. See [spend caps](/management-api/shared-environment#spend-caps).
+- **Reserved throughput fees no longer trip the hourly and daily caps.** They still count toward the monthly budget.
+- **`logout` with an app token signs only that game out.** It deletes the app token and ends the realtime and
+  compute-module sessions it opened; the identity session stays signed in. See
+  [sessions and sign-out](/management-api/authentication#sessions-and-sign-out).
+- **`revokeAppAccess` answers `NOT_FOUND`** for a player with no access record in the app.
+
+## 2026-11-22 (choose whose voice and video each player receives)
+
+Replication API v0.49.0 and Game API v2.83.0. The message is in
+[Wire formats](/replication-api/wire-formats#speaker-lists-client_media_speakers-47).
+
+- **A game can name, for each player, whose spatial voice and whose webcam video it receives.** The realtime servers
+  send nothing else of that kind, so a stream a list leaves out is not billed. A player whose game names no list
+  receives everyone in range, as before. **What you do:** nothing, unless you want to cap what a player receives:
+  `game.udp.setSpeakers({ voice, video })` in CrowdyJS 18.38.0, `Connection::setSpeakers` in CrowdyCPP 0.91.0,
+  `client.udp.set_speakers` in CrowdyPy 0.38.0. A list of actor UUIDs receives only those, an empty list no one, and
+  `null` (or `everyone()`, `None`) everyone in range again.
+- **The app sets the most speakers a list may name:** `maxVoiceSpeakers` and `maxVideoSpeakers` on `updateApp`, 1 to
+  32 each (`null` for 32), read back as `effectiveMaxVoiceSpeakers` and `effectiveMaxVideoSpeakers` and by game
+  clients from `gameClientBootstrap`. A longer list is refused with `INVALID_REQUEST`; lowering a number narrows
+  lists already sent. See [game setup](/management-api/game-setup#c5-cap-the-speakers-each-player-receives).
+
+## 2026-11-21 (your own voice and video stop coming back; heartbeats count as data in)
+
+Replication API v0.48.0. The capabilities flags are in
+[Wire formats](/replication-api/wire-formats#signed-bundles--message_bundle_signed-30-and-client_capabilities-29).
+
+- **A speaker is no longer sent its own spatial voice and video.** A `CLIENT_AUDIO_PACKET_2` or `CLIENT_VIDEO_PACKET_2`
+  used to come back to its sender when the sender was in range, and that copy counted as data out. Now the sender gets
+  it only when its `CLIENT_CAPABILITIES` sets bit 2 (`OWN_MEDIA_ECHO`). Every other message still comes back to its
+  sender, and channel audio never did. **What you do:** nothing, unless your game checks the microphone or camera by
+  playing back what came round. Then ask for the copy during the check and stop after it: `game.udp.setOwnMediaEcho`
+  in CrowdyJS 18.37.0 (or `realtime.ownMediaEcho` to start with it), `Connection::setOwnMediaEcho` in CrowdyCPP
+  0.90.0 (or `Config::ownMediaEcho`), `client.udp.set_own_media_echo` in CrowdyPy 0.37.0 (or `own_media_echo=True` on
+  `connect`). The Unreal SDK's **Toggle Owner Echo** needs a plugin release that asks; until then it plays nothing on
+  these servers.
+- **Heartbeats count as data in.** Actor heartbeats (`CLIENT_ACTOR_HEARTBEAT`) and capabilities messages now count as
+  the app's ingress, as the [Free Tier and Billing Basis](https://crowdedkingdoms.com/billing-basis.html) says. Until
+  now the servers did not count them. An idle player who sends a heartbeat every 2 s sends about 0.3 MB an hour. The
+  servers do not count heartbeats while the app is paused for funds.
+
+## 2026-11-21 (Unreal SDK v2.27.0: map settings for reach, channel voice, and copies that snap across a teleport)
+
+Voice reaches one chunk by default and Crowdy State eight, voice can go to a channel's members, and a teleport no longer glides. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-21-sdk-v2270).
+
+- **Movement Distance on the map profile** sets how far an entity's movement travels. The default, Eight Chunks, is what
+  it was. Keep it at least as large as **Voice Distance** and **Relevance Distance**, which now also defaults to Eight
+  Chunks, up from four, so Crowdy State changes reach twice as far.
+- **Movement Decay on the map profile** (default No Decay) thins movement updates with distance. A steep decay at long
+  range can make far copies time out, because a copy is removed after 12 s without an update and an idle player sends
+  only a keyframe every 3 s. The SDK warns at startup when that is expected.
+- **Voice Distance on the map profile is one chunk, not eight.** **Set Voice Chat Distance** now replaces every
+  map's distance until the new **Reset Voice Chat Distance** goes back to the current map's. Set **Voice Distance**
+  on a map that needs more.
+- **Emote Distance on the map profile** sets how far an emote travels. The default, Two Chunks, is unchanged.
+- **Snap Distance on the map profile** (default 10 m): other players' copies jump to an update that lands farther than
+  this from the one before instead of gliding, so a teleport shows as one. Anything faster than 100 m/s at the default
+  Send Rate snaps on every update. Nothing to do for characters; raise it on a map with very fast movers.
+- **A player who arrives in another chunk and stands still is seen there within half a second**: the update that
+  changes chunk is sent again 0.5 s later, so one lost update no longer leaves them where they were until the keyframe.
+- **A remote copy on the actor pool is drawn at most one update interval past its newest update**, down from 0.2 s.
+  Nothing to do.
+- **A Crowdy Voice settings page, with flat or spatial playback.** Project Settings, Plugins, **Crowdy Voice** sets
+  Playback Mode (Flat (2D) by default, or Spatial (3D), played from where the speaker is drawn), Max Speakers,
+  Attenuation, Occlusion Checks Per Second, Playout Delay, Silence Gate, Silence Hold and Bit Rate. Keep Movement Distance at least as large as
+  Voice Distance for spatial voice.
+- **The nearest speakers are heard**, up to Max Speakers (16 by default), instead of the first 16 to speak.
+- **Voice to a channel's members**, wherever they are, with **Start Channel Voice** (Talk, or Listen for an audience),
+  plus mute and volume per channel.
+  Sending needs the new **Send Voice** permission; **Create Channel** gains **Members Can Speak** (a C++ call to
+  `CreateChannel` takes one more argument). Channel and team errors gain **Limit Reached**.
+- **Mute or turn down one player's voice** by user id with **Set Voice Speaker Muted** and **Set Voice Speaker Volume**;
+  it holds through that player's next sign-in and across map changes. Nothing to do.
+
+## 2026-11-21 (corrections from the site review)
+
+- **`setPlayerRateMarkup`'s description is corrected** (Game API v2.82.1). It said markup income
+  "is paid out via the P4b payout ledger", and no payout exists. Markup income is credited to your
+  organization's wallet with each player charge, and wallet credit pays only for Crowded Kingdoms fees
+  (API Terms §4.17). How markup works did not change.
+- **Corrected in these docs:** a new password account confirms its email once before it can mint an
+  app token (the agent guide, the native-clients page, the load-testing page and the Unreal SDK's
+  sign-in table said it needs no inbox); an org token calls only the
+  [org-managed player](/management-api/org-managed-players) fields; self-serve dedicated environments
+  were retired, and private environments exist only by Enterprise Agreement; `createCheckout` takes an
+  `idempotencyKey`; and while an organization cannot be charged, its apps share one instance ceiling.
+
+## 2026-11-21 (reserved memory is charged)
+
+- **The memory your compute modules reserve is charged by the GB-hour** (Game API v2.81.0 and
+  v2.82.0, ck-exec 0.23). Each running instance reserves its `memory_mb` times its copies (a hub 64 MiB
+  by default, a spoke 16 copies of that, a player's mod 32 MiB) for as long as it runs, whatever it
+  uses. Your organization gets **730 GB-hours** a month free across all its apps, 1 GB held all month;
+  above it, reserved memory costs $0.0175 a GB-hour. Your players' mods count toward your organization
+  here, although their CPU bills their own wallets. An app that was already reserving memory in the
+  month the rate was posted keeps it free until that month ends. See
+  [Usage and budgets](/exec/operations#usage-and-budgets).
+- **The rate card says which allowance is the organization's** (Game API v2.81.0).
+  `meteredRateCard` adds `allowancePerOrganization`, true for `wasm_memory_reserved`, whose
+  `freeUnits` (byte-seconds; 3,600,000,000,000 is a GB-hour) is the organization's already. Every
+  other allowance is one app's, and an organization's apps share `allowancePool.factor` times it.
+  `orgUsageProjection.allowancePools` lists reserved memory with its pool and what is used.
+
+## 2026-11-20 (organizations without a funded wallet; the second data-out band)
+
+- **New apps are unlisted** (Game API v2.80.0). `createApp` creates an app `UNLISTED` unless
+  `visibility` is given; set it `PUBLIC` with `updateApp` (or in Studio, the app's settings) to list
+  it in the marketplace. Apps created before keep their visibility.
+- **At most 10 apps without a funded wallet or auto-billing.** `createApp`, and restoring an archived
+  app with `updateApp`, past 10 apps that are not archived fail with `APP_LIMIT_REACHED` (409;
+  `extensions.limit` is `apps`, `extensions.max` is 10). Archived apps don't count, and no app is
+  removed. The new query `orgAppLimit(orgId)` (`manage_apps`) returns `apps`, `funded` and `max`. See
+  [Error codes](/overview/error-codes).
+- **One compute limit for the organization** (ck-exec 0.22). An organization without a funded wallet
+  or auto-billing runs at most 16 instances reserving 1 GB per datacenter across all of its apps,
+  instead of 16 and 1 GB in each. `execAppStatus` adds `orgMaxInstances`, `orgMaxReservedMb`,
+  `orgInstances` and `orgReservedMb`. Running instances are never stopped for it. See
+  [limits](/exec/operations#usage-and-budgets).
+- **One player trial across an organization's apps from December 1, 2026.** The 250,000-unit monthly
+  player trial is given once per player across all of an organization's apps instead of in each app;
+  another organization's games still give a trial of their own. The public query `playerTrialPool`
+  returns the budget and `perOrganizationFrom`. See [Player billing](/management-api/player-billing).
+- **The second data-out band is $0.0056 a GB** (was $0.0025), with the move to larger realtime
+  servers. An app already charged at that band this month keeps $0.0025 until the month ends. The first band (22 kbps per connection-minute at $0.05)
+  is unchanged.
+
+## 2026-11-19 (channel and team caps are enforced)
+
+- **`maxMembers` and `maxGroupsPerUser` now refuse** (Game API v2.77.0). The caps an app sets with
+  `setChannelPolicy` and `setTeamPolicy` were stored and returned but not checked. A join, an add
+  (including approving a request) or a creation past either now fails with `GROUP_LIMIT_REACHED`
+  (409); `extensions.limit` names the cap and `extensions.max` its value. Only active members
+  count. An app that set a cap lower than its groups already hold keeps those members, but no one
+  new joins until the group is under the cap. See [Channels](/application-api/channels) and
+  [Error codes](/overview/error-codes).
+
+## 2026-11-19 (an organization's apps share one free allowance)
+
+- **One free allowance per organization** (Game API v2.75.0): an organization's apps share one
+  monthly allowance worth three apps' quotas (15 GB of egress, 15 GB of ingress, 60 CPU-hours,
+  3 GB-months of stored data and 3 GB of compute-module writes), however many apps it has, and any
+  app may use all of it. It applies from November 2026: an app that used a meter this month before
+  November 19 keeps its own quota for that meter until November 30, and from December 1 every app
+  shares. See [Free tier](/management-api/shared-environment#free-tier).
+- **New fields:** the public query `allowancePool` (`factor`, `effectiveFrom`, `pooledNow`), and on
+  `orgUsageProjection` `allowancePooled` and `allowancePools` (each shared meter's `poolUnits` and
+  `usedUnits`); `appUsageProjection.allowancePooled`. In a pooled month an app's
+  `freeAllowanceBytes` is what it may still use free, its own use so far plus what the
+  organization has left.
+- **Free app slots are retired:** `orgFreeAppQuota` is deprecated. The slots never changed what is
+  free or billed, and Studio no longer shows them.
+
+## 2026-11-19 (Unreal SDK v2.26.0: a player's actor id is random; entities name their owner's user)
+
+A breaking release: follow the plugin's `MIGRATION.md`, and deploy your app's server code again. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-11-19-sdk-v2260).
+
+- **The role Host Owned is World Owned, and the deprecated surface is deleted.** `ECrowdyRole::HostOwned` is
+  `ECrowdyRole::WorldOwned`, the same value: C++ renames it, and a saved Blueprint pin or value is redirected.
+  Deleted: the entity component's `Ownership`, `Mode`, **Get Ownership**, **Get Mode** and `ECrowdyEntityMode`;
+  the Crowdy Actor Management Config asset; seven Crowdy SDK subsystem calls (**Reload Endpoints From
+  Settings**, **Set Query Endpoint**, the two UDP timeout monitoring calls, **Trigger UDP Heartbeat**,
+  **Deregister All Reception Layers**, **Set Expected Actor Update State Size**); **Get Chunk Coordinates At
+  World Location**; and the actor tracker's **Configure** node. **Owned By** and **Replicate Movement** at Auto
+  now resolve by class and placement only, and a value saved under `Ownership` or `Mode` is no longer mapped on
+  load. What you do: re-save old assets in 2.25.x first, or set **Owned By** and **Replicate Movement**
+  explicitly, delete any Actor Management Config asset, and replace or remove the deleted calls. See
+  [Removed after 2.25](/unreal-sdk/guides/deprecated).
+- **A Player Derived pawn's actor id is random.** It was computed from the user id, so anyone
+  could work it out. It is new at each sign-in, the same user's included: the game session keeps it
+  through a respawn, sign-out drops it, and the live pawn and the entities the player owns re-key to a new
+  one, so other players see the pawn leave and arrive again. **Resolve Actor Owner**
+  answers which user is behind an actor id. The C++ `CrowdySpectator::ViewerUuid` and
+  `UCrowdyKitSocial::SenderUuidFor` take the game session. Anything a game stored keyed on a player's
+  actor id across sign-ins, devices or users must key on the user id. The realtime connection now opens
+  only for a signed-in player whose actor record has answered, so call **Request UDP Access** only after
+  signing in, and drop any **Set UUID** that restores a saved id. See
+  [Identity policies](/unreal-sdk/concepts/entities-identity-ownership#identity-policies).
+- **An entity names its writer and its owner's user.** The owner id is renamed the writer id (**Get
+  Writer ID**, **Get Crowdy Entity Writer ID**; saved Blueprints are redirected), and **Get Owner User
+  ID** and **Is Owned By Local User** name the account that owns an entity, a label that decides no
+  write. A second session of the same account is a viewer. **On Ownership Requested** gains
+  **Requester User ID**, and a grant to another player's avatar now reaches them. Another client
+  takes an entity for a player's avatar only when no spawn event announced it, its class uses
+  Player Derived identity and it has not been heard under a tagged id; entities a game spawns send
+  under a tagged id from the start. A remote avatar's owner user reads 0 (**Resolve Actor Owner**
+  answers it). The spawn event, the grant and the request changed on the wire, so every client
+  upgrades together and a packaged game is rebuilt and repackaged. See
+  [Owner and proxy](/unreal-sdk/concepts/entities-identity-ownership#owner-and-proxy).
+- **The Leader publishes its actor id.** No client can compute it from the user id any more, so the
+  SDK's Leader type takes each client's id when it enters and publishes the Leader's in the same
+  change that moves the lead, and clients take Leader-owned writes only under it. Deploy the app's
+  server code once and restart what still runs older code,
+  or nothing writes as the Leader. See [The Leader](/unreal-sdk/runtime/leader#when-the-leader-leaves).
+- **The platform calls behind an in-game Studio dock.** A game can boot the Studio agent (told apart
+  when no model is available to the app), record the
+  player's consent, read model use, list, read and create the player's Studio projects, and run one
+  pinned revision of a project on their grid with **Run Project**, then read where each half is. One
+  run per app runs at a time. Only **Authorize Live Modding** checks the app's Allow Live Modding
+  switch, so call it before every run: a draft test is a real deploy. It also adds **List Grid
+  Channels** and the last 200 log lines of a Mod Script. The Studio links come from the platform,
+  and a new project's client half from the platform's client starter. See
+  [Studio Dock](/unreal-sdk/runtime/studio-dock).
+- **CrowdyCPP 0.87.0, and mod calls need Game API v2.73.0.** Every mod build, deploy and read, and
+  Server Compute's builds, need Game API v2.73.0, which every tier runs; each build names the Studio
+  project and revision it came from. **Fetch Chunk** needs v2.70.0. See
+  [Mods](/unreal-sdk/runtime/mods).
+
+## 2026-11-18 (storage, input-log and reservation rates; the smallest top-up)
+
+- **Three rates rise** (on the rate card, no API change): stored data $0.40 a GB-month (was $0.20), a
+  player's stored data with it; stored input logs $0.40 a GB-month (was $0.10); reserved throughput $4
+  per MB/s a month (was $3). An app that already used one of these meters in its current month keeps that
+  month's rate until the month ends. See the [Pricing page](https://crowdedkingdoms.com/pricing).
+- **The smallest top-up** (Game API v2.74.0): $10 for an organization wallet and $5 for a player wallet,
+  for `createCheckout` (`ORG_WALLET_TOPUP`, `PLAYER_WALLET_TOPUP`) and for an auto-recharge amount
+  (`setAutoBilling`, `setPlayerAutoBilling`). A smaller amount is refused with
+  [`TOP_UP_BELOW_MINIMUM`](/overview/error-codes) (`extensions.minimumCents`, `extensions.wallet`).
+  It was any amount above $0. The new public query `walletTopUpMinimums` publishes both figures, and an
+  app token may read it, for a game's own top-up form. The SDKs pass the code through as they do any
+  other; no SDK release is needed.
+
+## 2026-11-18 (a Studio dock in a native game)
+
+- **A mod knows the Studio revision it runs** (Game API v2.73.0): `execModBuild` and
+  `execModClientBuild` take an optional `studio: { projectId, revision }`, a Crowdy Studio project
+  of yours at a revision it has reached, and the build, the mod version and the CLIENT half deployed
+  from it report `studioProjectId` and `studioRevision`. Crowdy Studio sends them from CrowdyJS
+  18.33.0 and CrowdyCPP 0.87.0. See [which Studio revision a mod
+  runs](/exec/mods#which-studio-revision-a-mod-runs).
+- **The CLIENT half starter comes from the platform:** `execModClientStarter` serves the
+  `crowdy-client-sdk` crate a new CLIENT target starts from (`client.exec.modClientStarter`); the
+  dev kit's `client` template is the same crate from kit 0.8.0.
+- **`crowdyStudioLinks`** (public) answers this environment's Studio origin and wallet page, so a
+  Studio dock follows Studio without a release (`client.crowdyStudio.links()` in CrowdyJS,
+  `crowdyStudio().links()` in CrowdyCPP).
+- **CrowdyCPP 0.86.0 carries what a game's Agentic Crowdy Studio dock calls**, so a native game can
+  dock Studio beside its world: the live-modding check (`crowdyStudioAgent().liveModding`), the
+  model list (`models()`, `GET /v1/model/models`), CrowdyJS's starter projects, and
+  `CrowdyStudioModRunner`, a draft test or live deploy of one saved revision that never blocks the
+  game thread and reports each target's build log, diagnostics and version. `studioOrigin()` gives
+  the Studio origin and wallet page beside the game's API. See
+  [Crowdy Studio in a native game](/crowdycpp/crowdy-studio). It needs no newer Game API.
+- **CrowdyCPP's build-log parser no longer uses `std::regex`**, which could overflow a small stack
+  on a long log line.
+- **The model endpoint's errors, corrected:** an app that switched the agent off answers
+  `AGENT_DISABLED`, and the model list refuses only with the policy's codes. See
+  [errors](/application-api/agentic-crowdy-studio#errors).
+
+## 2026-11-17 (data out priced by each connection's rate)
+
+- **Egress is priced in rate bands** (Game API v2.71.0, every environment): graduated bands by the
+  rate each client connection is served at, averaged over each UTC minute. There are two: $0.05 a GB
+  for the first 22 kbps of each connection-minute (its first 165,000 bytes, about 10 MB per connected
+  hour) and $0.0025 a GB above it, so a busy connection pays close to $0.0025 for every GB and serving
+  faster never re-prices the bytes below. Egress with no connection, such as API responses, and the
+  5 GB free quota are in the first band.
+  Every GB costs less than on the volume bands it replaces ($0.19 down to $0.10 by the month's
+  total); an app that sent egress in November before the switch keeps those until December 1. See
+  [rate bands](/management-api/shared-environment#free-tier) and the
+  [Free Tier and Billing Basis](https://crowdedkingdoms.com/billing-basis.html) §5.2.
+- **In the API:** `PublicRateCardEntryType.priceBandBasis` (`RATE` or `VOLUME`) says what a banded
+  line's edges measure, and `RateCardBandType.upToBitsPerSecond` is a rate band's edge
+  (`upToUnits` stays the edge of a volume band). `appUsageProjection` adds `dataOutRateBands`,
+  `dataOutPricedCents` and `projectedDataOutCents`. Operators set a rate schedule with
+  `setBillingRate`'s `priceBandBasis`.
+- **The estimators** on the pricing page and in Studio price data out the same way, from each
+  hour's rate per connection.
+
+## 2026-11-15 (an actor's uuid is free once it has left)
+
+- **Actor ownership holds on every server** (replication server v0.47.0). A send under an actor uuid
+  that another player is using is refused `UNAUTHORIZED` whichever server each player is on, and the
+  uuid is free as soon as its actor has left (`ActorLeftNotification`).
+- Before this, a player on another server could be refused for several seconds after the leave, and
+  could sometimes send under an actor still in use.
+- What `createActor` adds, and how a new host takes over NPCs:
+  [who may send under an actor's uuid](/application-api/actor-state#who-may-send-under-an-actors-uuid).
+
+## 2026-11-13 (a whole-chunk write wins; response limits in CrowdyCPP)
+
+- **A whole-chunk write supersedes older edits** (Game API v2.70.0): `updateChunk` and a mod's
+  `world.set_chunk` supersede every voxel edit recorded for the chunk at or before them, so the
+  chunk reads back exactly as written, and `Chunk.voxelsUpdatedAt` says when. A chunk-state or
+  LOD write moves only `updatedAt`. A grid read earlier and written back now erases the edits made
+  since that read. A chunk not written whole since v2.70.0 keeps the earlier rule until its next
+  whole write. See [reading world data](/application-api/examples#4-read-world-data) and [writing whole
+  chunks](/application-api/grids-and-permissions#writing-whole-chunks).
+- **Chunk stores date a copy by that write**: a voxel with no entry in a copy is as old as the
+  chunk's `voxelsUpdatedAt`, so a chunk-state or LOD write no longer drops a newer change, and
+  copies are ordered by the row's `updatedAt`. CrowdyJS 18.32.0 ([stores](/crowdyjs/stores)),
+  CrowdyCPP 0.85.0 ([world session](/crowdycpp/world-session)), CrowdyPy 0.33.0. They need Game
+  API v2.70.0.
+- **CrowdyCPP 0.85.0 limits what it reads**: a GraphQL response larger than
+  `ClientConfig::maxResponseBytes` (128 MiB, counted decompressed) fails as `ResponseTooLarge`
+  before it is parsed; the curl transport takes only http and https, and a redirect from https
+  stays on https; a stored-chunk reply is held to `ChunkReadLimits` before it is decoded.
+
+## 2026-11-12 (chunk stores merge by the server's time; the servers acknowledge bound control frames; CrowdyCPP hardening)
+
+- **Each voxel state says when it was recorded** (Game API v2.69.0): `VoxelState.updatedAt` is the
+  edit's time for a recorded edit and the chunk's write for a state stored with its grid, the same
+  time as the edit's `createdAt` in `listVoxelUpdatesByDistance`. Realtime servers v0.46.0 record a
+  realtime edit with the moment they accepted it, so a voxel notification's `epochMillis` and the
+  recorded time come from one clock. See [reading world data](/application-api/examples#4-read-world-data).
+- **The servers acknowledge bound control frames** (realtime servers v0.46.0): a client that sends
+  a control nonce gets `CONTROL_BOUND_ACK` (46), and after it drops every legacy
+  `COMMAND_RECONNECT` (22) and `COMMAND_SESSION_RELEASED` (28) on that assignment, which only a
+  replay could send. CrowdyCPP 0.84.0 and CrowdyPy 0.32.0 do it. See [wire
+  formats](/replication-api/wire-formats#bound-control-frames--command_reconnect_bound-44-and-command_session_released_bound-45).
+- **Chunk stores merge by the server's time**: a change older than the value a voxel holds is
+  dropped whatever order changes arrive in; an edit made while its chunk loads survives the load;
+  another player's edit goes under your unanswered one and shows if yours is refused; an echo
+  matches by its value; a catch-up covers every chunk the store tracks (or boxes you pass);
+  `evict` and `pruneIf` prune any view. CrowdyJS 18.31.1 ([stores](/crowdyjs/stores)), CrowdyCPP
+  0.84.0 ([world session](/crowdycpp/world-session), also a store without a connection and an
+  asynchronous chunk source), CrowdyPy 0.32.0. They need Game API v2.69.0.
+- **CrowdyCPP 0.83.0 hardening** (CrowdyPy 0.31.0): `Json::fromMsgpack()` refuses container map
+  keys (a nested key blew up memory), `dump()` writes NaN as `null` in place, unchanged keyframes
+  of many actors are not gameplay input, a legacy `COMMAND_RECONNECT` is paced, and
+  `voxels().listInRegionCells()` reads a region's edits with only what rebuilds a cell.
+
+## 2026-11-11 (mods start for players already there; region reads; realtime edits reach mods; whole-chunk writes; control frames bound to the session; a ChunkStore the game thread can rely on)
+
+- **A switched-on mod starts when a player is in its grid**: when it is switched on with a player
+  already inside, when one appears there, and when one walks in (Game API v2.66.0). A player's
+  realtime presence counts; the game needs no heartbeat call. See [mods](/exec/mods).
+- **Region reads take a box, a `since` and stable pages** (Game API v2.67.0):
+  `getChunksByDistance` and `listVoxelUpdatesByDistance` read a cube (`centerCoordinate`,
+  `maxDistance`) or a box (`lowChunk`, `highChunk`, at most 4,913 chunks), so a step reads only
+  the slab it uncovers; pages are stable and answer the `limit` and `skip` applied; `since` keeps
+  only chunks written since then. `listVoxels` pages (`limit` up to 65,536, `skip`) by position.
+  `gameApps.nearbyGrids` returns your own `permissionKeys` on each grid, so a game can tell before
+  sending whether an edit will go through ([which grid decides](/application-api/grids-and-permissions#which-grid-decides-a-voxel-write)).
+  CrowdyJS 18.28.0, CrowdyCPP 0.80.0 (`domains::ChunkRegion`), CrowdyPy 0.28.0.
+- **Players' realtime voxel edits reach the grid's mods** as `voxels` events, and **hub and mod
+  code writes in bulk**: `world.set_voxels` takes 4,096 writes at one write unit per 64 voxels,
+  and `world.set_chunk` replaces a whole chunk, telling nearby players once to read it again
+  (`CHUNK_CHANGED_NOTIFICATION`, 146) instead of once per voxel. Game API v2.68.1 with replication
+  servers v0.45.0; `ckx-sdk` 0.14.1 (use it for large batches in a mod: 0.14.0 ran out of a mod's
+  fuel past about 750 writes). CrowdyJS 18.29.0 (`chunkChanged`), CrowdyCPP 0.81.0
+  (`Handlers::chunkChanged`), CrowdyPy 0.29.0 (`chunk_changed`). See [world and platform
+  data](/exec/world-and-platform-data) for the budgets.
+- **Reconnect and release frames are bound to the session** (replication servers v0.45.0): a
+  client that sends a control nonce in `CLIENT_CAPABILITIES` gets `COMMAND_RECONNECT_BOUND` (44)
+  and `COMMAND_SESSION_RELEASED_BOUND` (45), and refuses one captured from an earlier assignment.
+  CrowdyCPP 0.81.0 and CrowdyPy 0.29.0 do it, and verify `COMMAND_RECONNECT` (22) with the HMAC the
+  servers send (CrowdyCPP before 0.81.0 ignored every reconnect command). See [wire
+  formats](/replication-api/wire-formats#bound-control-frames--command_reconnect_bound-44-and-command_session_released_bound-45).
+- **ChunkStore**: loads read only what is missing, as boxes, paged; an edit the server refuses, or
+  whose echo never comes, is undone and reported (`onEditRefused`); edits are paced under the
+  session's budget; a replaced chunk is read again, and a reconnect catches up. CrowdyCPP's store
+  runs its loads off the game thread and applies them within a budget per tick, keeps a uniform
+  chunk as one type, and reports changes once per tick with neighbour flags. CrowdyJS 18.30.0,
+  CrowdyCPP 0.82.0, CrowdyPy 0.30.0.
+
+## 2026-11-11 (a new account confirms its email before it plays)
+
+- **A password account made since 2026-11-11 gets no gameplay token until it confirms its email
+  address.** `mintAppToken`, `createPortalAuthorizationCode` and `refreshAppToken` answer
+  `EMAIL_CONFIRMATION_REQUIRED` (403), the last of the player's checks, until the player opens the
+  link `register` emailed. Accounts made before then and players an organization manages are not
+  asked. Game API v2.65.0.
+- **What to do.** A browser game using hosted sign-in does nothing: Studio tells the player and
+  resends the link. A native client that signs players up tells them to open the link, offers
+  `resendConfirmationEmail(email)` (public, callable without an `Origin`, always `true`), and mints
+  again. The SDKs read the refusal: CrowdyJS 18.27.0 `isEmailConfirmationRequiredError` (and new
+  `auth.resendConfirmationEmail` and `auth.confirmEmail`), CrowdyCPP 0.78.0
+  `graphql::emailConfirmationRequiredOf`, CrowdyPy 0.26.0 `is_email_confirmation_required_error`.
+  See [Authentication](/management-api/authentication#a-new-account-confirms-its-email).
+
+## 2026-11-10 (a realtime session ends after 15 minutes without gameplay input)
+
+- **The replication server ends a player's session after 15 minutes without gameplay input, and the SDKs do
+  not reconnect it.** Gameplay input is movement, world edits, messages, voice and video; heartbeats and
+  keyframes that repeat an unchanged state do not count. **Every existing app has the 15-minute default.** Set
+  your own with `updateApp`'s `idleTimeoutSeconds` (60 to 86400 seconds, `0` for never, `null` for the
+  default) or the **Idle timeout** card in Crowdy Studio; `App.effectiveIdleTimeoutSeconds` reads the result.
+  See [Decide how long an idle player stays connected](/management-api/game-setup#c4-decide-how-long-an-idle-player-stays-connected).
+- **What a client sees.** A native client receives `COMMAND_SESSION_RELEASED` (28) with reason 5, `IDLE`
+  ([wire format](/replication-api/wire-formats#session-released--command_session_released-28), replication
+  server v0.44.0); the binary relay closes with 4410; the GraphQL UDP proxy emits the connection event
+  `IDLE_TIMEOUT` (`retryable: false`) and ends the stream. CrowdyJS 18.26.0 reports the realtime status
+  `inactive`, CrowdyCPP 0.77.0 `ConnState::Inactive` and CrowdyPy 0.25.0 `ConnState.INACTIVE`. Reconnect on
+  the player's next input. An older SDK sees a failed connection and may reconnect a player who is not there.
+- **A quiet session stays on its server.** The GraphQL UDP proxy and the binary relay moved a session to
+  another server after 30 seconds without traffic from it, which in a quiet world happened every 30 seconds
+  to a player standing still. They now move a session only when its server stops serving, or when the server
+  has answered none of what the client sent for 30 seconds. The proxy page also said an unused session is
+  released after 30 seconds; it is 120. See [GraphQL UDP proxy](/application-api/graphql-udp-proxy-api).
+
+## 2026-11-10 (sign-ups are no longer limited per network address)
+
+- **One network address can create any number of accounts.** `register` was limited to 30 sign-ups an hour from
+  one client address as well as 5 an hour for one email address, which stopped a studio's test rig or a classroom
+  behind one address after its thirtieth sign-up with `RATE_LIMITED`. From ck-api v2.63.0 only the per-email limit
+  remains. The other public sign-in mutations keep both limits. See
+  [Authentication](/management-api/authentication).
+
+## 2026-11-10 (free apps are no longer capped at about 1 MB/s; managed sign-ins outlive a new addendum version)
+
+- **No app's egress is slowed for being free.** An app whose organization cannot be charged was capped at about
+  1 MB/s of egress until it was funded. That cap is gone: every app sends at whatever rate its game needs. What
+  stops an unfunded app is unchanged: past a free allowance it is denied with `insufficient_funds` until the
+  wallet is funded or auto-billing is on. See
+  [Shared environment & billing](/management-api/shared-environment#free-tier).
+- **A managed player's sign-in outlives a new Org-Managed Players Addendum version.** When the addendum changes in
+  a way organizations must accept again, new sign-ins answer `ORG_LEGAL_ACCEPTANCE_REQUIRED` until an admin accepts,
+  but players already signed in keep refreshing their tokens until their sign-in's length runs out, as the
+  addendum's section 1.5 says. Before, their refreshes were refused at once. See
+  [Org-managed players](/management-api/org-managed-players#sessions-refresh-and-signing-out).
+- **Correction: data in is billed.** The billing page said ingress did not count toward billed volume. It has been
+  a priced dimension, with its own monthly allowance, since 2026-09-06; the page now says so. See
+  [What counts as a billed byte](/management-api/shared-environment#free-tier).
+
+## 2026-11-07 (Unreal SDK v2.25.0: no elected host by default; movement replicates by default)
+
+Per-item detail: [What's Changed](/unreal-sdk/guides/whats-changed#2026-11-07-sdk-v2250); steps to upgrade: the
+plugin's `MIGRATION.md`. One behaviour change: there is no elected host by default. Ownership, Mode, the host check
+nodes and the ownership-taking subsystem registration are deprecated; they warn and still run. Every deprecated item
+and its replacement, now that each is removed: [Removed after 2.25](/unreal-sdk/guides/deprecated).
+
+- **No elected host by default.** A Leader chosen by a Server Object type the SDK deploys writes replicated
+  subsystems, and World entities have no client writer. Deploy your server code once and restart its root, or set
+  **Leader Source** to **Elected Host (Deprecated)** to keep the host for now. See
+  [The Leader](/unreal-sdk/runtime/leader).
+- **Owned By replaces the entity component's Ownership**, and **Is Crowdy Entity Locally Owned** asks which client
+  writes an entity or a replicated subsystem. See [Entity component](/unreal-sdk/runtime/entity-component#settings).
+- **Owned By Leader** lets the client that leads simulate an NPC for everyone, and the next Leader take it over.
+  See [The Leader](/unreal-sdk/runtime/leader#an-npc-the-leader-simulates).
+- **A moving entity keeps its body when it changes hands**, because each owner now sends under an id of its own.
+  Upgrade every client together. See
+  [Ownership transfer](/unreal-sdk/runtime/ownership-transfer#what-happens-to-in-flight-state).
+- **Owning Client reaches the client that writes an entity**: its owner, the Leader, or the elected host. It goes as
+  a spatial event named for that client, so a chunk border no longer loses it, and an event that carries text stays a
+  direct message. An entity that sends no movement, or that just changed hands, is reached over the session channel.
+  A string literal passed to a C++ event's `const FString&` parameter now arrives intact in a packaged build.
+  **Host** is deprecated and leaves the dropdowns, and **Send Event** gives way to **Send Crowdy Event**. See
+  [Recipients and Routing](/unreal-sdk/runtime/recipients-and-routing#targeted-owningclient).
+- **Movement replicates by default.** **Replicate Movement** (Auto, On, Off) replaces Mode: a pawn with a movement
+  component sends its movement with no setup, and a remote character on the actor pool animates and aims from it.
+  See [Continuous state](/unreal-sdk/runtime/continuous-state).
+- **Your own values beside the movement**: a property marked `CrowdyContinuous` travels with each movement update.
+  See [Continuous state](/unreal-sdk/runtime/continuous-state).
+- **Sign-in asks for a player's age**: an account with no age is held on an age screen, the terms prompt lists the
+  current documents and the app's own, and a refusal for age or country stops token rotation. See
+  [Let the player agree to the terms](/unreal-sdk/services/authentication#let-the-player-agree-to-the-terms).
+- **Player safety**: contacts, blocks, reports and the recording state. See
+  [Player safety](/unreal-sdk/services/player-safety).
+- **Fixes**: an email sign-in accepts only its own link; a Crowdy State update too big to send is no longer counted
+  as sent; a failed HTTP/2 request no longer writes its token to the log; with no elected host an owner no longer
+  takes a forged host correction; and the plugin packages on its own again.
+- **Register Crowdy Replicated Subsystem** replaces the node with an ownership pin. See
+  [Replicated subsystems](/unreal-sdk/runtime/replicated-subsystems).
+- **Every ownership check gives one answer** under Elected Host. See
+  [The Leader](/unreal-sdk/runtime/leader).
+- **On a Mass map a spawned moving entity is drawn by Mass alone**, with no frozen actor beside its row, and
+  its spawn data lands in the row's registered Crowdy State fields. A destroyed row goes at once. See
+  [Add your own crowd data](/unreal-sdk/mass/add-your-own-crowd-data#land-spawn-data-on-the-row).
+- **An actor-pool proxy drawn before its spawn event** learns its owner from the spawn event.
+- **The actor pool's interpolation delay is set per map** on the map profile, 100 ms by default as before. See
+  [Entities and spawning](/unreal-sdk/runtime/entities-and-spawning#the-actor-tracker).
+- **The map profile is grouped and labelled for what each setting does**, and saving one reports settings that
+  would make idle entities vanish or a Backend Config that does not match its backend. No setting changes
+  behaviour. See [Map profiles](/unreal-sdk/runtime/map-profile#create-the-asset).
+- **Packages with a Crowdy Entity Component record a CrowdySDK save version**; an older SDK warns when it opens
+  them. Upgrade everyone who shares the content together.
+
+## 2026-11-06 (production: parental consent reaches Kids Web Services, which refuses requests until it is live)
+
+- **Production:** `requestParentalConsent` now reaches Kids Web Services. It is not live in
+  production until its review is complete, and refuses requests until then, so the answer is
+  `PARENTAL_CONSENT_UNAVAILABLE` with `extensions.reason` `provider_refused` where it was
+  `not_configured`. A player under 18 still cannot turn voice or video on in production. No
+  client change is needed: both reasons mean "do not retry as it is". See
+  [Parental consent for voice and video](/application-api/communication#parental-consent-for-voice-and-video).
+
+## 2026-11-04 (Crowded Kingdoms admits players from 13)
+
+Production opened to players aged 13 to 17 on 2026-11-04: Game API v2.61.1, replication server
+v0.43.0 and ck-exec 0.20.0, with CrowdyJS 18.25.0, CrowdyCPP 0.76.0 and CrowdyPy 0.24.0. See
+[Players under 18 and player safety](/overview/player-safety).
+
+- **Documents:** the platform's player documents are the
+  [Player Terms](https://crowdedkingdoms.com/player-terms.html) and the
+  [Player Privacy Policy](https://crowdedkingdoms.com/player-privacy.html)
+  (`player-terms-2026-11-04`, `player-privacy-2026-11-04`), which every player accepts at their
+  next mint; the age-of-majority attestation is ignored. Developers accept the developer documents
+  before creating or administering an organization, and only adults may. Organizations accept the
+  new [Org-Managed Players Addendum](https://crowdedkingdoms.com/managed-players-addendum.html).
+  See [Legal documents](/management-api/legal-documents).
+- **Age:** the youngest player is 13. A browser sign-up gives a birth date and a country
+  (`AGE_REQUIRED` without), and an organization gives each player's `ageYears` and `country`. See
+  [Age, country and who may play](/management-api/age-and-territory).
+- **Players under 18** get the minors' defaults (voice and video off until a parent consents,
+  then contacts only; no direct messages), in apps that keep the safety log and have appointed a
+  moderator.
+- **Not yet in production: parental consent.** Kids Web Services is not available there yet:
+  `requestParentalConsent` answers `PARENTAL_CONSENT_UNAVAILABLE` with `extensions.reason`
+  `not_configured`, so a player under 18 cannot turn voice or video on there yet.
+- **Game API v2.61.1:** `PARENTAL_CONSENT_UNAVAILABLE` carries `extensions.reason`
+  (`not_configured`, `provider_refused`, `provider_unavailable`); after an age refusal, a client
+  that sends `x-ck-device-id` is locked by that device for 24 hours, and one that sends none by
+  its address and browser for an hour; a player under 18 is refused `SAFETY_LOG_REQUIRED` or
+  `SAFETY_MODERATOR_REQUIRED` when Studio's hosted sign-in issues the code, as at the mint.
+- **SDKs:** CrowdyJS 18.25.0 adds `safetyModeratorRequiredOf`, the `reason` on
+  `parentalConsentUnavailableOf(err)`, `hasSafetyModerator` on app reads, `regionCode` on the
+  territory list and `region` in an organization's assertion claims; CrowdyCPP 0.76.0 and CrowdyPy
+  0.24.0 the same, their consent readers returning the refusal with its reason instead of a
+  boolean.
+- **The Minecraft server page is unpublished** until the server mod's release is public.
+
+## 2026-11-02 (Unreal SDK v2.24.0: spawned entities appear once; MIGRATION.md)
+
+Per-item detail: [What's Changed](/unreal-sdk/guides/whats-changed#2026-11-02-sdk-v2240). No breaking change and
+nothing deprecated.
+
+- **Spawned entities appear once** on every client, keep their spawn data in either arrival order, and
+  reach players who join later: a Static entity's owner repeats its spawn every 4 seconds. The owner no
+  longer draws a pooled copy of its own entity unless **Render Local Owner** is set, and **Destroy Crowdy
+  Entity** stops sending at once. See [Entities and spawning](/unreal-sdk/runtime/entities-and-spawning).
+- **No phantom host after sign-out**: **Is Host Set** is false and **Get Host ID** is invalid once the
+  player signs out. See [What's Changed](/unreal-sdk/guides/whats-changed).
+- **Packaged installs**: the plugin zip carries the SDK's `Config/` folder and its CoreRedirects, and the
+  plugin builds with UAT BuildPlugin again.
+- **`MIGRATION.md`** ships at the plugin root: for each release from 2.24.0, what changed and the exact
+  steps to migrate.
+
+## 2026-11-02 (dev: the safety baseline completed; the realtime rules; the SDKs)
+
+On the dev environment: Game API v2.61.0, replication server v0.43.0, CrowdyJS 18.24.0, CrowdyCPP
+0.75.0 and CrowdyPy 0.23.0. See [Players under 18 and player safety](/overview/player-safety).
+
+- **The realtime servers enforce players' settings, contacts and blocks** (v0.43.0), on the
+  sending and the receiving side. **Behaviour change:** a player now needs `use_voice_chat`,
+  `use_video_chat`, `use_text_chat` or `use_direct_messages` to receive that medium too, not only
+  to send it. A block stops communication between two players (voice, video, text, direct and
+  channel messages, a player's events and app-defined messages); movement and world edits still
+  pass. New `UNAUTHORIZED` refusals: voice or video with its send setting off, a minor's direct
+  message, a send under another player's actor. Each voice and video switch of the safety log now
+  records only its medium. See [Voice, video, contacts and blocks](/application-api/communication).
+- **Age refusals name no age** (`AGE_REQUIREMENT_NOT_MET` carries no extensions), and after one
+  the same client, Minecraft account or managed player is refused for 24 hours. An account that
+  declares an age under 13 is deleted and erased. See
+  [Age, country and who may play](/management-api/age-and-territory).
+- **Countries checked by region**: `territoryPolicies` lists regions (`regionCode`), a managed
+  player there needs `region`, and `TERRITORY_NOT_SUPPORTED` carries `extensions.region`. Crowded
+  Kingdoms staff pass the country check at the mint.
+- **`SAFETY_MODERATOR_REQUIRED`**: a player under 18 is admitted only to an app whose organization
+  has appointed a moderator, a member holding a role with `moderate_safety` (the admin role alone
+  does not count); `App.hasSafetyModerator` says whether it has. See
+  [Moderators](/application-api/safety-reports#moderators).
+- **Who reads the safety log** on an app that admits players under 18: moderators, only the
+  sessions a report covers; each player their own; every read audited. A minor's sessions stay
+  out of `manage_apps` reads on any app. See [the safety log](/replication-api/input-logging#the-safety-log).
+- **Crowded Kingdoms receives every `CHILD_SAFETY` report**, across all games.
+- **The SDKs wrap the program:** CrowdyJS `client.safety`, `client.moderation`, `apps.recording`,
+  the age and document calls and the refusal readers; CrowdyCPP the same, and
+  `crowdy::startGameSession(token, options)` to start a session from any app token; CrowdyPy
+  `client.safety` and `client.moderation`.
+- **Coming in the next Game API release:** `PARENTAL_CONSENT_UNAVAILABLE` says why in
+  `extensions.reason` (`not_configured`, `provider_refused`, `provider_unavailable`).
+
+## 2026-10-31 (Unreal SDK v2.23.0: nearby text chat; how far voice reaches)
+
+Per-item detail: [What's Changed](/unreal-sdk/guides/whats-changed#2026-10-31-sdk-v2230).
+
+- **Nearby text chat**: **Send Proximity Text** reaches the players within a distance of your pawn's
+  chunk, and **On Proximity Text Received** hands you their lines. Lines are plain UTF-8, shared with
+  CrowdyJS and CrowdyCPP players. See [Nearby Text Chat](/unreal-sdk/services/nearby-text-chat).
+- **Set Voice Chat Distance** keeps voice local, from 0 to 8 chunks; the default stays 8. Voice and
+  text are now addressed to the chunk your pawn stands in. See [Voice
+  Chat](/unreal-sdk/services/voice-chat#how-far-your-voice-reaches).
+- **Audio that is not the microphone**, for C++: `FeedVoicePcm` sends it through the microphone's own
+  gate and encoder.
+
+## 2026-10-30 (dev: players under 18 and player safety)
+
+On the dev environment: Game API v2.60.0, and ck-exec 0.20.0 with `ckx-sdk` 0.13.0 and the dev
+kit 0.6.0. Crowded Kingdoms opens to players aged 13 to 17 at one moment, once this baseline is
+live in production; until then every player is 18 or older. See
+[Players under 18 and player safety](/overview/player-safety).
+
+- **Breaking, for every player: countries Crowded Kingdoms does not serve are refused.** Every
+  sign-up, mint and refresh checks the country the player gave, the one their connection comes
+  from, or the one their organization sends, and answers `TERRITORY_NOT_SUPPORTED`.
+  `territoryPolicies` lists them. See [Countries](/management-api/age-and-territory#countries).
+- **Age:** `register` takes `birthDate`, `country` and `parentalConfirmation`; `recordPlayerAge`
+  gives an account its age once; `me { ageBracket country }`; managed players carry `ageYears` and
+  `country`, on `mintManagedPlayerToken` and as assertion claims; `App.minPlayerAge` and
+  `effectiveMinPlayerAge`. New codes `AGE_REQUIRED` and `AGE_REQUIREMENT_NOT_MET`. See
+  [Age, country and who may play](/management-api/age-and-territory).
+- **Documents:** an app's own required documents (`setAppRequiredDocuments`,
+  `appRequiredDocuments`); `playerLegalDocuments`; `recordPlayerConsents` takes `appId` and
+  `method`, and `attestAgeOfMajority` is optional in the schema (still required until the
+  opening); `playerLegalAcceptance(appId)`; `LEGAL_ACCEPTANCE_REQUIRED` lists
+  `extensions.missingDocuments`; the developer documents (`developerLegalDocuments`,
+  `recordDeveloperConsents`, `developerLegalAcceptance`), empty until the opening. See
+  [Legal documents](/management-api/legal-documents).
+- **Communication:** voice and video settings per player and app (`myCommSettings`,
+  `setMyCommSettings`), contacts, blocks, and `requestParentalConsent` through Kids Web Services;
+  `SOCIAL_LIMIT_REACHED` and `PARENTAL_CONSENT_UNAVAILABLE`. The replication server release after
+  v0.42.0, not released yet, enforces them, and checks every receiving player's permission keys
+  too: a tier without `use_voice_chat` will no longer hear voice. See
+  [Voice, video, contacts and blocks](/application-api/communication).
+- **The safety log:** `replayLoggingRecordsVoice` and `replayLoggingRecordsVideo` (the media switch
+  sets both), `App.recording` for the notice and the indicator, and `SAFETY_LOG_REQUIRED` on an app
+  that admits players under 18. See [the safety log](/replication-api/input-logging#the-safety-log).
+- **Reports:** `fileSafetyReport`; the organization permission `moderate_safety`; `safetyReports`,
+  `resolveSafetyReport` and `escalateSafetyReport`; each report preserves both players' recorded
+  sessions, accounts and hub data; deleting a reported account sets a legal hold. See
+  [Safety reports and moderation](/application-api/safety-reports).
+- **Account deletion** also erases the player's communication settings, contacts and blocks, and
+  what the app's ck-exec hubs hold of them.
+- **ck-exec 0.20.0, `ckx-sdk` 0.13.0:** `Hub::on_player_erased` and `Hub::on_player_export`,
+  `ctx.players().blocked`, `ctx.safety().report` with the scope `safety.write`, `age_bracket` on
+  `players.get`, and `TestHub::erase` and `export`, in the dev kit from 0.6.0. See
+  [Players' data, blocks and reports](/exec/players-and-safety).
+- **Minecraft sign-in** for Crowded Kingdoms' own apps: `minecraftChallenge` and
+  `signInWithMinecraft`, with `MINECRAFT_VERIFICATION_FAILED` and
+  `MINECRAFT_VERIFICATION_UNAVAILABLE`.
+- The SDKs did not wrap the new fields yet: CrowdyJS 18.24.0, CrowdyCPP 0.75.0 and CrowdyPy 0.23.0 do (2026-11-02).
+- Every new code is on [Error codes](/overview/error-codes).
+
+## 2026-10-30 (Unreal SDK v2.22.0: voice chat on the shared voice format; no flicks after a hitch; UX fixes)
+
+Per-item detail: [What's Changed](/unreal-sdk/guides/whats-changed#2026-10-30-sdk-v2220).
+
+- **Voice chat rebuilt** on the voice format the CrowdyJS and CrowdyCPP SDKs share: Opus with
+  reordering and loss concealment, no pawn needed, settings kept across maps. **Every player needs
+  2.22.0 or later for voice**: earlier versions cannot hear this one. New: **Get Voice Mic State**,
+  **On Voice Mic State Changed**, **On Voice Speaker Talking**. See [Voice
+  Chat](/unreal-sdk/services/voice-chat).
+- **Remote copies no longer flick away** for a frame after their sender hitches.
+- **Warnings where mistakes used to fail silently**, fewer noisy logs, clearer messages, one
+  **Crowdy SDK** palette category, Studio confirmations, two deprecations, and
+  `-run=CrowdyStudio -op=registry` for checking markers from a shell.
 
 ## 2026-10-29 (Crowdy Games retired: host your game yourself)
 
@@ -795,14 +1949,14 @@ building a Minecraft integration.
   A chunk read applies up to 65,536 recorded edits (`voxelStatesTruncated` past that); a rollback
   is stamped with its own time, so readers of edits since their last sync see it; a chunk's state
   is capped at 64 KiB. **Behaviour change:** an accepted voxel edit is always delivered back to its
-  sender, once. See [voxel positions and types](/game-api/grids-and-permissions#voxel-positions-and-types-are-yours-to-define).
+  sender, once. See [voxel positions and types](/application-api/grids-and-permissions#voxel-positions-and-types-are-yours-to-define).
 - **Typed refusals.** `ACTOR_EXISTS` (with `ownedByCaller`) for a uuid the app already has;
   `ACCESS_REVOKED`, `ACCESS_SUSPENDED` (with `suspendedUntil`) and `ACCESS_NOT_GRANTED` from the
   mint paths, none of which tell the player to buy anything. See [error codes](/overview/error-codes).
 - **Other players' accounts are private.** **Behaviour change:** `user(id)` returns private fields
   only to the player themselves; game clients use `playerProfile` / `playerProfiles` for names.
 - **Voice on a channel.** `sendChannelAudio` and `ChannelAudioNotification` (opcodes 35 and 36), a
-  channel `send_voice` right and `membersCanSpeak`. See [voice on a channel](/game-api/channels#voice-on-a-channel).
+  channel `send_voice` right and `membersCanSpeak`. See [voice on a channel](/application-api/channels#voice-on-a-channel).
 - **Hub code manages grids and access** (ck-exec 0.15.0, ckx-sdk 0.8.0): `grids.write`
   (create and delete its own grids, give groups keys, open grids), `access.read` / `access.write`
   (grant, revoke, suspend players), `world.set_chunk_state`, voxel authors, the grid owner and the
@@ -854,7 +2008,7 @@ Additive; receivers change nothing.
   `ChannelMessageNotification`, the send right is `sendChannelMessage`'s, the sender gets no
   echo, and a member with no live actor receives nothing. A replication server older than
   v0.35.0 drops the request. See
-  [Limit delivery by distance](/game-api/channels#limit-delivery-by-distance) and the
+  [Limit delivery by distance](/application-api/channels#limit-delivery-by-distance) and the
   [wire format](/replication-api/wire-formats#channel_message_ranged_request-client--server).
 - **Channel publishes are rate-limited like every other client message** (replication server
   v0.35.0). A `CHANNEL_MESSAGE_REQUEST` now counts against the session's message rate, and
@@ -1003,7 +2157,7 @@ Per-item detail: [What's Changed](/unreal-sdk/guides/whats-changed#2026-10-07-sd
     `playerLegalAcceptance` says whether that is still needed.
   - A browser `register` must send `acceptLegal` and `attestAgeOfMajority`.
 
-  See [Terms and age of majority](/management-api/portals-and-app-tokens#terms-and-age-of-majority).
+  See [Terms and age of majority](/management-api/portals-and-app-tokens#terms-age-and-country).
 - **CrowdyJS 18.4.0** (dev): `client.auth.recordPlayerConsents`,
   `client.auth.playerLegalAcceptance`, the two fields on `auth.register`, and
   `isLegalAcceptanceRequiredError`.
@@ -1066,7 +2220,7 @@ The SDK side of the ck-exec preview's security review. On the dev environment.
   `setGridOpenPermissions` / `gridOpenPermissions`: the keys a grid grants every player with
   access. A zone everyone may build in has to grant `update_voxel_data` itself now, because the
   most specific grid over a chunk decides who builds there. See
-  [open grids](/game-api/grids-and-permissions#open-grids).
+  [open grids](/application-api/grids-and-permissions#open-grids).
 - **Where the connect token goes.** `exec.connect` dials a ck-exec gateway only when it is on the
   platform's own domain, over `wss:` whenever the game API is `https:`; any other gateway is
   refused without being dialed. See
@@ -1109,10 +2263,10 @@ CrowdyCPP 0.52.0 and 0.53.0 carry the SDK side.
   replication server v0.34.0, a client's direct UDP voxel update all apply it. A zone everyone
   should build in grants everyone itself (`setGridOpenPermissions`, at most 32 open grids per
   app), and `claimGridChunk` claims only the wilderness (`GRID_NOT_CLAIMABLE` inside another
-  grid). See [which grid decides a voxel write](/game-api/grids-and-permissions#which-grid-decides-a-voxel-write).
+  grid). See [which grid decides a voxel write](/application-api/grids-and-permissions#which-grid-decides-a-voxel-write).
 - **The wilderness setting.** `App.wildernessWritesOpen` (default true; `updateApp` sets it)
   closes the wilderness to every voxel write when false. `updateChunk` now needs `manage_apps`
-  or the voxel permission for that chunk. See [wilderness](/game-api/grids-and-permissions#wilderness).
+  or the voxel permission for that chunk. See [wilderness](/application-api/grids-and-permissions#wilderness).
 - **Voxel writes are range-checked.** A voxel outside 0–15 on any axis of its chunk, or a type
   outside 0–255, is refused on every write path: `updateVoxel`, `sendVoxelUpdate`,
   `updateChunk`'s `voxelStates` and `world.set_voxels`.
@@ -1216,7 +2370,7 @@ to the grid. Additive, except that the crowdy-dsh bridge protocol moves to v4
 
 - **Player host parity.** `emit_channel` and `emit_event` no longer return
   `denied_v1`. A module posts into its grid's
-  [grid channels](/game-api/channels#grid-channels) and publishes on the
+  [grid channels](/application-api/channels#grid-channels) and publishes on the
   grid event bus (other modules on the grid; studio modules that add a
   `grid_event` trigger). `container_get_batch`, `edge_add` / `edge_delete`,
   `sessions_list` and `avatar_state_get` answer on a grid. Every spatial kind
@@ -1225,7 +2379,7 @@ to the grid. Additive, except that the crowdy-dsh bridge protocol moves to v4
 - **Studio `emit_spatial`**: `server_event` is opcode 139 and `client_event`
   138 for studio modules too (they were 140 / 139, which CrowdyJS never
   decoded), and both require the `[u16 eventType]` prefix.
-- **New GraphQL**: `mintGridToken` ([grid-scoped tokens](/game-api/grid-tokens)),
+- **New GraphQL**: `mintGridToken` ([grid-scoped tokens](/application-api/grid-tokens)),
   `createGridChannel`, `gridChannels`, `gameModelSessions(gridId)`,
   `CreateSessionInput.gridId`, `GmSession.gridId`, `Group.gridId`,
   `PlayerComputeDeployInput.gridEvents`, and the `channelEgress` /
@@ -1406,7 +2560,7 @@ Nothing here changes a conforming client; each item says what would.
 - **Guided "Create repository on GitHub"** (Game API v2.3.0, CrowdyJS 17.3.0):
   `githubNewRepositoryUrl` / `githubRepositorySlug`,
   `controller.createGitHubRepository()`, `status.repositorySelection`. The GitHub
-  App still cannot create a repository itself. [Crowdy Studio and GitHub](/game-api/crowdy-studio-github).
+  App still cannot create a repository itself. [Crowdy Studio and GitHub](/application-api/crowdy-studio-github).
 
 ## 2026-09-13 (Replication API v0.27.0, CrowdyCPP 0.37, CrowdyJS 17.1)
 
@@ -1477,7 +2631,7 @@ what was saved" true.
   `setAutosave`, the Push / Pull buttons and the SDK-side `crowdy.json`
   helpers are gone. Bridge protocol v3; `@crowdedkingdoms/crowdy-dsh` 0.3.x
   writes a bound project the same way.
-- See [Connect your GitHub repo to a Studio project](/game-api/crowdy-studio-github)
+- See [Connect your GitHub repo to a Studio project](/application-api/crowdy-studio-github)
   and [Player code](/exec/from-the-legacy-engines#player-code).
 
 ## 2026-09-11 (Game API, CrowdyJS 16, CrowdyCPP 0.34)
@@ -1505,7 +2659,7 @@ except through CrowdyJS 15's agent dock, which is retired with it.
   with `payerKind: PLAYER | ORG` (default `PLAYER`; `ORG` needs
   `manage_billing`); the `player_model_microusd` metric in hourly player
   billing and `AGENT_FUNDS_NEEDED` (HTTP 402). See
-  [Agentic Crowdy Studio and the model endpoint](/game-api/agentic-crowdy-studio).
+  [Agentic Crowdy Studio and the model endpoint](/application-api/agentic-crowdy-studio).
 - **CrowdyJS 16.0.0:** `dsh` mount option and `@crowdedkingdoms/crowdyjs/crowdy-dsh`
   replace the `agent` option, `client.crowdyStudioAgent`, `/crowdy-agent`,
   `PlayerControlGate`, `AgentControlBanner` and the lease manager. Games ship
@@ -2097,7 +3251,7 @@ real-money activity, wallet actions, or broad autonomous gameplay.
   grid/trust/commerce and PvP actions remain unadvertised.
 - Public guides now cover the
   [player/SDK flow](/crowdyjs/agentic-crowdy-studio),
-  [game-host boundary](/game-api/agentic-crowdy-studio), and
+  [game-host boundary](/application-api/agentic-crowdy-studio), and
   [Management app policy](/management-api/agentic-crowdy-studio-policy).
 
 **CrowdyJS 11.1 + Blocks with Friends: resizable Crowdy Studio**
@@ -2517,7 +3671,7 @@ WebAssembly and runs it server-side, sandboxed and fuel-metered:
   `computeModuleVersions`, `computeModuleTriggers`, `computeModulePolicy`,
   `computeModuleRuns`, `computeModuleStats`, `computeModuleLogs`,
   `computeAppDiagnostics`. Full signatures in the
-  [GraphQL reference](/game-api/reference/graphql-overview).
+  [GraphQL reference](/application-api/reference/graphql-overview).
 - **Triggers:** fixed-rate ticks, model/compute event subscriptions, and
   client-callable invoke exports (synchronous RPC via `computeInvoke`, gated by
   the same authority-policy trees as model functions).
@@ -2598,7 +3752,7 @@ behavior change) plus a small CrowdyJS Game Kit patch:
   game server retired their dedicated opcodes; an applied update arrives as
   your own `*Notification` self-echo and failures arrive as
   `GenericErrorResponse`. Their type descriptions, the union description,
-  and the [UDP proxy guide](/game-api/graphql-udp-proxy-api) now say so
+  and the [UDP proxy guide](/application-api/graphql-udp-proxy-api) now say so
   explicitly, and the guide's example subscription no longer selects them.
   They remain in the union for backward compatibility and will be removed in
   a future major version.
@@ -2791,7 +3945,7 @@ ownership surface. New capabilities:
   super-user writes; a request/grant ownership-transfer flow (`UCrowdyOwnershipTransfer`); a
   server-validated host check (the **Is Crowdy Entity Host (Server)** node); and client-side
   ownership helpers (`DoesCrowdyEntityOwn`, `IsCrowdyEntityHost`, `GetCrowdyEntityComponent`).
-  See [Host authority](/unreal-sdk/runtime/host-authority) and
+  See [The Leader](/unreal-sdk/runtime/leader) (the host authority page's successor) and
   [Ownership transfer](/unreal-sdk/runtime/ownership-transfer).
 
 **Breaking changes**
@@ -2803,7 +3957,7 @@ These are the only changes that touch an existing 2.0 project; everything above 
   Authority"). The old `CrowdyHasAuthority` name is now the exec/branch variant (Blueprint
   "Switch Crowdy Has Authority"). Update C++ callers from `CrowdyHasAuthority(this)` to
   `GetCrowdyHasAuthority(this)`; Blueprint nodes re-resolve on recompile. See
-  [Host authority](/unreal-sdk/runtime/host-authority#checking-authority).
+  [Checking who writes an entity](/unreal-sdk/runtime/leader#checking-who-writes-an-entity).
 - **`ECrowdyDecayRate` corrected.** Removed the non-functional **`Linear_100`** value (the
   `CrowdyDecay` option on a `SpatialMulticast` CrowdyEvent). It shared an underlying value with
   `Linear_50`, so the two were indistinguishable on the wire. The ladder is now `No_Decay` (0),
@@ -2905,7 +4059,7 @@ see [that entry](#2026-09-01) and [Presence](/exec/from-the-legacy-engines#timer
 - New `deleteGrid(input: { appId, gridId })` mutation removes a studio-created peer grid
   (e.g. to unblock `GRID_OVERLAPS_EXISTING`). Hybrid result like `createGrid`; refuses the
   default world grid and grids with nested children; requires `manage_apps`. See
-  [Grids and permissions](/game-api/grids-and-permissions#deleting-a-grid).
+  [Grids and permissions](/application-api/grids-and-permissions#deleting-a-grid).
 
 **Management API additions (additive)**
 
@@ -2997,7 +4151,7 @@ unchanged by design.
 - Every public GraphQL query, mutation, subscription, argument, field, and enum value now
   carries a description across the Management API and Game API — including the required
   permission and side effects on each operation. These flow into the
-  [GraphQL reference](/game-api/reference/graphql-overview) and the downloadable SDL.
+  [GraphQL reference](/application-api/reference/graphql-overview) and the downloadable SDL.
 - Published downloadable SDL at stable URLs:
   [`/schema/management-api.graphql`](pathname:///schema/management-api.graphql),
   [`/schema/game-api.graphql`](pathname:///schema/game-api.graphql),

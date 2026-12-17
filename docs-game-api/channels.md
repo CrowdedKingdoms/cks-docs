@@ -18,11 +18,17 @@ which controls who may **publish** messages to the channel, and `send_voice`, wh
 controls who may send [audio](#voice-on-a-channel) to it. Receiving is available to
 every active member.
 
-All channel management runs over the Game API GraphQL endpoint; publishing and
+All channel management runs over the Application API GraphQL endpoint; publishing and
 receiving messages run over the realtime UDP path (the same `udpNotifications`
 subscription used for spatial traffic). Every operation requires an **app-scoped
 token** for this app (send `Authorization: Bearer <token>`; mint one with
-`mintAppToken` — see **[Authentication](/game-api/authentication)**).
+`mintAppToken` — see **[Authentication](/application-api/authentication)**).
+
+**An org token cannot manage channels.** `createChannel`, `addChannelMember`, and every other
+channel call answer `ORG_TOKEN_NOT_ALLOWED` to an org token, also one that holds
+`fleet:session`. A game server that manages channels for its players calls with an app
+token: a player's own, where the channel policy lets players create, or the app token of an
+account that is an admin of the app.
 
 ## Deciding who can create and join channels
 
@@ -33,6 +39,11 @@ Each app has a **channel policy** with two settings:
 - **default membership policy** — how new channels accept members by default:
   `open` (join instantly), `request` (join request awaits approval),
   `invite` (managers add members), or `admin` (app admins only).
+
+**An app starts with creation `admin` and default membership `invite`.** Until an app admin
+sets a policy, a player's `createChannel` answers `FORBIDDEN`, and a new channel takes
+members only when a manager adds them. `channelPolicy(appId)` answers these two values for
+an app that never set one.
 
 App admins set the policy with `setChannelPolicy` (requires `manage_apps`), and
 read it with `channelPolicy(appId)`:
@@ -49,8 +60,11 @@ mutation {
 }
 ```
 
-`maxMembers` and `maxGroupsPerUser` are optional limits — omit them (or pass
-`null`) for no cap.
+`maxMembers` and `maxGroupsPerUser` are optional limits; omit them (or pass
+`null`) for no cap. From Application API v2.77.0 they are enforced: a join, an add (including approving a
+request) or a creation past either fails with
+[`GROUP_LIMIT_REACHED`](/overview/error-codes), and `extensions.limit` says which. Only
+active members count, so a waiting request counts once a manager approves it.
 
 ## Creating a channel
 
@@ -106,8 +120,9 @@ query {
   the name the CLIENT half gives, never as the visitor: in CrowdyJS,
   `clientHalfActorUuid(gridId, name)`, the first 16 bytes of SHA-256 over
   `crowdy/client-half-actor/v1`, the grid id and the name (each separated by a zero
-  byte), as 32 hex characters. The server does not check that uuid, so treat it as a
-  label for display, not as proof of which mod sent a message.
+  byte), as 32 hex characters. The server refuses it only when it is another player's
+  actor ([who may send under an actor's uuid](actor-state#who-may-send-under-an-actors-uuid)),
+  so treat it as a label for display, not as proof of which mod sent a message.
 - A [grid-scoped token](grid-tokens) may join, leave and post only to its own
   grid's channels.
 
@@ -307,6 +322,6 @@ second, as egress. Keep voice channels small, or use spatial voice
 
 ## Reference
 
-See the [Game API GraphQL reference](/game-api/reference/graphql/graphql-overview)
+See the [Application API GraphQL reference](/application-api/reference/graphql/graphql-overview)
 for the exact inputs and return types, and [Permissions overview](permissions)
 for how channel roles fit with app tiers and grid permissions.

@@ -15,7 +15,7 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-Guest log lines from an app's ck-exec instances (`ctx.log`), newest first, kept for 24 hours. Requires the org 'view&#x005F;compute&#x005F;diagnostics' permission.
+Log lines from an app's ck-exec instances, newest first, kept for 24 hours: what its code logs (`ctx.log`), and the platform's own lines about an instance. The platform writes an error line starting `START_FAILED: ` when an instance's start fails in the app's own code (at the first failure, then at most once an hour while it keeps failing) and an info line when it starts again; an error line when an instance crashes five times in a minute; and a warning when a start or a snapshot used three quarters or more of its fuel. Those lines carry the instance's node type and key and no flow. Requires the org 'view&#x005F;compute&#x005F;diagnostics' permission.
 
 
 ```graphql
@@ -66,4 +66,4 @@ Only lines of this flow: the 32 hex digits a line’s `flow` shows (any case). F
 ### Type
 
 #### [<code style={{ fontWeight: 'normal' }}><b>ExecLogLine</b></code>](/reference/graphql/types/objects/exec-log-line.mdx) <Badge class="badge badge--secondary " text="object"/> 
-One guest log line from an app’s ck-exec instances (`ctx.log`), kept for 24 hours.
+One log line of an app’s ck-exec instances, kept for 24 hours: a line its code logged (`ctx.log`), or one the platform wrote about an instance.

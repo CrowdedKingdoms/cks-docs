@@ -1,0 +1,39 @@
+---
+id: assign-seat
+title: assignSeat
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+For support: puts an account in a seat by hand, replacing whoever held it, or frees the seat (userId null), without the holder's 30 day wait. An admin of the app's organization (manage&#x005F;players) or an operator; recorded with the reason. NOT&#x005F;FOUND for a plan or seat that is not this app's, CONFLICT when the account already holds another seat of the plan, BAD&#x005F;USER&#x005F;INPUT when userId is not an account.
+
+
+```graphql
+assignSeat(
+  input: AssignSeatInput!
+): SeatPlanRecord!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>assignSeat.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AssignSeatInput!</b></code>](/reference/graphql/types/inputs/assign-seat-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>SeatPlanRecord</b></code>](/reference/graphql/types/objects/seat-plan-record.mdx) <Badge class="badge badge--secondary " text="object"/> 
+A seat plan in full, for an admin: the purchase, its payments, its seats with the accounts that hold them, and its audit trail (the newest 200 rows).

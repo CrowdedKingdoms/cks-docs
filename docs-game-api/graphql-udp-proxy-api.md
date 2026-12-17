@@ -2,37 +2,37 @@
 
 :::note[Choosing an integration path]
 
-**This is one of two client integration paths.** Use this proxy only if your client **cannot** open raw UDP sockets (browsers, generic JS/TS apps). UDP-capable clients (Unreal Engine, native desktop/mobile games) should authenticate on the Management API, **mint an app-scoped token** (`mintAppToken`), call **`serverWithLeastClients` on the Game API**, then speak raw UDP to Buddy. See the **[Replication API](/replication-api/intro)** for the native UDP path.
+**This is one of two client integration paths.** Use this proxy only if your client **cannot** open raw UDP sockets (browsers, generic JS/TS apps). UDP-capable clients (Unreal Engine, native desktop/mobile games) should authenticate on the Management API, **mint an app-scoped token** (`mintAppToken`), call **`serverWithLeastClients` on the Application API**, then speak raw UDP to Buddy. See the **[Replication API](/replication-api/intro)** for the native UDP path.
 
 Both paths share the same Management API identity and the same **app-scoped token** minted from it (see **[Portals & app-scoped tokens](/management-api/portals-and-app-tokens)**); only the transport differs (GraphQL mutations through this proxy vs. raw **UDP** to a **Buddy** server).
 
 :::
 
-The Game API acts as a UDP proxy between GraphQL clients and Buddy.
+The Application API acts as a UDP proxy between GraphQL clients and Buddy.
 Clients on this path interact entirely through GraphQL (HTTP mutations +
 WebSocket subscriptions); the API handles UDP connectivity, session registration
 with Buddy, HMAC authentication, and binary serialization on the client's behalf.
 
 ## Authentication
 
-Every Game API request uses an **app-scoped token** — a token confined to the one
+Every Application API request uses an **app-scoped token** — a token confined to the one
 app you are playing. The identity session token that `login` / `register` return
-is a management-plane credential and is **rejected** on the Game API and realtime
+is a management-plane credential and is **rejected** on the Application API and realtime
 surface. Mint an app token from the session token (first-party or non-browser
 code), or obtain one through **hosted sign-in** (a browser game on its own
 domain: `client.portal.signIn` → Studio → `client.portal.handleSignInCallback`;
 direct `login` / `register` are refused from a non-first-party browser origin
 since ck-api v1.88.0 -- see [Sign in](/management-api/authentication)). Then pass
 it as `Authorization: Bearer <token>` on both HTTP requests and WebSocket
-connections to the **Game API**:
+connections to the **Application API**:
 
 ```graphql
 # On the Management API, with the identity session token as the Bearer:
 mutation Enter($appId: BigInt!) {
   mintAppToken(input: { appId: $appId }) {
-    token          # 64-char app-scoped token -- use this for all Game API requests
+    token          # 64-char app-scoped token -- use this for all Application API requests
     gameTokenId    # numeric ID (informational)
-    appId expiresAt gameApiUrl gameApiWsUrl discoveryUrl
+    appId expiresAt applicationApiUrl applicationApiWsUrl discoveryUrl
   }
 }
 ```
@@ -43,7 +43,7 @@ from the page that holds the session use the OAuth2 Authorization-Code + PKCE fl
 (`createPortalAuthorizationCode` → `exchangePortalCode`) instead of a direct mint.
 CrowdyJS wraps both in `client.portal`. See
 **[Portals & app-scoped tokens](/management-api/portals-and-app-tokens)** and
-**[Authentication](/game-api/authentication)**.
+**[Authentication](/application-api/authentication)**.
 
 ## Connection lifecycle
 
@@ -55,7 +55,7 @@ accepted: the handshake selects no subprotocol for it, so the client fails the
 connection, and a socket that opens without `graphql-transport-ws` is closed
 with code 4406) and send
 `connection_init` with your **app-scoped token** **and the `appId` you are
-playing**. The realtime session is app-scoped: the Game API only delivers that
+playing**. The realtime session is app-scoped: the Application API only delivers that
 app's spatial notifications, **rejects** a subscription that arrives without an
 `appId`, and **rejects** an identity session token or a token scoped to a
 different app (see [Realtime connection events](#realtime-connection-events)).
@@ -102,11 +102,66 @@ All spatial types include the full header fields (`appId`, `chunkX/Y/Z`,
 >
 > `ChannelMessageNotification` and `ChannelAudioNotification` are delivered on this
 > same subscription but are **not** spatial (they have no chunk header) — see
-> [Channels](/game-api/channels).
+> [Channels](/application-api/channels).
 
 Subscribing automatically opens a UDP proxy session to the game server if one
 does not already exist.  The server picks the game server with the fewest
 clients.
+
+#### What the WebSocket answers, and what goes over HTTPS
+
+These rules hold on every environment since Application API v2.100.1 (December 7, 2026).
+The schema did not change.
+
+- **The acknowledgement has no payload.** The server answers `connection_init` with
+  `{"type":"connection_ack"}`. Read the frame's `type` and nothing else.
+- **The bearer is checked on each operation.** A connection whose token is wrong is still
+  acknowledged. Each operation on it is then refused as the same call is refused over HTTPS,
+  and the subscription reports it as a
+  [realtime connection event](#realtime-connection-events).
+- **A `connection_init` without a usable `Authorization` closes the socket with code
+  4403**: none at all, an empty one, a single word, a value that is not text, or one longer
+  than 4,096 characters. The form is `<scheme> <token>`, as in the example above.
+- **A frame larger than 1 MiB closes the socket with code 1009**, the first frame included.
+  No valid operation comes near that size.
+- **An app token is answered as over HTTPS**: queries, mutations (the `send*` mutations
+  below) and the `udpNotifications` subscription, apart from the calls in the next table.
+- **An org token is taken over HTTPS only.** The connection is acknowledged, and every call
+  on it is refused with `ORG_TOKEN_NOT_ALLOWED`. Send an org token in the `Authorization`
+  header of an HTTPS request from your server.
+- **A cookie session does not work over the socket.** Operations on a socket carry no cookie.
+
+**Sign-in, sign-up, token and age calls are answered only over HTTPS.** Over the WebSocket
+each is refused with `HTTPS_REQUIRED` (403), whatever the bearer: "This call is answered
+only as an HTTPS request. Send it to the GraphQL endpoint over HTTPS, not over a WebSocket
+connection." The API checks these calls against the request's origin and network address,
+and an operation on a socket has neither. Over HTTPS nothing changed.
+
+| Calls refused over the WebSocket | What they are |
+|---|---|
+| `checkAuthMethod`, `login`, `register`, `requestLoginLink`, `completeLoginLink`, `socialLoginStart`, `socialLoginComplete`, `confirmEmail`, `requestPasswordReset`, `resetPassword`, `resendConfirmationEmail` | Sign-in and sign-up |
+| `exchangeManagedPlayerAssertion`, `minecraftChallenge`, `signInWithMinecraft`, `signInQueue` | An org-managed player's sign-in, and its place in the sign-in line |
+| `exchangePortalCode`, `mintAppToken`, `createPortalAuthorizationCode`, `refreshAppToken` | Getting and refreshing an app token |
+| `recordPlayerAge` | The player's age |
+
+So a game refreshes its app token with an HTTPS request, then sends the new token in the
+`connection_init` of its next connection. CrowdyJS, CrowdyCPP, and CrowdyPy already send
+every one of these calls over HTTPS, send no org token over the socket, and read nothing
+from the acknowledgement.
+
+**An error over the socket carries the `extensions` it carries over HTTPS**: `code`,
+`httpStatus`, `remediation`, and where they apply `requiredPermission`, `retryAfterMs` and
+`queue`. Branch on `extensions.code` on both transports. Four things differ from HTTPS:
+
+| What you sent | Over HTTPS | Over the WebSocket |
+|---|---|---|
+| An operation that ran and was refused | A response with `errors` | A `next` frame with `errors`, then `complete` |
+| A document that is invalid against the schema | `GRAPHQL_VALIDATION_FAILED` | An `error` frame whose payload is the list of errors, with `GRAPHQL_VALIDATION_FAILED` |
+| A document no operation can be picked from: two named operations and no `operationName`, or a name the document does not hold | `OPERATION_RESOLUTION_FAILURE` (400) | An `error` frame with `OPERATION_RESOLUTION_FAILURE` |
+| A document that does not parse | `GRAPHQL_PARSE_FAILED` | The socket is closed with code 4500 |
+
+An error's `message` is always text over the socket. Where HTTPS answers an input that
+fails validation with a list of sentences, the socket joins them with "; ".
 
 #### Realtime connection events
 
@@ -122,6 +177,7 @@ header). Because the session is **app-scoped**, the most common one is a missing
 | `AUTH_REQUIRED` | `false` | Missing or invalid token on the connection. |
 | `TOKEN_EXPIRED` | `false` | The app-scoped token passed its `expiresAt`. `refreshAppToken` (or re-portal) and reconnect. |
 | `UDP_PROXY_CONNECTION_FAILED` | `true` | The proxy could not open a UDP session (for example the app is runtime-denied). Safe to retry. |
+| `IDLE_TIMEOUT` | `false` | The player sent no gameplay input for the app's idle timeout (`App.effectiveIdleTimeoutSeconds`: 15 minutes unless the app sets its own), so the game server released the session. `status` is `inactive` and the stream ends. Subscribe again on the player's next input, not before. |
 
 ### 2. Register your actor in a chunk
 
@@ -136,7 +192,7 @@ mutation {
     chunk: { x: 0, y: 0, z: 0 }
     distance: 8
     uuid: "<your-32-byte-uuid>"
-    state: ""                     # empty state for registration
+    state: "AA=="                 # non-empty base64 state (empty string is refused with BAD_REQUEST)
     sequenceNumber: 1
   })
 }
@@ -201,7 +257,7 @@ mutation { disconnectUdpProxy }
 
 Unsubscribing from `udpNotifications` stops delivery but does **not** release
 the UDP session.  Call `disconnectUdpProxy` explicitly, or the server will
-release it after 30 seconds of inactivity.
+release it after 120 seconds with no traffic either way.
 
 ## Complete flow (two clients)
 
@@ -252,8 +308,11 @@ sendActorUpdate (seq=2, state) ──▶  UDP ACTOR_UPDATE_REQUEST ──▶
 
 - **`appId`** is the app (world) identifier in the spatial wire header — an
   int64 at byte offset 1, distinct from chunk X/Y/Z coordinates.
-- The proxy auto-reconnects to the game server if no traffic is seen for 30s.
-  The subscription stays open but notifications pause until reconnection.
+- The proxy reconnects your session to another game server when its server stops
+  serving, or when you have been sending for 30 seconds and the server has answered
+  none of it. The subscription stays open but notifications pause until then. A
+  session that is merely quiet stays where it is: a player standing still in a world
+  where nothing happens hears nothing, and that is not a fault (since 2026-11-10).
 - **Server load shedding is handled for you.** If the assigned game server runs
   hot it can ask connected clients to move to a different server. The proxy
   intercepts that signal and transparently re-selects a server and re-authorizes
@@ -317,6 +376,18 @@ mutation {
 
 The payload carries only the target's UUID, not the sender's; if the recipient
 needs to know who sent it, include that in `payload`.
+
+- **It reaches the target anywhere in the app**, at any distance, whichever realtime server
+  or session the target is on.
+- **The chunk must be the one the target's actor is in.** A message that names another
+  chunk, or a UUID that is not there, is dropped.
+- **A miss is silent.** The mutation answers `true` when the message was accepted for
+  sending, which is not delivery. Nothing tells the sender that the message reached nobody,
+  so have the receiver answer where your game needs a receipt.
+- **A block by either player, or a receiver under 18, also drops it** with no refusal to
+  the sender.
+
+[Single Actor Message](/replication-api/wire-formats#single-actor-message) has the same rules for a client that speaks the wire format.
 
 ## Webcam video
 
@@ -392,9 +463,9 @@ who left — see [presence](/exec/timers-and-presence#presence).
 | `sendTextPacket` | Send chat text |
 | `sendClientEvent` | Send a custom event |
 | `sendSingleActorMessage` | Send a direct message to one actor by UUID (not broadcast) |
-| `sendChannelMessage` | Publish to a channel; delivered to members as `ChannelMessageNotification` (see [Channels](/game-api/channels)) |
-| `sendChannelAudio` | Send an audio packet to a channel; delivered to every other member as `ChannelAudioNotification`. Needs the channel's `send_voice` and `use_voice_chat` (see [Voice on a channel](/game-api/channels#voice-on-a-channel)) |
-| `sendRangedChannelMessage` | Publish to a channel, delivered only to members with a live actor within `maxDistance` chunks (straight-line) of an origin chunk; members receive the ordinary `ChannelMessageNotification` (see [Limit delivery by distance](/game-api/channels#limit-delivery-by-distance)) |
+| `sendChannelMessage` | Publish to a channel; delivered to members as `ChannelMessageNotification` (see [Channels](/application-api/channels)) |
+| `sendChannelAudio` | Send an audio packet to a channel; delivered to every other member as `ChannelAudioNotification`. Needs the channel's `send_voice` and `use_voice_chat` (see [Voice on a channel](/application-api/channels#voice-on-a-channel)) |
+| `sendRangedChannelMessage` | Publish to a channel, delivered only to members with a live actor within `maxDistance` chunks (straight-line) of an origin chunk; members receive the ordinary `ChannelMessageNotification` (see [Limit delivery by distance](/application-api/channels#limit-delivery-by-distance)) |
 | `connectUdpProxy` | Explicitly open a UDP session (optional -- mutations and subscription auto-open) |
 | `disconnectUdpProxy` | Release the UDP session |
 

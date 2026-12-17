@@ -17,9 +17,16 @@ on the grid under the target chunk. A new app's default tier already carries
 this key. A send without it is refused with `UNAUTHORIZED` (error code 7) on
 the `genericError` / `errors` lane.
 
+From replication server v0.43.0, a listener needs `use_voice_chat` too, and
+each player's voice settings, contacts and blocks decide who hears whom; a player under 18 has
+voice off until a parent consents. `game.safety.commSettings(appId)` says what applies to the
+player now, and `game.safety.setCommSettings` lowers it (CrowdyJS 18.24.0). See
+[Voice, video, contacts and blocks](/application-api/communication).
+
 If the app has [replay logging](/replication-api/input-logging) on, voice is recorded with
-the player's other inputs unless the app leaves voice and video out
-(`replayLoggingRecordsMedia: false`).
+the player's other inputs unless the app leaves it out (`replayLoggingRecordsVoice: false`).
+While it records voice, your game shows players a notice and an indicator
+([the safety log](/replication-api/input-logging#the-safety-log)).
 
 ## Sending: `udp.sendAudioPacket`
 
@@ -41,12 +48,37 @@ await game.udp.sendAudioPacket({
 });
 ```
 
-Your own packets come back to you only when your actor is near the target
-chunk, so an echo is not an acknowledgment (and the receive handler below skips
-your own uuid). Prefer the fire-and-forget send; a refusal arrives as a
-correlated `GenericErrorResponse`. Enable `realtime.binaryTransport: true`
+From replication server v0.48.0 your own packets do not come back to you, so
+you no longer pay data out for a copy that only a microphone check uses. To check the microphone by
+hearing yourself, call `game.udp.setOwnMediaEcho(true)` for the check and
+`setOwnMediaEcho(false)` after it (CrowdyJS 18.37.0, binary relay;
+`realtime.ownMediaEcho: true` starts with it on). Even then a copy comes back
+only when your actor is near the target chunk, so it is not an acknowledgment
+(and the receive handler below skips your own uuid). Prefer the fire-and-forget
+send; a refusal arrives as a correlated `GenericErrorResponse`. Enable `realtime.binaryTransport: true`
 when `gameClientBootstrap.binaryRelayEnabled` is true so voice (and video)
 does not ride one GraphQL mutation per frame.
+
+## Choosing whom each player hears
+
+By default a player receives the voice of every actor in range, and each
+stream delivered is billed. From replication server v0.49.0 your game can name
+whom it hears; the servers send nothing else, so the voice a list leaves out is
+not billed:
+
+```ts
+// The conversation only; video is left as it is.
+game.udp.setSpeakers({ voice: conversation.map((p) => p.actorUuid) });
+// No one's voice; then everyone in range again.
+game.udp.setSpeakers({ voice: [] });
+game.udp.setSpeakers({ voice: null });
+```
+
+A list names at most the app's `gameClientBootstrap.maxVoiceSpeakers` (32
+unless the app sets fewer with `updateApp`); the server refuses a longer one
+with a `GenericErrorResponse` and keeps the list it had. CrowdyJS 18.38.0
+sends the lists again after every reconnect and every 15 s, so they outlive a
+token refresh. Binary relay only.
 
 ## Receiving: `handlers.audio`
 

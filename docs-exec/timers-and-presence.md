@@ -14,6 +14,11 @@ does nothing, so a hub implements only what it uses.
 | `on_topic(ctx, msg)` | Another instance published on a topic this hub subscribes to. |
 | `on_session(ctx, player, Session::Joined / Left)` | A player's connection subscribed to this hub's first topic, or left its last one. |
 | `on_presence(ctx, &presence)` | Root hub only: players entered or left the app's world, or the count changed. |
+| `on_player_erased(ctx, player)` | The player's account is being erased: delete what the hub holds about them. See [erasure](players-and-safety#erasure). |
+| `on_player_export(ctx, player)` | The platform asks what the hub holds about the player, as JSON. See [export](players-and-safety#export). |
+
+The last two default to answering "not implemented" rather than to doing nothing (`ckx-sdk`
+0.13.0).
 
 These arrive as calls with reserved method names starting with `$`. Players and other
 instances cannot call a `$` method, so a hub can trust where these came from.
@@ -46,6 +51,15 @@ fn on_timer(&mut self, ctx: &Ctx, name: &str) -> Result<()> {
   may have 1,024 timers. Every timer due at the same moment runs in one call, which shares one
   call's fuel and deadline.
 - An error returned from `on_timer` is logged; the timer stays as scheduled.
+
+### Clock source (`ctx.now_ms()`)
+
+`ctx.now_ms()` returns the wall clock (milliseconds since the Unix epoch) of the execution host
+currently running the hub instance, synchronized to UTC with `chrony`. It is a host clock rather
+than a single shared datacenter clock: if a hub restarts or moves to another execution host, the
+next call reads the new host's clock, and `chrony` slewing means consecutive readings have no
+strict monotonic guarantee across hosts. Under healthy NTP sync, hosts stay within single-digit
+milliseconds of UTC.
 
 ### Cron schedules
 
@@ -87,7 +101,9 @@ A hub runs while it is used, then persists and stops once it has been unused for
 topics, a player or another hub.
 
 A pending timer keeps an otherwise unused hub running **only while players are in the app**:
-connected to an execution host, or in the app's world. When nobody has been in the app for a
+connected to an execution host, or in the app's world. A connected
+[game server of your organization](operations#your-organizations-game-servers) counts as a
+connection too. When nobody has been in the app for a
 type's window, the app's instances of that type stop, however busy they keep each other. They
 start again when a player calls or subscribes, and the root hub starts when a player enters the
 world.

@@ -35,10 +35,10 @@ Team API `UCrowdyTeams` wraps one call at a time. Joining a team does not put a 
 
 The server owns team, role, and permission storage and every authorization check; a disallowed call comes
 back through the error delegate rather than being refused on the client. The exact GraphQL shape behind
-each call is on [Teams](/game-api/teams) and in the
-[operations reference](/game-api/reference/graphql/operations/mutations/create-team); a team can also be
+each call is on [Teams](/application-api/teams) and in the
+[operations reference](/application-api/reference/graphql/operations/mutations/create-team); a team can also be
 granted permissions over a grid region, covered on
-[Grids and permissions](/game-api/grids-and-permissions#group-grants-per-team-or-group).
+[Grids and permissions](/application-api/grids-and-permissions#group-grants-per-team-or-group).
 
 Every call below is asynchronous and answers through exactly one of the two delegates it is given, even
 when the request never reaches the server.
@@ -183,12 +183,13 @@ compare its `Code` with **Banned** in a **Branch** to handle a ban on **Join Tea
 | `ECrowdyTeamCreationPolicy` | `Admin`, `Member`, `Anyone` |
 | `ECrowdyTeamMembershipPolicy` | `Open`, `Request`, `Invite`, `Admin` |
 | `ECrowdyTeamPermission` | `ManageTeam`, `ManageMembers`, `ManageRoles`, `InviteMembers` |
-| `ECrowdyTeamErrorCode` | `Unknown`, `NotFound`, `Forbidden`, `PolicyViolation`, `AlreadyMember`, `NotMember`, `NetworkError`, `ServerError`, `Banned` |
+| `ECrowdyTeamErrorCode` | `Unknown`, `NotFound`, `Forbidden`, `PolicyViolation`, `AlreadyMember`, `NotMember`, `NetworkError`, `ServerError`, `Banned`, `LimitReached` |
 
-:::note[Code is a coarse bucket, not a precise diagnosis, except Banned.]
-`FCrowdyTeamError` is built by pattern-matching the server's message text, so every `Code` but one is a
-guess. `Banned` is the exception: it comes from the server's own error code. Read `Message` for the detail
-and branch on `Code` only for the broad cases.
+:::note[Code is a coarse bucket, not a precise diagnosis, except Banned and Limit Reached.]
+`FCrowdyTeamError` is built by pattern-matching the server's message text, so every `Code` but two is a
+guess. `Banned` and `LimitReached` are the exceptions: they come from the server's own error code.
+`LimitReached` means the team is full, or the player is in as many teams as the app allows; retrying does not
+help until someone leaves. Read `Message` for the detail and branch on `Code` only for the broad cases.
 :::
 
 ## Blueprint nodes
@@ -326,8 +327,8 @@ same one.
   `IsPlayerInTeam` still answers from before it.
 - `GetPendingJoinRequests` filters the full member list on the client; it is not a dedicated server call.
 - `SetTeamMemberRoles` replaces the member's role set. Pass the full set every time.
-- `FCrowdyTeamError::Code` is pattern-matched from the server's message text, except `Banned`, which is the
-  server's own code; treat the rest as a coarse bucket and `Message` as the detail.
+- `FCrowdyTeamError::Code` is pattern-matched from the server's message text, except `Banned` and `LimitReached`, which are the
+  server's own codes; treat the rest as a coarse bucket and `Message` as the detail.
 - A per-call delegate needs a `UFUNCTION` on a `UObject` that outlives the request, including when the
   request never reaches the server.
 - The array delegates take `const TArray<T>&` handlers; a mismatch fails to bind. The async-action nodes
@@ -338,7 +339,6 @@ same one.
 - [Authentication](./authentication.md): a signed-in player is what every team call needs.
 - [Avatars](./avatars.md)
 - [Voice chat](./voice-chat.md)
-- [Host election](./host-election.md)
 - [Channels](../runtime/channels.md): a sibling group-like system that shares the same permission table.
 - [Teams and Channels in Crowdy Studio](../studio/teams-and-channels.md): the same data, authored ahead of time.
 - [Play together](./play-together.md): parties and guilds, a team and its chat channel as the Game Kit's other clients make them.

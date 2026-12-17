@@ -15,7 +15,7 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-Top GraphQL operations for an app ranked by bytes over the time range. Read-only reporting; the app must be linked to an environment in the org. Requires the 'view&#x005F;usage' org permission.
+An app's GraphQL operations over a time range, the largest by bytes first: what was called with its players' app tokens (and any other token of a signed-in account that names the app), summed over every player. Each row carries the operation's name, its calls (`calls`) and its bytes. The range runs from `since` to `to`, or to now without `to`, and a minute is counted when it starts in the range. Counts are kept by the minute and written every five seconds, so a call is in the answer a few seconds after it is made and a minute is final a few seconds after it ends. Only calls that succeeded are counted. Calls made with an org token are not here: read orgTokenOperations. At most 100 operations. Read-only reporting; the app must be the organization's. Requires the 'view&#x005F;usage' org permission.
 
 
 ```graphql
@@ -24,6 +24,7 @@ appGraphqlOperations(
   appId: BigInt!
   since: DateTime!
   limit: Int = 20
+  to: DateTime
 ): [GraphqlOperationUsageRow!]!
 ```
 
@@ -39,11 +40,15 @@ App id (BigInt) to report operations for.
 
 
 #### [<code style={{ fontWeight: 'normal' }}>appGraphqlOperations.<b>since</b></code>](#since)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #since */} 
-Start of the time range (ISO-8601 DateTime or relative duration such as 1d, 7d, 1h) up to now.
+Start of the time range (ISO-8601 DateTime or relative duration such as 1d, 7d, 1h).
 
 
 #### [<code style={{ fontWeight: 'normal' }}>appGraphqlOperations.<b>limit</b></code>](#limit)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #limit */} 
-Max number of operations to return (default 20).
+Max number of operations to return (default 20, at most 100).
+
+
+#### [<code style={{ fontWeight: 'normal' }}>appGraphqlOperations.<b>to</b></code>](#to)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #to */} 
+End of the time range, exclusive (ISO-8601 DateTime). Left out: now. Refused (BAD&#x005F;REQUEST) when it is not after `since`.
 
 
 

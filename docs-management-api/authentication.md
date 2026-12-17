@@ -10,7 +10,8 @@ A user authenticates one of three ways, and every path returns an identity
 
 - **Email + password** — `register` to create an account, `login` to return to one.
 - **Magic link** — a one-time link emailed to the address.
-- **Social / OIDC** — a federated provider (e.g. Google).
+- **Social / OIDC** — a federated provider. Crowded Kingdoms offers no social provider yet;
+  `availableLoginProviders` lists any it turns on (see Social / OIDC below).
 
 These are peers on one email-keyed account rather than alternatives: an account
 created by magic link can later add a password, and signing in with Google and
@@ -52,7 +53,7 @@ accounts at all: your organization can sign them in itself (preview) — see
 The session token is a **management-plane** credential. It is **not valid for
 gameplay**: to play, mint a short-lived **app-scoped token** from it — see
 [Portals & app-scoped tokens](/management-api/portals-and-app-tokens) and
-[Game API → Authentication](/game-api/authentication).
+[Application API → Authentication](/application-api/authentication).
 
 :::note[SDK clients]
 CrowdyJS wraps every flow below behind `client.auth` for first-party pages and
@@ -167,15 +168,10 @@ mutation Done($input: SocialLoginCompleteInput!) {
 # variables: { "input": { "provider": "google", "code": "<from-provider>", "state": "<from-step-1>" } }
 ```
 
-The framework is **provider-agnostic**. Today it ships:
-
-| Provider | Enabled when |
-|---|---|
-| **`google`** | `GOOGLE_CLIENT_ID` **and** `GOOGLE_CLIENT_SECRET` are configured on the server. |
-
-
-`availableLoginProviders` reflects exactly what is configured, so drive your
-sign-in UI from it rather than hard-coding provider buttons.
+The framework is **provider-agnostic**, and the API supports **`google`**. Crowded Kingdoms
+offers no social provider yet, so `availableLoginProviders` answers an empty list today. Drive
+your sign-in UI from it rather than hard-coding provider buttons: a provider appears there, and
+works, once Crowded Kingdoms turns it on.
 
 ## Email + password
 
@@ -208,12 +204,46 @@ Two behaviours to code against, because both are easy to meet by accident:
   different password. A password-only account signs in immediately, because
   there is no other method to protect.
 - **`register` from a browser carries the clickwrap.** A request with an `Origin`
-  header must send `acceptLegal: true` and `attestAgeOfMajority: true` in
-  `registerUserInput` (the player ticked both boxes), or it is refused with
-  `LEGAL_ACCEPTANCE_REQUIRED` before any account exists. A request with no
-  `Origin` may omit them, but no gameplay token is issued until they are recorded
-  with `recordPlayerConsents`. See
-  [Terms and age of majority](/management-api/portals-and-app-tokens#terms-and-age-of-majority).
+  header must send `acceptLegal: true` in `registerUserInput` (the player ticked the box),
+  or it is refused with `LEGAL_ACCEPTANCE_REQUIRED` before any account exists;
+  `attestAgeOfMajority` is ignored since 2026-11-04. A request with no `Origin` may omit
+  it, but no gameplay token is issued until it is recorded with `recordPlayerConsents`. See
+  [Terms, age and country](/management-api/portals-and-app-tokens#terms-age-and-country).
+- **`register` takes the player's birth date and country** (`birthDate`, `country`, and
+  `parentalConfirmation` under 18; Application API v2.60.0). Every sign-up is refused
+  `TERRITORY_NOT_SUPPORTED` from a place Crowded Kingdoms does not serve, and one whose birth
+  date is too young `AGE_REQUIREMENT_NOT_MET`, before any account exists. That refusal names no
+  age, and the same device or client is then locked out for a while. A browser sign-up must give
+  the birth date (`AGE_REQUIRED` without it). See
+  [Signing up](/management-api/age-and-territory#signing-up).
+
+## A new account confirms its email
+
+`register` creates an unconfirmed account, emails it a confirmation link, and returns a
+session token that works at once for everything but gameplay. **Since 2026-11-11 (Application API
+v2.65.0) a password account made from that date gets no gameplay token until it confirms its
+address**: `mintAppToken`, `createPortalAuthorizationCode` and `refreshAppToken` answer
+`EMAIL_CONFIRMATION_REQUIRED` (403), the last of the
+[player's checks](/management-api/age-and-territory). Accounts made before 2026-11-11 and
+players an organization manages are not asked.
+
+- **A browser game** does nothing: Studio's hosted sign-in tells the player, resends the link,
+  and issues the code once they have confirmed.
+- **A native client** that signs players up with `register` tells the player to open the link,
+  offers to send it again, and mints again when they say they have:
+
+```graphql
+mutation Resend($email: String!) {
+  resendConfirmationEmail(email: $email)   # always true; rate-limited
+}
+```
+
+`resendConfirmationEmail` is public, and a client that sends no `Origin` header may call it. It
+answers `true` whether or not the address has an unconfirmed account, so it cannot be used to
+find accounts. The link opens Studio, which calls `confirmEmail(token)`. The SDKs read the
+refusal: CrowdyJS `isEmailConfirmationRequiredError` (18.27.0), CrowdyCPP
+`graphql::emailConfirmationRequiredOf` (0.78.0) and CrowdyPy
+`is_email_confirmation_required_error` (0.26.0).
 
 ## Managing passwords
 
@@ -263,7 +293,9 @@ the caller is already signed in to). Until v1.88.0 none of them revoked
 anything, and this page said so as if it were a feature.
 
 **Rate limits.** Every public sign-in mutation is limited per address and per
-client; `login` counts *failures* per address -- ten in fifteen minutes answers
+client, except `register`, which is limited per address only (five sign-ups an
+hour for one email address; no per-client limit since ck-api v2.63.0); `login`
+counts *failures* per address -- ten in fifteen minutes answers
 `RATE_LIMITED` (429), and the reset email is the way out. The masked mutations
 (`requestPasswordReset`, `resendConfirmationEmail`, `requestLoginLink`) stay
 masked when limited: their usual success shape, no side effect.
@@ -321,6 +353,9 @@ query Mine { myIdentities { identityId provider subject email emailVerified last
   replication servers, so a native client's realtime session ends within seconds
   rather than when its app token would have expired. The same is true of
   `logoutAllDevices`, `changePassword`, `resetPassword` and `revokeAppAuthorization`.
+- `logout` with an **app token** signs that game out: it deletes the app token and
+  ends the realtime and compute-module sessions it opened. The identity session
+  that minted it stays signed in.
 - `logoutAllDevices` ends every active session for the user.
 
 ## Security notes

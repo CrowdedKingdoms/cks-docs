@@ -24,11 +24,11 @@ With none running the page reads "No running session".
 
 What it lists:
 
-- **Session**: the app id, your user id, the game token id, your UUID, the host id, and whether a game token is held (never its value).
+- **Session**: the app id, your user id, the game token id, your UUID, a **Leader ID** line, the id of the client that writes replicated subsystems (it reads empty when nobody leads), and whether a game token is held (never its value).
 - **Teams (N)**: the teams the local player is in, from the runtime cache. Until the game has fetched teams it says so.
 - **Channels (N)**: the channels the client has joined, whether the reliable RPC channels are ready, and the session channel's id.
 - **Avatars (N)**: the local player's avatars, from the cache.
-- **Entities**: the local player id, the host id, and the entities this client owns, by actor name. There is no every-entity list; the owned slice is the one that confirms spawns and ownership while you debug.
+- **Entities**: the local player id, the same **Leader ID** line, and the entities this client owns, by actor name. There is no every-entity list; the owned slice is the one that confirms spawns and ownership while you debug.
 
 ![The Inspector page with no session running](/img/unreal-sdk/studio-inspector.png)
 
@@ -62,7 +62,7 @@ The cook rebakes on its own, so a packaged build is right even if you forget. Pr
 
 Three summary pills: classes, functions, and replicated properties. A search box filters by class, function, or property name, and a **Cards** / **Table** toggle picks the layout.
 
-In Cards view, each class is an expandable card with an **RPC FUNCTIONS** section and a **REPLICATED PROPERTIES** section. Expand an RPC function for its function id, recipient, decay rate, distance, whether its parameters are plain data, and whether it is replicated. Expand a replicated property for its property id, layout order, owner-only flag, manual update flag, and rep-notify function. The class header shows a layout hash and, where the class has an entity component, its Ownership and Host Override, read live from the class defaults rather than baked.
+In Cards view, each class is an expandable card with an **RPC FUNCTIONS** section and a **REPLICATED PROPERTIES** section. Expand an RPC function for its function id, recipient, decay rate, distance, whether its parameters are plain data, and whether it is replicated. Expand a replicated property for its property id, layout order, owner-only flag, manual update flag, and rep-notify function. The class header shows a layout hash and, where the class has an entity component, its **Owned By**, read live from the class defaults rather than baked.
 
 In Table view the same data is one flat table: type, name, routing or notify, flags, id.
 
@@ -84,7 +84,7 @@ For the full packaging flow, see the [Packaging guide](../guides/packaging.md).
 
 - The Inspector's team, channel, and avatar lists come from the runtime caches. An empty list with a "not populated yet" note means the game has not fetched, not that there is nothing.
 - Refresh View does not rebake. If a marker you just added is missing, press Rebuild.
-- Ownership and Host Override on a class card are live values, not part of the bake.
+- **Owned By** on a class card is a live value, not part of the bake.
 
 ## Related
 

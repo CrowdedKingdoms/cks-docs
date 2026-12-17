@@ -181,8 +181,12 @@ is best-effort by design — sequence numbers are uint8 correlation ids.
 
 The client-side source of truth for chunks and voxels:
 
-- `ensureAround(center, radius)` bulk-loads via `getChunksByDistance`
-  (in-flight deduped), then **hydrates each newly loaded chunk** with
+- `ensureAround(center, radius)` reads **only the chunks it does not hold yet**,
+  as boxes (`getChunksByDistance` with `lowChunk`/`highChunk`, CrowdyJS 18.30.0
+  and Application API v2.67.0): a step along one axis at range 8 reads the 289 chunks it
+  uncovers rather than 4,913. Each box is read in pages of the size the server
+  says it applied; a chunk two pages return is applied once
+  (`duplicatePageChunks`). It is in-flight deduped, then **hydrates each newly loaded chunk** with
   `getChunk`. Its `voxelStates` carry every voxel edit recorded for the
   chunk, each with its type: a hub's or mod's `world.set_voxels`,
   `updateVoxel`, other players' realtime voxel updates (ck-api v2.33.0). The
@@ -192,21 +196,58 @@ The client-side source of truth for chunks and voxels:
   edits. A chunk the store has already loaded keeps its cache when a later
   bulk load returns it again (CrowdyJS 18.2.0; earlier releases put the
   stored grid back over the hydrated edits as the player moved). A chunk the
-  server has never stored comes back from neither read, even when edits were
-  recorded for it.
+  server has never stored comes back from neither chunk read (`getChunk`,
+  `getChunksByDistance`), even when edits were recorded for it;
+  `listVoxelUpdatesByDistance` returns those edits (`catchUp` merges them into
+  every chunk the store tracks, the never-stored ones included).
 - Realtime `voxelUpdate` notifications merge into the cache automatically:
-  dense grid write, typed state decode, revision bump, `onChunkChanged`.
+  dense grid write, typed state decode, revision bump, `onChunkChanged`. A
+  `chunkChanged` (a hub's or mod's `world.set_chunk`) reads the chunk again
+  (`reloadReplacedChunks`), and when the realtime connection comes back the store
+  catches up from 30 s before the drop (`catchUp(since)`, `catchUpOnReconnect`):
+  the chunks rewritten since then and the edits recorded since then, across every
+  chunk it tracks, in boxes of at most 17³ (CrowdyJS 18.31.0; 18.30.0 read the
+  last area). `catchUp(since, boxes)` reads the boxes you pass instead.
+- **Merging by the server's time** (CrowdyJS 18.31.0, Application API v2.69.0). Each
+  voxel keeps the value the server confirmed last and when: a stored row's
+  `updatedAt`, a voxel state's `updatedAt`, a notification's `epochMillis`, a
+  recorded edit's `createdAt` (`confirmedAt(coord, x, y, z)`). A change older
+  than the value held is dropped, whatever order changes arrive in, and a time
+  more than 5 minutes past this machine's clock counts as 5 minutes ahead. A
+  stored copy merges under the changes that arrived while it was read, so an
+  edit made while a chunk loads survives the load. Since CrowdyJS 18.32.0 (Game
+  API v2.70.0) a voxel with no entry in a copy is dated by the chunk's
+  `voxelsUpdatedAt`, its last whole-chunk write (`CachedChunk.storedAt`), so a
+  chunk-state or LOD write no longer drops a newer change; the row's
+  `updatedAt` (`CachedChunk.rowAt`) orders copies, and a catch-up reads a chunk
+  again when it moved. A chunk not written whole since v2.70.0 has a null
+  `storedAt`: its copy and later changes are ordered by arrival.
+- `evict(coord)` and `pruneIf(chunk => ...)` drop chunks for a view that is not a
+  cube (a sphere, a column, several players); `pruneBeyond(center, radius)` is the
+  cube. A chunk queued for write-back stays. `hydrate(coord)` resolves whether its
+  copy was applied (false for a chunk never stored, or one evicted meanwhile).
 - `setVoxel(...)` applies locally first (optimistic) and replicates over the
-  UDP path with your typed voxel state. With `optimistic: false` nothing changes
+  UDP path with your typed voxel state, **paced**: at most `maxEditsInFlight`
+  (128) unanswered and `maxEditsPerSecond` (250) sent, the rest waiting in order
+  (`queuedEdits`, `editsInFlight`); the server drops a session's traffic above 500
+  messages a second without a word. An edit the server refuses (`UNAUTHORIZED` for
+  a voxel the player may not edit), one the transport does not take, and one whose
+  echo does not come back within `editTimeoutMs` (10 s) is **undone** and reported
+  to `onEditRefused` with its `reason` and whether the voxel was `restored`
+  (CrowdyJS 18.30.0; before, it stayed on screen). The voxel then shows your next
+  unanswered edit of it, or the value the server confirmed there: another
+  player's edit that arrived meanwhile goes under your unanswered one and shows
+  when that is refused (CrowdyJS 18.31.0). With `optimistic: false` nothing changes
   locally until the server's echo of the edit arrives, which the store then
-  applies, so the cache holds only what the server accepted.
+  applies, so the cache holds only what the server accepted. Realtime edits are
+  recorded by the server: only seeded chunks are written back.
 - **Deterministic worldgen write-back**: chunks the server has never stored
   are handed to your `onMissing(coord)` hook; returned grids are seeded
   locally and persisted through a throttled write-back queue (one chunk per
   `writeBackIntervalMs`, default 700 ms) — the proven shared-worldgen
   pattern. The write-back is `updateChunk` as the player, so it persists only
   chunks the player may build in (see
-  [Writing whole chunks](/game-api/grids-and-permissions#writing-whole-chunks));
+  [Writing whole chunks](/application-api/grids-and-permissions#writing-whole-chunks));
   a refusal the server will not change (`FORBIDDEN`, `BAD_REQUEST`,
   `retryable: false`, HTTP 400/403/404/413/422) is sent once and dropped, and
   any other failure is retried after 0.7, 1.4, 2.8 and 5.6 s and then dropped.
@@ -225,8 +266,9 @@ The client-side source of truth for chunks and voxels:
   `voxelTypeAt` / `voxelStateAt` return the overlay's value for that voxel. A
   game with other addressing reads the raw `voxelUpdate` events instead.
 - Your own accepted edits come back to you as `voxelUpdate`s (replication
-  v0.37.0 echoes every accepted edit to its sender), and the store applies
-  that echo idempotently over its optimistic write.
+  v0.37.0 echoes every accepted edit to its sender). The store matches that echo
+  to its edit by sender, sequence number, voxel, type and state, and it confirms
+  the edit without a second change event.
 
 ### `channelInbox`, `actorInbox`, `events` — messaging
 
@@ -288,4 +330,4 @@ notification bus, the shared ticker, and send tracking, and every store's
   align (typed state, host authority, heartbeat keyframes) but the wire
   mechanics differ.
 - For the underlying transport semantics see the
-  [GraphQL UDP proxy](/game-api/graphql-udp-proxy-api) guide.
+  [GraphQL UDP proxy](/application-api/graphql-udp-proxy-api) guide.

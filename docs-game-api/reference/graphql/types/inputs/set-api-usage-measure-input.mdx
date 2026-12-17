@@ -1,0 +1,48 @@
+---
+id: set-api-usage-measure-input
+title: SetApiUsageMeasureInput
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+The date from which calls to the Application API are billed as they were sent.
+
+
+```graphql
+input SetApiUsageMeasureInput {
+  sentFrom: DateTime
+  off: Boolean
+  reason: String!
+}
+```
+
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetApiUsageMeasureInput.<b>sentFrom</b></code>](#sent-from)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #sent-from */} 
+The first instant billed as sent, at least five minutes from now. Omit with off: true to remove the date.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetApiUsageMeasureInput.<b>off</b></code>](#off)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #off */} 
+True to remove the date: calls are then billed on the earlier measure again, from a few seconds after the change.
+
+
+#### [<code style={{ fontWeight: 'normal' }}>SetApiUsageMeasureInput.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */} 
+Why, for the audit (billing&#x005F;rate&#x005F;changes).
+
+
+
+
+### Member Of
+
+[`setApiUsageMeasure`](/reference/graphql/operations/mutations/set-api-usage-measure.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

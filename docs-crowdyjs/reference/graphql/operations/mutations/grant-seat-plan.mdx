@@ -1,0 +1,39 @@
+---
+id: grant-seat-plan
+title: grantSeatPlan
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+For support: grants a seat plan by hand, paid through the instant given, or gives more time to one granted earlier (planId). It behaves as a bought plan does and has no renewal. An admin of the app's organization (manage&#x005F;players) or an operator; recorded in the plan's audit trail with the reason. BAD&#x005F;USER&#x005F;INPUT for seats outside 1 to 100, a paidThrough that is not in the future, or a holderUserId that is not an account.
+
+
+```graphql
+grantSeatPlan(
+  input: GrantSeatPlanInput!
+): SeatPlanRecord!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>grantSeatPlan.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>GrantSeatPlanInput!</b></code>](/reference/graphql/types/inputs/grant-seat-plan-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>SeatPlanRecord</b></code>](/reference/graphql/types/objects/seat-plan-record.mdx) <Badge class="badge badge--secondary " text="object"/> 
+A seat plan in full, for an admin: the purchase, its payments, its seats with the accounts that hold them, and its audit trail (the newest 200 rows).

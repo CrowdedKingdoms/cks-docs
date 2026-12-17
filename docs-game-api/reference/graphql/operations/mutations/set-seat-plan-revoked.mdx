@@ -1,0 +1,39 @@
+---
+id: set-seat-plan-revoked
+title: setSeatPlanRevoked
+---
+
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+
+
+
+
+
+For support: revokes a seat plan, whatever the seller says of it, or lifts an earlier revocation. Its seats stop admitting their players at once; their accounts are untouched. An admin of the app's organization (manage&#x005F;players) or an operator; recorded with the reason. NOT&#x005F;FOUND for a plan that is not this app's.
+
+
+```graphql
+setSeatPlanRevoked(
+  input: SetSeatPlanRevokedInput!
+): SeatPlanRecord!
+```
+
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>setSeatPlanRevoked.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SetSeatPlanRevokedInput!</b></code>](/reference/graphql/types/inputs/set-seat-plan-revoked-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */} 
+
+
+
+
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>SeatPlanRecord</b></code>](/reference/graphql/types/objects/seat-plan-record.mdx) <Badge class="badge badge--secondary " text="object"/> 
+A seat plan in full, for an admin: the purchase, its payments, its seats with the accounts that hold them, and its audit trail (the newest 200 rows).

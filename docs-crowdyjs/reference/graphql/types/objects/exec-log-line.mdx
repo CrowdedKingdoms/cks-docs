@@ -15,7 +15,7 @@ export const Badge = (props) => <><span className={props.class}>{props.text}</sp
 
 
 
-One guest log line from an app’s ck-exec instances (`ctx.log`), kept for 24 hours.
+One log line of an app’s ck-exec instances, kept for 24 hours: a line its code logged (`ctx.log`), or one the platform wrote about an instance.
 
 
 ```graphql
@@ -39,7 +39,7 @@ The line’s id, time-ordered: pass the oldest one you have as `before` to page 
 
 
 #### [<code style={{ fontWeight: 'normal' }}>ExecLogLine.<b>nodeType</b></code>](#node-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #node-type */} 
-The node type that logged it; empty for a platform note (lines dropped over a rate).
+The node type that logged it, or that a platform line is about (a failed start, a crash loop, a start or a snapshot close to its fuel); empty for a platform note about the app as a whole (lines dropped over a rate).
 
 
 #### [<code style={{ fontWeight: 'normal' }}>ExecLogLine.<b>key</b></code>](#key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #key */} 

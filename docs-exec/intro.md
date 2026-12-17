@@ -9,7 +9,7 @@ title: ck-exec overview
 ck-exec runs your game's server code. You write it in Rust against the `ckx-sdk` crate, build
 it to WebAssembly, and deploy it with the app. Players connect to an **execution host** and
 call your code over a WebSocket; the platform places, persists, moves and stops the running
-pieces for you. It replaced the game API's legacy engines: [from the legacy
+pieces for you. It replaced the Application API's legacy engines: [from the legacy
 engines](from-the-legacy-engines) maps what you used to what you use now.
 
 ## Hubs and spokes
@@ -54,12 +54,12 @@ A deploy is a manifest plus the modules it names:
 | `evict_after_ms` | How long an unused instance keeps running (default 5 minutes, at most 30). |
 | `replicas`, `concurrency` | Spokes: replicas kept running (default 1, at most 64), and calls each serves at once (default 16, at most 256). |
 | `max_replicas` | Spokes: scale between `replicas` and this many, at most 64. The platform adds replicas once calls have waited at them for 2 seconds, and takes one away once they have been nearly idle for 30 seconds; calls go to the replica where the fewest wait. Without it, always `replicas`. |
-| `memory_mb` | Memory per instance in MB: default 64, at most 512. Leaving it out of a later deploy uses 64 again on the next start of that type. An instance already running keeps the previous limit until it restarts. The same is true of the other limits. |
-| `fuel_per_call` | Fuel for one call: default 50,000,000, from 1,000,000 to 1,000,000,000. |
+| `memory_mb` | Memory per instance in MB: default 64, at most 512. Leaving it out of a later deploy uses 64 again on the next start of that type. An instance already running keeps the previous limit until it restarts. The same is true of the other limits. Each running instance reserves this times its copies, and reserved memory is billed by the GB-hour ([usage and budgets](operations#usage-and-budgets)). |
+| `fuel_per_call` | Fuel for one call: default 50,000,000, from 1,000,000 to 1,000,000,000. A start, a snapshot, and a stop each have a budget too, and a start from a snapshot has more than one call's (ck-exec 0.28.0): see [each kind of run](operations#each-kind-of-run-has-a-fuel-budget-and-a-deadline). |
 | `mailbox` | Calls that may wait at one instance: default 1,024, at most 4,096. Past it, a call is answered `Busy`. |
 | `deadline_ms` | How long the handler itself may run, in milliseconds: default 2,000, from 10 to 10,000. Passing it crashes the instance: it restarts from its last snapshot, and unsaved changes are lost. A player call also has its own wait of 5 seconds, which covers time in the mailbox and time spent placing the instance. If that expires first, the caller gets `DeadlineExceeded` and the instance keeps running. |
 | `seed_b64` | Bytes every new instance of the type is spawned with; the root hub's seed is its app's starting state. |
-| `scopes` | The platform data the type's instances may use: `players.read`, `players.write`, `world.read`, `world.write`, `grids.read`, `grids.write`, `permissions.write`, `access.read`, `access.write`. None by default; see [world and platform data](world-and-platform-data). |
+| `scopes` | The platform data the type's instances may use: `players.read`, `players.write`, `world.read`, `world.write`, `grids.read`, `grids.write`, `permissions.write`, `access.read`, `access.write`, `safety.write`. None by default; see [world and platform data](world-and-platform-data). |
 
 A limit outside its range is brought into it, not refused. A manifest whose only type is the
 root hub is valid. `execDeploy` refuses a manifest with
@@ -116,8 +116,11 @@ subscriptions. A spoke that sets a timer gets `timers are for hubs`. Its key is 
 `ctx.call` to it uses an empty key: the host picks the replica. Export it with
 `ckx_sdk::export_spoke!`.
 
-`call.caller` says who is calling: a player (`Caller::Player(user_id)`), another instance, or
-the platform. The platform sets it; a handler can trust it for authorization. A hub calls
+`call.caller` says who is calling: a player (`Caller::Player(user_id)`), another instance, the
+platform, a developer of the app, or your organization's own game server (`Caller::Org`, whose
+player is the server's word: see
+[your organization's game servers](operations#your-organizations-game-servers)). The platform
+sets it; a handler can trust it for authorization. A hub calls
 other instances with `ctx.call(type, key, method, bytes)` and publishes to its subscribers with
 `ctx.publish(topic, bytes)`. Payloads are bytes; `encode` and `decode` use MessagePack with
 named fields, which game clients decode into plain objects.
@@ -144,6 +147,11 @@ bounds besides:
 - **What it saves.** A snapshot is at most 8 MiB. A larger one fails to save and the last one
   stands, so the hub restarts from it after a crash.
 - **What `spawn`, `load` and `persist` say when they fail.** Their error is cut to 4 KiB.
+- **What a start and a snapshot may use.** `spawn`, `persist`, and a stop each have one
+  call's fuel and the type's `deadline_ms`. `load` has one call's fuel plus 256 for each byte
+  of the snapshot it reads (ck-exec 0.28.0). A hub whose start fails in its own code is held
+  back, longer after each failure: see
+  [a hub that cannot start](operations#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you).
 
 These hold for [mods](mods) too, within a mod's own limits.
 
@@ -211,12 +219,14 @@ bytes, `str16` a two-byte length and UTF-8 bytes. Payloads are MessagePack.
 | subscribe | client → host | `0x02` rid `u32`, type `str8`, key `str16`, topic `str8` |
 | unsubscribe | client → host | `0x03` rid `u32`, type `str8`, key `str16`, topic `str8` |
 | ping | client → host | `0x04` nonce `u32` |
+| call-as | client → host | `0x05` rid `u32`, player `u64`, type `str8`, key `str16`, method `str8`, payload. Only on a [game server's connection](operations#your-organizations-game-servers) |
+| vouch | client → host | `0x06` rid `u32`, player `u64`, pass `str16`. Only on a game server's connection, to show [a player's pass](operations#an-app-can-require-the-players-pass) (ck-exec 0.27.0) |
 | reply | host → client | `0x81` rid `u32`, status `u8`, payload |
 | push | host → client | `0x82` type `str8`, key `str16`, topic `str8`, payload |
 | pong | host → client | `0x84` nonce `u32` |
 
-A subscribe is answered with a reply carrying its rid. The root hub's key is empty, and so is a
-spoke's: the host picks a replica.
+A subscribe is answered with a reply carrying its rid, and so is a vouch. The root hub's key is
+empty, and so is a spoke's: the host picks a replica.
 
 | Status | Value | Meaning |
 |---|---|---|
@@ -226,9 +236,9 @@ spoke's: the host picks a replica.
 | `Moved` | 3 | The instance moved. Retry; a fresh `execConnect` may pick a closer host. |
 | `NotFound` | 4 | No such type in the app's active version. |
 | `DeadlineExceeded` | 5 | No reply in time. If the handler passed the type's `deadline_ms`, the instance restarts from its last snapshot and unsaved changes are lost. If the caller's own wait expired while the call was still queued or the instance was still being placed, the instance keeps running. |
-| `Denied` | 6 | Players may not call that type, the method or topic is reserved, or (from a host before the pause and switch statuses) the app or type is switched off or paused. The message says which. |
+| `Denied` | 6 | Players may not call that type, the method or topic is reserved, the module was built before its SDK knew the caller (a developer, or an organization's game server), a game server's call for a player needs [the player's pass](operations#an-app-can-require-the-players-pass) (the message starts `PASS_REQUIRED: `), a game server's vouch was not taken (`PASS_INVALID: `), or (from a host before the pause and switch statuses) the app or type is switched off or paused. The message says which. |
 | `RateLimited` | 7 | The root hub's rate limit. |
-| `Unavailable` | 8 | The platform could not place or reach the instance, for example the app is at its instance or memory limit, or a new version is not ready on that host yet (the message says why). See below for when it is safe to retry. |
+| `Unavailable` | 8 | The platform could not place or reach the instance, for example the app is at its instance or memory limit, or a new version is not ready on that host yet (the message says why). A message that starts `START_FAILED: ` means the hub's start failed in its own code (ck-exec 0.28.0): calling again does not help until the code or its saved state changes ([a hub that cannot start](operations#a-hub-that-cannot-start-is-held-back-and-the-platform-tells-you)). See below for when it is safe to retry. |
 | `Internal` | 9 | A platform fault. |
 | `Trapped` | 10 | The handler crashed; the instance restarts from its last snapshot. |
 | `BadRequest` | 11 | A malformed frame or request. |
@@ -246,8 +256,11 @@ What a status says about whether your handler ran, for a player's call and an in
 - **It did not run:** `Busy`, `RateLimited`, `Denied`, `AppPaused`, `AppDisabled`,
   `TypeDisabled`, `NotFound`, `BadRequest`, and an `Unavailable` refused before the call was
   sent (placement: the app's instance or memory limit, no host free, a start that failed; or a
-  new version not ready on that host yet). These are safe to retry, except a pause or a switch,
-  which stays refused until the cause is gone.
+  new version not ready on that host yet). These are safe to retry, with two exceptions. A
+  pause or a switch stays refused until the cause is gone. An `Unavailable` whose message
+  starts `START_FAILED: ` (ck-exec 0.28.0) stays refused until the hub's next start is
+  tried, and the message says when: a call before then gets the same answer and starts
+  nothing. Read a code only at the start of a message, never further in.
 - **Unknown:** an `Unavailable` after the call was sent (the link to the host running it was
   lost, or that host went away) and a `DeadlineExceeded` from the caller's own wait (the call
   was still queued, or the instance was still being placed). The handler may have run, and the
@@ -259,7 +272,10 @@ What a status says about whether your handler ran, for a player's call and an in
 The platform resends a call answered `Moved`, or answered `Unavailable` by the host it was
 relayed to, at most twice before you hear anything; a one-way `send` is never resent. Only the
 message tells the two kinds of `Unavailable` apart. When your code calls the platform's node API
-and the Game API is too busy to start the work (`PLATFORM_BUSY`), the call fails `Unavailable`:
-it did not run, and a retry after a second is safe.
+and the Application API is too busy to start the work (`PLATFORM_BUSY`), the call fails `Unavailable`:
+it did not run, and a retry after a second is safe. From Application API v2.97.0 a
+`world.set_voxels` or `world.set_chunk` that cannot be recorded within 5 seconds fails the
+same way, with nothing written
+([world and platform data](world-and-platform-data#errors-and-limits)).
 
 Next: [timers, subscriptions and presence](timers-and-presence).

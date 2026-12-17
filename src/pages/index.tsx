@@ -50,16 +50,28 @@ const sections: CardSection[] = [
     title: 'Build',
     cards: [
       {
-        title: 'Game API',
+        title: 'Application API',
         description:
           'Create and manage worlds, actors, avatars, chunks, and real-time state.',
-        to: '/game-api/intro',
+        to: '/application-api/intro',
       },
       {
         title: 'CrowdyJS SDK',
         description:
           'A typed TypeScript SDK for building browser-based Crowded Kingdoms experiences.',
         to: '/crowdyjs/intro',
+      },
+      {
+        title: 'CrowdyPy SDK',
+        description:
+          'A Python SDK with async and blocking clients and native UDP replication.',
+        to: '/crowdypy/intro',
+      },
+      {
+        title: 'CrowdyCPP SDK',
+        description:
+          'A portable C++ SDK for native games on Linux, Windows, and macOS, with direct UDP replication.',
+        to: '/crowdycpp/intro',
       },
       {
         title: 'Unreal SDK',
@@ -72,6 +84,18 @@ const sections: CardSection[] = [
         description:
           'Connect native clients directly to Crowded Kingdoms replication infrastructure.',
         to: '/replication-api/intro',
+      },
+      {
+        title: 'ck-exec (preview)',
+        description:
+          'Write your game’s server code in Rust, deploy it with your app, and let the platform run it.',
+        to: '/exec/intro',
+      },
+      {
+        title: 'Game Kit (preview)',
+        description:
+          'Ready-made server code and client modules for matchmaking, sessions, NPCs, leaderboards, and more.',
+        to: '/game-kit/intro',
       },
     ],
   },

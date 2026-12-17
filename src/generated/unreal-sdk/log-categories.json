@@ -1,6 +1,6 @@
 {
-  "generated_from": "2026-10-29T06:42:10Z",
-  "sdk_version": "2.21.2",
+  "generated_from": "2026-11-23T17:16:40Z",
+  "sdk_version": "2.28.0",
   "table": "log-categories",
   "columns": [
     {
@@ -124,6 +124,16 @@
       ],
       "editor": true,
       "allowlist": "editor"
+    },
+    {
+      "id": "LogCrowdyModScripts",
+      "category": "LogCrowdyModScripts",
+      "module": "CrowdyModScriptRuntime",
+      "trace_cvars": [
+        "crowdy.modscripts.trace"
+      ],
+      "editor": false,
+      "allowlist": ""
     },
     {
       "id": "LogCrowdyNodes",

@@ -7,7 +7,7 @@ slug: readme
 # CrowdyJS SDK
 
 Browser-first SDK for Crowded Kingdoms game clients. CrowdyJS wraps the
-Management API identity surface and the Game API world / GraphQL UDP-proxy
+Management API identity surface and the Application API world / GraphQL UDP-proxy
 surface behind typed clients. As of **v15**, `client.auth` signs in with
 **`login` / `register`** (email + password), magic link, or social/OIDC — and as
 of **v15.1** it also manages passwords ([reset, change, and adding a first
@@ -21,7 +21,7 @@ uses the [Replication API](/replication-api/intro) directly, not CrowdyJS.
 CrowdyJS **16** docks the [Agentic Crowdy Studio](agentic-crowdy-studio)
 agent beside the Studio editor: the DeepSeek Harness runs in the player's
 browser, edits the project, runs draft tests and takes screenshots through the
-page, and spends model tokens through the Game API's metered endpoint with
+page, and spends model tokens through the Application API's metered endpoint with
 the player's own app token. Access remains allowlisted per app. Verify the published SDK with
 `npm view @crowdedkingdoms/crowdyjs dist-tags`.
 
@@ -43,14 +43,14 @@ realtime). What separates the surfaces is the token, not the host:
 | Sub-client | Token | Use |
 |---|---|---|
 | `client.auth`, `client.users`, `client.apps`, `client.platform` | identity session | Identity (`login`/`register`, `requestLoginLink`/`completeLoginLink`, `socialLoginStart`/`socialLoginComplete`, `availableLoginProviders`, `myIdentities`/`linkIdentity`/`unlinkIdentity`, `logout`, `me`, `updateGamertag`), app routing reads (`apps.routeFor`), and public platform config (`platform.config`). |
-| `client.chunks`, `client.voxels`, `client.actors`, `client.avatars`, `client.teleport`, `client.state`, `client.host`, `client.serverStatus`, `client.channels`, `client.teams`, `client.udp`, `client.inputLog` | app-scoped | World data, avatars, channels & teams, the GraphQL UDP proxy subscription, and game-client bootstrap. `client.host` covers host election (`get` / `amIHost`) and `heartbeat` — see [Host discovery](/game-api/host-discovery). `client.inputLog` reads the inputs recorded for an app with replay logging on (18.6.0) — see [Input logging](/replication-api/input-logging). |
+| `client.chunks`, `client.voxels`, `client.actors`, `client.avatars`, `client.teleport`, `client.state`, `client.host`, `client.serverStatus`, `client.channels`, `client.teams`, `client.udp`, `client.inputLog` | app-scoped | World data, avatars, channels & teams, the GraphQL UDP proxy subscription, and game-client bootstrap. `client.host` covers host election (`get` / `amIHost`) and `heartbeat` — see [Host discovery](/application-api/host-discovery). `client.inputLog` reads the inputs recorded for an app with replay logging on (18.6.0) — see [Input logging](/replication-api/input-logging). |
 
 Each client has one `AuthState`, so you still build **two clients**: an identity client
 holding the session token, and a per-game client holding that app's app-scoped token —
 see [Authentication: session vs app-scoped tokens](#authentication-session-vs-app-scoped-tokens).
 
 The two clients need not share a URL. An app lives in one datacenter, so `mintAppToken`
-returns the `gameApiUrl` / `gameApiWsUrl` for that app, and the per-game client should
+returns the `applicationApiUrl` / `applicationApiWsUrl` for that app, and the per-game client should
 use them.
 
 :::note[Upgrading from v13 or earlier]
@@ -72,8 +72,8 @@ are namespaced by audience:
 
 | Audience | Sub-clients | Notes |
 |---|---|---|
-| **Game-client** (browser-safe) | `auth`, `users`, `udp`, `world(...)`, `chunks`, `voxels`, `actors`, `avatars`, `state`, `teleport`, `host`, `channels`, `teams`, `exec`, `inputLog`, `serverStatus`, `crowdyStudio`, `crowdyStudioGitHub` | Safe to drive from an untrusted browser with the documented token and server policy. `auth`/`users` use the identity **session token**; world, Studio, and realtime surfaces require an **app-scoped token**. The Studio agent pane (`dsh` option) reaches the model through the metered REST endpoint with that token and separately requires `use_studio_agent`. |
-| **Studio-admin** (token whose user holds `manage_apps`) | `organizations`, `managedPlayers`, `apps`, `appAccess`, `billing`, `payments`, `quotas`, `usage`, `sharedEnvironment`, `gameApps` ([grids](grids)) — also grouped under `client.admin.*` | Privileged org/app administration. Requires a user with the `manage_apps` permission (or an org token). Not end-user-safe — see the note below. Dedicated `environments` were removed in v13. `managedPlayers` (18.16.0, `manage_players`) administers an organization's [org-managed players](/management-api/org-managed-players); its `settings` say whether the organization has accepted the Org-Managed Players Addendum. |
+| **Game-client** (browser-safe) | `auth`, `users`, `safety`, `udp`, `world(...)`, `chunks`, `voxels`, `actors`, `avatars`, `state`, `teleport`, `host`, `channels`, `teams`, `exec`, `inputLog`, `serverStatus`, `crowdyStudio`, `crowdyStudioGitHub` | Safe to drive from an untrusted browser with the documented token and server policy. `auth`/`users` use the identity **session token**; world, Studio, and realtime surfaces require an **app-scoped token**. The Studio agent pane (`dsh` option) reaches the model through the metered REST endpoint with that token and separately requires `use_studio_agent`. |
+| **Studio-admin** (token whose user holds `manage_apps`) | `organizations`, `managedPlayers`, `moderation` (a `moderate_safety` holder), `apps`, `appAccess`, `billing`, `payments`, `quotas`, `usage`, `sharedEnvironment`, `gameApps` ([grids](grids)) — also grouped under `client.admin.*` | Privileged org/app administration. Requires a user with the `manage_apps` permission (or an org token). Not end-user-safe — see the note below. Dedicated `environments` were removed in v13. `managedPlayers` (18.16.0, `manage_players`) administers an organization's [org-managed players](/management-api/org-managed-players); its `settings` say whether the organization has accepted the Org-Managed Players Addendum. |
 
 The SDK never relaxes server-side authorization — exposing an operation just
 gives you a typed wrapper; the caller still needs the right token and permission.
@@ -88,8 +88,8 @@ platform tooling calls them directly.
 The studio-admin surfaces have exactly one extra gate: the caller must be a
 logged-in user who holds `manage_apps` on the org. The management-surface
 operations use the **identity session token** sign-in returns — there is no separate "admin
-token" type. (The one Game API studio-admin surface, `gameApps` ([grids](grids)),
-runs on the Game API and so needs an **app-scoped token** for the target app — a
+token" type. (The one Application API studio-admin surface, `gameApps` ([grids](grids)),
+runs on the Application API and so needs an **app-scoped token** for the target app — a
 studio admin can `mintAppToken` for their own app even without player
 entitlement.) So you **can** drive them from a browser — for example your studio's
 own admin tool, where an admin signs in — which is exactly how the Crowded
@@ -127,9 +127,9 @@ token** (see [Portals & app-scoped tokens](/management-api/portals-and-app-token
   `register`, `completeLoginLink`, or `socialLoginComplete`) and stored on the
   client automatically. A management-plane credential (account, studio admin) and
   the **only** thing that can mint app tokens. It is **rejected for gameplay** (the
-  Game API and the realtime/UDP surface reject it).
+  Application API and the realtime/UDP surface reject it).
 - **App-scoped gameplay token** — short-lived (~30 min), confined to one app, and
-  the Bearer for that app's Game API + realtime surface. Refresh or re-portal
+  the Bearer for that app's Application API + realtime surface. Refresh or re-portal
   before it expires.
 
 **Which sign-in you use depends on where your code runs** (ck-api v1.88.0,
@@ -149,15 +149,27 @@ from a phishing page. The player signs in on Studio and your game receives a
 token confined to itself. See [Sign-in with `client.auth`](#sign-in-with-clientauth)
 for the other two rows.
 
-**Every row needs the player's terms and age attestation before a gameplay token**
-(ck-api v2.35.0, CrowdyJS 18.4.0). Until they are stored, `portal.mintAppToken`,
-`portal.createAuthorizationCode` and `portal.refresh` answer `LEGAL_ACCEPTANCE_REQUIRED`
-(`isLegalAcceptanceRequiredError`). On the first row Studio's `/authorize` asks, so
-your game only sends the player back through `portal.signIn` when a refresh is
-refused that way. On the other two, show your own two checkboxes, then call
-`client.auth.recordPlayerConsents({ acceptLegal: true, attestAgeOfMajority: true })`
-before minting; `client.auth.playerLegalAcceptance()` says whether that is still
-needed. See [Terms and age of majority](/management-api/portals-and-app-tokens#terms-and-age-of-majority).
+**Every row needs the player's terms, and an age and a country, before a gameplay token**
+(ck-api v2.35.0 and v2.60.0, CrowdyJS 18.4.0 and 18.24.0). Until the documents are stored,
+`portal.mintAppToken`, `portal.createAuthorizationCode` and `portal.refresh` answer
+`LEGAL_ACCEPTANCE_REQUIRED` (`isLegalAcceptanceRequiredError`;
+`legalAcceptanceRequiredOf(err).missingDocuments` names what is missing). On the first row
+Studio's `/authorize` asks, so your game only sends the player back through `portal.signIn` when
+a refresh is refused that way. On the other two, show your own checkboxes, each document linked
+(`client.auth.playerLegalDocuments()` and the app's own `client.auth.appRequiredDocuments(appId)`),
+then call `client.auth.recordPlayerConsents({ acceptLegal: true, appId })`
+before minting; `client.auth.playerLegalAcceptance({ appId })` says whether that is still
+needed. Ask the date of birth and the country on [a neutral screen](/management-api/age-and-territory#the-age-screen)
+and send them with `auth.register({ …, birthDate, country, parentalConfirmation })`, or
+`auth.recordPlayerAge({ birthDate, country, parentalConfirmation })` for an account with none.
+Since ck-api v2.65.0 (CrowdyJS 18.27.0) a password account made since 2026-11-11 also confirms its
+email first: the three calls answer `EMAIL_CONFIRMATION_REQUIRED`
+(`isEmailConfirmationRequiredError`). Studio asks on the first row; on the others, tell the player
+to open the emailed link and offer `client.auth.resendConfirmationEmail(email)`.
+The gate's other refusals read with `territoryNotSupportedOf`, `ageRequiredOf`,
+`ageRequirementNotMetOf` (it surfaces no age), `safetyLogRequiredOf` and, from 18.25.0,
+`safetyModeratorRequiredOf`. See
+[Terms, age and country](/management-api/portals-and-app-tokens#terms-age-and-country).
 
 `client.portal` wraps hosted sign-in, minting, **and consent**:
 
@@ -169,8 +181,14 @@ needed. See [Terms and age of majority](/management-api/portals-and-app-tokens#t
   address bar (safe to call on every boot). Your `redirectUri`'s origin must be
   one of the app's registered redirect URIs, which is also what admits it to CORS.
 - `portal.mintAppToken(appId)` — first-party / non-browser: mint directly from a
-  session token. Returns an `AppTokenResponse` (`token`, `gameApiUrl`,
-  `gameApiWsUrl`, `expiresAt`, …); it is **not** stored on the calling client.
+  session token. Returns an `AppTokenResponse` (`token`, `applicationApiUrl`,
+  `applicationApiWsUrl`, `expiresAt`, …); it is **not** stored on the calling client.
+  From CrowdyJS 18.41.0 every app-token answer carries `userId`, the user the token signs
+  in, as `users.me()` returns it: `mintAppToken`, `exchangeCode`, `refresh`,
+  `exchangeManagedPlayerAssertion`, and `signInWithMinecraft`. A game server reads the
+  player from the answer and makes no `me` call. These calls select `userId`, so 18.41.0
+  needs Application API v2.90.0 or later: an earlier API refuses the selection. From 18.43.0
+  they select `playerPass` too, and need Application API v2.96.0 or later.
 - `portal.beginEntry(...)` → `portal.handleAuthorizeRequest()` →
   `portal.completeEntry()` — the same PKCE steps without the defaults;
   `handleAuthorizeRequest` is what Studio's `/authorize` page runs. For an
@@ -218,8 +236,8 @@ await identity.auth.login({ email: 'player@example.com', password });
 // Native / same-origin: mint an app token, then build the per-game client.
 const appToken = await identity.portal.mintAppToken(appId);
 const game = createCrowdyClient({
-  httpUrl: appToken.gameApiUrl!,
-  wsUrl: appToken.gameApiWsUrl!,
+  httpUrl: appToken.applicationApiUrl!,
+  wsUrl: appToken.applicationApiWsUrl!,
   tokenStore: new BrowserLocalStorageTokenStore('crowdyjs:app:' + appId),
 });
 game.setToken(appToken.token);
@@ -227,8 +245,8 @@ game.setToken(appToken.token);
 ```
 
 See [Portals & app-scoped tokens](/management-api/portals-and-app-tokens) for the
-full mint / PKCE / refresh narrative and [Game API →
-Authentication](/game-api/authentication).
+full mint / PKCE / refresh narrative and [Application API →
+Authentication](/application-api/authentication).
 
 ### Sign-in with `client.auth`
 
@@ -375,8 +393,8 @@ if (!identity.session.getToken()) {
 const appToken = await identity.portal.mintAppToken(appId);
 
 const game = createCrowdyClient({
-  httpUrl: appToken.gameApiUrl!,
-  wsUrl: appToken.gameApiWsUrl!,
+  httpUrl: appToken.applicationApiUrl!,
+  wsUrl: appToken.applicationApiWsUrl!,
   tokenStore: new BrowserLocalStorageTokenStore('crowdyjs:app:' + appId),
   realtime: {
     retryAttempts: 8,
@@ -401,7 +419,7 @@ Note that the per-game client uses the URLs the mint returned, not `apiUrl`: tho
 
 1. On the identity client, sign in with `identity.auth.login()` / `register()` / `completeLoginLink()` / `socialLoginComplete()`, or `identity.session.restore()`.
 2. Mint an app-scoped token for the target app — `identity.portal.mintAppToken(appId)` (same-origin/native) or the PKCE portal flow for a different origin — and build a per-game client that holds it (`game.setToken(appToken.token)`). See [Authentication: session vs app-scoped tokens](#authentication-session-vs-app-scoped-tokens).
-3. Subscribe to UDP proxy notifications with `game.udp.subscribe(handlers, appId)` (or `game.world(appId).subscribe(handlers)`). The `appId` is **required** — the Game API scopes each realtime session to one app.
+3. Subscribe to UDP proxy notifications with `game.udp.subscribe(handlers, appId)` (or `game.world(appId).subscribe(handlers)`). The `appId` is **required** — the Application API scopes each realtime session to one app.
 4. Join a chunk by sending an initial actor update.
 5. Send actor, voxel, text, audio (`game.udp.sendAudioPacket`, [Voice chat](voice-chat)), video (`game.udp.sendVideoFrame`, needs `use_video_chat`; see [Webcam video](webcam-video)), and client-event updates through `game.udp` or `game.world(appId)` helpers.
 6. Call `game.udp.disconnect()` when leaving the world, then `game.close()` when disposing the client. Rotate the app token with `game.portal.refresh()` before it expires.
@@ -411,7 +429,7 @@ Note that the per-game client uses the URLs the mint returned, not `apiUrl`: tho
 `subscribe` takes the handlers **and a required `appId`**, and the session must be
 opened with that app's **app-scoped token**: an identity session token is rejected
 with `APP_TOKEN_REQUIRED`, and a token minted for a different app with
-`APP_SCOPE_MISMATCH`. The Game API also fences `udpNotifications` by app and
+`APP_SCOPE_MISMATCH`. The Application API also fences `udpNotifications` by app and
 rejects an app-agnostic subscription with a `RealtimeConnectionEvent`
 (`code: 'APP_ID_REQUIRED'`); the SDK sends the app in the WebSocket
 `connection_init` payload. Run one per-game client per app (each holding that
@@ -465,6 +483,67 @@ until the owner fixes it; `gameClientBootstrap(appId).runtimeGate` says why.
 `client.world(appId).subscribe(handlers)` is a convenience wrapper that passes
 its `appId` for you.
 
+**A session that goes without gameplay input for the app's idle timeout ends, and the SDK does not
+reconnect it** (CrowdyJS 18.26.0; 15 minutes unless the app sets its own `idleTimeoutSeconds`, see
+[Decide how long an idle player stays connected](/management-api/game-setup#c4-decide-how-long-an-idle-player-stays-connected)).
+Movement, edits, messages, voice and video count; heartbeats and keyframes that repeat an unchanged
+state do not. The status becomes `inactive` on both transports (the relay's close code
+`GAMEPLAY_IDLE_CLOSE_CODE`, 4410, or the `IDLE_TIMEOUT_CODE` connection event). Reconnect on the
+player's next input:
+
+```ts
+client.realtime.onStatus((status) => {
+  if (status === 'inactive') showPausedOverlay(); // the player stepped away
+});
+onPlayerInput(() => {
+  if (client.realtime.status() === 'inactive') client.realtime.connect();
+});
+```
+
+### The client checks what it receives before a handler runs
+
+From CrowdyJS 18.41.0 a player's client drops, and counts, what does not verify and what
+names another app. What it can check depends on the transport.
+
+**On the binary relay** (`realtime: { binaryTransport: true }`) the client verifies each
+datagram's HMAC with the player's app token before a handler runs. No option turns the check
+off. In this table a *spatial notification* is any notification except a channel message,
+channel audio, and a refused send.
+
+| What arrives | What the client does | Counter |
+|---|---|---|
+| A signed bundle whose HMAC fails | Drops the whole bundle | `hmacFailures` |
+| A spatial notification whose own HMAC fails | Drops it | `hmacFailures` |
+| A spatial notification with no signature, outside a signed bundle | Drops it. The realtime servers sign every spatial notification they send | `unsigned` |
+| A frame the client cannot read | Drops it | `malformed` |
+| A channel message or channel audio outside a signed bundle | Delivers it. These two have no field for a signature | none |
+| A refused send | Delivers it to `genericError`, with `verified` | `errorsReceived`, `unverifiedErrorsReceived` |
+
+**On the GraphQL subscription** (the default transport) the client receives objects the
+Application API read from those datagrams. No signature reaches the client, so on this
+transport it trusts the Application API, over TLS.
+
+**On both transports** the client drops a notification that names another app than the one
+you subscribed for, and counts it in `wrongApp`. Run one client for each app, as before.
+
+- **`genericError` receives `(event, verified)`.** `verified` is false for every refusal
+  today, because the realtime servers send a player's session each refusal alone, as 3 bytes
+  with no room for a signature. A refusal rejects the awaited send whose sequence number it
+  names, and changes nothing else in the client.
+- **Treat an unverified `TOKEN_EXPIRED` as a hint.** Refresh the app token through the
+  Application API and act on that answer.
+- **`client.realtime.receiveStats()`** returns the seven counters: `hmacFailures`, `unsigned`,
+  `malformed`, `wrongApp`, `errorsReceived`, `unauthorizedReceived`, and
+  `unverifiedErrorsReceived`. Report a count above 0 in `wrongApp`, `unsigned`, or
+  `hmacFailures` to Crowded Kingdoms.
+- **Two things change for your code.** On the relay a notification reaches its handler after
+  an asynchronous check, in the order the datagrams arrived. A test that feeds the relay an
+  unsigned spatial notification must sign it.
+
+A player's client sends no heartbeat message: it keeps an actor present with actor updates.
+So the [heartbeat rule](/replication-api/wire-formats#a-heartbeat-is-accepted-only-where-the-actors-update-would-be)
+of realtime servers v0.51.0 changes nothing for it.
+
 The SDK uses the `graphql-transport-ws` protocol, reconnects with backoff, re-reads the current token before reconnecting, and resubscribes to the UDP notifications subscription. It does **not** rotate an expiring app token for you — call `game.portal.refresh()` before the token's `expiresAt` to keep the same-app session alive (see [Portals & app-scoped tokens](/management-api/portals-and-app-tokens)).
 
 ## Raw UDP sends
@@ -484,7 +563,7 @@ console.log(response.__typename, response.sequenceNumber);
 
 The `AndWait` variants allocate a `sequenceNumber` when missing and wait for a matching notification or `GenericErrorResponse`, timing the wait from when the send was accepted. The first awaited send of each session (the first connect, a reconnect, or a move to another server) is retried once with a fresh `sequenceNumber` if it is refused `UNAUTHORIZED` or, for actor and voxel updates, times out: how a replication server older than v0.42.0 answers a session's first message. A send whose `sequenceNumber` you chose is not retried, and neither is the timeout of an audio, text or event send, which is how those succeed (CrowdyJS 18.20.0). An actor or voxel update still waiting when the client reconnects or moves to another server is resent as soon as the new session is up, rather than at its timeout, because its echo went to the session it left; that is its one retry (CrowdyJS 18.21.0).
 
-To message a single actor directly (delivered only to that actor, not broadcast), use `sendSingleActorMessage`. It is fire-and-forget -- the sender gets no echo, so there is no `AndWait` variant:
+To message a single actor directly (delivered only to that actor, not broadcast), use `sendSingleActorMessage`. It is fire-and-forget: the sender gets no echo, so there is no `AndWait` variant. It reaches the target anywhere in the app when `chunk` is the exact chunk the target's actor is in. A message that names another chunk or another UUID is dropped, and the sender is told nothing ([Single Actor Message](/replication-api/wire-formats#single-actor-message)):
 
 ```ts
 await client.udp.sendSingleActorMessage({
@@ -503,11 +582,11 @@ chunk is inside a **grid** where they hold the right key (`access`,
 `update_voxel_data`, `use_voice_chat`). Building is decided by the **most
 specific** grid covering the chunk: a plot or safe zone decides its own chunks, the
 world grid decides only the wilderness, and the app can close the wilderness to
-building ([which grid decides a voxel write](/game-api/grids-and-permissions#which-grid-decides-a-voxel-write)).
+building ([which grid decides a voxel write](/application-api/grids-and-permissions#which-grid-decides-a-voxel-write)).
 New apps are **open by default** — a default tier and a world-spanning grant are
 created automatically, and giving a player app access grants them every key on
 the world grid — so basic play and building work with no extra setup. Owners add
-restrictions (safe zones, plot ownership) via the Game API.
+restrictions (safe zones, plot ownership) via the Application API.
 
 When a player lacks permission, the server replies with a `GenericErrorResponse`
 (an `UNAUTHORIZED` error code) rather than delivering the action; your
@@ -526,8 +605,25 @@ client.udp.subscribe(
 );
 ```
 
-See **[Game API → Permissions overview](/game-api/permissions)** for tiers,
+See **[Application API → Permissions overview](/application-api/permissions)** for tiers,
 grids, and how to grant or restrict access.
+
+## Player safety
+
+CrowdyJS 18.24.0 wraps the teen safety program (ck-api v2.60.0), and 18.25.0 its additions
+(ck-api v2.61.0): `safetyModeratorRequiredOf`, the `reason` on `parentalConsentUnavailableOf(err)`,
+`hasSafetyModerator` on app reads, `regionCode` on `platform.territoryPolicies()` rows, and
+`region` in an organization's assertion claims. With the player's app token,
+`client.safety` holds their own controls in the app: voice and video settings (`commSettings`,
+`setCommSettings`), a parent's consent (`requestParentalConsent`), contacts (`contacts`,
+`contactRequests`, `requestContact`, `acceptContact`, `removeContact`), blocks (`blocks`, `block`,
+`unblock`) and reports (`fileReport`). `client.apps.recording(appId)` says what the safety log
+records, for the notice and the indicator your game shows. Moderators use `client.moderation`
+(`reports`, `resolveReport`, `escalateReport`) with their identity session. The realtime servers
+enforce the settings, contacts and blocks (replication server v0.43.0); your game shows the
+controls. See [Voice, video, contacts and blocks](/application-api/communication),
+[Safety reports and moderation](/application-api/safety-reports) and
+[Players under 18 and player safety](/overview/player-safety).
 
 ## World helpers
 
@@ -562,7 +658,10 @@ await actor.sendToActor('0123456789abcdef0123456789abcdef', 'aGVsbG8=', {
 Helpers read the refusals a game shows the player: `accessRefusalOf(err)` (`ACCESS_NOT_GRANTED`,
 `ACCESS_REVOKED`, `ACCESS_SUSPENDED` with `suspendedUntil`), `accountBlockedOf(err)`
 (`ACCOUNT_BLOCKED`, with `blockedUntil` for a timed block; CrowdyJS 18.10.0),
-`groupMemberBannedOf(err)` (`GROUP_MEMBER_BANNED`), `appPausedOf(err)` and `actorExistsOf(err)`.
+`groupMemberBannedOf(err)` (`GROUP_MEMBER_BANNED`), `groupLimitReachedOf(err)` (`GROUP_LIMIT_REACHED`, with the cap
+in `limit` and its value in `max`; CrowdyJS 18.34.0), `appPausedOf(err)` and `actorExistsOf(err)`.
+Studio tools read `appLimitReachedOf(err)` (`APP_LIMIT_REACHED`: an organization without a funded
+wallet or auto-billing already has the `max` apps, 10, it may have; CrowdyJS 18.35.0).
 For [org-managed players](/management-api/org-managed-players): `assertionRejectedOf(err)`
 (`ASSERTION_REJECTED`, with the failed check in `reason`) and `managedPlayerNotAllowedOf(err)`
 (`MANAGED_PLAYER_NOT_ALLOWED`: no wallet, or mods the organization has not switched on) from 18.16.0,
@@ -574,7 +673,80 @@ the organization's code.
 An `ExecConnection` whose player's access or session ends is closed for good with
 `EXEC_CLOSE_ACCESS_ENDED` (4403); `onAccessEnded(listener)` hears the reason.
 
-Driving the Game API or realtime surface with an identity session token instead of an app-scoped token fails with the realtime `RealtimeConnectionEvent` codes `APP_TOKEN_REQUIRED` / `APP_SCOPE_MISMATCH`; an app token whose TTL elapsed mid-session yields the `UdpErrorCode` `TOKEN_EXPIRED`. Minting a portal code for an untrusted app without consent surfaces as `PortalConsentRequiredError` (or a `FORBIDDEN`/`CONSENT_REQUIRED` GraphQL error when calling the API directly). See [Error codes](/overview/error-codes).
+`platformBusyOf(err).retryAfterMs` holds the wait the API sent with a `PLATFORM_BUSY`. From
+CrowdyJS 18.41.0, `retryWaitMs(hint)` bounds a wait at 30 seconds
+(`MAX_RETRY_AFTER_WAIT_MS`); the platform's hints run from 200 ms to 10 seconds, and up to
+30 seconds for a sign-in where [the sign-in line](/management-api/org-managed-players#the-sign-in-line-tells-a-waiting-player-their-place)
+is on. Pass the
+hint through it before you wait. The SDK bounds its own waits the same way, and
+`CrowdyExecError.retryAfterMs` too.
+
+Three calls for an organization's tools are new in 18.41.0:
+
+- **`client.managedPlayers.deleteMany(orgId, externalIds)`** deletes 1 to 100
+  [org-managed players](/management-api/org-managed-players#sessions-refresh-and-signing-out)
+  in one call (Application API v2.90.0). It answers `deleted`, `notFound`, `held`, and each
+  external id's outcome: `DELETED`, `NOT_FOUND`, or `LEGAL_HOLD`. A held player is kept and
+  does not fail the call.
+- **`client.managedPlayers.settings(orgId)`** now reports the organization's fleet settings:
+  `fleetSessionsEnabled`, `maxFleetSessions`, and `maxFleetPlayers` (Application API
+  v2.89.0).
+- **`client.exec.orgComputeCeiling(orgId)`** reads what each of the organization's apps may
+  run in one datacenter once the organization is funded (`maxInstances`, `maxReservedMb`),
+  and whether Crowded Kingdoms set those numbers (`operatorSet`). It needs
+  `view_compute_diagnostics` on the organization and Application API v2.88.0 or later.
+  [What your organization can change](/overview/organization-limits#funding-raises-your-compute-limit-and-crowded-kingdoms-can-set-a-higher-one)
+  explains the limit.
+
+New in 18.42.0, which needs Application API v2.95.0:
+
+- **`client.fleetSessions.list(orgId, { appId })`** answers an organization's open
+  [fleet sessions](/management-api/fleet-sessions#end-a-session-a-stopped-server-left-open),
+  and `client.fleetSessions.close` ends any of them from an organization admin's session.
+  `client.managedPlayers.settings(orgId)` reports `fleetSessionsOpen`.
+- **`client.voxels.count(selection)`, `client.voxels.delete(input)`, and
+  `client.voxels.deleteUntilComplete(input)`** count and remove an app's
+  [recorded voxel edits](/application-api/examples#4-read-world-data). `delete` is a dry run
+  unless the input says `dryRun: false`.
+- **`portal.refresh()` is sent again when no answer came**, twice at most, with the token
+  the client still holds. The Application API answers the same new token within a minute.
+- **The client uses the address a refresh answers** while it holds no realtime connection
+  (`followRefreshAddress`, on by default; Application API v2.95.1). A live connection moves
+  when its server says it is draining, as before. An Application API before v2.95.1 names
+  the server with the fewest realtime connections, which can be one server for every client
+  that only makes requests: set `followRefreshAddress: false` against it.
+- **Requests that get no answer start a re-discovery.** After three in a row
+  (`realtime.rediscoverAfterFailures`) the client asks the shared origin where to go, so a
+  client that only makes requests leaves an address that has gone.
+- **The client follows an address a server names only inside its own estate**, over TLS when
+  it is on TLS. That now covers a `WRONG_DATACENTER` answer too.
+
+New in 18.43.0 (on every environment since December 2, 2026), which needs Application API
+v2.96.0. It carries [the player's pass](/exec/operations#an-app-can-require-the-players-pass),
+for an organization's game server that makes hub calls for players:
+
+- **Every app-token answer carries `playerPass`**, the pass for the token's player and app:
+  `mintAppToken`, `exchangeCode`, `refresh`, `exchangeManagedPlayerAssertion`, and
+  `signInWithMinecraft`. These calls select the field, so 18.43.0 needs Application API
+  v2.96.0 or later for them: an earlier API refuses the selection. Through 18.42.0 they
+  needed v2.90.0.
+- **`portal.playerPass()`** answers `{ pass, expiresAt }` for the app token the client
+  holds, for a server that was given a token without its answer. A session token is refused
+  with `APP_TOKEN_REQUIRED` (`appTokenRequiredOf(err)`), and an org token with
+  `ORG_TOKEN_NOT_ALLOWED`.
+- **`hubs.vouch(player, pass)`** shows a pass on the connection `client.exec.connectAsServer`
+  opened (ck-exec 0.27.0). It resolves `{ ok: true }`, or `{ ok: false, error }` with the
+  refusal. The SDK never vouches by itself, because a host before ck-exec 0.27.0 closes a
+  connection that sends the frame. Vouch again for each player after a reconnect
+  (`hubs.onReconnect`), and after each refresh of the player's token.
+- **`CrowdyExecError` reads the two refusals.** `passRequired` is true for a `callAs` that
+  was refused because the app requires a pass, before any handler ran. `passInvalid` is true
+  for a vouch whose pass was not taken.
+- **`client.exec.callAsPolicy(appId)` and `client.exec.setCallAsPolicy({ appId, requiresPass })`**
+  read and set whether an app requires a pass. Both need `manage_apps` on the app, with a
+  person's session. Turn the requirement on after your servers vouch.
+
+Driving the Application API or realtime surface with an identity session token instead of an app-scoped token fails with the realtime `RealtimeConnectionEvent` codes `APP_TOKEN_REQUIRED` / `APP_SCOPE_MISMATCH`; an app token whose TTL elapsed mid-session yields the `UdpErrorCode` `TOKEN_EXPIRED`. Minting a portal code for an untrusted app without consent surfaces as `PortalConsentRequiredError` (or a `FORBIDDEN`/`CONSENT_REQUIRED` GraphQL error when calling the API directly). See [Error codes](/overview/error-codes).
 
 ## Low-level GraphQL access
 
@@ -593,4 +765,4 @@ for the underlying operations.
 
 ## Schema reference
 
-Generated operation types ship with the npm package. Platform GraphQL shapes are documented under **[CrowdyJS GraphQL reference](/crowdyjs/reference/graphql-overview)** and the Management / Game API schema tabs.
+Generated operation types ship with the npm package. Platform GraphQL shapes are documented under **[CrowdyJS GraphQL reference](/crowdyjs/reference/graphql-overview)** and the Management / Application API schema tabs.

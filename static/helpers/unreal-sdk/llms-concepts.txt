@@ -1,0 +1,287 @@
+# The Two Planes
+Source: https://docs.crowdedkingdoms.com/unreal-sdk/concepts/two-planes
+
+# The Two Planes
+
+Every piece of networked state in the SDK lives on one of two planes. The view plane is fast and client-owned; the truth plane is server-owned and enforced. Keeping them apart is the one rule the rest of the SDK is built on.
+
+## The split
+
+**Plane A, the view plane (Crowdy State).** Continuous, client-authoritative state that has to move fast: movement, animation, transient effects. The client that owns an entity writes its view state; the SDK ships it to every other client over UDP, through RPC events and property replication. Nothing on this plane is checked by a server. A [Leader](../runtime/leader.md) helps coordinate shared state on it, but as a convention, not as an authority.
+
+**Plane B, the truth plane (your server code).** Gameplay state the game must be able to trust: hit points, stats, inventory, currency, anything a client could benefit from lying about. The server owns it: your app's code on [ck-exec](/exec/intro) holds it, and a client asks that code for a change, which it decides and confirms. This is the only place a rule is enforced.
+
+:::caution[The SDK reaches ck-exec through Server Objects.]
+The SDK once had its own truth-plane API (Game Model containers and attributes, `CrowdyModel` markers, Crowdy Effects, invoke policies and sessions), built on the Application API's legacy game-model engine, which ck-exec replaced. The Application API no longer serves it and the SDK has removed it. Its replacement is [Server Objects](../exec/overview.md), from Blueprint or C++. See [Move from Game Models](../exec/move-from-game-models.md).
+:::
+
+:::note[The Leader is a convention, not an enforcement point.]
+Any client can, in principle, lie about its own view state. The Leader is a coordinator for shared view-plane logic, not a referee. See [A Coordinator Is a Convention](./host-is-a-convention.md).
+:::
+
+## Where the planes are allowed to touch
+
+A client can ask the server's code to change a truth value, and is told the result. No gameplay value ever flows from the view plane into the truth plane as trusted input: the server's code decides from what it holds, not from what a client says it sees.
+
+## What the split means for your code
+
+Each of these follows from the split above. The page that owns the detail is linked.
+
+1. **If a cheater would want to change it, it belongs on the truth plane.** Hit points, currency, inventory, scores, cooldowns, anything a win depends on. Crowdy State is for what players see: position, animation, a light that is on or off. The low latency of Crowdy State is not a reason to put a trusted value there.
+2. **Never decide gameplay from another client's Crowdy State.** Every client writes its own view state and nothing checks it, so a remote client's health bar, hit flag or score in Crowdy State is a claim, not a fact. Read the trusted value from the server instead. See [Crowdy State](../runtime/crowdy-state.md).
+3. **Change a trusted value by asking, not by writing.** The server's code decides and confirms; there is no client-side write to a trusted value. See [Application API best practices](/application-api/best-practices).
+4. **Expect the confirmed value to arrive a moment later.** Predict locally if you must, and let the confirmed value overwrite the prediction.
+5. **Do not build authority on "I am the Leader".** The Leader is a client that coordinates view-plane work; it can leave, change, or lie. Anything that must be true for everyone goes through the server's code. See [A Coordinator Is a Convention](./host-is-a-convention.md).
+6. **Every server id is 64-bit.** Store app, user and team ids as `int64` (Blueprint `Integer64`), never as a 32-bit integer or a parsed number; the app id travels as a string.
+7. **A packaged build only knows the markers it was cooked with.** `CrowdyEvent` and `CrowdyState` markers are baked into a registry at cook time; add a marker, cook again, and never read Unreal metadata at runtime in shipped code. See [Packaging](../guides/packaging.md).
+
+## Deciding where a field goes
+
+Ask one question: **can a malicious client benefit from lying about this value?** If yes, it belongs on the truth plane. If no, it is view state.
+
+:::danger[Authoritative or cheat-sensitive state never belongs in Crowdy State.]
+Crowdy State is written by the client that owns the entity and believed by everyone else. A hit-point value there is a hit-point value the owner can set to a million.
+:::
+
+The table below is a guide, not a rule book. Each row names the mechanism that fits.
+
+| State | Plane | Mechanism |
+|---|---|---|
+| Movement | View | An entity that replicates movement: the continuous state channel sends a snapshot every replication interval. |
+| Animation blend state | View | A Crowdy State property (`meta=(CrowdyState)`), diffed and sent on change. |
+| A one-shot effect trigger (a muzzle flash, an impact) | View | An RPC event (`meta=(CrowdyEvent)`), because a trigger is not continuous state. |
+| Hit points | Truth | Your server code, which applies damage and heals. |
+| Inventory | Truth | Your server code. |
+| Currency | Truth | Server code that outlives any one match. |
+| Match score | Truth | A hub for the match, such as the `session` [starter pack](/exec/builds#starter-packs)'s. |
+| Chat | View | An RPC event with the `Multicast` recipient over the session channel. Not gameplay truth. |
+| A cosmetic display name | View | A Crowdy State property. Route it through the avatars service instead if it has to persist. |
+
+## Gotchas
+
+- Low latency is not a reason to move a value to the view plane. Predict locally if you must, but let the server's confirmed value overwrite the prediction.
+- The Blueprint **Crowdy Replication** dropdown offers only **None** and **Replicated**. **Replicated** is for view state; keep trusted values in your server code.
+
+## Related
+
+- [Entities, Identity, and Ownership](./entities-identity-ownership.md): what an entity is and who may write its view state.
+- [A Coordinator Is a Convention](./host-is-a-convention.md): what a coordinating client does and does not decide.
+- [Crowdy State](../runtime/crowdy-state.md): the view-plane property system.
+- [ck-exec overview](/exec/intro): where the truth plane's code runs.
+
+# Entities, Identity, and Ownership
+Source: https://docs.crowdedkingdoms.com/unreal-sdk/concepts/entities-identity-ownership
+
+# Entities, Identity, and Ownership
+
+An entity is an actor that other players can see and react to. It carries one `UCrowdyEntityComponent`, which gives it a shared identity, a role on each client, and a place in the entity registry. RPC events and Crowdy State are both built on top of that.
+
+## What an entity is
+
+Add a `UCrowdyEntityComponent` to an actor and it becomes an entity. On every client the entity has:
+
+- a **NetID**, the name every client uses for this one thing;
+- a **role**: `Owner` on the client that simulates it, `RemoteProxy` everywhere else, or `WorldOwned` for a world entity, which no client drives;
+- an entry in the entity registry, which is how an event aimed at "this rock" finds the right rock on each machine.
+
+## The NetID
+
+The SDK hands you the NetID as an `FGuid` (`GetNetID()`), which is convenient to compare and store. On the wire it is 32 opaque bytes; the `FGuid` is a derived form. Treat it as an opaque handle: compare it, pass it along, never build one by hand.
+
+:::warning[Never construct a NetID yourself.]
+The wire identity is not an RFC 4122 UUID, and a hand-made `FGuid` does not name anything. Let the identity policy below, or a spawn call, mint it.
+:::
+
+### `FCrowdyActorId`, the wire type
+
+`FGuid` is the convenient face; `FCrowdyActorId` is what actually travels the wire, 32 raw octets rather
+than an RFC 4122 UUID. Build one only through its named constructors: `FromGuid` converts an `FGuid`,
+`FromOctets` and the fallible `TryFromOctets` build from an existing 32-byte view (the fallible one returns
+`bool` instead of asserting), `FromStringOrUnset` and `TryFromString` parse a hex string, and
+`FromAnsiLiteral` builds a compile-time one from a string literal for tests and defaults.
+
+Once you have one, `IsSet()` says whether it names anything, `AsOctets()` gives a read-only view of the 32
+bytes, `AppendTo` and `WriteTo` copy them into a buffer you already own, `ToString()` renders the hex form
+back, and `Reset()` clears it to unset.
+
+## Identity policies
+
+`IdentityPolicy` on the component decides how the NetID is chosen.
+
+- **Stable** (the default). Derived from the actor's placement in the level, so every client computes the same NetID for the same level-placed actor with no spawn message and no hand-typed seed. Use it for anything that already exists when the map loads: props, spawners, doors.
+- **PlayerDerived**. A random id that belongs to one sign-in, valid only on the locally controlled player pawn. The game session mints it the first time something needs one (in C++, `UCrowdyGameSession::EnsureActorID()` returns it, minting one if none is held). A respawn and a later possession reuse it, and sign-out drops it. Every sign-in, the same user's included, gives the session a fresh one before the realtime connection opens; only an id minted while nobody was signed in is kept, since nothing could send under it. A Crowdy Spectator component and a chat message mint it too, while the session holds a user id, so all three send under one id. When the id changes, the live pawn re-registers under the new id and the player's other entities are re-pointed to it, so other players see the pawn leave and arrive again. Key anything you keep on the user id, not the actor id. The id is not computed from the user id, so no other client can work it out: **Resolve Actor Owner** ([Player safety](../services/player-safety.md#find-out-who-a-player-is)) answers which user is behind an actor id.
+- **Random**. A fresh id each time, with no cross-client agreement. Use it for a purely local actor nobody else needs to address.
+
+An actor you spawn during play through the SDK's spawn call is told its identity by the spawner, so its policy does not matter; the spawn travels to every client carrying the NetID.
+
+:::note[PlayerDerived on anything but the local player's pawn falls back to Random.]
+The SDK logs one warning and the actor gets an id no other client shares. Keep PlayerDerived for the pawn. The identity is read once: at the component's `BeginPlay` when the pawn already has a controller, otherwise inside its first possession, after the pawn's own **Possessed** and **Controller Changed** events, since a pawn spawned during play (`RestartPlayer`, a respawn) is possessed only after `BeginPlay`. The first controller of any kind completes it; an AI controller gets the fallback. A respawn that leaves the earlier pawn alive moves the player's id to the new pawn and clears the old one, which stops replicating. Read the id from the component's **On Crowdy Ownership Assigned** or the entity subsystem's `OnEntityRegistered`, never from `BeginPlay` or **Possessed**; **Is Locally Owned** on the pawn is false until the registration.
+:::
+
+![The entity component's Details panel: Replicate Movement, Identity Policy, and Owned By](/img/unreal-sdk/entity-mode-identity.png)
+
+### Stable identity in a packaged build
+
+Stable identity prefers the engine's per-placement instance guid, which is saved in the level and is identical on every client. In a cooked build the engine releases that guid before `BeginPlay`, so the SDK snapshots it when the component registers and uses the snapshot. You do not have to do anything, but if you write your own identity code, read placement data at `OnRegister`, never at `BeginPlay`.
+
+:::danger[In a cooked build, read the placement guid at OnRegister, never at BeginPlay.]
+Editor and Play in Editor keep the guid alive and hide the bug; only a packaged build shows it.
+:::
+
+## Owner and proxy
+
+For each entity exactly one client writes the entity's view state: its owning client.
+
+**Owned By** on the component chooses it:
+
+- **Auto** (the default): World for an actor placed in the level, Player for one spawned during play.
+- **World**: no client writes it (`Role = WorldOwned`), and every client ignores Crowdy State sent for it. Keep what changes about it, such as whether a chest is open, in a Server Object. Its events still work: any client can send one.
+- **Player**: this client owns and simulates it (`Role = Owner`).
+- **Leader**: whichever client leads writes it, and the next Leader takes it over. See [An NPC the Leader simulates](../runtime/leader.md#an-npc-the-leader-simulates).
+
+An entity spawned at runtime is always owned by the client that spawned it, whatever the component says: World only applies to level-placed actors that resolve their own identity.
+
+Ask `IsLocallyOwned()` before doing owner work, or **Is Crowdy Entity Locally Owned** from any actor or replicated subsystem. It is true when this client owns the entity. For an entity Owned By World it is false on every client. A remote proxy never sends state; it receives and plays back.
+
+Ownership names two things:
+
+- The **writer id** (`GetWriterID()`, **Get Crowdy Entity Writer ID**) is the actor id of the one session that writes the entity. A player's own avatar has `NetID == WriterID ==` the local player id, and every entity that player spawns carries that id as its writer.
+- The **owner user id** (**Get Owner User ID**, **Get Crowdy Entity Owner User ID**) is the user that session is signed in as. It is a label to show or compare, never a write check, because it is a client's claim. For another client's entity, this client learns it from the spawn event or a grant, and reads 0 until then. A spawn event never replaces a user it already knows.
+
+Another client takes an entity for a player's avatar only when no spawn event announced it, its class's Crowdy Entity Component uses PlayerDerived, and it was heard under its bare id. An entity a game spawns, or a PlayerDerived pawn that fell back to Random, sends under a tagged id from the start, so it is never mistaken for an avatar. A remote avatar's owner user reads 0 and no grant teaches it: ask **Resolve Actor Owner** for its user.
+
+A second session of the same account is a viewer of the first session's entities: **Is Owned By Local User** is true there and `IsLocallyOwned()` is false. This is Crowdy ownership and has nothing to do with `AActor::GetOwner()`.
+
+## Example
+
+A lantern post is a lantern that belongs to the level rather than to a player: the [Quickstart](../quickstart.md) lantern with the three settings a level-placed world entity wants. It is event-only, every client derives the same NetID for it, and it is Owned By World, so no client writes it.
+
+<Tabs groupId="lang">
+<TabItem value="cpp" label="C++">
+
+All three settings are `EditAnywhere`, so a constructor (or the Details panel, or Class Defaults) is where they are set. `ALanternPost` inherits everything else from `ALantern`, but its `IsLocallyOwned()` checks are false on every client, so the lantern's owner-only code never runs on a post placed in the level:
+
+```cpp
+// LanternPost.h
+#include "Lantern.h"
+#include "LanternPost.generated.h"
+
+UCLASS()
+class ALanternPost : public ALantern
+{
+	GENERATED_BODY()
+
+public:
+	ALanternPost();
+};
+
+// LanternPost.cpp
+#include "LanternPost.h"
+
+ALanternPost::ALanternPost()
+{
+	// A level-placed post: event-only, the same NetID on every client, and owned by the world, so no client writes it.
+	CrowdyEntity->IdentityPolicy = ECrowdyIdentityPolicy::Stable;
+	CrowdyEntity->OwnedBy = ECrowdyOwnedBy::World;
+}
+```
+
+</TabItem>
+<TabItem value="bp" label="Blueprint">
+
+Set Replicate Movement, Identity Policy, and Owned By on the component in the Details panel (see the screenshot above). At runtime, `Is Locally Owned` is the question to ask before owner work; on a post Owned By World it is false on every client. This graph, in an Actor Blueprint with a **Point Light** named `Light` whose **Visible** box is unticked, lights the post only on a client that writes it, so a World post stays dark and a post a player spawns lights on that player's client:
+
+[Blueprint snippet: identity-policies, see /bp/unreal-sdk/identity-policies.txt]
+
+Pan the graph with the right mouse button. Press **Copy nodes**, then Ctrl+V in your own event graph.
+
+`Replicates Movement`, `Get Owned By`, `Get Role`, and `Get Net ID` are the component's pure getters; `Get Role` is the resolved answer. There is no getter for Identity Policy; it is a design-time setting only.
+
+</TabItem>
+</Tabs>
+
+## Gotchas
+
+- `IsLocallyOwned()` is the question to ask. Do not compare ids by hand to decide who is in charge.
+- A proxy of an entity that sends no movement never exists on its owner; the owner has the real thing, and an event it sends never comes back to it. The owner of an entity that replicates movement may see its own echoed proxy as well; see [Rendering backends](../runtime/rendering-backends.md).
+- Stable identity depends on level placement. An actor you create in code with Stable set does not agree across clients; spawn it through the SDK instead.
+- Identity Policy has no Blueprint getter. If a graph needs it, it is probably asking the wrong question; ask `Get Role` instead.
+
+## Related
+
+- [The Two Planes](./two-planes.md): which state an owner is allowed to write.
+- [A Coordinator Is a Convention](./host-is-a-convention.md): why a client chosen to coordinate is not a referee.
+- [The Leader](../runtime/leader.md): who writes what.
+- [Entities and spawning](../runtime/entities-and-spawning.md): spawning at runtime and receiving spawns.
+
+# Sessions and Presence
+Source: https://docs.crowdedkingdoms.com/unreal-sdk/concepts/sessions-and-presence
+
+# Sessions and Presence
+
+"Session" names several things in this SDK, and none of them is a match. A match, a lobby waiting to become one, a room or a table is kept by your app's server code, and every client reads that record rather than keeping its own.
+
+:::note[One word, three things.]
+The **login session** is your signed-in identity. The **session channel** is a transport every client of the app joins (`__crowdy_session_<appId>`). A **Crowdy Team** is a persistent group with membership and roles. None of them is a match, and being in one does not make a player part of one.
+:::
+
+## Presence is the player's actor
+
+There is no heartbeat call. While a client's UDP connection is up and it is replicating an actor in the app, that client is present. The server knows a client by the actor updates it sends: a client with no fresh actor is at no position on the map and receives no spatial event. A headless or API-only client, a test bot with no UDP connection, or a menu-only flow has no actor to be present with.
+
+Server code hears presence too: on [ck-exec](/exec/intro), the app's root hub is told who entered or left the app's world. See [presence](/exec/timers-and-presence#presence). The root the Unreal SDK deploys keeps the count, which a game reads with **Get Players Online**; see [How many players are online](../exec/from-blueprint/read-and-follow-variables.md#how-many-players-are-online).
+
+## The session channel
+
+The session channel is a shared transport, named `__crowdy_session_<appId>`, that every client of the app joins as soon as it connects. Reliable RPC events ride it. You never have to create it; the runtime creates it on demand, and the Channels page in Crowdy Studio can pre-create it so it is visible right away.
+
+## Matches, lobbies and rooms
+
+A match is state the game must be able to trust (its roster, its host, whose turn it is, the score), so it lives on the [truth plane](./two-planes.md), in your server code. On ck-exec that is a hub for the match: the `session` [starter pack](/exec/builds#starter-packs) keeps one game from lobby to result, with a host, ready checks, turns with a time limit, and a winner.
+
+:::caution[The SDK's Game Model sessions are gone.]
+The SDK's own session API (Create, Join, Leave and End on the Game Model subsystem, and the active session) was built on the Application API's legacy game-model engine, which ck-exec replaced; the Application API no longer serves it and the SDK has removed it. A match is a [Server Object](../exec/overview.md) (from Blueprint or C++); see [Move from Game Models](../exec/move-from-game-models.md).
+:::
+
+## Gotchas
+
+- A client that never spawns an actor is never present. Spawn the player's pawn once the connection is up.
+- The session channel is not a match and carries no roster. Keep who is playing in your server code.
+
+## Related
+
+- [The Two Planes](./two-planes.md): why the server, not your client, keeps the record of a match.
+- [A Coordinator Is a Convention](./host-is-a-convention.md): what a coordinating client, the Leader, does and does not decide.
+- [Channels](../runtime/channels.md): the session channel and named channels.
+
+# A Coordinator Is a Convention
+Source: https://docs.crowdedkingdoms.com/unreal-sdk/concepts/host-is-a-convention
+
+# A Coordinator Is a Convention
+
+A client chosen to coordinate the view plane is not a referee. That client is [the Leader](../runtime/leader.md), picked by a Server Object, and it writes replicated subsystems. It is a convention the SDK helps you follow, not a rule the server enforces: the server decides who holds the role, and checks nothing that client then writes.
+
+No client is elected host. The Leader is the only coordinator, and a Server Object picks it.
+
+<a id="election-is-a-convention-not-enforcement"></a>
+
+## Leading is a convention, not enforcement
+
+Choosing the Leader does not protect anything. Nothing on the view plane is server-checked, so any client can lie about its own view state, Leader or not. A Leader check answers "who is this app's coordinator right now", never "is this write allowed".
+
+To ask whether this client leads, use **Is Local Leader**; to ask whether it writes an entity, use **Is Crowdy Entity Locally Owned**. [The Leader](../runtime/leader.md) has both.
+
+:::danger[Never gate anything cheat-sensitive on a Leader check.]
+A check of who coordinates is not an enforcement point. Real enforcement is your server code checking who is asking, on the truth plane. Use a Leader check to decide who runs shared view-plane logic, and nothing else.
+:::
+
+## Gotchas
+
+- The Leader changes. Bind **On Leader Changed** rather than caching the answer at BeginPlay.
+
+## Related
+
+- [The Leader](../runtime/leader.md): who writes shared state.
+- [Entities, Identity, and Ownership](./entities-identity-ownership.md): owner, proxy, and world-owned roles.
+- [Sessions and Presence](./sessions-and-presence.md): a match's host, a different thing your server code keeps.
+- [The Two Planes](./two-planes.md): where enforcement actually lives.

@@ -144,7 +144,7 @@ enum ServerState {
 }
 
 """
-A registered GraphQL API server instance in the fleet, with reachability addresses and basic host telemetry. Returned by graphqlServers (all) and activeGraphQLServers (only ReadyForClients). Use this for service discovery; realtime/UDP play still goes through the game-api UDP proxy.
+A registered GraphQL API server instance in the fleet, with reachability addresses and basic host telemetry. Returned by graphqlServers (all) and activeGraphQLServers (only ReadyForClients). Use this for service discovery; realtime/UDP play still goes through the Application API UDP proxy.
 """
 type GraphQLServer {
   """Unique id of this GraphQL server registration."""
@@ -174,7 +174,7 @@ type GraphQLServer {
   """TCP port the GraphQL/HTTP API listens on (default 4000)."""
   apiPort: Int!
   """
-  Public hostname clients can reach this instance on directly over TLS, e.g. `ck-api-or-1.prod.crowdedkingdoms.com`. Null when the instance has no public DNS name or certificate yet, in which case it is reachable only through the shared load balancer and must not be connected to directly. Prefer the `gameApiUrl` returned by mintAppToken over building a URL from this field: that call already picks a low-load instance for you.
+  Public hostname clients can reach this instance on directly over TLS, e.g. `ck-api-or-1.prod.crowdedkingdoms.com`. Null when the instance has no public DNS name or certificate yet, in which case it is reachable only through the shared load balancer and must not be connected to directly. Prefer the `applicationApiUrl` returned by mintAppToken over building a URL from this field: that call already picks a low-load instance for you.
   """
   publicHostname: String
   """
@@ -371,6 +371,14 @@ type User {
     """
     orgId: BigInt!
   ): [String!]
+  """
+  The player's age bracket now: 'unknown' (no age given yet: recordPlayerAge), 'under_13', '13_15', '16_17' or '18_plus'. A CK account's comes from its birth month (counted from the month's last day, so it moves on that date); a managed player's from its organization. Private: null unless the caller is this user, a super-admin or an operator.
+  """
+  ageBracket: String
+  """
+  The country the player declared, or its organization asserted (ISO 3166-1 alpha-2); null when none was given. Private: null unless the caller is this user, a super-admin or an operator.
+  """
+  country: String
 }
 
 """
@@ -527,6 +535,44 @@ type AuthMethodResult {
   hasPassword: Boolean!
 }
 
+"""
+A document players (or developers) accept: its id, the version currently required, its title and where to read it. appId is set for an app’s own document and null for the platform’s.
+"""
+type LegalDocument {
+  """Stable id, such as 'player-terms' or an app's 'rules'."""
+  documentId: String!
+  """
+  The version currently required, usually the page’s date. A new version asks every player again at their next mint.
+  """
+  version: String!
+  """Title to show the player."""
+  title: String!
+  """https URL where the document can be read."""
+  url: String!
+  """
+  The app whose own document this is (BigInt as a decimal string); null for a platform document.
+  """
+  appId: BigInt
+}
+
+"""
+A country, or a region of one, that Crowded Kingdoms lists: 'blocked' refuses its players (TERRITORY_NOT_SUPPORTED), and minAge raises the youngest age admitted there. A country not listed is open at the platform's minimum. A country with a region listed is checked by region: a connection from it whose region cannot be told is refused, and so is an organization's player there sent without a region.
+"""
+type TerritoryPolicy {
+  """ISO 3166-1 alpha-2 country code, such as KR."""
+  countryCode: String!
+  """
+  ISO 3166-2 code of the region this rule is for, such as UA-43; null for the country's own rule.
+  """
+  regionCode: String
+  """'open' or 'blocked'."""
+  status: String!
+  """
+  The youngest age admitted in the country (13 to 18); the platform's and the app's minimums still apply when higher.
+  """
+  minAge: Int!
+}
+
 type Organization {
   """Unique organization id (primary key). BigInt as a string."""
   orgId: BigInt!
@@ -585,7 +631,7 @@ type OrgToken {
   """
   environmentId: String @deprecated(reason: "Environment-bound service tokens were retired with dedicated environments; always null.")
   """
-  'user_minted' (human-created) or 'service' (minted by the control plane for per-tenant game-apis).
+  'user_minted' (human-created) or 'service' (minted by the control plane for per-tenant Application API environments).
   """
   kind: String! @deprecated(reason: "Service tokens were retired; every org token is 'user_minted'. Read `scopes` for what a token may do.")
   """False once revoked; inactive tokens cannot authenticate."""
@@ -679,6 +725,22 @@ type OrgTokenWithSecret {
 }
 
 """
+What an app's safety log (replay logging) records now. A client shows players a notice before they speak or appear on camera while voice or video is recorded, and an indicator while it is.
+"""
+type AppRecording {
+  """
+  Whether the safety log is on (App.replayLoggingEnabled): the app's client messages are recorded, text chat and direct messages included.
+  """
+  enabled: Boolean!
+  """
+  Whether voice and channel audio are recorded. Until every realtime server records voice and video separately (the release that reads replayLoggingRecordsVoice and replayLoggingRecordsVideo), either switch records both media, so this reads true whenever either is on.
+  """
+  voice: Boolean!
+  """Whether webcam video is recorded, by the same rule as voice."""
+  video: Boolean!
+}
+
+"""
 A publishable application (game/experience) owned by an organization. Its discoverability is controlled by visibility and its lifecycle by status.
 """
 type App {
@@ -703,15 +765,15 @@ type App {
   """Lifecycle state (DRAFT/LIVE/ARCHIVED). See AppStatus."""
   status: AppStatus!
   """
-  Browser destination (origin/URL) a player is redirected to when they portal into this app from the Overworld. Used to route the player and to validate portal redirect URIs.
+  Browser destination (origin/URL) of this app: where a player is sent to enter it from another page, and the page Crowdy Studio's Live code opens. Also accepted, by origin, as a redirect URI for hosted sign-in.
   """
   launchUrl: String
   """
-  True for first-party/trusted apps: portal entry skips the consent screen. The Overworld (app 1) is trusted. Studio admins cannot set this; it is platform-controlled.
+  True for a trusted app: createPortalAuthorizationCode (Studio's hosted sign-in, or a launcher's PKCE handoff) issues its code without the player's consent grant, so no consent screen is shown. Set by Crowded Kingdoms; studio admins cannot set it. mintAppToken, which a client holding the session calls directly, never asks for consent.
   """
   isTrusted: Boolean!
   """
-  OAuth-style redirect-URI allow-list for the portal handoff. A portal authorization code’s redirect_uri must match one of these by origin; empty disallows browser portal entry to this app.
+  OAuth-style redirect-URI allow-list for the portal handoff. A portal authorization code’s redirect_uri must match one of these by origin; empty disallows browser portal entry to this app. Empty unless the caller holds manage_apps on this app, including an anonymous appBySlug lookup. Hosted sign-in Cancel uses portalReturnAllowed instead of reading this list.
   """
   redirectUris: [String!]!
   """
@@ -723,21 +785,25 @@ type App {
   """
   metadata: String
   """
-  Base64-encoded binary blob of the app's persisted runtime/world state; opaque to clients and potentially large. Null when no state has been saved.
+  Base64-encoded binary blob of the app's persisted runtime/world state; opaque to clients and potentially large. Null when no state has been saved, and null unless the caller holds manage_apps on this app.
   """
   state: String
   """Numeric user id of the account that created the app."""
   createdBy: BigInt!
   """
-  True when this app's runtime data lives in a dedicated per-tenant game-api database (rather than the shared game-api). Used together with gameApiUrl to route gameplay calls.
+  True when this app's runtime data lives in a dedicated per-tenant Application API database (rather than the shared Application API). Used together with applicationApiUrl to route gameplay calls.
   """
   splitMode: Boolean!
   """
-  Resolved game-api base URL for SDK/runtime calls: the per-tenant URL for dedicated apps, or the shared platform URL for shared apps. Null for legacy or not-yet-deployed apps.
+  Resolved Application API base URL for SDK/runtime calls: the per-tenant URL for dedicated apps, or the shared platform URL for shared apps. Null for legacy or not-yet-deployed apps.
   """
-  gameApiUrl: String
+  applicationApiUrl: String
   """
-  Where the app runs: "none" (draft / not deployed), "shared" (the shared game-api), or "dedicated" (a provisioned per-tenant environment).
+  Resolved Application API base URL for SDK/runtime calls: the per-tenant URL for dedicated apps, or the shared platform URL for shared apps. Null for legacy or not-yet-deployed apps.
+  """
+  gameApiUrl: String @deprecated(reason: "Use applicationApiUrl: the Game API is now the Application API. Removed on January 1, 2027.")
+  """
+  Where the app runs: "none" (draft / not deployed), "shared" (the shared Application API), or "dedicated" (a provisioned per-tenant environment).
   """
   deploymentTarget: String!
   """
@@ -753,11 +819,11 @@ type App {
   """
   reservedGraphqlOpsPerSec: BigInt!
   """
-  Shared-environment runtime gate, mirrored to the game DB and enforced by game-api + Buddy: "active", "grace", "denied", or "suspended".
+  Shared-environment runtime gate, mirrored to the game DB and enforced by Application API + Buddy: "active", "grace", "denied", or "suspended".
   """
   runtimeStatus: String!
   """
-  When runtimeStatus is not "active", why the runtime is gated: "insufficient_funds", "spend_cap", or "subscription_lapsed". Null when active. Historical rows may carry "free_allowance", which the gate no longer produces -- an app over its allowance with no way to pay is denied as "insufficient_funds".
+  When runtimeStatus is not "active", why the runtime is gated: "insufficient_funds", "spend_cap", "subscription_lapsed", or "payment_method_required" (the free-tier card requirement applies to the organization and it has no saved card and no exemption). Null when active, and null unless the caller is a member of the app's organization (a super admin counts). Historical rows may carry "free_allowance", which the gate no longer produces -- an app over its allowance with no way to pay is denied as "insufficient_funds".
   """
   runtimeDenialReason: String
   """
@@ -781,13 +847,61 @@ type App {
   """
   replayLoggingEnabled: Boolean!
   """
-  Whether replay logging records the app's voice, webcam video and channel audio messages too. True (the default) records them with every other message; false leaves them out of the input log while everything else is still recorded. Applies only while replayLoggingEnabled is on. Set with updateApp (manage_apps).
+  Whether replay logging records the app's voice, webcam video and channel audio messages too: true when either replayLoggingRecordsVoice or replayLoggingRecordsVideo is (the realtime servers record both media while this is true, until they read the two separately). Setting it sets both. Applies only while replayLoggingEnabled is on. Set with updateApp (manage_apps).
   """
   replayLoggingRecordsMedia: Boolean!
+  """
+  Whether replay logging records the app's voice and channel audio. True by default. Set with updateApp (manage_apps).
+  """
+  replayLoggingRecordsVoice: Boolean!
+  """
+  Whether replay logging records the app's webcam video. True by default. Set with updateApp (manage_apps).
+  """
+  replayLoggingRecordsVideo: Boolean!
+  """
+  What the safety log records for this app right now, for the notice and the recording indicator a client shows players. Readable with the app's own app token (app(appId)).
+  """
+  recording: AppRecording!
   """
   Grid permission keys a player's claim grants its owner on the claimed grid (claimGridOwnership), beside the player-code keys the owner's tier carries; for example update_voxel_data makes a claim buildable without a hub granting it. Never a player-code key; the grid's permission limits still cap them. Empty by default. Set with updateApp (manage_apps).
   """
   claimOwnerKeys: [String!]!
+  """
+  The youngest age the app admits, 13 to 18, when it asks more than the platform's minimum; null for the platform's minimum. Set with updateApp (manage_apps).
+  """
+  minPlayerAge: Int
+  """
+  The youngest age the app admits now: the higher of minPlayerAge and the platform's minimum (18 until players 13 and over are admitted, then 13). A player's country can require more (territoryPolicies); younger players are refused AGE_REQUIREMENT_NOT_MET at mint.
+  """
+  effectiveMinPlayerAge: Int!
+  """
+  The app's own gameplay idle timeout in seconds, when it sets one: 0 turns the timeout off, otherwise 60 to 86400. null uses the platform default (effectiveIdleTimeoutSeconds). Set with updateApp (manage_apps).
+  """
+  idleTimeoutSeconds: Int
+  """
+  Seconds a realtime session may go without gameplay input (movement, messages, edits, voice; keep-alives and keyframes that repeat an unchanged state do not count) before the replication server releases it with reason idle. 900 (15 minutes) unless the app sets its own; 0 means never. A released player is not reconnected automatically: the SDKs report the session inactive and the game reconnects on the next player input.
+  """
+  effectiveIdleTimeoutSeconds: Int!
+  """
+  The most speakers whose spatial voice one player's game may name in its speaker list, when the app sets a number: 1 to 32. null uses 32 (effectiveMaxVoiceSpeakers). Set with updateApp (manage_apps).
+  """
+  maxVoiceSpeakers: Int
+  """
+  The most speakers whose spatial voice one player's game may name in its speaker list (the realtime servers' CLIENT_MEDIA_SPEAKERS): the app's maxVoiceSpeakers, else 32. The servers deliver voice only from the speakers a list names, so voice the list leaves out is neither sent nor billed; a player whose game sends no list receives every speaker in range.
+  """
+  effectiveMaxVoiceSpeakers: Int!
+  """
+  The most speakers whose webcam video one player's game may name in its speaker list, when the app sets a number: 1 to 32. null uses 32 (effectiveMaxVideoSpeakers). Set with updateApp (manage_apps).
+  """
+  maxVideoSpeakers: Int
+  """
+  The most speakers whose webcam video one player's game may name in its speaker list: the app's maxVideoSpeakers, else 32. Video the list leaves out is neither sent nor billed; a player whose game sends no list receives every camera in range.
+  """
+  effectiveMaxVideoSpeakers: Int!
+  """
+  Whether the fleet session that carries a player is told when that player's app state is written (a player-changed notice with what 8). False unless the app turned it on: a notice does not say who wrote, so a game server would be told of its own saves. playerChanges answers appStateChangedAt either way. Set with updateApp (manage_apps).
+  """
+  appStateNotices: Boolean!
   """Timestamp when the app was created."""
   createdAt: DateTime!
   """Timestamp when the app was last updated."""
@@ -797,13 +911,17 @@ type App {
   """
   org: Organization
   """
+  Whether the app's organization has a safety moderator: a member one of whose roles grants moderate_safety itself (the admin role alone does not count; the moderator is appointed) and who is not deleted, blocked, banned from the organization or a minor. An app that admits players under 18 needs one, or its minors' sign-ins are refused SAFETY_MODERATOR_REQUIRED (the same check). Null unless you are a member of the app's organization (or a super admin).
+  """
+  hasSafetyModerator: Boolean
+  """
   Whether the organization lets its org-managed players build and run mods (and use the Studio agent) in this app, paying for their mod compute, egress, storage and model tokens itself. False by default, and false on a tier that does not serve org-managed players. Set with setAppManagedPlayerMods (manage_billing). Players with a Crowded Kingdoms account are unaffected.
   """
   managedPlayerModsEnabled: Boolean!
 }
 
 """
-Controls where an app can be discovered. Independent of AppStatus (the marketplace additionally requires status=LIVE).
+Whether an app is listed in the public marketplace. Independent of AppStatus: the marketplace lists only PUBLIC, LIVE apps. Visibility never decides who may play; the app's access tiers do (a free default tier admits every player, and without one a player needs a grant).
 """
 enum AppVisibility {
   """
@@ -811,29 +929,27 @@ enum AppVisibility {
   """
   PUBLIC
   """
-  Hidden from marketplace listings but accessible to anyone who knows the direct org/app slug link.
+  Not listed in the marketplace; anyone with its org and app slugs can look it up (appBySlug).
   """
   UNLISTED
   """
-  Hidden from the marketplace; visible only to org members and users with an access grant.
+  Not listed in the marketplace. It hides the app from listings only: appBySlug and app(appId) still return it, and it refuses no player (the app's access tiers decide who may play).
   """
   PRIVATE
 }
 
 """
-Lifecycle state of an app. Independent of AppVisibility; the public marketplace requires status=LIVE.
+Lifecycle state of an app. Independent of AppVisibility; the public marketplace lists only LIVE apps. Only ARCHIVED changes who may play; otherwise the app's access tiers decide.
 """
 enum AppStatus {
   """
-  Work-in-progress: invisible to non-members and never listed in the marketplace. Selectable manually via updateApp; new apps default to LIVE.
+  Work in progress: never listed in the marketplace. It refuses no player; to keep players out, remove the app's free default access tier and grant access explicitly. Set via updateApp; new apps default to LIVE.
   """
   DRAFT
-  """
-  Published and purchasable/playable; eligible for the public marketplace when visibility=PUBLIC.
-  """
+  """Published; listed in the public marketplace when visibility=PUBLIC."""
   LIVE
   """
-  Soft-deleted via archiveApp: retained but read-only and excluded from the marketplace. Reversible by setting status back to DRAFT or LIVE.
+  Soft-deleted via archiveApp: retained but read-only and excluded from the marketplace. While archived, players are refused app tokens and refreshes; holders of manage_apps or moderate_safety on its organization still get one. Reversible by setting status back to DRAFT or LIVE.
   """
   ARCHIVED
 }
@@ -868,6 +984,22 @@ type AppsConnection {
   Total matching records across all pages, when known (null for sources that do not compute a total).
   """
   totalCount: Int
+}
+
+"""
+How many apps an organization has against the cap for organizations that have not funded their wallet: at most 10 that are not archived while the wallet has no spendable balance and auto-billing is off. A funded (or billing-exempt) organization has no cap. Creating or restoring an app past it is refused with APP_LIMIT_REACHED; no existing app is removed.
+"""
+type OrgAppLimit {
+  """The organization's apps that are not archived."""
+  apps: Int!
+  """
+  True when the organization has a spendable wallet balance, auto-billing on, or a billing exemption: then it has no cap.
+  """
+  funded: Boolean!
+  """
+  The most apps it may have that are not archived, or null when it has no cap (funded).
+  """
+  max: Int
 }
 
 """
@@ -910,13 +1042,13 @@ type AppRuntimeGate {
   """ACTIVE when the app runs; anything else means paused."""
   status: AppRuntimeStatus!
   """
-  Why the app is paused: insufficient_funds, spend_cap or subscription_lapsed. Null while ACTIVE.
+  Why the app is paused: insufficient_funds, spend_cap, subscription_lapsed or payment_method_required. Null while ACTIVE.
   """
   reason: String
 }
 
 """
-The per-app runtime gate game-api + Buddy enforce. See runtimeDenialReason when not active.
+The per-app runtime gate Application API + Buddy enforce. See runtimeDenialReason when not active.
 """
 enum AppRuntimeStatus {
   """Allowed to run; clients may connect."""
@@ -934,11 +1066,11 @@ enum AppRuntimeStatus {
 }
 
 """
-A short-lived, app-scoped gameplay token (Overworld portal). Confined to a single app: usable only against that app's Game API + Buddy realtime surface (plus read-only `me` and same-app `refreshAppToken`). It CANNOT perform management operations and CANNOT mint tokens for other apps, so a game stack that receives it never gets the player's full identity session.
+A short-lived, app-scoped gameplay token (portal). Confined to a single app: usable only against that app's Application API + Buddy realtime surface (plus read-only `me` and same-app `refreshAppToken`). It CANNOT perform management operations and CANNOT mint tokens for other apps, so a game stack that receives it never gets the player's full identity session.
 """
 type AppTokenResponse {
   """
-  Opaque app-scoped gameplay token. Send to the target app's Game API as `Authorization: Bearer <token>` (and in the realtime `connectionParams`). Do NOT send it to the Management API for anything other than `me`/`refreshAppToken`.
+  Opaque app-scoped gameplay token. Send to the target app's Application API as `Authorization: Bearer <token>` (and in the realtime `connectionParams`). Do NOT send it to the Management API for anything other than `me`/`refreshAppToken`.
   """
   token: String!
   """Identifier of the underlying game_token row, as a String."""
@@ -946,19 +1078,31 @@ type AppTokenResponse {
   """The app this token is confined to, as a String."""
   appId: String!
   """
-  ISO-8601 UTC expiry. Call `refreshAppToken` (same app) before this, or re-portal through the Overworld for a different app.
+  The user the token signs in (BigInt as a decimal string): the id `me` returns as userId. A game server that signs a player in with mintManagedPlayerToken reads the player here and needs no `me` call. Every field that answers an app token carries it: mintAppToken, refreshAppToken, mintManagedPlayerToken, exchangeManagedPlayerAssertion, exchangePortalCode and signInWithMinecraft.
+  """
+  userId: BigInt!
+  """
+  ISO-8601 UTC expiry. Call `refreshAppToken` (same app) before this. A different app needs its own token: a hosted sign-in for that app, or mintAppToken with the session.
   """
   expiresAt: String!
   """
-  Base HTTPS URL of the Game API that serves this app — its OWN datacenter's endpoint when a placement exists, because that is where the app's shards are. Null if the app has no dedicated/shared game-api route yet. Use this for gameplay; use `discoveryUrl` to recover if it stops answering.
+  Base HTTPS URL of the Application API that serves this app — its OWN datacenter's endpoint when a placement exists, because that is where the app's shards are. Null if the app has no dedicated/shared Application API route yet. Use this for gameplay; use `discoveryUrl` to recover if it stops answering.
   """
-  gameApiUrl: String
+  applicationApiUrl: String
   """
-  WebSocket URL of the Game API that serves this app (wss://), for realtime subscriptions.
+  Base HTTPS URL of the Application API that serves this app — its OWN datacenter's endpoint when a placement exists, because that is where the app's shards are. Null if the app has no dedicated/shared Application API route yet. Use this for gameplay; use `discoveryUrl` to recover if it stops answering.
   """
-  gameApiWsUrl: String
+  gameApiUrl: String @deprecated(reason: "Use applicationApiUrl: the Game API is now the Application API. Removed on January 1, 2027.")
   """
-  Stable entry origin, resolving to every datacenter, that always reaches SOME healthy instance. Use it to re-discover endpoints when `gameApiUrl` stops answering: a token-holding client cannot re-mint, because that needs the identity session it does not have. Never a per-datacenter or per-instance address.
+  WebSocket URL of the Application API that serves this app (wss://), for realtime subscriptions.
+  """
+  applicationApiWsUrl: String
+  """
+  WebSocket URL of the Application API that serves this app (wss://), for realtime subscriptions.
+  """
+  gameApiWsUrl: String @deprecated(reason: "Use applicationApiWsUrl: the Game API is now the Application API. Removed on January 1, 2027.")
+  """
+  Stable entry origin, resolving to every datacenter, that always reaches SOME healthy instance. Use it to re-discover endpoints when `applicationApiUrl` stops answering: a token-holding client cannot re-mint, because that needs the identity session it does not have. Never a per-datacenter or per-instance address.
   """
   discoveryUrl: String
   """
@@ -973,6 +1117,10 @@ type AppTokenResponse {
   The app's runtime gate when the token was minted. A token is issued for a paused app too, so a client can read status and reason and tell the player the world is paused; realtime sends and hub calls are refused until status is ACTIVE again. Null only when the gate could not be read.
   """
   runtimeGate: AppRuntimeGate
+  """
+  A player pass for the user and app of this token: a signed statement from Crowded Kingdoms that this player is signed in to this app. It expires when the token does, and each refresh answers a new one. Your game server shows it on its hub connection, and an app that requires a pass (setExecCallAsPolicy) then accepts the hub calls the server makes for the player. A pass signs nobody in and opens no connection. Keep it on your servers. Null when hubs are not set up on this tier.
+  """
+  playerPass: String
 }
 
 """
@@ -990,7 +1138,7 @@ type PortalAuthorizationCode {
 }
 
 """
-A user's standing consent for an app to receive app-scoped tokens via the Overworld portal (the “connected apps” list).
+A user's standing consent for an app to receive app-scoped tokens through a portal authorization code (the “connected apps” list).
 """
 type AppAuthorizationGrant {
   grantId: ID!
@@ -1006,19 +1154,21 @@ type AppAuthorizationGrant {
 }
 
 """
-Whether portaling into an app requires a consent prompt on the Overworld.
+Whether portaling into an app requires a consent prompt from the identity origin (Studio’s hosted sign-in, or a launcher holding the session).
 """
 type PortalConsentState {
   """App id, as a String."""
   appId: String!
   """App display name."""
   appName: String
-  """True for first-party/trusted apps (consent is always skipped)."""
+  """
+  True for a trusted app (set by Crowded Kingdoms): consent is never asked.
+  """
   trusted: Boolean!
   """True if the user already has an active grant for this app."""
   alreadyGranted: Boolean!
   """
-  True if the Overworld must show a consent screen (untrusted app, not yet granted) before creating a portal code.
+  True if the identity origin must show a consent screen (untrusted app, not yet granted) before creating a portal code.
   """
   consentRequired: Boolean!
 }
@@ -1091,6 +1241,48 @@ type ProvisionManagedPlayersResult {
   players: [ManagedPlayer!]!
 }
 
+"""One player of a deleteManagedPlayers call, and what was done."""
+type ManagedPlayerDeletionResult {
+  """The externalId as it was sent."""
+  externalId: String!
+  """DELETED, NOT_FOUND or LEGAL_HOLD."""
+  outcome: ManagedPlayerDeletion!
+}
+
+"""What deleteManagedPlayers did with one player."""
+enum ManagedPlayerDeletion {
+  """
+  The player is deleted: its sessions are ended, its externalId and gamertag are removed, and its content is erased within minutes.
+  """
+  DELETED
+  """
+  The organization has no managed player with that externalId. Nothing changed.
+  """
+  NOT_FOUND
+  """
+  A legal hold covers the player or the organization, or an open or escalated safety report about the player set one. The player is kept as it was: disable it with updateManagedPlayer.
+  """
+  LEGAL_HOLD
+}
+
+"""
+What deleteManagedPlayers did: a count of each outcome, and every player in the order sent.
+"""
+type DeleteManagedPlayersResult {
+  """Players this call deleted."""
+  deleted: Int!
+  """External ids the organization has no managed player for."""
+  notFound: Int!
+  """
+  Players a legal hold covers, which were kept as they were. Zero when none is held.
+  """
+  held: Int!
+  """
+  Each externalId sent, once, in the order it first appeared, with its outcome.
+  """
+  players: [ManagedPlayerDeletionResult!]!
+}
+
 """
 An organization's org-managed player settings, and where it stands on the Org-Managed Players Addendum. A Crowded Kingdoms operator sets the settings; an admin of the organization accepts the addendum.
 """
@@ -1113,13 +1305,25 @@ type OrgManagedPlayerSettings {
   """The longest sign-in the org may ask for (seconds)."""
   maxSessionTtlSeconds: Int!
   """
+  Whether the organization's game servers may open fleet sessions (openFleetSession): one realtime session a server, carrying the server's players. An operator switches it on; it needs org-managed players enabled too.
+  """
+  fleetSessionsEnabled: Boolean!
+  """
+  Fleet sessions the organization may hold at once, over all its apps (512 unless an operator set another, 1 to 65,536). An organization grows by adding game servers, so an operator raises this when it needs more.
+  """
+  maxFleetSessions: Int!
+  """
+  Players one fleet session may carry at once (256 unless an operator set another, 1 to 1,024). A session that is already open takes the new number at its next refresh; the maxPlayers of an open or refresh answer is the one that applies.
+  """
+  maxFleetPlayers: Int!
+  """
   The current version of the Org-Managed Players Addendum, which an admin of the organization accepts (acceptManagedPlayerTerms) before its players are created or signed in.
   """
   termsVersion: String!
   """Where the current addendum is published."""
   termsUrl: String!
   """
-  Whether the organization has accepted the current version. Until it has, its managed players are neither created nor signed in and their app tokens do not refresh (ORG_LEGAL_ACCEPTANCE_REQUIRED).
+  Whether the organization has accepted the current version. Until it has, its managed players are neither created nor signed in (ORG_LEGAL_ACCEPTANCE_REQUIRED); a player signed in under an earlier acceptance keeps playing until its session expires.
   """
   termsAccepted: Boolean!
   """
@@ -1134,6 +1338,10 @@ type OrgManagedPlayerSettings {
   Whether the signed-in user may accept the addendum for this organization: an admin of it, by the organization's own grant (a super admin's or an operator's access does not count).
   """
   viewerMayAcceptTerms: Boolean!
+  """
+  Fleet sessions the organization holds now, over all its apps: what maxFleetSessions is counted against. A session a killed game server left open counts until it expires or is closed (fleetSessions lists them).
+  """
+  fleetSessionsOpen: Int!
 }
 
 """
@@ -1163,6 +1371,154 @@ type OrgSigningKey {
   createdAt: DateTime!
   """When the key was revoked; a revoked key verifies nothing."""
   revokedAt: DateTime
+}
+
+"""
+What each of an organization's apps may run of compute modules in one datacenter once the organization is funded: the platform's default, or a ceiling an operator set for this organization. Each app has the whole of it in each datacenter.
+"""
+type OrgComputeCeiling {
+  """The organization (BigInt as a decimal string)."""
+  orgId: BigInt!
+  """Instances one of its apps may have placed at once in one datacenter."""
+  maxInstances: Int!
+  """
+  Memory, in MB, one of its apps' instances may reserve at once in one datacenter (each instance reserves its type's memory limit times its copies).
+  """
+  maxReservedMb: Int!
+  """
+  True when an operator set these for this organization; false when they are the platform's default for a funded organization.
+  """
+  operatorSet: Boolean!
+  """
+  Whether the organization is funded now (a spendable wallet balance, automatic billing or a billing exemption). While it is not, its apps keep the free tier limits whatever this says; execAppStatus reports what an app has.
+  """
+  funded: Boolean!
+  """The platform's default instances for a funded organization."""
+  defaultMaxInstances: Int!
+  """
+  The platform's default reserved memory, in MB, for a funded organization.
+  """
+  defaultMaxReservedMb: Int!
+  """Why the operator set it. Null for the default."""
+  reason: String
+  """When the operator set it. Null for the default."""
+  updatedAt: DateTime
+}
+
+"""
+A fleet session: one realtime session an organization's game server opens for itself, in which it carries the players who are on it. A player still signs in once, when they join (mintManagedPlayerToken); moving to another of the organization's servers is that server starting to carry them, with no call to this API. The session's token never goes to a player's device.
+"""
+type FleetSession {
+  """
+  The session's token: 64 characters, the key the game server signs the session's realtime messages with. Keep it on the server. It is not a bearer for this API.
+  """
+  token: String!
+  """
+  The token's id (BigInt as a decimal string): what the session's own realtime messages carry, and what refreshFleetSession and closeFleetSession name it by.
+  """
+  gameTokenId: BigInt!
+  """The app the session is in (BigInt as a decimal string)."""
+  appId: BigInt!
+  """
+  When the session ends unless it is refreshed first: 24 hours after it was opened or last refreshed.
+  """
+  expiresAt: DateTime!
+  """
+  How many players the session may carry at once: the organization's maxFleetPlayers when the session was opened. A carry past it is refused, so a game with more players on one server opens a second session or asks for a higher number.
+  """
+  maxPlayers: Int!
+  """
+  The realtime server to connect the session to (ip4 and clientPort), in the datacenter that holds the app. The token is authorized there and nowhere else.
+  """
+  server: ServerStatus!
+}
+
+"""
+One of an organization's open fleet sessions, as fleetSessions lists it: which session, in which app, which org token opened it and when it was last kept. It carries no token: the session's token is given once, to the game server that opened it.
+"""
+type FleetSessionInfo {
+  """
+  The session's id (BigInt as a decimal string): what closeFleetSession names it by.
+  """
+  gameTokenId: BigInt!
+  """The app the session is in (BigInt as a decimal string)."""
+  appId: BigInt!
+  """
+  The org token that opened the session (its id, BigInt as a decimal string; never the token). Revoking that token ends every session it opened.
+  """
+  orgTokenId: BigInt!
+  """How many players the session may carry at once."""
+  maxPlayers: Int!
+  """When the session was opened."""
+  openedAt: DateTime!
+  """
+  When the session was last kept: when it was opened, or its last refreshFleetSession. A running game server refreshes its session before it expires (the SDKs do so once half of the 24 hours have passed), so a session whose refreshedAt is older than the refresh interval of your servers belongs to a server that has gone.
+  """
+  refreshedAt: DateTime!
+  """
+  When the session ends unless it is refreshed first: 24 hours after refreshedAt.
+  """
+  expiresAt: DateTime!
+}
+
+"""
+When the things a game server keeps about one player last changed in an app. Each time is null until that thing first changes. A time that differs from the one you hold means that thing is to be read again, with the player's app token.
+"""
+type PlayerChange {
+  """The player (BigInt as a decimal string)."""
+  userId: BigInt!
+  """
+  When what myTeams and myChannels answer for the player last changed: a team or channel joined, left or removed from, a ban set or lifted, the roles the player holds, the name, rank or rights of one of those roles, or a team or channel the player is in renamed, changed or deleted.
+  """
+  groupsChangedAt: DateTime
+  """
+  When what myContacts and myBlocks answer for the player last changed: a contact accepted or removed, or a block set or lifted, by the player or by the other player. A request that is still waiting moves nothing.
+  """
+  contactsChangedAt: DateTime
+  """
+  When the player's communication settings (myCommSettings) last changed: the player's choices, a parent's consent, or the player's age bracket.
+  """
+  commChangedAt: DateTime
+  """
+  When the player's app state (userAppState) was last written or deleted, by the player's client or by the app's own code.
+  """
+  appStateChangedAt: DateTime
+}
+
+"""
+The answer of playerChanges: the players with something changed, and the time to ask from next.
+"""
+type PlayerChanges {
+  """
+  Pass this as `since` in the next call. It is the database clock when this answer was read, less 30 seconds. A change is stamped when it is made and is answered once it is saved, so the next call looks back far enough to include one that was being saved during this call. A change made in those 30 seconds is therefore answered more than once: compare each time with the one you hold.
+  """
+  asOf: DateTime!
+  """
+  One entry for each player named that has a time to answer, in order of userId. With `since`, only the players with a time at or after it.
+  """
+  players: [PlayerChange!]!
+}
+
+"""
+Where one ticket stands in the sign-in line: how many are ahead, the wait estimated now, and whether to try the sign-in.
+"""
+type SignInQueuePlace {
+  """
+  How many are ahead of this sign-in. 0 when its turn has come, and for an expired ticket.
+  """
+  place: Int!
+  """
+  The platform's estimate, now, of the wait until this sign-in's turn, in milliseconds. It can grow: the line moves at what the platform is taking. 0 when the turn has come.
+  """
+  estimatedWaitMs: Int!
+  """
+  True when the turn has come: try the sign-in now, with the ticket. A turn is kept for one minute.
+  """
+  ready: Boolean!
+  """
+  True when the ticket is no longer good: it was used for a sign-in, its turn passed more than a minute ago, the sign-in holds a newer ticket, or it is not a ticket. Sign in without it: a new one is handed out if there is still a wait.
+  """
+  expired: Boolean!
 }
 
 type OrgWallet {
@@ -1243,7 +1599,7 @@ type AppBudget {
   """App this budget applies to (BigInt as a decimal string)."""
   appId: BigInt!
   """
-  Monthly spend cap in minor currency units (cents) as a BigInt decimal string; null means no cap is configured (unlimited).
+  Monthly spend cap in minor currency units (cents) as a BigInt decimal string; null means no cap is configured (unlimited). Enforced: once currentMonthUsageCents reaches it the app is refused with spend_cap until the month ends or the cap is raised. setAppBudget with 0 removes it (null).
   """
   monthlyLimitCents: BigInt
   """
@@ -1284,7 +1640,7 @@ type Checkout {
   """
   currency: String
   """
-  Identifier of the session/order in the provider (e.g. Stripe Checkout Session id, PayPal Order id).
+  Identifier of the session/order in the provider (e.g. Stripe Checkout Session id, PayPal Order id). `pending:<checkoutId>` until the provider has answered, and for a checkout the provider never opened.
   """
   externalId: String!
   """
@@ -1303,7 +1659,9 @@ type Checkout {
   Access tier being purchased (BigInt as a decimal string); set for APP_ACCESS_PURCHASE, otherwise null.
   """
   tierId: BigInt
-  """Failure reason when `status` is FAILED; null otherwise."""
+  """
+  Why the checkout failed, when `status` is FAILED; null otherwise. A fixed sentence when the provider would not open the checkout or when the payment was not applied; the provider’s reason for the decline when it declined the payment.
+  """
   error: String
   """When the checkout was created (ISO-8601 UTC timestamp)."""
   createdAt: DateTime!
@@ -1386,13 +1744,17 @@ enum CheckoutStatus {
 }
 
 """
-Public platform discovery. Clients/SDKs read the shared game-api URL here to route apps deployed to the shared environment.
+Public platform discovery. Clients/SDKs read the shared Application API URL here to route apps deployed to the shared environment.
 """
 type PlatformConfig {
-  """Shared game-api HTTP/GraphQL root for shared-environment apps."""
-  sharedGameApiUrl: String
-  """Shared game-api WebSocket root (subscriptions / UDP proxy)."""
-  sharedGameApiWsUrl: String
+  """Shared Application API HTTP/GraphQL root for shared-environment apps."""
+  sharedApplicationApiUrl: String
+  """Shared Application API HTTP/GraphQL root for shared-environment apps."""
+  sharedGameApiUrl: String @deprecated(reason: "Use sharedApplicationApiUrl: the Game API is now the Application API. Removed on January 1, 2027.")
+  """Shared Application API WebSocket root (subscriptions / UDP proxy)."""
+  sharedApplicationApiWsUrl: String
+  """Shared Application API WebSocket root (subscriptions / UDP proxy)."""
+  sharedGameApiWsUrl: String @deprecated(reason: "Use sharedApplicationApiWsUrl: the Game API is now the Application API. Removed on January 1, 2027.")
   """Free shared app slots an org gets before usage is wallet-billed."""
   freeAppsPerOrg: Int!
 }
@@ -1447,7 +1809,7 @@ type AppRuntimeState {
   """Current runtime gate decision (active / grace / denied / suspended)."""
   runtimeStatus: AppRuntimeStatus!
   """
-  insufficient_funds | spend_cap | subscription_lapsed when not active. Historical rows may carry free_allowance, which the gate no longer produces.
+  insufficient_funds | spend_cap | subscription_lapsed | payment_method_required when not active. payment_method_required: the free-tier card requirement (freeTierCardRequirement) applies to the organization, and it has no saved card and no exemption. Historical rows may carry free_allowance, which the gate no longer produces.
   """
   runtimeDenialReason: String
   """Owning org wallet balance, in cents."""
@@ -1464,15 +1826,21 @@ type AppRuntimeState {
   Per-app daily spend cap in cents (set via setAppSpendCaps). Null = no cap.
   """
   dailyLimitCents: BigInt
+  """Spend so far in the current calendar month (UTC), in cents."""
+  currentMonthUsageCents: BigInt!
+  """
+  Per-app monthly budget in cents (set via setAppBudget). Null = no budget. The app is refused with spend_cap once this month's spend reaches it.
+  """
+  monthlyLimitCents: BigInt
 }
 
 """
-Where an app runs: none (draft), shared (the shared game-api), or dedicated (a provisioned environment).
+Where an app runs: none (draft), shared (the shared Application API), or dedicated (a provisioned environment).
 """
 enum AppDeploymentTarget {
   """Draft / unpublished: the app is not deployed to any runtime."""
   NONE
-  """Runs on the multi-tenant shared game-api (publishAppToShared)."""
+  """Runs on the multi-tenant shared Application API (publishAppToShared)."""
   SHARED
   """Runs on a dedicated, org-provisioned environment."""
   DEDICATED
@@ -1535,11 +1903,13 @@ type SetAppReservedThroughputResult {
 }
 
 """
-Result of publishing an app to the shared environment. All paths publish immediately. Usage above the free allowances is wallet-billed: each app has a per-dimension hourly allowance and, for client egress, 5 decimal GB per calendar month. An unfunded free app is also shaped to roughly 1 MB/s; funding the org wallet or enabling auto-billing lifts that.
+Result of publishing an app to the shared environment. All paths publish immediately. Usage above the free allowances is billed from the organization wallet: each app has the rate card's monthly allowances until allowancePool.effectiveFrom, and from then the organization's apps share one allowance.
 """
 type PublishAppResult {
   appId: BigInt!
-  """True when the app uses a free org app-slot (under the quota)."""
+  """
+  True when the app uses a free org app-slot (under the quota). A count only: it does not change what is free or billed (see orgFreeAppQuota).
+  """
   free: Boolean!
   """@deprecated Always null — subscriptions replaced by wallet billing."""
   checkout: Checkout
@@ -1598,13 +1968,17 @@ type PaymentMethodSetup {
 }
 
 """
-One band of a graduated price. Each unit of the period's running total is priced at the band its position falls in, so the price of the next unit never rises as the total grows. Bands are edges on the whole total and count from zero: the free allowance fills the first band first.
+One band of a graduated price. On a VOLUME schedule each unit of the period's running total is priced at the band its position falls in; on a RATE schedule each minute of one connection's data out is split at the edges, so the part below the first edge is priced at the first band, the part between the first and second edges at the second, and so on. Either way the price of the next unit never rises, and the free allowance fills the first band first.
 """
 type RateCardBandType {
   """
-  Exclusive upper edge of this band on the period's running total, in raw metric units, as a BigInt decimal string. A band covers units from the previous band's edge up to this one. Null on the last band, which has no upper edge.
+  VOLUME schedules: exclusive upper edge of this band on the period's running total, in raw metric units, as a BigInt decimal string. A band covers units from the previous band's edge up to this one. Null on the last band, which has no upper edge, and on every band of a RATE schedule (read upToBitsPerSecond).
   """
   upToUnits: BigInt
+  """
+  RATE schedules: exclusive upper edge of this band in bits per second, as a BigInt decimal string. A connection's data out in one calendar minute, times 8 and divided by 60 seconds, is its rate; the bytes below this edge's share of the minute (edge x 60 / 8 bytes) are priced at this band or a lower one. Null on the last band and on every band of a VOLUME schedule.
+  """
+  upToBitsPerSecond: BigInt
   """
   Cents charged per the row's unitQuantity raw units for the units inside this band. Fractional values are permitted.
   """
@@ -1626,6 +2000,14 @@ enum AllowancePeriod {
   HOUR
   DAY
   MONTH
+}
+
+"""
+What a graduated price's band edges measure. VOLUME: the period's running total, so each unit is priced at the band the total has reached (edges in upToUnits). RATE: the rate one connection was served at in one minute, so each minute's bytes are split at the edges and each part is priced at its band (edges in upToBitsPerSecond). Both are graduated: a unit's price never rises as the total or the rate grows.
+"""
+enum PriceBandBasis {
+  VOLUME
+  RATE
 }
 
 """
@@ -1657,7 +2039,7 @@ type PublicRateCardEntryType {
   """
   freePerHour: BigInt
   """
-  Raw metric units free per UTC calendar month, as a BigInt decimal string. On the PLAYER card this is the pooled monthly trial budget per (player, app). Null when this dimension has no monthly allowance.
+  Raw metric units free per UTC calendar month, as a BigInt decimal string. On the PLAYER card this is the monthly trial budget of a player: in each app, or one across the apps of an organization from playerTrialPool.perOrganizationFrom. Null when this dimension has no monthly allowance.
   """
   freePerMonth: BigInt
   """
@@ -1669,9 +2051,17 @@ type PublicRateCardEntryType {
   """
   freePeriod: AllowancePeriod
   """
-  The graduated price, band by band, or null when the dimension has one flat price. Egress (aggregate_data_volume) is priced this way per app per calendar month: each GB is charged at the band the app's month-to-date total has reached, and priceCents is the first band's price.
+  True when freeUnits is already the whole organization's allowance, shared by its apps: wasm_memory_reserved (reserved compute-module memory). False on every other dimension, whose allowance is one app's; in a pooled month an organization's apps share allowancePool.factor times it.
+  """
+  allowancePerOrganization: Boolean!
+  """
+  The graduated price, band by band, or null when the dimension has one flat price. Egress (aggregate_data_volume) is priced this way. On a RATE schedule each connection's data out is priced minute by minute at the rate it was served at: the part of a minute below the first edge at the first band, the part between the first and second edges at the second, and so on, while data out that belongs to no connection (API responses, module egress) is priced at the first band. On a VOLUME schedule each GB is charged at the band the app's month-to-date total has reached. priceCents is the first band's price, and the free monthly allowance comes out of the first band.
   """
   priceBands: [RateCardBandType!]
+  """
+  What priceBands' edges measure: RATE (each connection's rate, minute by minute, in bits per second) or VOLUME (the app's running total for the month). Null on a flat row.
+  """
+  priceBandBasis: PriceBandBasis
 }
 
 """An edge in a WalletTransaction connection."""
@@ -1694,6 +2084,325 @@ type WalletTransactionsConnection {
   Total matching records across all pages, when known (null for sources that do not compute a total).
   """
   totalCount: Int
+}
+
+"""
+The organization allowance pool: from the first calendar month starting on or after effectiveFrom, an organization's apps share one free allowance per meter, factor times one app's allowance on the rate card, instead of each app having its own. One app may use the whole pool.
+"""
+type AllowancePoolSettings {
+  """
+  How many apps' allowances the pool is worth: each meter's pool is this times the rate card's allowance for one app.
+  """
+  factor: Int!
+  """
+  The pool applies to calendar months starting on or after this instant; earlier months keep an allowance per app.
+  """
+  effectiveFrom: DateTime!
+  """
+  Whether the current calendar month is pooled on this tier (its start is on or after effectiveFrom).
+  """
+  pooledNow: Boolean!
+}
+
+"""
+How a call to the Application API is measured for billing on this tier. From sentFrom, data out is the body of each answer as it was sent, data in is the body of each request as it arrived, and compute time is the time a resolver ran without the time it waited for a turn or for a database connection. Before sentFrom, and while it is null, an answer is measured from the value its resolver returned, which is fewer bytes than were sent for many answers and more for some.
+"""
+type ApiUsageMeasure {
+  """
+  Calls recorded in a minute that starts on or after this instant are billed as they were sent. Null: no date is set.
+  """
+  sentFrom: DateTime
+  """
+  Whether a call made now is billed as it was sent (sentFrom is set and has come).
+  """
+  billedAsSentNow: Boolean!
+  """
+  A call that one of an organization's own servers makes with an org token, and that names an app, is that app's usage. Such calls recorded in a minute that starts on or after this instant are billed like a player's call, as they were sent. Before it, and while it is null, they are recorded and not billed. Reads of an app's stored voxel edits are billed whatever this says.
+  """
+  serverCallsFrom: DateTime
+  """
+  Whether a call an organization's server makes now, naming an app, is billed (serverCallsFrom is set and has come).
+  """
+  serverCallsBilledNow: Boolean!
+}
+
+"""
+The player compute trial: each player's monthly trial budget, and from when it is one trial per player across an organization's apps instead of one in each app.
+"""
+type PlayerTrialPoolSettings {
+  """
+  The monthly trial budget in compute units (player_free_monthly_allowances, player_wasm_compute_units).
+  """
+  budgetUnits: BigInt!
+  """
+  Calendar months starting on or after this instant give a player one trial across an organization's apps; earlier months give one in each app. Null: not switched on, so every month gives one in each app.
+  """
+  perOrganizationFrom: DateTime
+  """
+  Whether the current calendar month gives one trial per player across an organization (its start is on or after perOrganizationFrom).
+  """
+  perOrganizationNow: Boolean!
+}
+
+"""
+The free-tier card requirement on this tier. Once it has started (requiredFrom), an organization's apps run only while the organization has a saved card (saving one charges nothing) or an exemption, whatever its wallet holds; otherwise they are paused with runtimeDenialReason payment_method_required. Every organization runs without a card for newOrganizationGraceDays from its creation, and one created before requiredFrom for existingOrganizationGraceDays from requiredFrom if that is later. Organizations only; player wallets are not asked.
+"""
+type FreeTierCardRequirement {
+  """
+  The instant the requirement starts on this tier. Null while it is off. An organization's own date is orgCardRequirement.requiredFrom.
+  """
+  requiredFrom: DateTime
+  """
+  Whether the requirement has started on this tier. An organization is asked from its own date, which is later.
+  """
+  requiredNow: Boolean!
+  """
+  How many days after requiredFrom the requirement applies to an organization created before it.
+  """
+  existingOrganizationGraceDays: Int!
+  """
+  How many days after its creation any organization runs without a saved card (30: a card is needed from its 31st day).
+  """
+  newOrganizationGraceDays: Int!
+}
+
+"""
+Where one organization stands against the free-tier card requirement. met is what the usage gate asks: a saved card or an exemption (CK's own organizations, and billing-exempt ones). Wallet funds do not count.
+"""
+type OrgCardRequirement {
+  """
+  The instant the requirement applies to this organization: its creation plus newOrganizationGraceDays, or, for an organization created before the tier's start, the start plus existingOrganizationGraceDays if that is later. Null while it is off.
+  """
+  requiredFrom: DateTime
+  """Whether the requirement applies to this organization now."""
+  requiredNow: Boolean!
+  """The organization has an active saved card (orgPaymentMethods)."""
+  cardOnFile: Boolean!
+  """
+  The organization is exempt: on the exemption list or exempt from billing.
+  """
+  exempt: Boolean!
+  """
+  cardOnFile or exempt. While the requirement applies and this is false, the organization's apps are paused (payment_method_required).
+  """
+  met: Boolean!
+}
+
+"""One rung of the free tier ladder."""
+type FreeTierLevelRung {
+  level: FreeTierLevel!
+  """
+  Free data out and free data in, each, a month, in GB (1 GB = 1,000,000,000 bytes).
+  """
+  gigabytes: Int!
+}
+
+"""
+An organization's free tier level, which sets its free data out and data in a month. A level earned or agreed applies from the start of the next month.
+"""
+enum FreeTierLevel {
+  """Every organization: the pool's own size (15 GB today)."""
+  BASE
+  """
+  A member has confirmed an email address at the domain the organization gives as its own; free email providers' domains do not count. 100 GB.
+  """
+  DOMAIN
+  """
+  The organization has completed its project profile and Crowded Kingdoms has approved it. 200 GB.
+  """
+  PROFILE
+  """
+  One of the organization's apps had at least 10 different player accounts play on at least 3 of the last 7 UTC days; the organization's own members do not count. 500 GB.
+  """
+  MEASURED
+  """
+  A written agreement with Crowded Kingdoms sets the amount for whole months.
+  """
+  AGREEMENT
+}
+
+"""
+The free tier ladder on this tier: what each earned level gives an organization's data out and data in a month. A daily check sets each organization's level for the next month.
+"""
+type FreeTierLevels {
+  """
+  The first month levels size organizations' pools on this tier. Null while they size none.
+  """
+  effectiveFrom: DateTime
+  """BASE, DOMAIN, PROFILE and MEASURED, lowest first."""
+  levels: [FreeTierLevelRung!]!
+  """MEASURED: distinct player accounts a day."""
+  measuredMinAccounts: Int!
+  """MEASURED: days with that many."""
+  measuredMinDays: Int!
+  """MEASURED: out of the last this many UTC days."""
+  measuredWindowDays: Int!
+}
+
+"""An organization's free tier level for one month."""
+type OrgFreeTierMonth {
+  """The month, as its first instant (UTC)."""
+  periodStart: DateTime!
+  level: FreeTierLevel!
+  """
+  Free data out and free data in, each, that month, in GB. For the current month, the pool's size once the organization's apps have drawn on it.
+  """
+  gigabytes: Int!
+}
+
+"""One earned level and whether its condition is met now."""
+type OrgFreeTierCondition {
+  level: FreeTierLevel!
+  gigabytes: Int!
+  met: Boolean!
+}
+
+"""A written agreement for a larger free allowance."""
+type OrgFreeTierAgreement {
+  """The first month it covers."""
+  startMonth: DateTime!
+  """The last month it covers."""
+  endMonth: DateTime!
+  """Free data out and data in, each, a month, in GB."""
+  gigabytes: Int!
+}
+
+"""
+Where an organization stands on the free tier ladder: this month's level, next month's, and which conditions it meets now. A level it reaches applies from the start of the next month.
+"""
+type OrgFreeTier {
+  orgId: BigInt!
+  """
+  The first month levels size pools on this tier (freeTierLevels.effectiveFrom).
+  """
+  effectiveFrom: DateTime
+  thisMonth: OrgFreeTierMonth!
+  """
+  Next month, as the latest check decided it. The daily check, and saving the profile or the domain, update it.
+  """
+  nextMonth: OrgFreeTierMonth!
+  """The level the conditions met now earn."""
+  earnedLevel: FreeTierLevel!
+  """DOMAIN, PROFILE and MEASURED, with whether each is met now."""
+  conditions: [OrgFreeTierCondition!]!
+  """Where the project profile stands. PROFILE is met while it is APPROVED."""
+  profileStatus: ProjectProfileStatus!
+  """The domain the organization gives as its own."""
+  ownDomain: String
+  """
+  MEASURED: the most days in the window on which one of the organization's apps had enough distinct player accounts.
+  """
+  measuredQualifyingDays: Int!
+  """Written agreements covering this month or later."""
+  agreements: [OrgFreeTierAgreement!]!
+  """When the daily check last looked at the organization."""
+  checkedAt: DateTime
+}
+
+"""
+Where an organization's project profile stands. The PROFILE free tier level needs it APPROVED.
+"""
+enum ProjectProfileStatus {
+  """An answer is missing (anythingElse is optional)."""
+  INCOMPLETE
+  """Every answer is in, and Crowded Kingdoms has not decided yet."""
+  WAITING_FOR_REVIEW
+  """
+  Crowded Kingdoms approved it: the PROFILE level applies from the start of the next month.
+  """
+  APPROVED
+  """
+  Crowded Kingdoms declined it: the organization has the level its other conditions give it.
+  """
+  DECLINED
+}
+
+"""
+The organization's project profile: seven questions, the last optional. Complete and approved by Crowded Kingdoms, it earns the PROFILE free tier level.
+"""
+type OrgProjectProfile {
+  orgId: BigInt!
+  """
+  What the organization is building: a game, an experience or another application.
+  """
+  whatBuilding: String
+  worldShape: ProjectWorldShape
+  """Players in one world at launch."""
+  playersPerWorldLaunch: Int
+  """AI agents that act in one world at launch."""
+  agentsPerWorldLaunch: Int
+  """
+  Players and AI agents that see or interact with each other at once, at launch.
+  """
+  playersInViewLaunch: Int
+  """Players in one world a year on."""
+  playersPerWorldYear1: Int
+  """AI agents that act in one world a year on."""
+  agentsPerWorldYear1: Int
+  """
+  Players and AI agents that see or interact with each other at once, a year on.
+  """
+  playersInViewYear1: Int
+  stage: ProjectStage
+  """The planned launch date."""
+  launchDate: DateTime
+  """The engine."""
+  engine: String
+  logicLocation: ProjectLogicLocation
+  """The networking it uses today."""
+  currentNetworking: String
+  """What that networking costs a month, in US cents."""
+  currentNetworkingMonthlyCostCents: Int
+  """
+  True when the organization is starting from scratch, with no networking to replace. It answers the networking question in place of currentNetworking and its cost.
+  """
+  startingFromScratch: Boolean
+  """
+  Whether Crowded Kingdoms may name the organization as a customer at launch.
+  """
+  referenceConsent: Boolean
+  """
+  Anything else the organization wants Crowded Kingdoms to know. Optional.
+  """
+  anythingElse: String
+  """
+  When every answer was in; null while any is missing. anythingElse is optional.
+  """
+  completedAt: DateTime
+  """
+  INCOMPLETE, WAITING_FOR_REVIEW, APPROVED or DECLINED. Crowded Kingdoms reviews a complete profile before the PROFILE level applies, and promises no time for it.
+  """
+  status: ProjectProfileStatus!
+  """
+  When Crowded Kingdoms approved or declined the profile; null while it waits.
+  """
+  reviewedAt: DateTime
+  updatedAt: DateTime
+}
+
+"""Whether the project is one shared world or many copies of a small one."""
+enum ProjectWorldShape {
+  ONE_WORLD
+  MANY_COPIES
+  UNSURE
+}
+
+"""The project's stage."""
+enum ProjectStage {
+  PROTOTYPE
+  PRE_PRODUCTION
+  PRODUCTION
+  BETA
+  LIVE
+}
+
+"""
+Where the project's logic runs: on the clients, in light server code, or in a full server simulation.
+"""
+enum ProjectLogicLocation {
+  CLIENTS
+  LIGHT_SERVER_CODE
+  FULL_SERVER_SIMULATION
 }
 
 """
@@ -1792,6 +2501,112 @@ type PaymentEventsConnection {
   totalCount: Int
 }
 
+"""
+The smallest wallet top-ups createCheckout accepts, and the smallest auto-recharge amounts. A smaller amount is refused with TOP_UP_BELOW_MINIMUM.
+"""
+type WalletTopUpMinimums {
+  """
+  An organization wallet (ORG_WALLET_TOPUP, setAutoBilling), in USD cents.
+  """
+  orgWalletCents: BigInt!
+  """
+  A player wallet (PLAYER_WALLET_TOPUP, setPlayerAutoBilling), in USD cents.
+  """
+  playerWalletCents: BigInt!
+  """The currency both are in: usd."""
+  currency: String!
+}
+
+"""
+A Tebex package that sells seats for one app, as the app's organization reads it.
+"""
+type AppTebexSeatPackage {
+  """
+  The package's id in Tebex (BigInt as a decimal string), as Tebex Creator shows it.
+  """
+  packageId: BigInt!
+  """
+  The seats one unit of the package grants. A plan keeps the seat count it was made with.
+  """
+  seats: Int!
+  """
+  Whether a payment for the package makes a new plan. While it is off, a first payment makes none and its event is not in appTebexWebhookEvents. A plan made earlier still follows its later events.
+  """
+  active: Boolean!
+  """
+  When Crowded Kingdoms last set this row: the app, the seats or the switch.
+  """
+  updatedAt: DateTime!
+}
+
+"""
+The state of the Tebex seat store for one app, as the app's organization reads it: whether this environment takes Tebex's deliveries and test payments, and the packages that sell seats for this app. It holds nothing of any other app.
+"""
+type AppTebexSeats {
+  """The app asked about (BigInt as a decimal string)."""
+  appId: BigInt!
+  """
+  Whether this environment holds a Tebex webhook secret. Without one it refuses every delivery, and no payment reaches a plan.
+  """
+  configured: Boolean!
+  """
+  Whether this environment takes deliveries. While it is off, a delivery is refused and Tebex sends it again later.
+  """
+  webhookEnabled: Boolean!
+  """
+  Whether this environment makes plans from payments made with Tebex's Test Payments method. A production environment does not: such a payment is stored and ignored.
+  """
+  acceptTestPayments: Boolean!
+  """
+  The Tebex packages that sell seats for this app, switched on or off, by package id. Empty when no package is mapped to this app. Crowded Kingdoms sets the mapping.
+  """
+  packages: [AppTebexSeatPackage!]!
+}
+
+"""
+One stored Tebex webhook event that Crowded Kingdoms tied to an app, as the app's organization reads it. Nothing about the buyer is kept, and the event's body is not returned.
+"""
+type AppTebexWebhookEvent {
+  """
+  Tebex's id of the event. Quote it when you ask Crowded Kingdoms about an event.
+  """
+  eventId: String!
+  """
+  Tebex's event type, for example payment.completed or recurring-payment.renewed.
+  """
+  eventType: String!
+  """When Tebex made the event, by its own date. Null when it sent none."""
+  eventAt: DateTime
+  """When Crowded Kingdoms received the event."""
+  receivedAt: DateTime!
+  """
+  What Crowded Kingdoms made of the event: received while it is being applied, then applied or ignored with the reason, or failed. A failed event is applied when Tebex sends it again.
+  """
+  outcome: String!
+  """The transaction id of the event's payment, as on the buyer's receipt."""
+  transactionId: String
+  """
+  Tebex's reference of the subscription the event belongs to, when it names one.
+  """
+  recurringReference: String
+  """
+  The seat plan the event made or changed (BigInt as a decimal string); seatPlanRecords reads it in full. Null when the event reached no plan.
+  """
+  planId: BigInt
+  """
+  Whether the event's payment was made with Tebex's Test Payments method.
+  """
+  testPayment: Boolean!
+}
+
+"""One page of an app's stored Tebex webhook events."""
+type AppTebexWebhookEventsPage {
+  """The events of this page, newest first."""
+  events: [AppTebexWebhookEvent!]!
+  """Pass it as after to read the next page. Null on the last page."""
+  nextCursor: String
+}
+
 type ServiceQuota {
   """Unique quota rule id (BigInt as a decimal string)."""
   quotaId: BigInt!
@@ -1830,7 +2645,7 @@ type ServiceQuota {
 }
 
 """
-The caller's player wallet: one platform-scoped balance, across every org and app they play in, that pays for the player's mods past their monthly trial (250,000 compute units in each app) and for any Agentic Studio model requests charged to them. Out-of-band from org wallets — player usage never touches an org's money.
+The caller's player wallet: one platform-scoped balance, across every org and app they play in, that pays for the player's mods past their monthly trial (250,000 compute units a month in each app, or one trial across an organization's apps from playerTrialPool.perOrganizationFrom) and for any Agentic Studio model requests charged to them. Out-of-band from org wallets — player usage never touches an org's money.
 """
 type PlayerWallet {
   """Wallet id."""
@@ -2233,7 +3048,7 @@ enum CrowdyStudioAgentMode {
 """Trusted boundary that executes a typed tool."""
 enum CrowdyStudioAgentToolExecutor {
   """
-  Game API invokes an owner-scoped domain service; never shell or arbitrary GraphQL.
+  The Application API invokes an owner-scoped domain service; never shell or arbitrary GraphQL.
   """
   SERVER
   """
@@ -2405,7 +3220,7 @@ type CrowdyStudioAgentCapabilityGap {
 }
 
 """
-Management's Agentic Crowdy Studio policy publication. EFFECTIVE values are the fail-closed platform/app intersection; an app can never widen platform models, tools, modes, risks, budgets, retention, or privacy. Game API runtime enforcement still requires a fresh validated replica.
+Management's Agentic Crowdy Studio policy publication. EFFECTIVE values are the fail-closed platform/app intersection; an app can never widen platform models, tools, modes, risks, budgets, retention, or privacy. Application API runtime enforcement still requires a fresh validated replica.
 """
 type CrowdyStudioAgentPolicy {
   """PLATFORM, APP, or EFFECTIVE projection."""
@@ -2413,7 +3228,7 @@ type CrowdyStudioAgentPolicy {
   """App id for APP/EFFECTIVE policy; null for platform policy."""
   appId: BigInt
   """
-  Whether this Management policy layer/publication is enabled. EFFECTIVE is true only when all required layers are enabled and no kill applies; it does not attest that Game API has synchronized.
+  Whether this Management policy layer/publication is enabled. EFFECTIVE is true only when all required layers are enabled and no kill applies; it does not attest that Application API has synchronized.
   """
   enabled: Boolean!
   """
@@ -2471,7 +3286,7 @@ type CrowdyStudioAgentPolicy {
   """
   appRevision: BigInt!
   """
-  Composite Management revision, formatted p<platform revision>:a<app revision>. Game API pins it only after a successful fresh replica pull.
+  Composite Management revision, formatted p<platform revision>:a<app revision>. Application API pins it only after a successful fresh replica pull.
   """
   effectiveRevision: String!
   """Policy row creation time or projection time."""
@@ -2514,7 +3329,7 @@ enum CrowdyStudioAgentRiskClass {
 One sanitized, platform-funded provider usage record. It contains exact OpenRouter token/cost dimensions but no key, prompt, headers, request/response body, private reasoning, or wallet debit.
 """
 type CrowdyStudioAgentUsageRecord {
-  """Game API-issued immutable usage UUID."""
+  """Application API-issued immutable usage UUID."""
   usageId: String!
   """App whose agent run consumed usage."""
   appId: BigInt!
@@ -2632,16 +3447,80 @@ type CrowdyStudioAgentUsagePage {
   until: DateTime!
 }
 
-"""Usage totals for a single GraphQL operation over the window."""
+"""
+Usage totals for a single GraphQL operation over the window: what was called with accounts' tokens and, for the reads of stored voxel edits, with the organization's org tokens, with the org tokens' part answered beside the totals.
+"""
 type GraphqlOperationUsageRow {
-  """GraphQL operation name (or '(anonymous)')."""
+  """
+  The operation's name as the caller's document named it, or the root field for a document without a name; '(unknown)' for a count recorded without one. A call made with an org token is always under its root field (listVoxelUpdatesByDistance, voxelUpdateCount), whatever its document was named.
+  """
   operationName: String!
-  """Total invocation count (string counter)."""
+  """
+  Operations received plus operations answered (string counter): twice `calls`, since each call that succeeds is counted once each way. Kept as it was; read `calls` for the number of calls.
+  """
   totalOps: String!
+  """
+  Calls of this operation that succeeded (string counter), one for each root field resolved. A call that was refused or failed is not counted here, and neither is one that names no app. A call made with an org token is counted here when it names the app; every call an org token makes, with an app or without, is counted in orgTokenOperations. A subscription's pushes are rows of their own, named `<operation>:push`, with bytes and no calls.
+  """
+  calls: String!
   """Total bytes sent for this operation (string counter)."""
   sendBytes: String!
   """Total bytes received for this operation (string counter)."""
   recvBytes: String!
+  """
+  The part of `calls` made by the organization's game servers with an org token (string counter).
+  """
+  orgTokenCalls: String!
+  """
+  The part of `sendBytes` sent in answer to the organization's game servers' org tokens (string counter). It is billed as data out under the app, as the rest of `sendBytes` is. A server's call made before the date its calls are billed from (apiUsageMeasure, serverCallsFrom) adds 0 here; its reads of stored voxel edits are billed already.
+  """
+  orgTokenSendBytes: String!
+  """
+  The part of `recvBytes` received from the organization's game servers' org tokens (string counter). It is billed as data in under the app, as the rest of `recvBytes` is. A server's call made before the date its calls are billed from (apiUsageMeasure, serverCallsFrom) adds 0 here; its reads of stored voxel edits are billed already.
+  """
+  orgTokenRecvBytes: String!
+}
+
+"""
+The calls an organization's servers made of one operation with its org tokens, over a window or in one minute of it.
+"""
+type OrgTokenOperationRow {
+  """
+  The root field called (mintManagedPlayerToken, openFleetSession, refreshFleetSession, execConnectAsServer, fleetSessions, ...), whatever the document was named.
+  """
+  operationName: String!
+  """
+  With perMinute: the start of the minute this row counts. Otherwise null, and the row counts the whole window.
+  """
+  minute: DateTime
+  """
+  Calls answered, whether with a result or an error (BigInt as a decimal string).
+  """
+  calls: BigInt!
+  """
+  Of those, the calls answered with an error (BigInt as a decimal string): refused for a missing scope or an app outside the token, PLATFORM_BUSY, a limit reached, and so on.
+  """
+  errors: BigInt!
+}
+
+"""
+What an organization's servers called with its org tokens in a window, by operation.
+"""
+type OrgTokenOperations {
+  """Start of the window answered."""
+  from: DateTime!
+  """
+  End of the window answered: the `to` asked for, or the time of the read.
+  """
+  to: DateTime!
+  """
+  One row for each operation called, by name; with perMinute, one for each operation in each minute it was called, by minute and then name. An operation that was not called has no row.
+  """
+  rows: [OrgTokenOperationRow!]!
+  """
+  True when there were more rows than one answer carries (5,000): ask for a shorter window.
+  """
+  truncated: Boolean!
 }
 
 """
@@ -2703,6 +3582,26 @@ type AppUsageSummary {
 }
 
 """
+One delivery-rate band of an app's data out this calendar month, as the ledger last priced it: each connection's minute is split at the band edges, and data out that belongs to no connection (API responses, module egress) is the first band.
+"""
+type DataOutRateBand {
+  """
+  This band's exclusive upper edge in bits per second, as a decimal string; null on the last band.
+  """
+  upToBitsPerSecond: String
+  """
+  This band's price in cents per decimal GB, fixed for the month at the app's first data out in it.
+  """
+  priceCents: Float!
+  """Bytes of data out in this band so far this month."""
+  bytes: String!
+  """
+  Of those bytes, how many the free monthly allowance covered (it is spent from the first band up).
+  """
+  freeBytes: String!
+}
+
+"""
 End-of-month egress projection for one shared app from linear extrapolation of calendar-month usage so far.
 """
 type AppUsageProjection {
@@ -2726,8 +3625,14 @@ type AppUsageProjection {
   Projected end-of-month egress bytes (linear extrapolation), or null when insufficient data.
   """
   projectedBytes: String
-  """Per-app free monthly egress allowance in bytes (5 decimal GB)."""
+  """
+  This app's free monthly egress allowance in bytes: 5 decimal GB of its own, or, in a month its organization's allowance is pooled (allowancePooled), what it holds of the pool plus what the pool has left.
+  """
   freeAllowanceBytes: String!
+  """
+  True when this month's free allowance is the organization's pool, shared by all its apps (allowancePool), rather than this app's own.
+  """
+  allowancePooled: Boolean!
   """
   Projected usage as a percentage of the free allowance, or null when insufficient data.
   """
@@ -2744,6 +3649,18 @@ type AppUsageProjection {
   Projected end-of-month stored input logs in byte-hours (linear extrapolation), or null when insufficient data.
   """
   projectedInputLogByteHours: String
+  """
+  This month's data out split by delivery-rate band, as the ledger last priced it. Null when the app's month is not priced by delivery rate, or has no data out yet.
+  """
+  dataOutRateBands: [DataOutRateBand!]
+  """
+  What this month's data out has cost so far, in cents, at its rate bands and after the free allowance (before any billing exemption). Null with dataOutRateBands.
+  """
+  dataOutPricedCents: Float
+  """
+  Projected end-of-month data-out cost in cents: this month's mix of rate bands scaled to the projected egress and priced the same way. Null when there is insufficient data or no rate bands.
+  """
+  projectedDataOutCents: Float
 }
 
 """Per-app projection row within an org rollup."""
@@ -2765,6 +3682,24 @@ type OrgAppUsageProjectionRow {
 }
 
 """
+One meter of an organization's pooled free allowance this month: how large the pool is and how much of it its apps have used.
+"""
+type OrgAllowancePool {
+  """
+  The priced meter: aggregate_data_volume (bytes out), aggregate_data_ingress (bytes in), compute_cpu_ms (CPU milliseconds), durable_storage_byte_hours (byte-hours stored), wasm_write_bytes (bytes written by compute modules) or wasm_memory_reserved (byte-seconds of memory reserved by compute modules; 3,600,000,000,000 is one GB-hour).
+  """
+  meter: String!
+  """
+  The pool, in the meter's raw units: the rate card's allowance for one app times allowancePool.factor, data out and data in sized by the organization's free tier level. wasm_memory_reserved's allowance is the organization's already, so its pool is the rate card's figure.
+  """
+  poolUnits: String!
+  """
+  How much of the pool its apps hold this month, in the same units; usage beyond the pool is billed.
+  """
+  usedUnits: String!
+}
+
+"""
 Org-level rollup of per-app monthly egress projections for all shared apps.
 """
 type OrgUsageProjection {
@@ -2779,9 +3714,17 @@ type OrgUsageProjection {
   """
   totalProjectedBytes: String
   """
-  Total free monthly egress allowance across all shared apps in the org (apps × 5 GB).
+  Total free monthly egress allowance for the org's shared apps: apps × 5 GB, or the size of its pool in a pooled month (allowancePooled).
   """
   totalFreeAllowanceBytes: String!
+  """
+  True when this month's free allowance is one pool shared by the organization's apps (allowancePool).
+  """
+  allowancePooled: Boolean!
+  """
+  In a pooled month, each pooled meter with its pool and what the apps have used of it; empty otherwise.
+  """
+  allowancePools: [OrgAllowancePool!]!
   """Per-app projection breakdown."""
   apps: [OrgAppUsageProjectionRow!]!
   """True when any shared app is on track to exceed its free allowance."""
@@ -2898,6 +3841,102 @@ type CrowdyStudioAgentCatalog {
   Implemented tools, sorted by logical name. Present whether or not the agent is enabled, because the registry is compiled in.
   """
   tools: [CrowdyStudioAgentCatalogTool!]!
+}
+
+"""
+What a safety report’s capture holds in the preservation store: both players’ identities, the reported player’s last-known address, the recorded inputs of the sessions the report covers, and each player’s hub data on ck-exec. Each object is kept under a legal hold while the report is open.
+"""
+type SafetyReportCapture {
+  """Where the copy stands."""
+  status: SafetyCaptureStatus!
+  """Objects copied."""
+  objects: Int!
+  """Objects the complete copy has."""
+  expected: Int!
+  """Bytes copied."""
+  bytes: Float!
+  """
+  Until when the copy is kept under COMPLIANCE retention (an escalated report: a year from the CyberTipline submission); null while it is kept by a legal hold.
+  """
+  retainUntil: DateTime
+}
+
+"""
+Where the report’s copy into the preservation store stands. PENDING: nothing copied yet (it is retried every minute; the store may not be configured on this deployment). PARTIAL: some parts copied, the rest retried. COMPLETE: every part copied. DISCARDED: the report was resolved and its copy deleted.
+"""
+enum SafetyCaptureStatus {
+  PENDING
+  PARTIAL
+  COMPLETE
+  DISCARDED
+}
+
+"""
+A report about a player, filed by another player (fileSafetyReport) or by the app’s hub (the node API’s safety.report). Moderators (moderate_safety on the app) read and decide it.
+"""
+type SafetyReport {
+  """The app."""
+  appId: BigInt!
+  """The report."""
+  reportId: BigInt!
+  """Who reported."""
+  reporterUserId: BigInt!
+  """Who is reported."""
+  reportedUserId: BigInt!
+  """The reported player’s actor, when the report named one."""
+  reportedActorUuid: String
+  """Why."""
+  reason: SafetyReportReason!
+  """What the reporter wrote (at most 1,000 characters)."""
+  details: String
+  """When it happened, as the reporter said."""
+  occurredAt: DateTime!
+  """When it was filed."""
+  filedAt: DateTime!
+  """Where it stands."""
+  status: SafetyReportStatus!
+  """The moderator’s outcome, once resolved."""
+  outcome: String
+  """The moderator who resolved or escalated it."""
+  resolvedBy: BigInt
+  """When it was resolved or escalated."""
+  resolvedAt: DateTime
+  """The CyberTipline report it was escalated as."""
+  ncmecReportId: String
+  """When the CyberTipline report was recorded."""
+  ncmecSubmittedAt: DateTime
+  """
+  The legal hold set on the reported account when it was deleted while the report was open or escalated (legalHolds).
+  """
+  holdId: BigInt
+  """
+  The recorded sessions it covers (InputLogSession.gameTokenId): both players’ sessions from 15 minutes before it occurred to its filing. A moderator reads them with inputLogMessages while the report is open or escalated.
+  """
+  sessions: [BigInt!]!
+  """Its copy in the preservation store."""
+  capture: SafetyReportCapture!
+}
+
+"""
+Why a player is reported. CHILD_SAFETY reports come first in the moderation queue.
+"""
+enum SafetyReportReason {
+  CHILD_SAFETY
+  HARASSMENT
+  SEXUAL_CONTENT
+  HATE
+  SELF_HARM
+  CHEATING
+  OTHER
+}
+
+"""
+OPEN: waiting for a moderator. RESOLVED: closed with an outcome; its preserved evidence is deleted and its account hold released. ESCALATED: reported to the CyberTipline; its evidence and its account hold are kept for a year from the submission.
+"""
+enum SafetyReportStatus {
+  OPEN
+  RESOLVED
+  ESCALATED
 }
 
 """
@@ -3030,9 +4069,14 @@ type Query {
     appId: BigInt!
   ): [AppGrantMemberCandidate!]! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "appId")
   """
-  Whether the signed-in account has stored the current required legal documents and the age-of-majority attestation. False means createPortalAuthorizationCode and mintAppToken will refuse with LEGAL_ACCEPTANCE_REQUIRED until recordPlayerConsents. Requires a session token.
+  Whether the signed-in account has stored the platform's current player documents (playerLegalDocuments) and, with appId, the app's own (appRequiredDocuments); while the platform still asks for it, the age-of-majority attestation or a birth date too. False means createPortalAuthorizationCode and mintAppToken will refuse with LEGAL_ACCEPTANCE_REQUIRED until recordPlayerConsents. Requires a session token.
   """
-  playerLegalAcceptance: Boolean!
+  playerLegalAcceptance(
+    """
+    The app about to be played (BigInt as a decimal string): its own documents count too. Omit for the platform's alone.
+    """
+    appId: BigInt
+  ): Boolean!
   """
   The federated sign-in providers currently enabled (e.g. ['google']). Use one with socialLoginStart.
   """
@@ -3043,6 +4087,29 @@ type Query {
   checkAuthMethod(input: CheckAuthMethodInput!): AuthMethodResult!
   """The signed-in user's linked sign-in identities."""
   myIdentities: [UserIdentity!]!
+  """
+  The platform's documents every player accepts before playing, at the versions required now. Show them, with an app's own (appRequiredDocuments), before recordPlayerConsents. Public.
+  """
+  playerLegalDocuments: [LegalDocument!]!
+  """
+  The documents a developer accepts (recordDeveloperConsents) before creating or administering an organization, at the versions required now; only an account of 18 or older may. Empty while the platform asks developers for nothing beyond the player documents. Public.
+  """
+  developerLegalDocuments: [LegalDocument!]!
+  """
+  An app's own documents (its rules, an addendum), which its players accept on top of the platform's (recordPlayerConsents with the appId) before their next mint. Empty when the app requires none. Public.
+  """
+  appRequiredDocuments(
+    """The app (BigInt as a decimal string)."""
+    appId: BigInt!
+  ): [LegalDocument!]!
+  """
+  Whether the signed-in account has accepted the current developer documents (developerLegalDocuments). False means creating or administering an organization is refused with LEGAL_ACCEPTANCE_REQUIRED until recordDeveloperConsents. Requires a session token.
+  """
+  developerLegalAcceptance: Boolean!
+  """
+  The countries Crowded Kingdoms lists, by code, then the regions it lists (regionCode, ISO 3166-2): those it does not serve ('blocked': sign-up and play refused with TERRITORY_NOT_SUPPORTED, by the country a player gives or the country and region it connects from) and those with a minimum age above 13. A country not listed is open at the platform's minimum. A country with a region listed is checked by region, and a connection from it whose region cannot be told is refused. Public, so a sign-up form can say so before an account exists.
+  """
+  territoryPolicies: [TerritoryPolicy!]!
   """
   Fetches an organization by id (BigInt as string). Requires a valid session token. Returns null if no such organization exists.
   """
@@ -3130,7 +4197,7 @@ type Query {
     filter: AppMarketplaceFilterInput
   ): AppsConnection!
   """
-  Look up a single app by its org slug + app slug (the marketplace URL path). PUBLIC: no authentication required, and NOT filtered by visibility/status, so it can resolve unlisted or draft apps when the exact slugs are known. Returns null if no matching app exists.
+  Look up a single app by its org slug + app slug (the marketplace URL path). PUBLIC: no authentication required, and NOT filtered by visibility/status, so it can resolve unlisted or draft apps when the exact slugs are known. Returns null if no matching app exists. redirectUris and state are empty unless the caller holds manage_apps; runtimeDenialReason is null unless the caller is a member of the app's organization. launchUrl is returned to every caller.
   """
   appBySlug(
     """
@@ -3141,7 +4208,7 @@ type Query {
     appSlug: String!
   ): App
   """
-  Fetch a single app by its numeric id. Requires authentication (any signed-in user); does NOT enforce org/app permissions, so it can read apps the caller does not own, of any visibility/status. Returns null if the id does not exist. Prefer appBySlug for slug-based marketplace lookups.
+  Fetch a single app by its numeric id. Requires authentication (any signed-in user) and does not require org membership, so it can name apps the caller does not own, of any visibility/status. Returns null if the id does not exist. redirectUris and state are empty unless the caller holds manage_apps; runtimeDenialReason is null unless the caller is a member of the app's organization. Prefer appBySlug for slug-based marketplace lookups.
   """
   app(
     """Numeric id of the app to fetch."""
@@ -3152,12 +4219,19 @@ type Query {
   """
   myApps: [App!]!
   """
-  All apps belonging to an organization, identified by the org's slug, regardless of visibility or status (includes drafts and archived). Requires authentication; intended for org dashboards. Ordered newest-first. Returns an empty list for an unknown slug.
+  All apps belonging to an organization, identified by the org's slug, regardless of visibility or status (includes drafts and archived). Requires authentication and an active membership of that organization (super admins pass). Ordered newest-first. Returns an empty list for an unknown slug. A known organization the caller is not a member of is FORBIDDEN.
   """
   appsForOrg(
     """URL slug of the organization whose apps to list."""
     orgSlug: String!
   ): [App!]!
+  """
+  Where an organization stands against the cap for organizations without a funded wallet or auto-billing: its apps that are not archived, whether it is funded, and the cap (10, or null when funded). Requires the 'manage_apps' permission on the organization; super admins bypass.
+  """
+  orgAppLimit(
+    """Organization id (BigInt)."""
+    orgId: BigInt!
+  ): OrgAppLimit! @requiresPermission(scope: "org", permission: "manage_apps", scopeArg: "orgId")
   """
   Read an app's player-code admission mode. Requires 'view_compute_diagnostics'. IMPLICIT_ALLOW (the default) admits lawful player code without curation; ALLOW_LIST requires every running server/client artifact, including self-authored code, to match an active code, author, or org admission.
   """
@@ -3175,7 +4249,7 @@ type Query {
     includeRevoked: Boolean = false
   ): [AppCodeAdmission!]! @requiresPermission(scope: "app", permission: "view_compute_diagnostics", scopeArg: "appId")
   """
-  Whether portaling the calling user into an app needs a consent prompt. Trusted (first-party) apps and already-granted apps return consentRequired=false. The Overworld calls this before createPortalAuthorizationCode. Requires a SESSION token.
+  Whether portaling the calling user into an app needs a consent prompt. Trusted apps and already-granted apps return consentRequired=false. The identity origin (Studio's hosted sign-in, or a launcher holding the session) calls this before createPortalAuthorizationCode. Requires a SESSION token.
   """
   portalConsent(
     """
@@ -3241,6 +4315,59 @@ type Query {
     """The organization (BigInt as a decimal string)."""
     orgId: BigInt!
   ): [OrgSigningKey!]!
+  """
+  The organization's open fleet sessions: each with its id, its app, the org token that opened it, when it was opened and last refreshed, and when it expires. Oldest first within an app. For a game server fleet that wants to see, and end, the sessions its stopped servers left: a server that is killed does not close its session, which then counts toward maxFleetSessions until it expires. A session whose refreshedAt is older than your servers' refresh interval belongs to a server that has gone; end it with closeFleetSession. An org token with fleet:session (its own organization; its app list, if it has one, limits what it sees), or an admin of the organization with manage_players, or a Crowded Kingdoms operator. No answer carries a session's token.
+  """
+  fleetSessions(
+    """
+    The organization (BigInt as a decimal string). With an org token, the token's own.
+    """
+    orgId: BigInt!
+    """
+    Only the sessions in this app, one of the organization's (BigInt as a decimal string). Left out: every app of the organization.
+    """
+    appId: BigInt
+  ): [FleetSessionInfo!]!
+  """
+  What a game server needs to keep its copy of its players current: for up to 1,000 players of one app, when each player's teams and channels (myTeams, myChannels), contacts and blocks (myContacts, myBlocks), communication settings (myCommSettings) and app state (userAppState) last changed. Call it every few seconds for the players a server carries, with `since` set to the last answer's `asOf`. When one of a player's times differs from the one you hold, read that thing again with the player's app token; the reads are fields of one query, so one request carries them all. Left out of the answer: a player with nothing changed since `since`, a player for whom nothing has changed in this app yet, and an id that is not a player of this app. A player who is missing is one to keep as you have them. Without `since` the answer is every named player that has a time, which is how a server starts and a full check to run now and then. Two callers. A GAME SERVER, with an org token holding the scope fleet:session, whose organization owns the app (`Authorization: Bearer cko_...`; the app in the token's app list, if it has one). AN ADMIN of that organization, with a session holding manage_players. Refused FORBIDDEN without the scope or the permission, SCOPE_MISSING for an app the token's organization does not own or that is outside the token's app list, and BAD_USER_INPUT for more than 1,000 ids. The times are the database's clock, to the millisecond: compare them with each other and with `since`, never with your own clock.
+  """
+  playerChanges(
+    """One of the organization's apps (BigInt as a decimal string)."""
+    appId: BigInt!
+    """
+    The players to ask about (BigInt as decimal strings), at most 1,000. Name the players the server carries; a repeated id is asked about once.
+    """
+    userIds: [BigInt!]!
+    """
+    Only players with a time at or after this (ISO-8601). Pass the last answer's `asOf`. Left out: every named player that has a time.
+    """
+    since: DateTime
+  ): PlayerChanges!
+  """
+  What each of the organization's apps may run of compute modules in one datacenter once it is funded: instances placed at once and the memory they reserve, and whether an operator set them for this organization. Requires view_compute_diagnostics on the org (super-admins and operators bypass). Read-only.
+  """
+  orgComputeCeiling(
+    """The organization (BigInt as a decimal string)."""
+    orgId: BigInt!
+  ): OrgComputeCeiling!
+  """
+  Where sign-ins stand in the line, for the tickets a refused sign-in was handed (extensions.queue.ticket of a PLATFORM_BUSY answer from mintManagedPlayerToken, exchangeManagedPlayerAssertion or signInWithMinecraft). Use it to show a player their place and wait without trying the sign-in again: it attempts nothing, and costs the platform far less than a sign-in. Answers in the order asked, for at most 1000 tickets a call (BAD_REQUEST past that). When ready is true, try the sign-in with the ticket. When expired is true, try the sign-in without it. A string that is not a ticket answers as an expired one. Needs no credential: a ticket says nothing about who it is for, and is good only for the sign-in it was handed to. An org token, a session or no bearer at all may call it. Reads are counted by network address, in tickets: a game server can read the places of thousands of waiting players every second, and a string the platform did not sign counts for many tickets. An address past its count is refused RATE_LIMITED with extensions.retryAfterMs, the time to wait before asking again.
+  """
+  signInQueue(
+    """The tickets, at most 1000."""
+    tickets: [String!]!
+  ): [SignInQueuePlace!]!
+  """
+  The app's safety reports, newest first, with open CHILD_SAFETY reports ahead of the rest; only those with the given status if one is given. At most `first` (default 50, at most 200). Requires 'moderate_safety' on the app (an org role, or the org's admins); super admins bypass. Send the identity session to the app's datacenter.
+  """
+  safetyReports(
+    """The app."""
+    appId: BigInt!
+    """Only reports with this status."""
+    status: SafetyReportStatus
+    """How many (1 to 200)."""
+    first: Int = 50
+  ): [SafetyReport!]! @requiresPermission(scope: "app", permission: "moderate_safety", scopeArg: "appId")
   """
   Returns the organization's wallet, creating an empty zero-balance wallet on first access if one does not yet exist (so it never returns null). Use it to read the current balance and currency before charging usage or topping up. Requires the 'view_billing' org permission.
   """
@@ -3310,7 +4437,48 @@ type Query {
     scope: RateScope!
   ): [PublicRateCardEntryType!]!
   """
-  Public platform discovery. Returns the shared game-api URL clients use for shared-environment apps (served by the platform shared environment). No auth required.
+  PUBLIC: no authentication required. When this tier pools an organization's free allowance across its apps, and how large each pool is. Read-only.
+  """
+  allowancePool: AllowancePoolSettings!
+  """
+  PUBLIC: no authentication required. How a call to the Application API is measured for billing on this tier, and from when. Read-only.
+  """
+  apiUsageMeasure: ApiUsageMeasure!
+  """
+  PUBLIC: no authentication required. The player compute trial on this tier: its monthly budget, and from when it is one trial per player across an organization's apps. Read-only.
+  """
+  playerTrialPool: PlayerTrialPoolSettings!
+  """
+  PUBLIC: no authentication required. Whether this tier asks an organization for a saved card before its apps run, from when, how long a new organization runs without one, and how much later an organization created before the start is asked. Read-only.
+  """
+  freeTierCardRequirement: FreeTierCardRequirement!
+  """
+  Where an organization stands against the free-tier card requirement: from when it applies to this organization, and whether the organization has a saved card or an exemption. Studio reads it to ask for a card. Requires the 'view_billing' org permission.
+  """
+  orgCardRequirement(
+    """Organization id (BigInt)."""
+    orgId: BigInt!
+  ): OrgCardRequirement! @requiresPermission(scope: "org", permission: "view_billing", scopeArg: "orgId")
+  """
+  PUBLIC: no authentication required. The free tier ladder on this tier: an organization's free data out and data in a month at each earned level, the MEASURED thresholds, and the first month levels apply. Read-only.
+  """
+  freeTierLevels: FreeTierLevels!
+  """
+  Where an organization stands on the free tier ladder: this month's level, next month's as the latest check decided it, the conditions it meets now, its own domain and its agreements. A level reached applies from the start of the next month. Requires the 'view_billing' org permission.
+  """
+  orgFreeTier(
+    """Organization id."""
+    orgId: BigInt!
+  ): OrgFreeTier! @requiresPermission(scope: "org", permission: "view_billing", scopeArg: "orgId")
+  """
+  The organization's project profile, empty until answered. Requires the 'view_billing' org permission.
+  """
+  orgProjectProfile(
+    """Organization id."""
+    orgId: BigInt!
+  ): OrgProjectProfile! @requiresPermission(scope: "org", permission: "view_billing", scopeArg: "orgId")
+  """
+  Public platform discovery. Returns the shared Application API URL clients use for shared-environment apps (served by the platform shared environment). No auth required.
   """
   platformConfig: PlatformConfig!
   """
@@ -3318,12 +4486,12 @@ type Query {
   """
   sharedEnvPlans: [SharedEnvPlan!]!
   """
-  An org's free shared-app slot quota and how much of it is used. Apps beyond the quota still publish; metered usage is billed from the org wallet. Caller must be a member of the org.
+  An org's free shared-app slot quota and how much of it is used. The slots are a count only: they never change what is free or billed, and apps beyond the quota still publish. Caller must be a member of the org.
   """
   orgFreeAppQuota(
     """Organization id (BigInt) to read the free quota for."""
     orgId: BigInt!
-  ): FreeAppQuota!
+  ): FreeAppQuota! @deprecated(reason: "Free app slots are retired. From allowancePool.effectiveFrom an organization's apps share one free allowance a month; read orgUsageProjection.allowancePools. Before then each app has its own allowance whatever its slot.")
   """
   An app's paid shared-environment subscription, or null when it has none (e.g. unpublished or on the free quota). Caller must be a member of the app's org.
   """
@@ -3438,6 +4606,36 @@ type Query {
     """
     after: String
   ): PaymentEventsConnection! @requiresPermission(scope: "super_admin", permission: "is_super_admin")
+  """
+  The smallest wallet top-ups and auto-recharge amounts this tier accepts, for a top-up form in Studio or a game. Public.
+  """
+  walletTopUpMinimums: WalletTopUpMinimums!
+  """
+  The state of the Tebex seat store for one app: whether this environment holds a Tebex webhook secret and takes deliveries, whether it makes plans from Tebex test payments, and the Tebex packages that sell seats for this app with the seats each grants. Read it to check that your package is mapped to your app before you send a buyer to checkout. Crowded Kingdoms sets the mapping and the switches: ask Crowded Kingdoms to change one. The answer holds nothing of any other app. Two callers. A SERVER of the organization that owns the app, with an org token holding the scope seats:manage (`Authorization: Bearer cko_...`; the app in the token's app list, if it has one). AN ADMIN of that organization, with a session holding manage_players. A player's own token never reaches the field. Refused FORBIDDEN without the scope or the permission, and SCOPE_MISSING for an app the token's organization does not own or that is outside the token's app list. An admin of another organization is refused in the same words as for an app that does not exist. An archived app can still be read.
+  """
+  appTebexSeats(
+    """
+    The app to read, one of the organization's apps (BigInt as a decimal string).
+    """
+    appId: BigInt!
+  ): AppTebexSeats!
+  """
+  The stored Tebex webhook events that Crowded Kingdoms tied to one app, newest first, a page at a time: each event's type, when it arrived, what was made of it, its transaction id and subscription reference, and the seat plan it made or changed. Read it to see what became of a payment. An event is tied to an app when it is applied, by the package it paid for or by an earlier event of the same payment. An event tied to no app is not in the list: a payment for a package that is not mapped to an app or is switched off, a declined payment, an event type Crowded Kingdoms does not handle, and an event that failed before it reached a plan. So a payment that is missing from the list often means that its package is not mapped: check appTebexSeats, then ask Crowded Kingdoms. Nothing about the buyer is stored, and the event's body is not returned. For a person only: an admin of the app's organization, with a session holding manage_players, or a Crowded Kingdoms operator. An org token is refused (ORG_TOKEN_NOT_ALLOWED), because the list holds the transaction ids of the app's store, and a player's own token never reaches the field. Refused FORBIDDEN without the permission, and an admin of another organization is refused in the same words as for an app that does not exist. BAD_USER_INPUT for an after that is not a cursor of this field.
+  """
+  appTebexWebhookEvents(
+    """
+    The app whose events to read, one of the organization's apps (BigInt as a decimal string). The answer holds no event of another app.
+    """
+    appId: BigInt!
+    """
+    The most events to return. 50 when left out. The API reads a number below 1 as 1 and a number above 200 as 200.
+    """
+    first: Int
+    """
+    The nextCursor of the page before, to read the events older than that page. Leave it out for the newest events.
+    """
+    after: String
+  ): AppTebexWebhookEventsPage!
   """
   Lists the org-scoped quota rules explicitly configured for an organization (excludes app-, tier-, and free-tier-default quotas). Use `effectiveQuota` to resolve the limit actually applied for a given metric. Requires the 'view_usage' org permission.
   """
@@ -3574,7 +4772,7 @@ type Query {
     appId: BigInt!
   ): CrowdyStudioAgentPolicy! @requiresPermission(scope: "app", permission: "view_compute_diagnostics", scopeArg: "appId")
   """
-  Read Management's fail-closed Agentic Crowdy Studio publication: platform enable/kill, per-app operator kill, app enable/kill, the resolved model/tool/mode/risk lists (models and modes are the platform/app intersection; a tool or risk list the app left empty is inherited from the platform whole, because empty at a layer that can only narrow means no narrowing), minimum budgets/retention, locked privacy, and platform-funded billing seam. Requires 'view_compute_diagnostics'. This is the source publication, not proof of current runtime enforcement: Game API must hold a fresh crowdy.studio-agent-policy/1 replica and independently enforce it; missing/stale/malformed replica or an empty model/mode intersection must disable the agent.
+  Read Management's fail-closed Agentic Crowdy Studio publication: platform enable/kill, per-app operator kill, app enable/kill, the resolved model/tool/mode/risk lists (models and modes are the platform/app intersection; a tool or risk list the app left empty is inherited from the platform whole, because empty at a layer that can only narrow means no narrowing), minimum budgets/retention, locked privacy, and platform-funded billing seam. Requires 'view_compute_diagnostics'. This is the source publication, not proof of current runtime enforcement: Application API must hold a fresh crowdy.studio-agent-policy/1 replica and independently enforce it; missing/stale/malformed replica or an empty model/mode intersection must disable the agent.
   """
   crowdyStudioAgentEffectivePolicy(
     """App whose effective policy intersection to read."""
@@ -3609,7 +4807,7 @@ type Query {
     since: DateTime
   ): OrgUsageSummary! @requiresPermission(scope: "org", permission: "view_usage", scopeArg: "orgId")
   """
-  Top GraphQL operations for an app ranked by bytes over the time range. Read-only reporting; the app must be linked to an environment in the org. Requires the 'view_usage' org permission.
+  An app's GraphQL operations over a time range, the largest by bytes first: what was called with its players' app tokens (and any other token of a signed-in account that names the app), summed over every player, and the calls the organization's game servers made with an org token that name the app: a sign-in of a player, their fleet session and seat calls, and their reads of what changed and of the app's stored voxel edits. Each row carries the operation's name, its calls (`calls`) and its bytes, and the part of each that org tokens made (`orgTokenCalls`, `orgTokenSendBytes`, `orgTokenRecvBytes`). The range runs from `since` to `to`, or to now without `to`, and a minute is counted when it starts in the range. Counts are kept by the minute and written every five seconds, so a call is in the answer a few seconds after it is made and a minute is final a few seconds after it ends. Only calls that succeeded are counted. A server's call is billed from the date apiUsageMeasure answers as serverCallsFrom: a call made before it is here with its calls and 0 bytes (its reads of stored voxel edits are billed already). A call made with an org token that names no app is not metered and is not here: read orgTokenOperations, which counts every call an org token makes. At most 100 operations. Read-only reporting; the app must be the organization's. Requires the 'view_usage' org permission.
   """
   appGraphqlOperations(
     """Organization id (BigInt) that owns the app."""
@@ -3617,12 +4815,41 @@ type Query {
     """App id (BigInt) to report operations for."""
     appId: BigInt!
     """
-    Start of the time range (ISO-8601 DateTime or relative duration such as 1d, 7d, 1h) up to now.
+    Start of the time range (ISO-8601 DateTime or relative duration such as 1d, 7d, 1h).
     """
     since: DateTime!
-    """Max number of operations to return (default 20)."""
+    """Max number of operations to return (default 20, at most 100)."""
     limit: Int = 20
+    """
+    End of the time range, exclusive (ISO-8601 DateTime). Left out: now. Refused (BAD_REQUEST) when it is not after `since`.
+    """
+    to: DateTime
   ): [GraphqlOperationUsageRow!]! @requiresPermission(scope: "org", permission: "view_usage", scopeArg: "orgId")
+  """
+  What an organization's servers called with its org tokens between two times: for each operation, the calls and how many of them were answered with an error. For an organization that wants to see what its game servers ask of Crowded Kingdoms (sign-ins, fleet sessions, hub connections) without counting on its own side. Narrow it to one org token (`orgTokenId`) or one app (`appId`); `perMinute` answers a row for each minute. Counts are kept by the minute and written every five seconds: a call is in the answer a few seconds after it is made, and a minute is final a few seconds after it ends. A minute is counted when it starts in the window. A call is counted under the app it names when that app is the organization's, answered or refused, from the first call. A call that names another organization's app, or an app that does not exist, is counted with the calls that name no app, so the organization's total is every call and no count is kept under an app that is not its own. The platform checks an app the first time an organization's token names it; a server that names many apps new to it within a few seconds has some of those calls counted under no app too. A call refused before the org token was recognised (a token that is revoked or malformed, a request from a browser, a field an org token cannot call) is not counted. The calls a server makes with a PLAYER'S app token are not here: read appGraphqlOperations for the app. Counting began with this field; earlier calls have no rows. The window is at most 31 days, 24 hours with perMinute (BAD_REQUEST past that). Not a billing meter. Requires the 'view_usage' org permission, with a person's session.
+  """
+  orgTokenOperations(
+    """The organization (BigInt as a decimal string)."""
+    orgId: BigInt!
+    """
+    Start of the window (ISO-8601 DateTime, or a relative duration such as 15m or 1h back from now).
+    """
+    from: DateTime!
+    """End of the window, exclusive (ISO-8601 DateTime). Left out: now."""
+    to: DateTime
+    """
+    Only the calls made with this org token, one of the organization's, revoked or not (BigInt as a decimal string; orgTokens lists them; NOT_FOUND otherwise). Left out: every org token of the organization.
+    """
+    orgTokenId: BigInt
+    """
+    Only the calls that name this app, one of the organization's (BigInt as a decimal string; NOT_FOUND otherwise). Left out: every call, those that name no app, or an app that is not the organization's, included.
+    """
+    appId: BigInt
+    """
+    True for a row for each operation in each minute; the window is then at most 24 hours.
+    """
+    perMinute: Boolean = false
+  ): OrgTokenOperations! @requiresPermission(scope: "org", permission: "view_usage", scopeArg: "orgId")
   """
   Replication and GraphQL byte totals plus the top GraphQL operations for one app over the time range. Read-only reporting; the app must be linked to an environment in the org. Requires the 'view_usage' org permission.
   """
@@ -3766,18 +4993,18 @@ type Mutation {
     userId: BigInt!
   ): Boolean! @requiresPermission(scope: "super_admin", permission: "is_super_admin")
   """
-  DESTRUCTIVE self-service: deletes the authenticated caller's OWN account. Every session, app token, realtime connection and ck-exec socket ends; the email, password, gamertag and profile state are removed from the account; and its player-side content is erased within minutes: Crowdy Studio projects, libraries and agent sessions, mods, actors, avatars and saved state, access grants, grid claims, and team and channel memberships. Wallet, billing, usage, audit and legal records stay, and so does everything the account owns as a developer (organizations, apps, published games); world edits stay, under the account's now anonymous id; recorded inputs age out with the input log's retention. Acts only on the caller (no target argument). Requires a valid token.
+  DESTRUCTIVE self-service: deletes the authenticated caller's OWN account. Every session, app token, realtime connection and ck-exec socket ends; the email, password, gamertag and profile state are removed from the account; and its player-side content is erased within minutes: Crowdy Studio projects, libraries and agent sessions, mods, what the apps' ck-exec hubs hold of it, actors, avatars and saved state, access grants, communication settings, contacts and blocks, grid claims, and team and channel memberships. An open or escalated safety report about the account puts it under a legal hold first: the account still closes, but its content and identity are kept until the report is resolved. Wallet, billing, usage, audit and legal records stay, and so does everything the account owns as a developer (organizations, apps, published games); world edits stay, under the account's now anonymous id; recorded inputs age out with the input log's retention. Acts only on the caller (no target argument). Requires a valid token.
   """
   deleteMyAccount: Boolean!
   """
-  Create a new access tier (a free/paid bundle of runtime permissions) for an app. Requires the 'manage_access_tiers' permission on the app (input.appId); super admins bypass. SIDE EFFECTS: validates the tier's permission keys against runtimePermissions and notifies the game API so Buddy sees the new tier. Does NOT grant the tier to any user.
+  Create a new access tier (a free/paid bundle of runtime permissions) for an app. Requires the 'manage_access_tiers' permission on the app (input.appId); super admins bypass. SIDE EFFECTS: validates the tier's permission keys against runtimePermissions and notifies the Application API so Buddy sees the new tier. Does NOT grant the tier to any user.
   """
   createAccessTier(
     """Definition of the access tier to create."""
     input: CreateAccessTierInput!
   ): AppAccessTier! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "input.appId")
   """
-  Update an existing access tier (name, ordering, pricing, permissions, etc.); only fields present in the input are changed. Requires the 'manage_access_tiers' permission on the app that owns the tier (resolved from tierId); super admins bypass. SIDE EFFECTS: re-syncs the tier's permissions to the game API. Throws if the tier is not found or the caller lacks permission.
+  Update an existing access tier (name, ordering, pricing, permissions, etc.); only fields present in the input are changed. Requires the 'manage_access_tiers' permission on the app that owns the tier (resolved from tierId); super admins bypass. SIDE EFFECTS: re-syncs the tier's permissions to the Application API. Throws if the tier is not found or the caller lacks permission.
   """
   updateAccessTier(
     """Numeric id of the access tier to update."""
@@ -3786,7 +5013,7 @@ type Mutation {
     input: UpdateAccessTierInput!
   ): AppAccessTier!
   """
-  Soft-delete an access tier by setting its status to 'archived' (the row is retained, NOT hard-deleted) and notifies the game API. Requires the 'manage_access_tiers' permission on the app that owns the tier; super admins bypass. Existing user grants on this tier are NOT automatically revoked. Throws if the tier is not found.
+  Soft-delete an access tier by setting its status to 'archived' (the row is retained, NOT hard-deleted) and notifies the Application API. Requires the 'manage_access_tiers' permission on the app that owns the tier; super admins bypass. Existing user grants on this tier are NOT automatically revoked. Throws if the tier is not found.
   """
   archiveAccessTier(
     """Numeric id of the access tier to archive (soft delete)."""
@@ -3797,14 +5024,14 @@ type Mutation {
     idempotencyKey: String
   ): AppAccessTier!
   """
-  Grant (or re-activate) a user's access to an app, optionally on a specific tier. Requires the 'manage_access_tiers' permission on the app (input.appId); super admins bypass. ENTITLEMENT CHANGE: upserts an active app_user_access row and notifies the game API, so the target user immediately gains that tier's runtime permissions in Buddy. Idempotent per (app,user): re-granting updates the tier and sets status back to active.
+  Grant (or re-activate) a user's access to an app, optionally on a specific tier. Requires the 'manage_access_tiers' permission on the app (input.appId); super admins bypass. ENTITLEMENT CHANGE: upserts an active app_user_access row and notifies the Application API, so the target user immediately gains that tier's runtime permissions in Buddy. Idempotent per (app,user): re-granting updates the tier and sets status back to active.
   """
   grantAppAccess(
     """Who to grant access to, and on which tier."""
     input: GrantAppAccessInput!
   ): AppUserAccess! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "input.appId")
   """
-  Revoke a user's access to an app by setting their app_user_access status to 'revoked'. Their gameplay tokens for the app are deleted and their realtime sessions ended at once, and a new token is refused with ACCESS_REVOKED. Requires the 'manage_access_tiers' permission on the app; super admins bypass. The row is retained for audit (not deleted); REVERSIBLE via grantAppAccess. For a ban that lifts by itself use suspendAppAccess.
+  Revoke a user's access to an app by setting their app_user_access status to 'revoked'. Their gameplay tokens for the app are deleted and their realtime sessions ended at once, and a new token is refused with ACCESS_REVOKED. A user with no access record for the app is NOT_FOUND. Requires the 'manage_access_tiers' permission on the app; super admins bypass. The row is retained for audit (not deleted); REVERSIBLE via grantAppAccess. For a ban that lifts by itself use suspendAppAccess.
   """
   revokeAppAccess(
     """Numeric id of the app to revoke access on."""
@@ -3850,30 +5077,42 @@ type Mutation {
     appId: BigInt!
   ): Boolean! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "appId")
   """
-  Self-service: the authenticated caller claims access to an app via its free, open-by-default tier. Requires authentication only (no org membership needed). ENTITLEMENT CHANGE: grants the free default tier as a 'system' grant and notifies the game API. Idempotent: returns the existing row if already granted, and never overrides a prior revoke. Errors if the app has no free default tier or is archived.
+  Self-service: the signed-in caller claims access to an app through its free default tier. Requires an identity session token (an app token is refused), sent as an HTTPS request (HTTPS_REQUIRED over a WebSocket connection); no org membership is needed. Makes the checks of a sign-in (mintAppToken), in the same order and before anything is written: refused with TERRITORY_NOT_SUPPORTED, AGE_REQUIRED, AGE_REQUIREMENT_NOT_MET, LEGAL_ACCEPTANCE_REQUIRED (extensions.missingDocuments) or EMAIL_CONFIRMATION_REQUIRED, with the messages and extensions mintAppToken gives, so an account that cannot sign in to the app cannot claim it. ENTITLEMENT CHANGE: grants the free default tier as a 'system' grant. Idempotent: returns the existing row if the caller already has access, and never restores access that was revoked, suspended or has expired (ACCESS_REVOKED, ACCESS_SUSPENDED, ACCESS_NOT_GRANTED). BAD_REQUEST if the app has no free default tier or is archived. A sign-in to an app with a free default tier grants the same access, so a client that signs in needs no claim first.
   """
   claimFreeAppAccess(
     """Numeric id of the app to claim free access to."""
     appId: BigInt!
   ): AppUserAccess!
   """
-  Org dashboard shortcut: the authenticated caller grants themselves access to an app using its default active tier. Requires that the caller is an active member of the app's owning org OR holds the 'manage_access_tiers' permission on the app. ENTITLEMENT CHANGE: upserts an active grant and notifies the game API. Errors if the app has no active tier, or the caller is neither a member nor a manager.
+  Org dashboard shortcut: the authenticated caller grants themselves access to an app using its default active tier. Requires that the caller is an active member of the app's owning org OR holds the 'manage_access_tiers' permission on the app. ENTITLEMENT CHANGE: upserts an active grant and notifies the Application API. Errors if the app has no active tier, or the caller is neither a member nor a manager.
   """
   grantMyAppAccess(
     """Numeric id of the app to grant the caller access to."""
     appId: BigInt!
   ): AppUserAccess!
   """
-  Store acceptance of the current required legal documents (Game Terms, API Terms, SDK Developer Terms, Free Tier and Billing Basis, Overworld Privacy Policy) and the age-of-majority attestation. Both arguments must be true; a false value stores nothing and is refused with LEGAL_ACCEPTANCE_REQUIRED. Idempotent for a version already stored. Requires a session token. Gameplay tokens stay refused until this has succeeded for the current document set.
+  Store acceptance of the platform's current player documents (playerLegalDocuments) and, with appId, of the app's own (appRequiredDocuments), recorded with the app and the method. acceptLegal must be true. attestAgeOfMajority must be true too while the platform still uses the age-of-majority attestation (the player then counts as 18 or older); once players give a birth date instead (recordPlayerAge) it is ignored. A refused call stores nothing (LEGAL_ACCEPTANCE_REQUIRED). Idempotent for a version already stored. Requires a session token. Gameplay tokens stay refused until this has succeeded for the current documents.
   """
   recordPlayerConsents(
     """True when the player agrees to the current required legal documents."""
     acceptLegal: Boolean!
     """
-    True when the player attests they are at least 18, or the age of majority where they live if that is higher.
+    True when the player attests they are at least 18, or the age of majority where they live if that is higher. Required while the platform uses the attestation; ignored once it asks for a birth date.
     """
-    attestAgeOfMajority: Boolean!
+    attestAgeOfMajority: Boolean
+    """
+    The app whose own documents the player also accepted (BigInt as a decimal string). Omit for the platform's documents alone.
+    """
+    appId: BigInt
+    """
+    How the player accepted: CLICKWRAP (the default) on a Crowded Kingdoms page or SDK form, IN_GAME on the app's own screen.
+    """
+    method: LegalAcceptanceMethod
   ): Boolean!
+  """
+  Record the signed-in player's birth date and country, and under 18 that a parent or guardian agreed, for an account whose age is not known yet (me.ageBracket is 'unknown'). Only the year and month are kept. Refused with CONFLICT when the account already has an age, TERRITORY_NOT_SUPPORTED where Crowded Kingdoms does not serve (the declared country, or the network's country or region; not for Crowded Kingdoms staff), and AGE_REQUIREMENT_NOT_MET under 13, in which case the account is deleted and erased as deleteMyAccount does. That refusal names no age, and afterwards the same client is refused AGE_REQUIREMENT_NOT_MET here and at register whatever it sends: for 24 hours a device that sent the x-ck-device-id header (an opaque random id the client keeps), else for an hour the same address and user agent. Whether the player may play a given app (its minimum age, the country's) is decided at the mint. Returns the account; read ageBracket and country. Requires a session token.
+  """
+  recordPlayerAge(input: RecordPlayerAgeInput!): User!
   """
   Passwordless: email a one-time magic sign-in link to the address (creates the account on first sign-in). Always reports sent=true (no account enumeration). Public; first-party origins only (HOSTED_SIGN_IN_REQUIRED otherwise); rate-limited.
   """
@@ -3900,7 +5139,7 @@ type Mutation {
     loginUserInput: LoginUserInput!
   ): AuthResponse!
   """
-  Registers a new email + password account: creates the (initially unconfirmed) account, emails a confirmation link, and returns an AuthResponse with a session `token` for immediate use (send as `Authorization: Bearer <token>`). If an account already exists for the email it is refused with extensions.code EMAIL_ALREADY_REGISTERED (409) and no session is returned: an account that already has a password is left exactly as it was (sign in, or use the emailed reset), and only a password-less account (created via magic link/social) gets the password attached pending email confirmation. It is a routine outcome rather than a fault, and it reached clients as INTERNAL_SERVER_ERROR before v1.60.0, which is why several of them match it by its message text. A browser request (Origin header present) must send acceptLegal and attestAgeOfMajority both true or it is refused with LEGAL_ACCEPTANCE_REQUIRED before an account is created; a request with no Origin may omit them, and gameplay tokens stay refused until the documents are stored. Public; first-party origins only (HOSTED_SIGN_IN_REQUIRED otherwise); rate-limited.
+  Registers a new email + password account: creates the (initially unconfirmed) account, emails a confirmation link, and returns an AuthResponse with a session `token` for immediate use (send as `Authorization: Bearer <token>`). Since 2026-11-11 a gameplay token (mintAppToken, the hosted sign-in) is refused with EMAIL_CONFIRMATION_REQUIRED until the account confirms its address (confirmEmail with the emailed link); dev and test accounts made with a provisioning token are not asked. If an account already exists for the email it is refused with extensions.code EMAIL_ALREADY_REGISTERED (409) and no session is returned: an account that already has a password is left exactly as it was (sign in, or use the emailed reset), and only a password-less account (created via magic link/social) gets the password attached pending email confirmation. It is a routine outcome rather than a fault, and it reached clients as INTERNAL_SERVER_ERROR before v1.60.0, which is why several of them match it by its message text. A browser request (Origin header present) must send acceptLegal and attestAgeOfMajority both true or it is refused with LEGAL_ACCEPTANCE_REQUIRED before an account is created; a request with no Origin may omit them, and gameplay tokens stay refused until the documents are stored. Public; first-party origins only (HOSTED_SIGN_IN_REQUIRED otherwise); rate-limited.
   """
   register(
     """
@@ -3930,7 +5169,7 @@ type Mutation {
     resetPasswordInput: ResetPasswordInput!
   ): Boolean!
   """
-  Re-sends the email-confirmation link. Always returns true regardless of whether the account exists or is already confirmed (prevents enumeration); the email is only sent for existing unconfirmed accounts. Public; first-party origins only (HOSTED_SIGN_IN_REQUIRED otherwise); rate-limited.
+  Re-sends the email-confirmation link. Always returns true regardless of whether the account exists or is already confirmed (prevents enumeration); the email is only sent for existing unconfirmed accounts. The remedy for EMAIL_CONFIRMATION_REQUIRED. Public; first-party origins and clients that send no Origin (native games) only (HOSTED_SIGN_IN_REQUIRED otherwise); rate-limited.
   """
   resendConfirmationEmail(
     """Email address of the account to re-send confirmation to."""
@@ -3964,7 +5203,7 @@ type Mutation {
     identityId: String!
   ): Boolean!
   """
-  Ends the current session by deleting the game_token that authenticated this request; other devices stay logged in. An identity session logout also cascades to (revokes) every app token it minted. Returns false if no token was resolved.
+  Ends the current session by deleting the game_token that authenticated this request; other devices stay logged in. An identity session logout also cascades to (revokes) every app token it minted. An app token logs only itself out: it is deleted, and the realtime and compute-module sessions it opened end at once; the identity session that minted it is untouched. Returns false if no token was resolved.
   """
   logout: Boolean!
   """
@@ -3972,7 +5211,23 @@ type Mutation {
   """
   logoutAllDevices: Boolean!
   """
-  Creates a new organization and makes the authenticated caller its owner (with full permissions). Requires a valid session token.
+  Set the documents the app's players accept before playing, replacing the list: documents not named stop being required, and a new version of one asks every player of the app again at their next mint or refresh (LEGAL_ACCEPTANCE_REQUIRED until they accept it). At most 10; ids may not reuse the platform's. Requires the 'manage_apps' permission on the app; super admins bypass.
+  """
+  setAppRequiredDocuments(
+    """The app (BigInt as a decimal string)."""
+    appId: BigInt!
+    """The complete list of documents the app requires."""
+    documents: [AppRequiredDocumentInput!]!
+  ): [LegalDocument!]! @requiresPermission(scope: "app", permission: "manage_apps", scopeArg: "appId")
+  """
+  Store acceptance of the current developer documents (developerLegalDocuments: the API Terms, SDK Developer Terms and Free Tier and Billing Basis). acceptDeveloperTerms must be true; false stores nothing and is refused with LEGAL_ACCEPTANCE_REQUIRED. The developer documents admit adults only: an account with no age is refused AGE_REQUIRED (recordPlayerAge first) and one under 18 AGE_REQUIREMENT_NOT_MET. Idempotent. Requires a session token.
+  """
+  recordDeveloperConsents(
+    """True when the developer agrees to the current developer documents."""
+    acceptDeveloperTerms: Boolean!
+  ): Boolean!
+  """
+  Creates a new organization and makes the authenticated caller its owner (with full permissions). Requires a valid session token. Once developers accept their own documents (developerLegalDocuments not empty), refused with LEGAL_ACCEPTANCE_REQUIRED until recordDeveloperConsents, and to an account under 18 (AGE_REQUIREMENT_NOT_MET) or with no age (AGE_REQUIRED); administering an organization or app asks the same.
   """
   createOrganization(input: CreateOrganizationInput!): Organization!
   """
@@ -3999,7 +5254,7 @@ type Mutation {
     input: UpdateOrgTokenInput!
   ): OrgToken!
   """
-  Permanently deactivates an org token so it can no longer authenticate. With `endSessions: true` it also signs out every managed player session the token signed in (their app tokens, realtime and ck-exec connections end now); without it those sessions run until they lapse. Requires the 'manage_tokens' permission on the token's org (super admins bypass). DESTRUCTIVE and irreversible; the secret cannot be reactivated. Returns false if the token does not exist.
+  Permanently deactivates an org token so it can no longer authenticate. With `endSessions: true` it also ends every managed player session the token signed in. From that moment the API refuses each of those sessions and refreshes no app token from it. It then ends the players' app tokens and their realtime and ck-exec connections in batches. The mutation waits a few seconds for the batches and answers, and the ones still to do go on after the answer. A player whose batch has not been reached holds an app token that works until it is. That token can no longer be refreshed, so it ends at its own `expiresAt` at the latest. Without `endSessions` those sessions run until they lapse. Requires the 'manage_tokens' permission on the token's org (super admins bypass). DESTRUCTIVE and irreversible; the secret cannot be reactivated. Returns false if the token does not exist.
   """
   revokeOrgToken(
     """Org token id (BigInt as string)."""
@@ -4071,14 +5326,14 @@ type Mutation {
     idempotencyKey: String
   ): Boolean!
   """
-  Create a new app within an organization. Requires the 'manage_apps' permission on the target org (input.orgId); super admins bypass. REQUIRES A DATACENTER (input.datacenter): the app is distributed on its app_id, so all of its data lives in one datacenter, and the id is chosen at creation so that it does. Query placeableDatacenters first for the codes this deployment accepts. Creation FAILS — rather than producing an unroutable app — if the named datacenter is unknown to this deployment or holds no shards. SIDE EFFECTS: also provisions a free, open-by-default "Default" access tier granting baseline runtime permissions and notifies the game API. Elevated capabilities such as use_studio_agent are NOT granted by default and require an explicit tier grant. Slug must be unique within the org (a duplicate slug fails). New apps default to visibility=PUBLIC and status=DRAFT unless overridden in the input.
+  Create a new app within an organization. Requires the 'manage_apps' permission on the target org (input.orgId); super admins bypass. REQUIRES A DATACENTER (input.datacenter): the app is distributed on its app_id, so all of its data lives in one datacenter, and the id is chosen at creation so that it does. Query placeableDatacenters first for the codes this deployment accepts. Creation FAILS — rather than producing an unroutable app — if the named datacenter is unknown to this deployment or holds no shards. SIDE EFFECTS: also provisions a free, open-by-default "Default" access tier granting baseline runtime permissions and notifies the Application API. Elevated capabilities such as use_studio_agent are NOT granted by default and require an explicit tier grant. Slug must be unique within the org (a duplicate slug fails). New apps default to visibility=UNLISTED and status=LIVE unless overridden in the input: an app reaches the marketplace only once it is set PUBLIC (updateApp). Neither setting decides who may play; the access tiers do. An organization without a funded wallet or auto-billing may have at most 10 apps that are not archived; one more is refused with APP_LIMIT_REACHED (orgAppLimit says where an organization stands).
   """
   createApp(
     """Details for the app to create."""
     input: CreateAppInput!
   ): App! @requiresPermission(scope: "org", permission: "manage_apps", scopeArg: "input.orgId")
   """
-  Update mutable fields of an existing app (name, description, visibility, status, metadata, wildernessWritesOpen, claimOwnerKeys, replayLoggingEnabled, replayLoggingRecordsMedia); only fields present in the input are changed. Turning replayLoggingEnabled on is refused with INPUT_LOG_FUNDS_NEEDED unless the org's wallet can spend at least the projected cost of keeping one retention period of the app's recent traffic (extensions.requiredMicrousd and spendableMicrousd say how much), or the org is billing-exempt; recordings already kept go on billing after it is turned off, until they age out. Requires the 'manage_apps' permission on the app (resolved via its org); super admins bypass. Use this to publish (status=LIVE), change visibility, or restore an archived app (status back to DRAFT/LIVE). Throws if the app id does not exist.
+  Update mutable fields of an existing app (name, description, visibility, status, metadata, wildernessWritesOpen, claimOwnerKeys, replayLoggingEnabled, replayLoggingRecordsMedia, replayLoggingRecordsVoice, replayLoggingRecordsVideo, minPlayerAge, idleTimeoutSeconds, maxVoiceSpeakers, maxVideoSpeakers, appStateNotices); only fields present in the input are changed. Turning replayLoggingEnabled on is refused with INPUT_LOG_FUNDS_NEEDED unless the org's wallet can spend at least the projected cost of keeping one retention period of the app's recent traffic (extensions.requiredMicrousd and spendableMicrousd say how much), or the org is billing-exempt; recordings already kept go on billing after it is turned off, until they age out. Turning it off is refused with SAFETY_LOG_REQUIRED while the app admits players under 18. Requires the 'manage_apps' permission on the app (resolved via its org); super admins bypass. Use this to publish (status=LIVE), change visibility (PUBLIC lists the app in the marketplace), or restore an archived app (status back to DRAFT/LIVE); a restore counts against the cap of 10 apps for an organization without a funded wallet or auto-billing (APP_LIMIT_REACHED). Throws if the app id does not exist.
   """
   updateApp(
     """Numeric id of the app to update."""
@@ -4098,7 +5353,7 @@ type Mutation {
     idempotencyKey: String
   ): App! @requiresPermission(scope: "app", permission: "manage_apps", scopeArg: "appId")
   """
-  Super admin only (also requires the management API to be enabled for this deployment). Overrides an app visibility platform-wide, e.g. to take down (PRIVATE/UNLISTED) or relist (PUBLIC) an app. Throws ForbiddenException for non-super-admins or when management APIs are disabled. Throws if the app id does not exist.
+  Super admin only (also requires the management API to be enabled for this deployment). Overrides an app's visibility platform-wide, to hide it from the marketplace (PRIVATE/UNLISTED) or relist it (PUBLIC). It does not stop play: players keep getting app tokens. Archiving the app (archiveApp) or suspending players' access does that. Throws ForbiddenException for non-super-admins or when management APIs are disabled. Throws if the app id does not exist.
   """
   setAppVisibility(
     """Numeric id of the app whose visibility to override."""
@@ -4107,7 +5362,7 @@ type Mutation {
     visibility: AppVisibility!
   ): App! @requiresPermission(scope: "super_admin", permission: "is_super_admin")
   """
-  Set an app's player-code censorship mode. Requires 'manage_compute'. SIDE EFFECTS: writes an immutable audit row and replica-syncs the mode to game-api. Switching to ALLOW_LIST is strict: unadmitted code (including self-authored code) drains at the runtime activation gate; deploy/compile remain allowed.
+  Set an app's player-code censorship mode. Requires 'manage_compute'. SIDE EFFECTS: writes an immutable audit row and replica-syncs the mode to Application API. Switching to ALLOW_LIST is strict: unadmitted code (including self-authored code) drains at the runtime activation gate; deploy/compile remain allowed.
   """
   setAppCodeAdmissionMode(
     """Numeric app id whose admission mode to change."""
@@ -4123,7 +5378,7 @@ type Mutation {
     input: AdmitAppCodeInput!
   ): AppCodeAdmission! @requiresPermission(scope: "app", permission: "manage_compute", scopeArg: "input.appId")
   """
-  Revoke an active player-code admission. Requires 'manage_compute'. SIDE EFFECTS: audit row + replica sync; game-api drains affected server modules and blocks client artifact fetches on the next admission refresh.
+  Revoke an active player-code admission. Requires 'manage_compute'. SIDE EFFECTS: audit row + replica sync; Application API drains affected server modules and blocks client artifact fetches on the next admission refresh.
   """
   revokeAppCodeAdmission(
     """Numeric app id that owns the admission."""
@@ -4132,11 +5387,11 @@ type Mutation {
     admissionId: String!
   ): AppCodeAdmission! @requiresPermission(scope: "app", permission: "manage_compute", scopeArg: "appId")
   """
-  Mint a short-lived, app-scoped gameplay token for the calling user (native/direct path; no browser redirect). Requires an identity SESSION token (app tokens cannot mint). Free/open apps auto-grant access; paid apps require an existing entitlement (else FORBIDDEN). Side effect: may create an app_user_access row on the app's free default tier.
+  Mint a short-lived, app-scoped gameplay token for the calling user (native/direct path; no browser redirect). Requires an identity SESSION token (app tokens cannot mint). Free/open apps auto-grant access; paid apps require an existing entitlement (else FORBIDDEN). A Crowded Kingdoms account created on or after 2026-11-11 must confirm its email first (EMAIL_CONFIRMATION_REQUIRED; resendConfirmationEmail sends another link). Side effect: may create an app_user_access row on the app's free default tier.
   """
   mintAppToken(input: MintAppTokenInput!): AppTokenResponse!
   """
-  Create a one-time, PKCE-bound portal authorization code (browser handoff). The Overworld identity origin (holding the SESSION token) calls this; redirect the player to the destination game carrying the code, which the game exchanges via exchangePortalCode. Requires a SESSION token.
+  Create a one-time, PKCE-bound portal authorization code (browser handoff). The identity origin that holds the player's SESSION token (Studio's hosted sign-in, or a native launcher) calls this; redirect the player to the destination game carrying the code, which the game exchanges via exchangePortalCode. An untrusted app needs the player's consent grant first (authorizeApp), else FORBIDDEN prefixed CONSENT_REQUIRED. Refused like mintAppToken before any code exists: TERRITORY_NOT_SUPPORTED, AGE_REQUIRED, AGE_REQUIREMENT_NOT_MET, LEGAL_ACCEPTANCE_REQUIRED and EMAIL_CONFIRMATION_REQUIRED, and for a player under 18 SAFETY_LOG_REQUIRED (the app keeps no safety log) then SAFETY_MODERATOR_REQUIRED (its organization has no safety moderator), with the same neutral messages. Requires a SESSION token.
   """
   createPortalAuthorizationCode(input: CreatePortalAuthorizationCodeInput!): PortalAuthorizationCode!
   """
@@ -4144,7 +5399,7 @@ type Mutation {
   """
   exchangePortalCode(input: ExchangePortalCodeInput!): AppTokenResponse!
   """
-  Rotate the calling app token for a fresh one (same app, extended TTL) and revoke the old. Call before the current token expires to keep playing without bouncing back through the Overworld. Allowed for app-scoped tokens; re-checks entitlement. NATIVE CLIENTS: pass `currentServer` (the ip4 + clientPort serverWithLeastClients gave you) and the new token is authorized on that same Buddy -- read `authorizedServer` on the response: when it is set, keep your UDP session and just switch tokens; when it is null, call serverWithLeastClients for a fresh placement. `authorizedServer` is null when the node is gone, draining, Full, on the wrong shard -- or when it is NearCapacity / running hot and a Ready sibling has room: a refresh is the cheapest moment to rebalance a resident, so expect to be moved occasionally under load. Without `currentServer` the new token is not known to any Buddy until you call serverWithLeastClients.
+  Rotate the calling app token for a fresh one (same app, extended TTL). Call before the current token expires to keep playing without signing in again. Allowed for app-scoped tokens; re-checks entitlement. The old token stays valid for about a minute more, or until its own expiry if that is sooner, and it ends when the new one signs out. IF THE ANSWER NEVER ARRIVES (a timeout, a connection that dropped), call again with the token you still hold: within that minute the answer is the same new token, not another one. After it the old token is refused and the player signs in again. WHERE TO SEND CALLS AFTERWARDS: applicationApiUrl in the answer. A refresh is answered with the address of the server that answered it while that server stays in service, so the address differs from the one in use only when that server is about to be removed (or the call came through the shared origin): use the address each refresh answers. NATIVE CLIENTS: pass `currentServer` (the ip4 + clientPort serverWithLeastClients gave you) and the new token is authorized on that same Buddy -- read `authorizedServer` on the response: when it is set, keep your UDP session and just switch tokens; when it is null, call serverWithLeastClients for a fresh placement. `authorizedServer` is null when the node is gone, draining, Full, on the wrong shard -- or when it is NearCapacity / running hot and a Ready sibling has room: a refresh is the cheapest moment to rebalance a resident, so expect to be moved occasionally under load. Without `currentServer` the new token is not known to any Buddy until you call serverWithLeastClients.
   """
   refreshAppToken(
     """
@@ -4153,7 +5408,7 @@ type Mutation {
     currentServer: CurrentServerInput
   ): AppTokenResponse!
   """
-  Record the user's consent for an (untrusted) app to receive app-scoped tokens via the portal. Called from the Overworld consent screen before createPortalAuthorizationCode. Idempotent. Requires a SESSION token.
+  Record the user's consent for an (untrusted) app to receive app-scoped tokens via the portal. Called from the consent screen (Studio's hosted sign-in shows one) before createPortalAuthorizationCode. Idempotent. Requires a SESSION token.
   """
   authorizeApp(input: AuthorizeAppInput!): AppAuthorizationGrant!
   """
@@ -4170,7 +5425,7 @@ type Mutation {
   """
   setAppClientSettings(input: SetAppClientSettingsInput!): PortalConsentState!
   """
-  ORG TOKEN ONLY. Sign one of your organization's own players in and get its app-scoped gameplay token, the same token mintAppToken returns: hand `token` (and the URLs) to the player's device, which plays with it exactly as with any app token and refreshes it with refreshAppToken. Call from your server with `Authorization: Bearer cko_...` (scope players:mint); a request with an Origin header is refused. The player is created on its first sign-in (no email, password or wallet), and each sign-in lasts `sessionTtlSeconds` (default and maximum: the org's settings): after it the device comes back to you. The app must be one of your organization's apps (and in the token's app list, if it has one). Free tiers grant access automatically; a paid tier needs grantAppAccess. Refused with ORG_LEGAL_ACCEPTANCE_REQUIRED until an admin of the organization has accepted the current Org-Managed Players Addendum.
+  ORG TOKEN ONLY. Sign one of your organization's own players in and get its app-scoped gameplay token, the same token mintAppToken returns: hand `token` (and the URLs) to the player's device, which plays with it exactly as with any app token and refreshes it with refreshAppToken. Call from your server with `Authorization: Bearer cko_...` (scope players:mint); a request with an Origin header is refused. The player is created on its first sign-in (no email, password or wallet), and each sign-in lasts `sessionTtlSeconds` (default and maximum: the org's settings): after it the device comes back to you. The app must be one of your organization's apps (and in the token's app list, if it has one). Free tiers grant access automatically; a paid tier needs grantAppAccess. Refused with ORG_LEGAL_ACCEPTANCE_REQUIRED until an admin of the organization has accepted the current Org-Managed Players Addendum. Pass the player's ageYears and country, and its region where the country is checked by region: the player is refused TERRITORY_NOT_SUPPORTED in a country or region Crowded Kingdoms does not serve (or without a region it needs), AGE_REQUIRED without an age once players 13 and over are admitted, and AGE_REQUIREMENT_NOT_MET under 13 or under the app's or the country's minimum age (before it is created); that refusal names no age, the same player is refused it for 24 hours whatever is sent, and a player that exists and is said to be under 13 is deleted as deleteManagedPlayer does; its bracket and country are stored on it, and a refresh is refused once its bracket is wholly below the app's minimum.
   """
   mintManagedPlayerToken(input: MintManagedPlayerTokenInput!): AppTokenResponse!
   """
@@ -4193,7 +5448,7 @@ type Mutation {
     externalId: String!
   ): Boolean!
   """
-  Delete a managed player, as an account deletion is: its sessions end, its externalId and gamertag are removed, and its player-side content is erased within minutes (Crowdy Studio projects, libraries and agent sessions, mods, actors, avatars and saved state, access grants, grid claims, team and channel memberships). Usage and billing records stay; world edits stay, under the account’s now anonymous id; recorded inputs age out with the input log’s retention. Refused with LEGAL_HOLD while a legal hold covers the player or the organization: disable it instead (updateManagedPlayer), which keeps everything. Signing the same external id in again creates a new player. False when there was no such player. An org token with players:manage, or an org admin with manage_players.
+  Delete a managed player, as an account deletion is: its sessions end, its externalId and gamertag are removed, and its player-side content is erased within minutes (Crowdy Studio projects, libraries and agent sessions, mods, what the app’s ck-exec hubs hold of it, actors, avatars and saved state, access grants, communication settings, contacts and blocks, grid claims, team and channel memberships). Usage and billing records stay; world edits stay, under the account’s now anonymous id; recorded inputs age out with the input log’s retention. Refused with LEGAL_HOLD while a legal hold covers the player or the organization, and an open or escalated safety report about the player sets one first: disable it instead (updateManagedPlayer), which keeps everything. Signing the same external id in again creates a new player. False when there was no such player. An org token with players:manage, or an org admin with manage_players.
   """
   deleteManagedPlayer(
     """
@@ -4203,6 +5458,10 @@ type Mutation {
     """The id your organization knows the player by."""
     externalId: String!
   ): Boolean!
+  """
+  Delete up to 100 managed players in one call. Each is deleted as deleteManagedPlayer deletes one: its sessions end, its externalId and gamertag are removed, and its player-side content is erased within minutes. The answer names every externalId sent with its outcome: DELETED, NOT_FOUND when the organization has no such player, or LEGAL_HOLD when a legal hold covers the player or the organization (an open or escalated safety report about a player sets one first). A held player is kept as it was and the others are still deleted, so read the outcomes: the call succeeds when some players are held. Deleting writes the same table a new player's first sign-in does and takes its turn with them, so a busy moment answers PLATFORM_BUSY with extensions.retryAfterMs and has deleted nothing: send the same call again after that wait. A call is safe to send again: a player already deleted answers NOT_FOUND. An org token with players:manage, or an org admin with manage_players.
+  """
+  deleteManagedPlayers(input: DeleteManagedPlayersInput!): DeleteManagedPlayersResult!
   """
   SESSION ONLY, an admin of the organization (its own admin grant: a super admin's or an operator's access does not stand in). Accept the Org-Managed Players Addendum on the organization's behalf, the version orgManagedPlayerSettings names as termsVersion (read it at termsUrl). Until the organization has accepted the current version, its managed players are neither created nor signed in (ORG_LEGAL_ACCEPTANCE_REQUIRED). A version that is not the current one is refused with CONFLICT; accepting the current one again changes nothing. Studio asks for it on the organization's Players tab.
   """
@@ -4228,7 +5487,7 @@ type Mutation {
     keyId: BigInt!
   ): Boolean!
   """
-  Exchange an assertion your organization signed for one of its players for that player's app-scoped gameplay token (the same token mintManagedPlayerToken returns). Public: the signature is the credential, so a game client calls it directly, from a browser on your registered origin or natively. The assertion must name a registered, active key (header kid) and carry iss and aud as registered (aud defaults to ck:app:<appId>), sub (your id for the player), iat, exp at most 300 seconds after iat, and a jti never used before for this app; optionally gamertag. The player is created on its first sign-in. Refusals are ASSERTION_REJECTED with extensions.reason; a valid assertion is refused with ORG_LEGAL_ACCEPTANCE_REQUIRED until an admin of the organization has accepted the current Org-Managed Players Addendum.
+  Exchange an assertion your organization signed for one of its players for that player's app-scoped gameplay token (the same token mintManagedPlayerToken returns). Public: the signature is the credential, so a game client calls it directly, from a browser on your registered origin or natively. The assertion must name a registered, active key (header kid) and carry iss and aud as registered (aud defaults to ck:app:<appId>), sub (your id for the player), iat, exp at most 300 seconds after iat, and a jti never used before for this app; optionally gamertag, and ageYears (the player's age in whole years) and country (ISO 3166-1 alpha-2), which mintManagedPlayerToken describes and which are required once players 13 and over are admitted, and region (ISO 3166-2), required where the country is checked by region. The player is created on its first sign-in. Refusals are ASSERTION_REJECTED with extensions.reason; a valid assertion is refused with ORG_LEGAL_ACCEPTANCE_REQUIRED until an admin of the organization has accepted the current Org-Managed Players Addendum, and with TERRITORY_NOT_SUPPORTED, AGE_REQUIRED or AGE_REQUIREMENT_NOT_MET as mintManagedPlayerToken is.
   """
   exchangeManagedPlayerAssertion(input: ExchangeManagedPlayerAssertionInput!): AppTokenResponse!
   """
@@ -4243,7 +5502,41 @@ type Mutation {
     enabled: Boolean!
   ): Boolean! @requiresPermission(scope: "app", permission: "manage_billing", scopeArg: "appId")
   """
-  Creates or updates an app's monthly spend cap (idempotent upsert keyed by org + app) and returns the resulting budget. This only records the cap used to monitor/limit overspend; it does not move money, charge a card, or alter the wallet balance. Requires the 'manage_billing' app permission.
+  ORG TOKEN ONLY. Open a fleet session for one of your organization's game servers: one realtime session the server holds for itself, in which it carries the players who are on it. Call from the server with `Authorization: Bearer cko_...` (scope fleet:session) when the server starts; a request with an Origin header is refused. The answer is the session's token (its signing key; keep it on the server), its gameTokenId, when it expires (24 hours; keep it with refreshFleetSession), how many players it may carry at once (maxPlayers) and the realtime server to connect to. A player still signs in once, when they join the game (mintManagedPlayerToken); the server then carries that player with the player's own token, and a player who moves to another of your servers is carried by that server with no call to this API. The app must be one of your organization's apps (and in the token's app list, if it has one). Refused FORBIDDEN until a Crowded Kingdoms operator has switched fleet sessions on for the organization (orgManagedPlayerSettings.fleetSessionsEnabled), ORG_LEGAL_ACCEPTANCE_REQUIRED until an admin has accepted the current Org-Managed Players Addendum, and FLEET_SESSION_LIMIT when the organization holds as many sessions as it may (maxFleetSessions). Open one session for each game server.
+  """
+  openFleetSession(input: OpenFleetSessionInput!): FleetSession!
+  """
+  ORG TOKEN ONLY. Keep a fleet session: its expiry moves to 24 hours from now, with the same token and gameTokenId, and it is authorized again on a realtime server. Name the server the session is connected to (currentServer) and it stays there while that server still serves the app; leave it out, or name one that no longer serves, and the answer's server is a new one to connect to, which is how a session that a realtime server told to move finds its next server. Call it before expiresAt, from the same server, with the org token that opened the session (scope fleet:session). Refused NOT_FOUND for a session that has expired, was closed, or was opened with another org token: open a new one. The checks of openFleetSession apply again, so a session stops within a day of fleet sessions being switched off.
+  """
+  refreshFleetSession(input: RefreshFleetSessionInput!): FleetSession!
+  """
+  End a fleet session now, when its game server stops: the realtime servers release the players it carries (their actors leave, as when a player's own session ends) and its place counts toward the organization's maxFleetSessions no longer. True when a session was ended; false when there was none by that id. A session that is neither closed nor refreshed ends by itself at expiresAt. Two callers. A GAME SERVER, with the org token that opened the session (scope fleet:session): it ends its own session, and false for one another org token opened. AN ADMIN of the organization, with a session holding manage_players (or a Crowded Kingdoms operator): any session of the organization in that app, whichever org token opened it, which is how a session a killed server left behind is ended (find it with fleetSessions). Revoking an org token still ends everything that token opened.
+  """
+  closeFleetSession(input: CloseFleetSessionInput!): Boolean!
+  """
+  Resolve an open report with its outcome: its preserved copy is deleted and the legal hold its reported account got on deletion, if any, is released (a deferred erasure then resumes). Resolving it again changes nothing; an escalated report cannot be resolved (BAD_REQUEST). Requires 'moderate_safety' on the app (an org role, or the org's admins); super admins bypass. Send the identity session to the app's datacenter.
+  """
+  resolveSafetyReport(
+    """The app."""
+    appId: BigInt!
+    """The report."""
+    reportId: BigInt!
+    """What was decided and done (at most 1,000 characters)."""
+    outcome: String!
+  ): SafetyReport! @requiresPermission(scope: "app", permission: "moderate_safety", scopeArg: "appId")
+  """
+  Record that an open report was submitted to NCMEC's CyberTipline, under the CyberTipline report's id: its preserved copy is kept under COMPLIANCE retention for a year from now (nobody can delete it sooner), and the reported account's legal hold, if any, for as long. Escalating it again under the same id changes nothing; under another id is CONFLICT; a resolved report cannot be escalated (BAD_REQUEST). Requires 'moderate_safety' on the app (an org role, or the org's admins); super admins bypass. Send the identity session to the app's datacenter.
+  """
+  escalateSafetyReport(
+    """The app."""
+    appId: BigInt!
+    """The report."""
+    reportId: BigInt!
+    """The CyberTipline report id NCMEC gave the submission."""
+    ncmecReportId: String!
+  ): SafetyReport! @requiresPermission(scope: "app", permission: "moderate_safety", scopeArg: "appId")
+  """
+  Creates or updates an app's monthly spend cap (idempotent upsert keyed by org + app) and returns the resulting budget. Once the app's spend this calendar month (UTC) reaches the cap, the platform refuses the app's traffic with spend_cap until the month ends or the cap is raised, as it does for the hourly and daily caps (setAppSpendCaps); 0 removes the budget. It does not move money, charge a card, or alter the wallet balance. Requires the 'manage_billing' app permission.
   """
   setAppBudget(
     """Organization id (BigInt as a decimal string) that owns the app."""
@@ -4251,7 +5544,7 @@ type Mutation {
     """App id (BigInt as a decimal string) whose budget to set."""
     appId: BigInt!
     """
-    Monthly spend cap in minor currency units (cents) of the wallet currency, as a BigInt decimal string. The cap resets each calendar month.
+    Monthly spend cap in minor currency units (cents) of the wallet currency, as a BigInt decimal string: 0 or more (0 removes the budget). The cap resets each calendar month.
     """
     monthlyLimitCents: BigInt!
     """
@@ -4260,7 +5553,20 @@ type Mutation {
     idempotencyKey: String
   ): AppBudget! @requiresPermission(scope: "app", permission: "manage_billing", scopeArg: "appId")
   """
-  Publishes an app to the shared game-api environment. Free under the org's app-slot quota (result.free = true); beyond the quota, publish still succeeds and metered usage is charged to the org wallet. Requires the 'manage_apps' permission on the app's org. Blocked when SHARED_GAME_API_URL is not configured.
+  Saves answers to the organization's project profile. An omitted field keeps its answer; null clears it. When every answer but anythingElse is in, the profile is complete and waits for Crowded Kingdoms' review; approved, it earns the PROFILE free tier level from the start of the next month. Next month's level is checked again at once. Requires the 'manage_billing' org permission.
+  """
+  setOrgProjectProfile(input: SetOrgProjectProfileInput!): OrgProjectProfile! @requiresPermission(scope: "org", permission: "manage_billing", scopeArg: "input.orgId")
+  """
+  Sets the domain the organization gives as its own (studio.com), or clears it with null. A member's confirmed email address at it, or at one of its subdomains, earns the DOMAIN free tier level; a free email provider's domain is refused (FREE_EMAIL_DOMAIN). Next month's level is checked again at once. Requires the 'manage_billing' org permission.
+  """
+  setOrgOwnDomain(
+    """Organization id."""
+    orgId: BigInt!
+    """A host name such as studio.com; null clears it."""
+    domain: String
+  ): OrgFreeTier! @requiresPermission(scope: "org", permission: "manage_billing", scopeArg: "orgId")
+  """
+  Publishes an app to the shared Application API environment. Free under the org's app-slot quota (result.free = true); beyond the quota, publish still succeeds and metered usage is charged to the org wallet. Requires the 'manage_apps' permission on the app's org. Blocked when SHARED_GAME_API_URL is not configured.
   """
   publishAppToShared(
     """App id (BigInt) to publish to the shared environment."""
@@ -4294,7 +5600,7 @@ type Mutation {
     idempotencyKey: String
   ): AppSharedSubscription!
   """
-  Reserve capacity for a shared app. A reservation is a FLOOR, not a ceiling: the platform provisions and holds a minimum for you and does not limit what you may use beyond it. Billed monthly from the org wallet whether or not it is used; upgrades are prorated for the current month. Note that the ~1 MB/s free-tier shaping is lifted by funding a wallet, not by reserving. Requires 'manage_billing' on the app's org.
+  Reserve capacity for a shared app. A reservation is a FLOOR, not a ceiling: the platform provisions and holds a minimum for you and does not limit what you may use beyond it. Billed monthly from the org wallet whether or not it is used; upgrades are prorated for the current month. Requires 'manage_billing' on the app's org.
   """
   setAppReservedThroughput(
     """Org, app, and desired reserved throughput in bytes/s."""
@@ -4325,7 +5631,9 @@ type Mutation {
     enabled: Boolean!
     """Max auto-billed per period, in cents. Null = no limit."""
     limitCents: BigInt
-    """Amount to top up the wallet by on each auto-recharge, in cents."""
+    """
+    Amount to top up the wallet by on each auto-recharge, in cents: at least 1000 ($10), the smallest organization top-up (walletTopUpMinimums); less is refused with TOP_UP_BELOW_MINIMUM.
+    """
     rechargeAmountCents: BigInt
     """Wallet balance at or below which an auto-recharge triggers, in cents."""
     lowWaterThresholdCents: BigInt
@@ -4361,7 +5669,7 @@ type Mutation {
     idempotencyKey: String
   ): Boolean!
   """
-  Creates a Checkout row, opens a hosted payment session with the selected provider, and returns the row with `externalUrl` set — redirect the user there to pay. Status starts PENDING and is reconciled to COMPLETED/FAILED later via provider webhooks (this call does not itself capture funds). The side effect applied on completion depends on `purpose` (e.g. ORG_WALLET_TOPUP credits the org wallet, APP_ACCESS_PURCHASE grants app access). Requires an authenticated user; ORG_WALLET_TOPUP additionally requires the 'manage_billing' org permission. Purposes DONATION and PROPERTY_TOKENS are rejected. Pass `input.idempotencyKey` to make retries safe (a replay returns the first checkout instead of opening a second provider session).
+  Creates a Checkout row, opens a hosted payment session with the selected provider, and returns the row with `externalUrl` set — redirect the user there to pay. Status starts PENDING and is reconciled to COMPLETED/FAILED later via provider webhooks (this call does not itself capture funds). The side effect applied on completion depends on `purpose` (e.g. ORG_WALLET_TOPUP credits the org wallet, APP_ACCESS_PURCHASE grants app access). Requires an authenticated user; ORG_WALLET_TOPUP additionally requires the 'manage_billing' org permission. A wallet top-up below the wallet's smallest top-up ($10 for ORG_WALLET_TOPUP, $5 for PLAYER_WALLET_TOPUP; walletTopUpMinimums) is refused with TOP_UP_BELOW_MINIMUM, and one above $999,999.99 with TOP_UP_ABOVE_MAXIMUM. An APP_ACCESS_PURCHASE is charged in its tier's currency whatever `input.currency` says, and carries the organization that owns the app whatever `input.orgId` says; the ids a purpose does not use (`orgId`, `appId`, `tierId`) are not kept. PayPal is refused with PAYMENT_CURRENCY_NOT_SUPPORTED (400) for a currency outside its two-decimal list, such as a tier priced in yen: use STRIPE. An APP_ACCESS_PURCHASE is refused with BAD_REQUEST for a tier that is free, archived or has no price the provider can charge, before a checkout is created. Purposes DONATION and PROPERTY_TOKENS are rejected. When the provider does not open the session the answer is CHECKOUT_FAILED (502) with a fixed message: nothing was charged, and the call can be made again. A payment that completes but is not the payment asked for (another currency, less than the price, a top-up of another amount, or access the app has since revoked) grants nothing: the checkout becomes FAILED, its `error` says why, and Crowded Kingdoms reviews it. Pass `input.idempotencyKey` to make retries safe (a replay returns the first checkout instead of opening a second provider session).
   """
   createCheckout(
     """
@@ -4370,7 +5678,7 @@ type Mutation {
     input: CreateCheckoutInput!
   ): Checkout!
   """
-  Captures an approved PayPal order after the hosted checkout redirects back, completes the checkout (wallet credit / access grant), and returns the updated Checkout. PayPal webhooks remain a backup for idempotent reconciliation if they arrive later. Requires an authenticated user who owns the checkout.
+  Captures an approved PayPal order after the hosted checkout redirects back and returns the updated Checkout. The checkout completes (wallet credit / access grant) when PayPal reports the capture COMPLETED; while PayPal holds the capture pending the checkout stays PENDING and completes from PayPal’s webhook. A capture PayPal refuses is CHECKOUT_FAILED (502) with a fixed message, and so is one PayPal completed that could not be applied yet: its message says PayPal took the payment and not to pay again, and the same call again applies it. PayPal webhooks remain a backup for idempotent reconciliation if they arrive later. Requires an authenticated user who owns the checkout.
   """
   capturePaypalCheckout(
     """
@@ -4427,13 +5735,15 @@ type Mutation {
     enabled: Boolean!
     """Per-period auto-recharge ceiling; null = no limit."""
     limitCents: BigInt
-    """Amount per recharge (default 1000)."""
+    """
+    Amount per recharge, in cents (default 1000): at least 500 ($5), the smallest player top-up (walletTopUpMinimums); less is refused with TOP_UP_BELOW_MINIMUM.
+    """
     rechargeAmountCents: BigInt
     """Balance threshold that triggers a recharge."""
     lowWaterThresholdCents: BigInt
   ): PlayerAutoBilling!
   """
-  Set the app's player rate-card markup (0..10000 basis points on the platform base price). Markup income accrues per charge to the org's income line and is paid out via the P4b payout ledger. Requires 'manage_billing'.
+  Set the app's player rate-card markup (0..10000 basis points on the platform base price). Markup income is credited to the organization's wallet with each player charge; wallet credit pays only for Crowded Kingdoms fees and is not paid out (API Terms §4.17). Requires 'manage_billing'.
   """
   setPlayerRateMarkup(
     """App whose markup to set."""
@@ -4442,7 +5752,7 @@ type Mutation {
     markupBps: Int!
   ): Int! @requiresPermission(scope: "app", permission: "manage_billing", scopeArg: "appId")
   """
-  Transfer a listing between personal and org ownership (DN-9). The caller must be the current owner (user-owned) or hold manage_compute in the owning org; transfers to an org require manage_compute in the receiving org. SIDE EFFECTS: append-only ownership audit row + replica sync to game-api. Ownership moves listing control and source-access rights; from P4b it also moves proceeds.
+  Transfer a listing between personal and org ownership (DN-9). The caller must be the current owner (user-owned) or hold manage_compute in the owning org; transfers to an org require manage_compute in the receiving org. SIDE EFFECTS: append-only ownership audit row + replica sync to Application API. Ownership moves listing control and source-access rights; from P4b it also moves proceeds.
   """
   transferPlayerCodeListing(
     """Listing, app, and the new owner (user or org)."""
@@ -4473,14 +5783,14 @@ type Mutation {
     approverUserIds: [BigInt!] = []
   ): GridClaimPolicy! @requiresPermission(scope: "app", permission: "manage_apps", scopeArg: "appId")
   """
-  Create or patch an app's Agentic Crowdy Studio policy. Requires 'manage_compute'. Omitted values stay unchanged; first creation starts disabled, killed, and deny-all. A model/tool/mode/risk list naming anything outside the platform allowlist is REFUSED with AGENT_POLICY_INVALID quoting the platform's current list, rather than silently reduced; a list you do send is stored exactly as sent and can only narrow, and omitting it entirely means 'no narrowing', which inherits the platform's list live on every read. Numeric and retention values are still clamped down to platform limits. Locked ZDR/collection/body-retention rules and the operator app kill cannot be changed. SIDE EFFECTS: increments Management's publication revision and appends a sanitized audit event. NOTHING IS PUSHED TO GAME API: its runtime pulls crowdy.studio-agent-policy/1, obtaining a replica the first time a permitted caller asks about an app that has none, and re-pulling an existing replica once it passes refreshAfter (two thirds of its 60s validity). A change therefore reaches enforcement within about a minute for an app already in use, and not at all until someone asks for one that is not. Stable errors: AGENT_POLICY_INVALID, AGENT_POLICY_REVISION_CONFLICT, IDEMPOTENCY_CONFLICT.
+  Create or patch an app's Agentic Crowdy Studio policy. Requires 'manage_compute'. Omitted values stay unchanged; first creation starts disabled, killed, and deny-all. A model/tool/mode/risk list naming anything outside the platform allowlist is REFUSED with AGENT_POLICY_INVALID quoting the platform's current list, rather than silently reduced; a list you do send is stored exactly as sent and can only narrow, and omitting it entirely means 'no narrowing', which inherits the platform's list live on every read. Numeric and retention values are still clamped down to platform limits. Locked ZDR/collection/body-retention rules and the operator app kill cannot be changed. SIDE EFFECTS: increments Management's publication revision and appends a sanitized audit event. NOTHING IS PUSHED TO THE APPLICATION API: its runtime pulls crowdy.studio-agent-policy/1, obtaining a replica the first time a permitted caller asks about an app that has none, and re-pulling an existing replica once it passes refreshAfter (two thirds of its 60s validity). A change therefore reaches enforcement within about a minute for an app already in use, and not at all until someone asks for one that is not. Stable errors: AGENT_POLICY_INVALID, AGENT_POLICY_REVISION_CONFLICT, IDEMPOTENCY_CONFLICT.
   """
   setCrowdyStudioAgentPolicy(
     """App policy patch, expected revision, and required idempotency key."""
     input: SetCrowdyStudioAgentAppPolicyInput!
   ): CrowdyStudioAgentPolicy! @requiresPermission(scope: "app", permission: "manage_compute", scopeArg: "input.appId")
   """
-  Operator only (is_operator or is_super_admin). Patch Management platform Agentic Studio policy and global emergency kill. SIDE EFFECTS: the published kill takes precedence over every app setting, the revision increments, and a sanitized append-only audit event is written. NOTHING IS FANNED OUT TO APPS: Game API pulls crowdy.studio-agent-policy/1 per app, so a platform change reaches an app that already holds a replica within about a minute (refreshAfter is two thirds of a 60s validity) and reaches an app with no replica only when a permitted caller next asks about it. Game API must fail closed if the envelope is missing, malformed, or stale. Narrowing the platform lists narrows every app immediately on its next read, including apps that expressed no narrowing of their own. Hard ZDR/collection/body-retention rules and platform-funded/no-wallet pilot funding cannot be loosened. Stable errors: AGENT_POLICY_INVALID, AGENT_POLICY_REVISION_CONFLICT, IDEMPOTENCY_CONFLICT.
+  Operator only (is_operator or is_super_admin). Patch Management platform Agentic Studio policy and global emergency kill. SIDE EFFECTS: the published kill takes precedence over every app setting, the revision increments, and a sanitized append-only audit event is written. NOTHING IS FANNED OUT TO APPS: Application API pulls crowdy.studio-agent-policy/1 per app, so a platform change reaches an app that already holds a replica within about a minute (refreshAfter is two thirds of a 60s validity) and reaches an app with no replica only when a permitted caller next asks about it. Application API must fail closed if the envelope is missing, malformed, or stale. Narrowing the platform lists narrows every app immediately on its next read, including apps that expressed no narrowing of their own. Hard ZDR/collection/body-retention rules and platform-funded/no-wallet pilot funding cannot be loosened. Stable errors: AGENT_POLICY_INVALID, AGENT_POLICY_REVISION_CONFLICT, IDEMPOTENCY_CONFLICT.
   """
   cpSetCrowdyStudioAgentPlatformPolicy(
     """
@@ -4489,7 +5799,7 @@ type Mutation {
     input: SetCrowdyStudioAgentPlatformPolicyInput!
   ): CrowdyStudioAgentPolicy! @requiresPermission(scope: "operator", permission: "is_operator")
   """
-  Operator only (is_operator or is_super_admin). Publish or release an emergency kill for one app. This state is separate from the app's own kill and always takes precedence in Management's effective envelope; app users cannot clear it. SIDE EFFECTS: revision increment and a sanitized audit event. NOTHING IS PUSHED TO GAME API: preemption takes effect when its runtime next pulls this app's crowdy.studio-agent-policy/1 replica, which is within about a minute for an app already holding one and not at all for an app that does not until a permitted caller asks. Releasing the operator kill does not enable the app or clear its own kill. Stable errors: AGENT_POLICY_INVALID, AGENT_POLICY_REVISION_CONFLICT, IDEMPOTENCY_CONFLICT.
+  Operator only (is_operator or is_super_admin). Publish or release an emergency kill for one app. This state is separate from the app's own kill and always takes precedence in Management's effective envelope; app users cannot clear it. SIDE EFFECTS: revision increment and a sanitized audit event. NOTHING IS PUSHED TO THE APPLICATION API: preemption takes effect when its runtime next pulls this app's crowdy.studio-agent-policy/1 replica, which is within about a minute for an app already holding one and not at all for an app that does not until a permitted caller asks. Releasing the operator kill does not enable the app or clear its own kill. Stable errors: AGENT_POLICY_INVALID, AGENT_POLICY_REVISION_CONFLICT, IDEMPOTENCY_CONFLICT.
   """
   cpSetCrowdyStudioAgentAppKill(
     """
@@ -4594,6 +5904,30 @@ input GrantAppAccessInput {
   idempotencyKey: String
 }
 
+"""
+How a player accepted documents: CLICKWRAP on a Crowded Kingdoms page or an SDK sign-up form, IN_GAME on the app’s own screen (the Minecraft client mod, for example).
+"""
+enum LegalAcceptanceMethod {
+  CLICKWRAP
+  IN_GAME
+}
+
+"""
+A player’s birth date, country and (under 18) parental agreement. Kept as the year and month only.
+"""
+input RecordPlayerAgeInput {
+  """
+  Birth date, YYYY-MM-DD (YYYY-MM is accepted too). Only the year and month are kept, and the age is counted from the last day of that month.
+  """
+  birthDate: String!
+  """The country the player lives in: ISO 3166-1 alpha-2, such as US."""
+  country: String!
+  """
+  True when a player under 18 confirms that a parent or guardian agreed to their account. Required true under 18; ignored at 18 or over.
+  """
+  parentalConfirmation: Boolean
+}
+
 """Request an emailed magic-link to sign in (passwordless)."""
 input RequestLoginLinkInput {
   """Email address to send the one-time sign-in link to."""
@@ -4646,13 +5980,25 @@ input RegisterUserInput {
   """
   gamertag: String
   """
-  True when the player has agreed to the current required legal documents (Game Terms, API Terms, SDK Developer Terms, Free Tier and Billing Basis, Overworld Privacy Policy). A browser signup that omits this, or sends false, is refused with LEGAL_ACCEPTANCE_REQUIRED. Calls with no Origin header may omit it; gameplay tokens stay refused until the documents are stored.
+  True when the player has agreed to the platform's current player documents (playerLegalDocuments). A browser signup that omits this, or sends false, is refused with LEGAL_ACCEPTANCE_REQUIRED. Calls with no Origin header may omit it; gameplay tokens stay refused until the documents are stored.
   """
   acceptLegal: Boolean
   """
-  True when the player attests they are at least 18, or the age of majority where they live if that is higher. Same requirement as acceptLegal: required on a browser signup, optional when the request has no Origin.
+  True when the player attests they are at least 18, or the age of majority where they live if that is higher. Same requirement as acceptLegal while the platform uses the attestation: required on a browser signup, optional when the request has no Origin. Ignored once the platform asks for birthDate instead.
   """
   attestAgeOfMajority: Boolean
+  """
+  Birth date, YYYY-MM-DD (YYYY-MM is accepted too); only the year and month are kept, and the age is counted from the last day of that month. Sent with country. Required on a browser signup once the platform admits players under 18 (AGE_REQUIRED without it); a request with no Origin may omit it and gives it later with recordPlayerAge. Under 13, or under the minimum age where the player is, the signup is refused with AGE_REQUIREMENT_NOT_MET (it names no age) and no account is made; afterwards the same client is refused AGE_REQUIREMENT_NOT_MET whatever it sends: for 24 hours a device that sent the x-ck-device-id header (an opaque random id the client keeps), else for an hour the same address and user agent.
+  """
+  birthDate: String
+  """
+  The country the player lives in, ISO 3166-1 alpha-2 (such as US); required with birthDate. A country Crowded Kingdoms does not serve, declared or detected from the network address, is refused with TERRITORY_NOT_SUPPORTED before an account exists.
+  """
+  country: String
+  """
+  True when a player under 18 confirms that a parent or guardian agreed to their account. Required true under 18; ignored at 18 or over.
+  """
+  parentalConfirmation: Boolean
 }
 
 input ResetPasswordInput {
@@ -4667,6 +6013,22 @@ input LinkIdentityInput {
   provider: String!
   code: String!
   state: String!
+}
+
+"""One document an app requires its players to accept."""
+input AppRequiredDocumentInput {
+  """
+  1-64 lower-case letters, digits and hyphens, unique in the app and not one of the platform's own ids (player-terms, game-terms, ...).
+  """
+  documentId: String!
+  """
+  The version players must accept, 1-128 of letters, digits and . _ : + - (a date is usual: rules-2026-11-01). Changing it asks every player of the app again.
+  """
+  version: String!
+  """Title shown to players, 1-200 characters."""
+  title: String!
+  """https URL where players read the document."""
+  url: String!
 }
 
 input CreateOrganizationInput {
@@ -4686,7 +6048,7 @@ input CreateOrgTokenInput {
   """Optional expiry timestamp; omit for a non-expiring token."""
   expiresAt: DateTime
   """
-  What the token may do: 'players:mint' and/or 'players:manage' (org-managed players). Omit for a token with no scope, which can do nothing.
+  What the token may do: 'players:mint' and 'players:manage' (org-managed players), 'fleet:session' (its game servers' fleet sessions and hub connections, their read of when the players they carry last changed, playerChanges, and their reads of an app's stored voxel edits, listVoxelUpdatesByDistance and voxelUpdateCount), 'seats:manage' (seat plans in its apps: the seat check playerSeats, redeemSeatCode, beginSeatCheckout, seatPlans, issueSeatCode and releaseSeat, and the read of an app's Tebex package mapping, appTebexSeats), in any combination. Omit for a token with no scope, which can do nothing.
   """
   scopes: [String!]
   """
@@ -4705,7 +6067,7 @@ input UpdateOrgTokenInput {
   """
   isActive: Boolean
   """
-  Replace the token's scopes ('players:mint', 'players:manage'); omit to leave unchanged.
+  Replace the token's scopes with these (the same scopes createOrgToken takes: 'players:mint', 'players:manage', 'fleet:session', 'seats:manage'); omit to leave unchanged.
   """
   scopes: [String!]
   """
@@ -4758,12 +6120,14 @@ input CreateAppInput {
   """
   slug: String!
   """
-  Datacenter the app will live in, e.g. 'or' or 'va'. Query placeableDatacenters for the accepted codes and whether each can currently hold an app. REQUIRED and permanent: an app is distributed on app_id, so all of its data lives on one node in one datacenter and that is fixed when the id is minted. Creation FAILS if the datacenter is unknown to this deployment or holds no capacity, rather than creating an app that cannot be routed. There is no default — the instance answering this call may be in a different datacenter from the one you want. Moving an app afterwards is an operator action.
+  Datacenter the app will live in, e.g. 'va'. Query placeableDatacenters for the accepted codes and whether each can currently hold an app. REQUIRED and permanent: an app is distributed on app_id, so all of its data lives on one node in one datacenter and that is fixed when the id is minted. Creation FAILS if the datacenter is unknown to this deployment or holds no capacity, rather than creating an app that cannot be routed. There is no default — the instance answering this call may be in a different datacenter from the one you want. Moving an app afterwards is an operator action.
   """
   datacenter: String!
   """Optional short plain-text description for listings."""
   description: String
-  """Optional initial visibility. Defaults to PUBLIC when omitted."""
+  """
+  Optional initial visibility. Defaults to UNLISTED when omitted: set PUBLIC to list the app in the marketplace.
+  """
   visibility: AppVisibility
   """Optional initial lifecycle status. Defaults to LIVE when omitted."""
   status: AppStatus
@@ -4792,11 +6156,11 @@ input UpdateAppInput {
   """
   metadata: String
   """
-  Open (true) or close (false) the app's wilderness to voxel and chunk writes: chunks that no grid but the app's world grid covers. Closing refuses every write there, whoever makes it; each game API replica, and each realtime server for a client's direct voxel updates, acts on the change within about 15 seconds. Omit to leave unchanged.
+  Open (true) or close (false) the app's wilderness to voxel and chunk writes: chunks that no grid but the app's world grid covers. Closing refuses every write there, whoever makes it; each Application API replica, and each realtime server for a client's direct voxel updates, acts on the change within about 15 seconds. Omit to leave unchanged.
   """
   wildernessWritesOpen: Boolean
   """
-  Turn replay logging on (true) or off (false): record every client message the realtime servers accept for this app (keep-alives included), kept for the input log's published retention and billed as stored input logs (input_log_storage_byte_hours, no free allowance). Turning it ON is refused with INPUT_LOG_FUNDS_NEEDED unless the org's wallet can spend at least the projected cost of keeping one retention period of the app's recent traffic, or the org is billing-exempt; turning it off always succeeds, and what was already recorded goes on billing until it ages out. Recording starts and stops within about 15 seconds. Omit to leave unchanged.
+  Turn replay logging (the safety log) on (true) or off (false): record every client message the realtime servers accept for this app (keep-alives included), kept for the input log's published retention and billed as stored input logs (input_log_storage_byte_hours, no free allowance). Turning it ON is refused with INPUT_LOG_FUNDS_NEEDED unless the org's wallet can spend at least the projected cost of keeping one retention period of the app's recent traffic, or the org is billing-exempt. Turning it off is refused with SAFETY_LOG_REQUIRED while the app admits players under 18 (its minimum player age, or the platform's, is under 18); otherwise it succeeds, and what was already recorded goes on billing until it ages out. Recording starts and stops within about 15 seconds. Omit to leave unchanged.
   """
   replayLoggingEnabled: Boolean
   """
@@ -4804,9 +6168,37 @@ input UpdateAppInput {
   """
   replayLoggingRecordsMedia: Boolean
   """
+  With replay logging on, record the app's voice (sendAudioPacket) and channel audio (sendChannelAudio) (true, the default) or leave them out (false). Overrides replayLoggingRecordsMedia for voice when both are given; replayLoggingRecordsMedia then reads true if voice or video is recorded. Omit to leave unchanged.
+  """
+  replayLoggingRecordsVoice: Boolean
+  """
+  With replay logging on, record the app's webcam video (sendVideoPacket) (true, the default) or leave it out (false). Overrides replayLoggingRecordsMedia for video when both are given; replayLoggingRecordsMedia then reads true if voice or video is recorded. Omit to leave unchanged.
+  """
+  replayLoggingRecordsVideo: Boolean
+  """
   Grid permission keys a player's claim grants its owner on the claimed grid (at most 8; active grid keys; never a player-code key). An empty list grants none. Applies to claims made from now on. Omit to leave unchanged.
   """
   claimOwnerKeys: [String!]
+  """
+  The youngest age the app admits, 13 to 18. It only ever raises the platform's minimum (18 until players 13 and over are admitted, then 13), never lowers it; younger players are refused AGE_REQUIREMENT_NOT_MET at their next mint or refresh. null returns the app to the platform's minimum. Omit to leave unchanged.
+  """
+  minPlayerAge: Int
+  """
+  Seconds a realtime session may go without gameplay input before the replication server releases it with reason idle: 60 to 86400, or 0 to turn the timeout off. null returns the app to the platform default (900 seconds). Takes effect within about 15 seconds, for sessions already open too. Omit to leave unchanged.
+  """
+  idleTimeoutSeconds: Int
+  """
+  The most speakers whose spatial voice one player's game may name in its speaker list: 1 to 32. A longer list is refused. null returns the app to 32. The realtime servers apply it within about 15 seconds, to lists already sent too. Omit to leave unchanged.
+  """
+  maxVoiceSpeakers: Int
+  """
+  The most speakers whose webcam video one player's game may name in its speaker list: 1 to 32. A longer list is refused. null returns the app to 32. The realtime servers apply it within about 15 seconds, to lists already sent too. Omit to leave unchanged.
+  """
+  maxVideoSpeakers: Int
+  """
+  Tell the fleet session that carries a player when that player's app state is written (true), or do not (false, the default). With it on, every write of a carried player's app state (updateUserAppState, deleteUserAppState, a hub's players.set_state) sends that session a player-changed notice with what 8, at most one a second for a player. A notice does not say who wrote, so a game server that saves the state of the players it carries is told of its own saves: turn it on when something other than that server writes a player's state, and expect a notice for each of the server's own writes too. playerChanges answers appStateChangedAt whatever this says, and changes to teams, channels, contacts, blocks and communication settings notify whatever this says. Takes effect within about 30 seconds. Omit, or send null, to leave unchanged.
+  """
+  appStateNotices: Boolean
 }
 
 input AdmitAppCodeInput {
@@ -4835,7 +6227,7 @@ input MintAppTokenInput {
 }
 
 """
-Input for createPortalAuthorizationCode: the Overworld (identity origin, holding the session token) mints a one-time code the destination game exchanges for an app token. Browser handoff path; pair with a PKCE verifier held by the destination game origin.
+Input for createPortalAuthorizationCode: the identity origin holding the session token (Studio's hosted sign-in, or a native launcher) mints a one-time code the destination game exchanges for an app token. Browser handoff path; pair with a PKCE verifier held by the destination game origin.
 """
 input CreatePortalAuthorizationCodeInput {
   """Numeric id of the target app the player is portaling into."""
@@ -4847,7 +6239,7 @@ input CreatePortalAuthorizationCodeInput {
   """PKCE method: "S256" (default, recommended) or "plain"."""
   codeChallengeMethod: String
   """
-  Where to redirect the player after issuing the code. Must match the target app's configured launch_url origin when set.
+  Where to redirect the player after issuing the code. Must match, by origin, one of the target app's registered redirect URIs or its launch URL; an app with neither refuses every code.
   """
   redirectUri: String!
 }
@@ -4877,7 +6269,7 @@ input CurrentServerInput {
 }
 
 """
-Approve (consent to) an app receiving app-scoped tokens via the Overworld portal.
+Approve (consent to) an app receiving app-scoped tokens through a portal authorization code.
 """
 input AuthorizeAppInput {
   """App to authorize."""
@@ -4916,6 +6308,22 @@ input MintManagedPlayerTokenInput {
   How long this sign-in lasts, in seconds (default and maximum: the org's settings). The app token refreshes (refreshAppToken) until then; after it, sign the player in again.
   """
   sessionTtlSeconds: Int
+  """
+  The player's age in whole years, as your organization knows it. Stored as a bracket (under_13, 13_15, 16_17, 18_plus), which hubs read and which sets a minor's defaults; a player under 13, or under the app's or the country's minimum, is refused AGE_REQUIREMENT_NOT_MET before it is created or signed in, and then refused again, whatever the age, for 24 hours. A player that exists and is asserted under 13 is deleted, as deleteManagedPlayer does. Optional while every player is 18 or older under the Org-Managed Players Addendum (omitted, the player counts as 18_plus); required once players 13 and over are admitted (AGE_REQUIRED without it).
+  """
+  ageYears: Int
+  """
+  The country the player lives in, ISO 3166-1 alpha-2 (such as US). A country Crowded Kingdoms does not serve is refused TERRITORY_NOT_SUPPORTED, and a country's own minimum age applies. Stored on the player; optional until players 13 and over are admitted, required after.
+  """
+  country: String
+  """
+  The region the player lives in, ISO 3166-2 within country (such as UA-30). Required in a country Crowded Kingdoms checks by region (territoryPolicies lists its regions): without it, or in a blocked region, the player is refused TERRITORY_NOT_SUPPORTED. Checked at each sign-in, not stored.
+  """
+  region: String
+  """
+  The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM_BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
+  """
+  queueTicket: String
 }
 
 input ProvisionManagedPlayersInput {
@@ -4949,6 +6357,16 @@ input UpdateManagedPlayerInput {
   True disables the player (no sign-in; every session ends now, Buddy and ck-exec included). False enables a player the org disabled.
   """
   disabled: Boolean
+}
+
+"""The players of one organization to delete in one call."""
+input DeleteManagedPlayersInput {
+  """The organization (an org token's own, if one is used)."""
+  orgId: BigInt!
+  """
+  The ids your organization knows the players by: 1 to 100 of them, each 1 to 256 characters. One sent twice is deleted once.
+  """
+  externalIds: [String!]!
 }
 
 input RegisterOrgSigningKeyInput {
@@ -4985,6 +6403,91 @@ input ExchangeManagedPlayerAssertionInput {
   The compact JWS your organization signed for this player (header alg EdDSA, ES256 or RS256 with a registered kid; claims iss, aud, sub, iat, exp at most 300 s after iat, a fresh jti, and optionally gamertag). Use each once.
   """
   assertion: String!
+  """
+  The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM_BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
+  """
+  queueTicket: String
+}
+
+"""The app to open a fleet session in."""
+input OpenFleetSessionInput {
+  """
+  One of the organization's apps (BigInt as a decimal string), in the org token's app list if it has one.
+  """
+  appId: BigInt!
+}
+
+"""The fleet session to keep, and where it is connected."""
+input RefreshFleetSessionInput {
+  """The app the session is in (BigInt as a decimal string)."""
+  appId: BigInt!
+  """The session's gameTokenId, from openFleetSession."""
+  gameTokenId: BigInt!
+  """
+  The realtime server the session is connected to: the ip4 or the ip6 it was given, and the clientPort. When that server still serves the app the session stays on it. Leave it out, or name one that no longer serves, and the answer names a new server to connect to: use that after a realtime server told the session to move. An address that is not a valid IPv4 or IPv6 address is refused BAD_REQUEST, and the session is left as it was.
+  """
+  currentServer: FleetCurrentServerInput
+}
+
+"""
+The realtime server a fleet session is connected to, named by the address the session connected to and its port. Give ip4 or ip6, the one the session connected to. Giving both, or neither, is refused BAD_REQUEST.
+"""
+input FleetCurrentServerInput {
+  """
+  The server's `ip4` as openFleetSession or refreshFleetSession returned it, when the session connected over IPv4. Dotted decimal, such as 203.0.113.10.
+  """
+  ip4: String
+  """
+  The server's `ip6` as openFleetSession or refreshFleetSession returned it, when the session connected over IPv6. An IPv6 address with no zone, brackets or port, such as 2001:db8::10.
+  """
+  ip6: String
+  """The server's `clientPort`, 1 to 65535."""
+  clientPort: Int!
+}
+
+"""The fleet session to end."""
+input CloseFleetSessionInput {
+  """The app the session is in (BigInt as a decimal string)."""
+  appId: BigInt!
+  """The session's gameTokenId, from openFleetSession."""
+  gameTokenId: BigInt!
+}
+
+"""
+Answers to the project profile. An omitted field keeps its answer; null clears it. Complete when every answer but anythingElse is in; startingFromScratch true answers the networking question.
+"""
+input SetOrgProjectProfileInput {
+  """Organization id."""
+  orgId: BigInt!
+  """
+  What the organization is building: a game, an experience or another application (2,000 characters at most).
+  """
+  whatBuilding: String
+  worldShape: ProjectWorldShape
+  playersPerWorldLaunch: Int
+  """AI agents that act in one world at launch; 0 when none do."""
+  agentsPerWorldLaunch: Int
+  playersInViewLaunch: Int
+  playersPerWorldYear1: Int
+  """AI agents that act in one world a year on; 0 when none do."""
+  agentsPerWorldYear1: Int
+  playersInViewYear1: Int
+  stage: ProjectStage
+  launchDate: DateTime
+  """200 characters at most."""
+  engine: String
+  logicLocation: ProjectLogicLocation
+  """2,000 characters at most."""
+  currentNetworking: String
+  """US cents a month, 0 to 2,000,000,000."""
+  currentNetworkingMonthlyCostCents: Int
+  """
+  True when starting from scratch: it answers the networking question in place of currentNetworking and its cost.
+  """
+  startingFromScratch: Boolean
+  referenceConsent: Boolean
+  """Optional; 2,000 characters at most."""
+  anythingElse: String
 }
 
 """
@@ -4996,7 +6499,7 @@ input SetAppReservedThroughputInput {
   """App to configure reserved realtime (UDP) capacity for."""
   appId: BigInt!
   """
-  Reserved sustained realtime capacity in bytes/s (decimal MB/s: 1_000_000 = 1 MB/s). 0 clears the reservation, which releases the provisioned floor and stops the monthly fee; it does not change how the app is shaped, because the ~1 MB/s free-tier cap is decided by whether the org can be charged rather than by whether it holds a reservation. A reservation buys capacity, not volume: the fee is charged in addition to metered usage and includes no data allowance.
+  Reserved sustained realtime capacity in bytes/s (decimal MB/s: 1_000_000 = 1 MB/s). 0 clears the reservation, which releases the provisioned floor and stops the monthly fee. A reservation buys capacity, not volume: the fee is charged in addition to metered usage and includes no data allowance.
   """
   reservedBytesPerSec: BigInt!
 }
@@ -5025,7 +6528,7 @@ input CreateCheckoutInput {
   """
   planId: BigInt
   """
-  Charge amount in minor currency units (cents) of `currency`, as a BigInt decimal string. Required for ORG_WALLET_TOPUP.
+  Charge amount in minor currency units (cents) of `currency`, as a BigInt decimal string. Required for ORG_WALLET_TOPUP and PLAYER_WALLET_TOPUP, and at least the wallet’s smallest top-up: 1000 ($10) for ORG_WALLET_TOPUP and 500 ($5) for PLAYER_WALLET_TOPUP (walletTopUpMinimums); less is refused with TOP_UP_BELOW_MINIMUM.
   """
   amountCents: BigInt
   """ISO-4217 currency code, lowercase (e.g. "usd"). Defaults to "usd"."""

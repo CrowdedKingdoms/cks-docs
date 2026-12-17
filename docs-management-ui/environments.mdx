@@ -8,7 +8,7 @@ import DocImage from '@site/src/components/DocImage';
 
 # Apps on the shared platform
 
-Every customer app runs on the **shared Game API** — a managed, multi-tenant endpoint scoped by your **`appId`**. You do not provision VMs, pick datacenters, or wait for a dedicated stack.
+Every customer app runs on the **shared Application API** — a managed, multi-tenant endpoint scoped by your **`appId`**. You do not provision VMs, pick datacenters, or wait for a dedicated stack.
 
 :::tip[Primary path for new studios]
 If you are standing up your **first game**, start with **[Create your first app](/management-ui/create-your-first-app)**. That wizard registers the app on the shared platform and it is **immediately usable** after create.
@@ -20,17 +20,17 @@ After create, use **[Connecting to your app](/management-ui/connecting)** for en
 
 | Concept | Detail |
 | ------- | ------ |
-| **Shared endpoint** | One Game API fleet (`https://ck.prod.crowdedkingdoms.com`), with a host per datacenter. |
+| **Shared endpoint** | One Application API fleet (`https://ck.prod.crowdedkingdoms.com`), with a host per datacenter. |
 | **App scoping** | Traffic is isolated by `appId` — your players only see your app's world data. |
-| **Discovery** | Read `gameApiUrl` from the app record or `mintAppToken`; or call public `platformConfig` for tier defaults. |
+| **Discovery** | Read `applicationApiUrl` from the app record or `mintAppToken`; or call public `platformConfig` for tier defaults. |
 
 Programmatic discovery (no auth):
 
 ```graphql
 query {
   platformConfig {
-    sharedGameApiUrl
-    sharedGameApiWsUrl
+    sharedApplicationApiUrl
+    sharedApplicationApiWsUrl
     freeAppsPerOrg
   }
 }
@@ -44,7 +44,7 @@ query {
     appId
     deploymentTarget   # "shared"
     runtimeStatus      # "active" — immediately usable
-    gameApiUrl
+    applicationApiUrl
   }
 }
 ```
@@ -53,7 +53,7 @@ query {
 
 Open **`/orgs/:orgSlug/apps/:appSlug`** for studio operations on a single game:
 
-- **Connection info** — `gameApiUrl` and WebSocket URL for clients (same shared host for all apps on the tier).
+- **Connection info** — `applicationApiUrl` and WebSocket URL for clients (same shared host for all apps on the tier).
 - **Access tiers** — marketplace and entitlement settings.
 - **Granted users** — who can play or manage the app.
 - **Runtime status** — `active`, or a denial reason when wallet, caps, or subscription block traffic.
@@ -66,34 +66,34 @@ Some screenshots in this section were captured before the shared-only UI pivot. 
 
 ## Free tier and wallet
 
-- **Free apps:** up to `platformConfig.freeAppsPerOrg` (default **3**) per org.
-- **Free usage allowance:** each app includes a small hourly metered allowance at no cost.
-- **Above allowance:** usage debits the org **wallet** at published rates.
-- **Auto-billing:** optional saved card tops up the wallet when balance runs low.
+- **Free allowance:** an organization's apps share one free allowance each calendar month (UTC), and making more apps does not add to it. **[Free tier](/management-api/shared-environment#free-tier)** lists the amounts.
+- **Free data tier:** the organization's free data out and data in follow its tier, from 15 GB up to 500 GB a month each ([Free data tiers](/management-api/shared-environment#free-data-tiers)). The org's **Plan and Usage** tab shows this month's tier, next month's, and each tier's condition. A member who manages billing gives the studio's own domain there (a member's confirmed account email must be at it), and **Answer the questions** opens the project profile: seven questions, the last one optional. Crowded Kingdoms reviews each complete profile before the Profile tier applies, and the tab shows whether it is waiting for review, approved, or declined. A tier the organization reaches applies from the start of the next month.
+- **Above the allowance:** usage debits the organization **wallet** at the published rates. If the wallet cannot cover it, CK denies each app that keeps using a meter whose allowance is used up, within about a minute.
+- **Auto-billing:** an optional saved card tops up the wallet when the balance runs low.
 
 Top up or configure auto-billing from the org **Wallet** tab before heavy testing or launch.
 
 ## Permissions and tokens
 
 - **Org members** manage apps through the UI according to org RBAC.
-- **Org API tokens** (created under the org **Tokens** tab) can call the same Management API mutations your user can, for automation — see the [Management API schema reference](/management-api/reference/graphql-overview) for `createApp`, `mintAppToken`, and related types.
+- **Org API tokens** (created under the org **Tokens** tab) are for your organization's own servers. They call the [org-managed player](/management-api/org-managed-players) fields (scopes `players:mint` and `players:manage`), a game server's [fleet session](/management-api/fleet-sessions#six-application-api-calls-take-the-org-token) fields (scope `fleet:session`), and the few other fields whose reference page says they take an org token; any other field answers `ORG_TOKEN_NOT_ALLOWED`. For other automation, such as `createApp` or `mintAppToken`, sign in with an account your studio holds: see the [Management API schema reference](/management-api/reference/graphql-overview).
 
-Keep tokens secret; they grant org-level power equivalent to a highly privileged member.
+Keep org tokens secret: whoever holds one can sign in and manage your organization's managed players, and with `fleet:session` can run a game server for them.
 
 ## Dedicated environments (not self-service)
 
-**Dedicated** and **developer sandbox** stacks (isolated Game API + database + Buddy per org) were **retired without replacement** — not moved behind the operator console. There is no per-tenant stack to provision and no API for one. Contact Crowded Kingdoms if you need enterprise isolation.
+Self-serve **dedicated** and **developer sandbox** stacks (an isolated Application API, database and realtime servers per org) were retired; private environments exist only by Enterprise Agreement. There is no per-tenant stack to provision yourself and no API for one. Contact Crowded Kingdoms if you need one.
 
-- Customer integration docs: **[Shared environment & billing](/management-api/shared-environment)** and **[CrowdyJS → Loading an app's Game API](/crowdyjs/shared-environment-routing)**.
+- Customer integration docs: **[Shared environment & billing](/management-api/shared-environment)** and **[CrowdyJS → Loading an app's Application API](/crowdyjs/shared-environment-routing)**.
 - Every app uses the shared platform (`publishAppToShared`); customer-provisioned environments were retired.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | ------- | --------------- |
-| Cannot connect to Game API | Mint an **app-scoped token** (`mintAppToken`); identity session tokens are rejected for gameplay. |
+| Cannot connect to Application API | Mint an **app-scoped token** (`mintAppToken`); identity session tokens are rejected for gameplay. |
 | `runtimeStatus` denied | Wallet empty, spend cap hit, or subscription lapsed — see [Shared environment & billing](/management-api/shared-environment). |
-| Wrong Game API URL | Use `app.gameApiUrl` or `platformConfig.sharedGameApiUrl`. Do not compose a hostname. |
+| Wrong Application API URL | Use `app.applicationApiUrl` or `platformConfig.sharedApplicationApiUrl`. Do not compose a hostname. |
 | Token expired | Call `refreshAppToken` on the Management API before retrying gameplay. |
 
 ## Next steps
