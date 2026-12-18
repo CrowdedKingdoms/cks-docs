@@ -1,181 +1,543 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
+/* Docs home page: the redesign's hero, start-here cards, SDK cards and rows. */
 
-.heroBanner {
-  padding: 1.75rem 0 1.5rem;
+.home {
+  --bar: var(--ifm-navbar-height);
+}
+
+.icon {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero {
+  padding: 63px 24px 54px;
   text-align: center;
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--color-border);
+  background: var(--ck-paper);
+  border-bottom: 1px solid var(--ck-line);
 }
 
-.heroBadge {
+.chip {
   display: inline-block;
-  margin: 0 0 0.65rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid rgba(184, 110, 0, 0.35);
-  background: rgba(184, 110, 0, 0.1);
-  color: #b86e00;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  margin: 0 auto 18px;
+  padding: 4px 12px;
+  border: 1px solid var(--ck-orange);
+  border-radius: 99px;
+  background: var(--ck-tint);
+  color: var(--ck-warm);
+  font: 700 0.72rem/1.5 'Inter', sans-serif;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-[data-theme='dark'] .heroBadge {
-  color: #ffb84d;
-  border-color: rgba(255, 184, 77, 0.4);
-  background: rgba(255, 184, 77, 0.1);
 }
 
 .heroTitle {
-  margin-bottom: 0.4rem;
-  font-family: var(--ifm-heading-font-family);
-  font-weight: 800;
-  font-size: clamp(1.6rem, 3.5vw, 2.25rem);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  text-transform: none;
-}
-
-.heroSubtitle {
-  margin: 0 auto 1rem;
-  max-width: 48rem;
-  color: var(--color-gray);
-  font-size: 1rem;
-  line-height: 1.45;
-}
-
-[data-theme='dark'] .heroSubtitle {
-  color: rgba(255, 255, 255, 0.72);
-}
-
-@media screen and (max-width: 1100px) {
-  .heroBanner {
-    padding: 1.25rem 1rem 1rem;
-  }
-}
-
-/* Homepage cards: two columns between tablet and wide-nav collapse */
-@media screen and (min-width: 997px) and (max-width: 1100px) {
-  .sections :global(.col--4) {
-    --ifm-col-width: calc(50% - var(--ifm-spacing-horizontal));
-    flex: 0 0 var(--ifm-col-width);
-    max-width: var(--ifm-col-width);
-  }
-}
-
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-}
-
-.buttons :global(.button) {
-  padding: 0.55rem 1.1rem;
-  font-size: 0.95rem;
-}
-
-/* Primary CTA: filled ember */
-.heroCtaPrimary {
-  background: var(--color-ember) !important;
-  border: 1px solid var(--color-ember);
-  color: #ffffff !important;
-}
-
-.heroCtaPrimary:hover {
-  background: var(--color-ember-hover) !important;
-  border-color: var(--color-ember-hover);
-  color: #ffffff !important;
-  text-decoration: none;
-}
-
-/* Ghost CTA: readable before hover in light and dark hero */
-.heroCta {
-  background: transparent !important;
-  border: 1px solid var(--color-black);
-  color: var(--color-black) !important;
-}
-
-.heroCta:hover {
-  background: var(--color-black) !important;
-  border-color: var(--color-black);
-  color: #ffffff !important;
-  text-decoration: none;
-}
-
-[data-theme='dark'] .heroCta {
-  background: transparent !important;
-  border: 1px solid #ffffff;
-  color: #ffffff !important;
-}
-
-[data-theme='dark'] .heroCta:hover {
-  background: var(--color-ember) !important;
-  border-color: var(--color-ember);
-  color: var(--color-black) !important;
-}
-
-.sections {
-  padding: 0 0 2.5rem;
-}
-
-.section {
-  padding: 2rem 0 0.5rem;
-}
-
-.sectionTitle {
-  margin-bottom: 1rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  margin: 0;
+  font: 700 clamp(1.9rem, 3.92vw, 4.1rem) / 1.16 'Montserrat', Arial, sans-serif;
+  letter-spacing: -0.018em;
+  word-spacing: 0.045em;
   text-transform: uppercase;
-  color: var(--color-gray);
 }
 
-.cardCol {
-  margin-bottom: 1.25rem;
+.heroTitle span {
+  color: var(--ck-orange);
+}
+
+.sub {
+  max-width: 44rem;
+  margin: 14px auto 0;
+  color: var(--ck-dim);
+  font-size: 1.06rem;
+  text-wrap: balance;
+}
+
+.bigSearch {
   display: flex;
+  align-items: center;
+  width: min(100%, 660px);
+  height: 62px;
+  margin: 28px auto 0;
+  gap: 14px;
+  padding: 0 16px 0 21px;
+  border: 1px solid var(--ck-edge);
+  border-radius: 13px;
+  background: var(--ck-bg);
+  box-shadow: 0 6px 20px #1722340a, 0 2px 4px #17223408;
+  color: var(--ck-dim);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s, box-shadow 0.16s, color 0.16s;
 }
 
-.card {
+.bigSearch:hover {
+  border-color: var(--ck-orange);
+  box-shadow: 0 0 0 3px #ea890017;
+  color: var(--ck-ink);
+}
+
+.bigSearchIcon {
+  composes: icon;
+  width: 22px;
+  height: 22px;
+  color: var(--ck-ink);
+  flex: none;
+}
+
+.bigSearch kbd {
+  margin-left: auto;
+  padding: 3px 7px;
+  border: 1px solid var(--ck-line);
+  border-radius: 5px;
+  background: var(--ck-paper);
+  box-shadow: none;
+  color: var(--ck-dim);
+  font: normal 0.84rem 'Inter', sans-serif;
+  white-space: nowrap;
+}
+
+.short {
+  display: none;
+}
+
+.ctas {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--ck-line);
+  border-radius: 10px;
+  background: var(--ck-bg);
+  color: var(--ck-ink);
+  font-weight: 600;
+  transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+
+.cta:hover {
+  border-color: var(--ck-orange);
+  color: var(--ck-warm);
+  text-decoration: none;
+}
+
+.cta.primary {
+  border-color: var(--ck-orange);
+  background: var(--ck-orange);
+  color: var(--ck-on-orange);
+}
+
+.cta.primary:hover {
+  background: var(--ck-warm);
+  color: #ffffff;
+}
+
+.wrap {
+  width: min(1120px, 90%);
+  margin: auto;
+}
+
+.part {
+  padding: 50px 0;
+}
+
+.part h2,
+.rows h2 {
+  margin-bottom: 23px;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.build {
+  border-top: 1px solid var(--ck-line);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.after {
+  margin-top: 16px;
+}
+
+.run {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+  padding: 20px 22px;
+  border: 1px solid var(--ck-line);
+  border-radius: 14px;
+  background: var(--ck-bg);
+  box-shadow: var(--ck-shadow);
+  color: var(--ck-ink);
+  transition: border-color 0.16s, transform 0.16s;
+}
+
+.run:hover,
+.row:hover {
+  border-color: var(--ck-orange);
+  color: var(--ck-warm);
+  text-decoration: none;
+}
+
+.run b,
+.row b {
+  display: block;
+  letter-spacing: -0.02em;
+}
+
+.run b {
+  font-size: 1.05rem;
+}
+
+.run p,
+.row p {
+  margin: 4px 0 0;
+  color: var(--ck-dim);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.itemIcon {
+  composes: icon;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  color: var(--ck-orange);
+}
+
+.sdks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.sdk {
+  position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
-  text-decoration: none;
-  color: inherit;
-  transition:
-    transform 120ms ease,
-    box-shadow 120ms ease;
+  min-width: 0;
+  border: 1px solid var(--ck-line);
+  border-radius: 14px;
+  background: var(--ck-bg);
+  box-shadow: var(--ck-shadow);
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
-.card:hover {
+.sdk:hover,
+.sdk:focus-within {
+  border-color: var(--ck-orange);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 7px 22px #161e270b;
+}
+
+.sdkMain {
+  flex: 1;
+  padding: 23px 22px 20px;
+  color: var(--ck-ink);
+}
+
+.sdkMain:hover {
+  color: var(--ck-warm);
   text-decoration: none;
-  color: inherit;
 }
 
-.cardTitle {
+.sdkMain > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.sdkMain > div > span {
+  flex-shrink: 0;
+}
+
+.sdkMain svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.sdkMain h3 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.13rem;
+  line-height: 1.27;
+  letter-spacing: -0.02em;
 }
 
-.cardDescription {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: var(--color-gray);
+.sdkMain small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ck-dim);
+  font-size: 0.82rem;
 }
 
-[data-theme='dark'] .cardDescription {
-  color: rgba(255, 255, 255, 0.72);
+.sdkMain p {
+  margin: 15px 0 0;
+  color: var(--ck-dim);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.ts {
+  color: #3278c6;
+}
+
+.py {
+  color: var(--ck-ink);
+}
+
+.cpp {
+  color: #245d9c;
+}
+
+.ue {
+  color: var(--ck-ink);
+}
+
+[data-theme='dark'] .ts {
+  color: #5b9be0;
+}
+
+[data-theme='dark'] .cpp {
+  color: #6aa3e6;
+}
+
+.sdkFoot {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  margin: 0 21px;
+  padding: 13px 0;
+  border-top: 1px solid var(--ck-hair);
+  font-size: 0.875rem;
+}
+
+.sdkFoot a {
+  color: var(--ck-ink);
+}
+
+.sdkFoot a:first-child {
+  color: var(--ck-warm);
+  font-weight: 700;
+}
+
+.sdkFoot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+  padding: 32px 0 60px;
+  border-top: 1px solid var(--ck-line);
+}
+
+.rows h2 {
+  margin-bottom: 13px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--ck-hair);
+  color: var(--ck-ink);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row .itemIcon {
+  width: 23px;
+  height: 23px;
+  margin-top: 2px;
+}
+
+@media (max-width: 1210px) {
+  .sdks {
+    gap: 12px;
+  }
+
+  .sdkMain {
+    padding: 19px 15px;
+  }
+
+  .sdkMain > div {
+    gap: 9px;
+  }
+
+  .sdkFoot {
+    margin: 0 15px;
+  }
+
+  .sdkMain h3 {
+    font-size: 1.03rem;
+  }
+}
+
+@media (max-width: 980px) {
+  .hero {
+    padding: 50px 20px;
+  }
+
+  .bigSearch {
+    width: min(80%, 570px);
+  }
+
+  .sdks {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .sdkMain {
+    padding: 23px;
+  }
+
+  .sdkFoot {
+    margin: 0 23px;
+  }
+
+  .sdkMain h3 {
+    font-size: 1.12rem;
+  }
+}
+
+@media (max-width: 650px) {
+  .hero {
+    padding: 42px 18px 32px;
+  }
+
+  .chip {
+    margin-bottom: 14px;
+  }
+
+  .heroTitle {
+    font-size: clamp(1.35rem, 6.55vw, 2.5rem);
+  }
+
+  .heroTitle span {
+    display: block;
+  }
+
+  .sub {
+    font-size: 0.95rem;
+  }
+
+  .bigSearch {
+    width: 100%;
+    height: 53px;
+    margin-top: 24px;
+    padding: 0 15px;
+    gap: 10px;
+  }
+
+  .bigSearch kbd,
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .bigSearchIcon {
+    width: 19px;
+  }
+
+  .ctas {
+    gap: 8px;
+  }
+
+  .cta {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .part {
+    padding: 31px 0;
+  }
+
+  .part h2,
+  .rows h2 {
+    margin-bottom: 17px;
+    font-size: 1.3rem;
+  }
+
+  .grid2 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .after {
+    margin-top: 10px;
+  }
+
+  .run {
+    padding: 16px;
+  }
+
+  .sdks {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .sdkMain {
+    padding: 15px 13px;
+  }
+
+  .sdkMain svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sdkMain h3 {
+    font-size: 1rem;
+  }
+
+  .sdkFoot {
+    margin: 0 13px;
+    gap: 18px;
+    padding: 11px 0;
+    font-size: 0.82rem;
+  }
+
+  .rows {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 32px 0;
+  }
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .sdkFoot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run,
+  .sdk,
+  .cta,
+  .bigSearch {
+    transition: none;
+  }
 }
