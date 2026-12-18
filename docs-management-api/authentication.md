@@ -14,8 +14,9 @@ A user authenticates one of three ways, and every path returns an identity
   `availableLoginProviders` lists any it turns on (see Social / OIDC below).
 
 These are peers on one email-keyed account rather than alternatives: an account
-created by magic link can later add a password, and signing in with Google and
-with a magic link for the same verified address resolves to the same account.
+created by magic link can later add a password, and a password and a magic link for
+the same verified address sign in to the same account. A social provider, once one is
+turned on, links to that account the same way.
 
 :::danger[Building a browser game on your own domain? You do not call these.]
 Since **2026-09-08** (ck-api v1.88.0) every sign-in mutation on this page --
@@ -328,11 +329,11 @@ see [Managing passwords](/crowdyjs/readme#managing-passwords).
 
 ## Federated identities (linking sign-in methods)
 
-An account can have several linked sign-in identities (a Google identity, an email
-magic-link identity, …). The account is created on **first** sign-in; on later
-sign-ins an identity is matched by `(provider, subject)` and linked to an existing
-account by **verified email**, so signing in with Google and with a magic link for
-the same verified address resolves to one account.
+An account can have several linked sign-in identities (a password, an email
+magic-link identity, and a social identity once a provider is turned on). The account is
+created on **first** sign-in; on later sign-ins an identity is matched by
+`(provider, subject)` and linked to an existing account by **verified email**, so every
+sign-in method for the same verified address resolves to one account.
 
 ```graphql
 # The signed-in user's linked identities (requires a session token).

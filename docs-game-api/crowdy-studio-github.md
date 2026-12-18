@@ -86,7 +86,7 @@ until you uninstall it there).
 
 Two places offer the same connect flow; use whichever is open:
 
-- **CK Studio (web):** **Account → Connected apps → GitHub repositories**.
+- **Crowded Kingdoms Studio (web):** **Account → Connected apps → GitHub repositories**.
 - **Crowdy Studio (editor):** the **GitHub repository** card in the project
   settings pane.
 
@@ -94,7 +94,7 @@ Two places offer the same connect flow; use whichever is open:
    the repositories to grant (start with one). GitHub returns you to a page on
    the Crowded Kingdoms API that says *GitHub connected*.
 2. Back in the page you started from, click **Refresh**. It now shows your
-   GitHub login (Crowdy Studio) or the repositories you granted (CK Studio).
+   GitHub login (Crowdy Studio) or the repositories you granted (Crowded Kingdoms Studio).
 
 A connect link is single-use and expires after 15 minutes; if you reuse one you
 are asked to click **Connect GitHub** again.

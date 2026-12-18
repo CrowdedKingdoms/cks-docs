@@ -121,5 +121,5 @@ module](port-a-compute-module).
 
 | Legacy | ck-exec |
 |---|---|
-| CK Studio's Compute and Automations tabs | CK Studio's ck-exec tab on the app page: status, node types, versions and rollback, instances, calls per endpoint, logs (with a flow filter) |
+| Crowded Kingdoms Studio's Compute and Automations tabs | Crowded Kingdoms Studio's ck-exec tab on the app page: status, node types, versions and rollback, instances, calls per endpoint, logs (with a flow filter) |
 | The Unreal SDK's game models: containers and attributes, Effects, sessions, pre-seeding and their authoring in the editor | The Unreal SDK's Server Objects, which you use from Blueprint or C++: see [What a Server Object is](/unreal-sdk/exec/overview) and [Move from Game Models](/unreal-sdk/exec/move-from-game-models). The SDK no longer has a Game Model API. From C++ you can also call your app's ck-exec code directly with CrowdyCPP's `client.exec()` (see [connect from a game](connect-from-a-game#crowdycpp)); [engine integration](/crowdycpp/engine-integration) describes building CrowdyCPP into an Unreal plugin |
