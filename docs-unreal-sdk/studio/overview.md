@@ -80,7 +80,7 @@ From a script, `-op=features`, `-op=definefeature`, `-op=grantfeature` and `-op=
 
 ## Signing in
 
-Sign in with your account: email and password, a sign-in link sent by email, or a social provider. That gives you full authoring. An organization token gives management-only access: it can browse apps and run Config Sync, but not author teams, channels or grids. See [Signing In](./sign-in.md).
+Sign in with your account: email and password, a sign-in link sent by email, or a social provider once one is turned on. That gives you full authoring. An organization token gives management-only access: it can browse apps and run Config Sync, but not author teams, channels or grids. See [Signing In](./sign-in.md).
 
 :::caution[If an authoring page looks read-only, check which credential you signed in with.]
 Token sign-in is the usual cause.

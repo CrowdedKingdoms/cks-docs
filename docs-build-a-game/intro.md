@@ -69,7 +69,7 @@ GameApiWsUrl=wss://ck.prod.crowdedkingdoms.com/graphql
 AppId=<your-app-id>
 ```
 
-Create your own app and use its `appId` — `npm run setup` in The Construct does this from a shell, or use CK Studio's **Get started**.
+Create your own app and use its `appId` — `npm run setup` in The Construct does this from a shell, or use Crowded Kingdoms Studio's **Get started**.
 
 See also [Connecting game clients](/management-ui/client-integration).
 

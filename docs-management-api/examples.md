@@ -23,7 +23,7 @@ descriptions. The player-facing quickstart uses the normal CrowdyJS SDK.
 
 ## 1. Authenticate
 
-Sign in with email and a password, a magic link, or a social provider. The magic-link
+Sign in with email and a password or a magic link. The magic-link
 flow below requests a link, then completes it with the token from
 the emailed URL to receive an identity **session token**:
 

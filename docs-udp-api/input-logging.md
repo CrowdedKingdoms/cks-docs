@@ -336,7 +336,7 @@ then deleted. The store deletes in hourly segments, so an input can stay readabl
 about an hour past the retention. A session can stay listed for up to two days after its
 inputs are gone; its inputs then read as an empty page with no next page.
 
-Each app's inputs are stored in the app's datacenter. If CK moves an app to another
+Each app's inputs are stored in the app's datacenter. If Crowded Kingdoms moves an app to another
 datacenter, the sessions recorded before the move stay listed (their `datacenter` says
 where), and their inputs stay in the previous datacenter until their retention ends,
 neither readable nor billed: read from the app's new datacenter they answer an empty page with

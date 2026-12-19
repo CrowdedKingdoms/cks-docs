@@ -2966,7 +2966,7 @@ Three behaviour changes, one reprice, and the API Terms are published at last.
   `App.reservedUdpBytesPerSec`, joined by a new `App.reservedGraphqlOpsPerSec`
   (GraphQL operations/sec). Reserving one does not reserve the other.
 
-  A reservation is now a **capacity floor**: it obliges CK to provision and hold
+  A reservation is now a **capacity floor**: it obliges Crowded Kingdoms to provision and hold
   that much for you. It is **not a ceiling** (use above it is metered, not
   refused), **not a data allowance** (the fee buys capacity, not volume, and is
   charged in addition to metered usage — reserving 5 MB/s does not make the first

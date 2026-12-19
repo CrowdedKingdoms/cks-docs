@@ -19,11 +19,11 @@ Section 3.6 of the [Free Tier and Billing Basis](https://crowdedkingdoms.com/bil
 | **Required** | Every App shows the credit, where it's publicly accessible. |
 | **Until $2,000** | The credit is visible: your players or other users see it as they use the App, without looking for it. |
 | **From $2,000** | Every App in the Organization can show the credit less prominently, where users can find it if they look, such as the credits. |
-| **What counts toward $2,000** | Fees your Organization has paid from its Wallet since it was created, out of money it added to the Wallet: top-ups and automatic top-ups, not counting any tax, less refunds and chargebacks. Fees count as paid from money added before any credit. Fees paid with Promotional Credits, credits from CK, or markup payouts don't count, and neither do charges for the Crowdy Studio agent's model usage. |
+| **What counts toward $2,000** | Fees your Organization has paid from its Wallet since it was created, out of money it added to the Wallet: top-ups and automatic top-ups, not counting any tax, less refunds and chargebacks. Fees count as paid from money added before any credit. Fees paid with Promotional Credits, credits from Crowded Kingdoms, or markup payouts don't count, and neither do charges for the Crowdy Studio agent's model usage. |
 | **How it's checked** | Crowded Kingdoms works out your Organization's total from its Wallet records, and may show it in your account with the credit that applies. |
-| **Who doesn't need it** | An Organization that is exempt from billing, or whose written agreement with CK says so. |
+| **Who doesn't need it** | An Organization that is exempt from billing, or whose written agreement with Crowded Kingdoms says so. |
 | **When it starts** | December 31, 2026: 30 days after Section 3.6 was added on December 1, so the credit can go into an App's next build. |
-| **If an App doesn't show it** | CK may lower the Organization's tier or reduce or end its free allowances (Billing Basis Section 3.5). The credit itself carries no charge. |
+| **If an App doesn't show it** | Crowded Kingdoms may lower the Organization's tier or reduce or end its free allowances (Billing Basis Section 3.5). The credit itself carries no charge. |
 
 ## Where the credit goes
 

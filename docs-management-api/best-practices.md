@@ -11,8 +11,8 @@ not the host.
 
 ## Sign-in and tokens
 
-- Obtain an **identity session token** with email + password, a magic link,
-  or a social provider. [Sign in](/management-api/authentication).
+- Obtain an **identity session token** with email + password or a magic link.
+  [Sign in](/management-api/authentication).
 - That session token is **rejected for gameplay**. Mint an **app-scoped
   token** with `mintAppToken` (or the [portal / PKCE flow](/management-api/portals-and-app-tokens))
   before any Application API, realtime, or UDP call.
