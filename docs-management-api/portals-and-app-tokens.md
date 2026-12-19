@@ -33,7 +33,8 @@ confined to that one app.
 ## Sign in first
 
 Everything below starts from an identity **session token**, which you get from a
-sign-in on the CK GraphQL API — email + password, magic link, or social. Briefly:
+sign-in on the Crowded Kingdoms GraphQL API: email + password or a magic link (social
+sign-in is built in, but no provider is turned on yet). Briefly:
 `requestLoginLink` → `completeLoginLink` (magic link), `socialLoginStart` →
 `socialLoginComplete` (social/OIDC), or `login`/`register` (email + password). The full flow
 is in **[Sign in](/management-api/authentication)**. Hold the
