@@ -16,7 +16,7 @@ Public hosts:
 
 | Surface | Production | Bare brand name |
 |---|---|---|
-| CK API (GraphQL, HTTP and WebSocket) | `ck.prod.crowdedkingdoms.com` | `ck.crowdedkingdoms.com` — same addresses as `ck.prod` |
+| Crowded Kingdoms API (GraphQL, HTTP and WebSocket) | `ck.prod.crowdedkingdoms.com` | `ck.crowdedkingdoms.com` — same addresses as `ck.prod` |
 | Portal ([Management UI](/management-ui/intro)) | `studio.prod.crowdedkingdoms.com` | `studio.crowdedkingdoms.com` — same addresses as `studio.prod` |
 | Sign-in / register | `studio.prod.crowdedkingdoms.com/login` | `studio.crowdedkingdoms.com/login` — same portal |
 | Documentation | — | `docs.crowdedkingdoms.com` — this site |

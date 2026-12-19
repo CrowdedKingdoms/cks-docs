@@ -1314,7 +1314,7 @@ From a script, `-op=features`, `-op=definefeature`, `-op=grantfeature` and `-op=
 
 ## Signing in
 
-Sign in with your account: email and password, a sign-in link sent by email, or a social provider. That gives you full authoring. An organization token gives management-only access: it can browse apps and run Config Sync, but not author teams, channels or grids. See [Signing In](./sign-in.md).
+Sign in with your account: email and password, a sign-in link sent by email, or a social provider once one is turned on. That gives you full authoring. An organization token gives management-only access: it can browse apps and run Config Sync, but not author teams, channels or grids. See [Signing In](./sign-in.md).
 
 :::caution[If an authoring page looks read-only, check which credential you signed in with.]
 Token sign-in is the usual cause.
@@ -16537,7 +16537,7 @@ Source: https://docs.crowdedkingdoms.com/unreal-sdk/services/authentication
 
 # Authentication
 
-A player signs in once, at startup: from the Game Instance in C++, from the Game Mode in Blueprint. Every method, email and password, a one-time link by email, a social provider, converges on one pipeline: the sign-in returns an identity session token, the SDK mints a short-lived app-scoped token from it, adopts the app's endpoints, fires a success event, and requests the realtime connection with the app token. Your code picks the method and reacts to the event; the tokens are the SDK's business.
+A player signs in once, at startup: from the Game Instance in C++, from the Game Mode in Blueprint. Every method, email and password, a one-time link by email, a social provider once one is turned on, converges on one pipeline: the sign-in returns an identity session token, the SDK mints a short-lived app-scoped token from it, adopts the app's endpoints, fires a success event, and requests the realtime connection with the app token. Your code picks the method and reacts to the event; the tokens are the SDK's business.
 
 ## When you touch this
 

@@ -125,7 +125,7 @@ So in practice there is one model, and this page describes it.
   (micro-USD), and the wallet is debited within about a minute of the usage.
   Charges are not rounded up to a cent. The hourly rows on the Plan and Usage tab itemise what was used and
   what was charged during each hour; they are a statement, not a separate charge.
-- **Nothing slows an app for being free.** CK does not rate-limit any app's
+- **Nothing slows an app for being free.** Crowded Kingdoms does not rate-limit any app's
   egress, funded or not. An app past a free allowance whose organization cannot be
   charged is denied rather than slowed (`insufficient_funds`, see
   [What "access denied" means](#what-access-denied-means)), and a funded app's
@@ -437,7 +437,7 @@ Reserving one does not reserve the other.
 
 Two things a reservation is **not**:
 
-1. **Not a ceiling.** It obliges CK to keep that much capacity in service for
+1. **Not a ceiling.** It obliges Crowded Kingdoms to keep that much capacity in service for
    you; it does not cap what you may send. Use above the reserved rate is metered
    like any other usage rather than refused.
 2. **Not a data allowance.** The monthly fee buys **capacity, not volume**. It is
@@ -539,7 +539,7 @@ other than `active` and a `runtimeDenialReason`:
 - `insufficient_funds` — the app needs to be paid for and cannot be: it has used
   more of a meter than its organization's free allowance has left, and the wallet
   is empty with auto-billing unable to cover it. Top up the wallet or enable
-  auto-billing. CK checks each app meter by meter, within about a minute. It
+  auto-billing. Crowded Kingdoms checks each app meter by meter, within about a minute. It
   denies an app that keeps using a meter whose allowance is used up, and all of
   that app's traffic stops; an app that does not use that meter keeps running
   (one that only spends CPU while the data-out allowance is used up, for
