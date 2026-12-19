@@ -47,9 +47,9 @@ Every machine-readable index is at [`/llms.txt`](pathname:///llms.txt).
 
 - **Auth (two tokens):** obtain an **identity session token** with email +
   password (`register` for a new account, `login` for an existing one), a magic
-  link (`requestLoginLink` → `completeLoginLink`), or a social provider
-  (`socialLoginStart` → `socialLoginComplete`; enabled providers in
-  `availableLoginProviders`). **Password is the one that needs no browser**, so it is
+  link (`requestLoginLink` → `completeLoginLink`), or a social provider once one is
+  turned on (`socialLoginStart` → `socialLoginComplete`; none is on yet, so
+  `availableLoginProviders` answers an empty list). **Password is the one that needs no browser**, so it is
   usually the right choice for an agent. It needs an inbox once: a password account made
   since 2026-11-11 confirms its email (one link) before it can mint an app token
   (`EMAIL_CONFIRMATION_REQUIRED`); its session token works for management calls before that.

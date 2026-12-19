@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {themes as prismThemes} from 'prism-react-renderer';
+import ckPrismTheme from './src/prismTheme';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
@@ -232,6 +232,8 @@ const config: Config = {
           '/management-ui',
           '/build-a-game',
           '/releases',
+          '/exec',
+          '/game-kit',
         ],
         docsDir: [
           'docs',
@@ -245,7 +247,11 @@ const config: Config = {
           'docs-management-ui',
           'docs-build-a-game',
           'docs-releases',
+          'docs-exec',
+          'docs-game-kit',
         ],
+        searchResultLimits: 10,
+        searchResultContextMaxLength: 60,
       },
     ],
   ],
@@ -507,7 +513,7 @@ const config: Config = {
               type: 'docSidebar',
               docsPluginId: 'game-api',
               sidebarId: 'sidebar',
-              label: 'Game API',
+              label: 'Application API',
             },
             {
               type: 'docSidebar',
@@ -582,15 +588,17 @@ const config: Config = {
           label: 'Discord',
           position: 'right',
         },
+        // Drawn after search and the theme switch by theme/Navbar/Content (matched on the class).
         {
-          type: 'docsVersionDropdown',
-          docsPluginId: 'default',
+          href: 'https://studio.crowdedkingdoms.com',
+          label: 'Get API access',
           position: 'right',
+          className: 'navbar__cta',
         },
       ],
     },
     footer: {
-      style: 'dark',
+      style: 'light',
       links: [
         {
           title: 'APIs',
@@ -598,6 +606,8 @@ const config: Config = {
             {label: 'Management API', to: '/management-api/intro'},
             {label: 'Application API', to: '/application-api/intro'},
             {label: 'Replication API', to: '/replication-api/intro'},
+            {label: 'ck-exec (preview)', to: '/exec/intro'},
+            {label: 'Game Kit (preview)', to: '/game-kit/intro'},
           ],
         },
         {
@@ -620,8 +630,9 @@ const config: Config = {
           ],
         },
         {
-          title: 'Community',
+          title: 'Changelog and support',
           items: [
+            {label: 'Changelog', to: '/releases/intro'},
             {
               label: 'Discord',
               href: 'https://discord.gg/x7tMKGwHf',
@@ -636,8 +647,8 @@ const config: Config = {
       copyright: `Copyright © ${new Date().getFullYear()} Crowded Kingdom Studios, Inc.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: ckPrismTheme,
+      darkTheme: ckPrismTheme,
       additionalLanguages: ['bash', 'graphql', 'yaml', 'typescript', 'json'],
     },
   } satisfies Preset.ThemeConfig,
