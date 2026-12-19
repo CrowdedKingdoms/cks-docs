@@ -138,7 +138,7 @@
 
 .cta.primary:hover {
   background: var(--ck-warm);
-  color: #ffffff;
+  color: var(--ck-on-warm);
 }
 
 .wrap {
