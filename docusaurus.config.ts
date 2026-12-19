@@ -3,6 +3,7 @@ import path from 'node:path';
 import ckPrismTheme from './src/prismTheme';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {referenceExclude, referenceSidebarItems} from './src/referenceSidebar';
 
 // The reference generators read the PUBLISHED SDL under static/schema/, not the sibling
 // API checkouts, so the reference and the schema the site serves are generated from the
@@ -265,6 +266,8 @@ const config: Config = {
         path: 'docs-management-api',
         routeBasePath: '/management-api',
         sidebarPath: './sidebars/mgmtApi.ts',
+        sidebarItemsGenerator: referenceSidebarItems,
+        exclude: referenceExclude,
       },
     ],
     [
@@ -276,6 +279,8 @@ const config: Config = {
         // paths redirect (createRedirects below).
         routeBasePath: '/application-api',
         sidebarPath: './sidebars/gameApi.ts',
+        sidebarItemsGenerator: referenceSidebarItems,
+        exclude: referenceExclude,
       },
     ],
     [
@@ -325,6 +330,8 @@ const config: Config = {
         path: 'docs-crowdyjs',
         routeBasePath: '/crowdyjs',
         sidebarPath: './sidebars/crowdyjs.ts',
+        sidebarItemsGenerator: referenceSidebarItems,
+        exclude: referenceExclude,
       },
     ],
     [
@@ -394,9 +401,15 @@ const config: Config = {
           const from = unrealSdkRedirects
             .filter((r) => r.to === existingPath)
             .map((r) => r.from);
+          // The second copy of each GraphQL overview isn't published (src/referenceSidebar.ts).
+          if (existingPath.endsWith('/reference/graphql-overview')) {
+            from.push(existingPath.replace(/graphql-overview$/, 'graphql/graphql-overview'));
+          }
           // Every page of the Application API's section answers on its old /game-api path too.
           if (existingPath === '/application-api' || existingPath.startsWith('/application-api/')) {
-            from.push(existingPath.replace(/^\/application-api/, '/game-api'));
+            from.push(
+              ...[existingPath, ...from].map((path) => path.replace(/^\/application-api/, '/game-api')),
+            );
           }
           return from.length ? from : undefined;
         },
