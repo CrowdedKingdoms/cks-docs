@@ -1,0 +1,53 @@
+---
+id: app-member-role-assignment
+title: AppMemberRoleAssignment
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+App-scoped role assignments held by one organization member on a single app.
+
+```graphql
+type AppMemberRoleAssignment {
+  appId: BigInt!
+  orgId: BigInt!
+  userId: BigInt!
+  gamertag: String
+  disambiguation: String
+  roles: [OrgRole!]!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AppMemberRoleAssignment.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Numeric id of the app these role assignments apply to.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppMemberRoleAssignment.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */}
+
+Numeric id of the organization owning the app.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppMemberRoleAssignment.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
+
+Numeric user id of the organization member.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppMemberRoleAssignment.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */}
+
+The member's public gamertag, if set.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppMemberRoleAssignment.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
+
+The member's public gamertag disambiguation suffix, if set.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppMemberRoleAssignment.<b>roles</b></code>](#roles)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[OrgRole!]!</b></code>](/reference/graphql/types/objects/org-role.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #roles */}
+
+Custom app-scopable organization roles assigned to this member on this app.
+
+### Returned By
+
+[`appMemberRoles`](/reference/graphql/operations/queries/app-member-roles.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`setAppMemberRoles`](/reference/graphql/operations/mutations/set-app-member-roles.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

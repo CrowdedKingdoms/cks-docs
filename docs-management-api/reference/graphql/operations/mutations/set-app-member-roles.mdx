@@ -1,0 +1,40 @@
+---
+id: set-app-member-roles
+title: setAppMemberRoles
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Replaces the set of app-scoped custom roles assigned to an organization member for a single app. Requires the 'manage&#x005F;members' permission on the app's owning organization (super admins bypass). The target user must be an active, non-banned member of the app's organization, and every role must belong to that organization, be non-system, and grant only app-scopable permissions (moderate&#x005F;safety, moderate&#x005F;players). Pass an empty roleIds array to clear all app-scoped roles for this member on this app.
+
+```graphql
+setAppMemberRoles(
+  appId: BigInt!
+  userId: BigInt!
+  roleIds: [BigInt!]!
+): AppMemberRoleAssignment!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>setAppMemberRoles.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Numeric id of the app to scope the role assignment to.
+
+#### [<code style={{ fontWeight: 'normal' }}>setAppMemberRoles.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
+
+user&#x005F;id of the organization member to update (BigInt as string).
+
+#### [<code style={{ fontWeight: 'normal' }}>setAppMemberRoles.<b>roleIds</b></code>](#role-ids)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[BigInt!]!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #role-ids */}
+
+Complete desired list of custom org&#x005F;role ids (BigInt strings) to assign on this app; replaces the member's current app-scoped roles for this app.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AppMemberRoleAssignment</b></code>](/reference/graphql/types/objects/app-member-role-assignment.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+App-scoped role assignments held by one organization member on a single app.
