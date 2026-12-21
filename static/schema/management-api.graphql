@@ -284,7 +284,7 @@ type AppUserAccess {
   """
   updatedAt: DateTime!
   """
-  The user this access record belongs to. Null if the user could not be loaded.
+  The user this access record belongs to. Another user's private fields (such as email) are masked unless the caller is that user, a super-admin, or an operator. Null if the user could not be loaded.
   """
   user: User
   """
@@ -303,6 +303,130 @@ type AppGrantMemberCandidate {
   email: String
   """Gamertag / display handle of the candidate, if set."""
   gamertag: String
+}
+
+"""Relay-style pagination metadata for a connection."""
+type ConnectionPageInfo {
+  """True if more edges exist after `endCursor`."""
+  hasNextPage: Boolean!
+  """True if edges exist before `startCursor`."""
+  hasPreviousPage: Boolean!
+  """Opaque cursor of the first edge in this page."""
+  startCursor: String
+  """Opaque cursor of the last edge in this page; pass as `after`."""
+  endCursor: String
+}
+
+"""
+A player's public moderation view for one app: public identity fields (never email or private account fields) paired with their current access status, suspension expiry, tier, and last-updated timestamp.
+"""
+type AppPlayerModerationEntry {
+  """Numeric id of the player."""
+  userId: BigInt!
+  """The player's public gamertag, if set."""
+  gamertag: String
+  """The player's public gamertag disambiguation suffix, if set."""
+  disambiguation: String
+  """
+  Entitlement status: "active" or "revoked". An active row with suspendedUntil in the future is currently suspended.
+  """
+  status: String!
+  """
+  Timestamp when an active timed suspension lapses, or null if not suspended.
+  """
+  suspendedUntil: DateTime
+  """
+  Optional expiry timestamp of the access grant, or null if it does not expire.
+  """
+  expiresAt: DateTime
+  """Numeric id of the access tier associated with this record, if any."""
+  tierId: BigInt
+  """Display name of the access tier, if assigned."""
+  tierName: String
+  """
+  Timestamp when the access record was last updated (e.g. granted, suspended, or revoked).
+  """
+  updatedAt: DateTime!
+}
+
+"""An edge in a AppPlayerModerationEntry connection."""
+type AppPlayerModerationEntryEdge {
+  """Opaque cursor for this edge."""
+  cursor: String!
+  """The node at the end of this edge."""
+  node: AppPlayerModerationEntry!
+}
+
+"""
+A Relay cursor connection over AppPlayerModerationEntry records. Page with first/after; pass pageInfo.endCursor back as after for the next page.
+"""
+type AppPlayerModerationConnection {
+  """Edges on this page."""
+  edges: [AppPlayerModerationEntryEdge!]!
+  """Pagination metadata."""
+  pageInfo: ConnectionPageInfo!
+  """
+  Total matching records across all pages, when known (null for sources that do not compute a total).
+  """
+  totalCount: Int
+}
+
+"""
+An immutable audit entry recorded whenever a player has their app access suspended, unsuspended, revoked, or unrevoked.
+"""
+type AppModerationAction {
+  """Unique numeric id of this moderation audit entry."""
+  actionId: BigInt!
+  """Numeric id of the app this moderation action belongs to."""
+  appId: BigInt!
+  """Numeric id of the player whose access was modified."""
+  userId: BigInt!
+  """Action taken: "suspend", "unsuspend", "revoke", or "unrevoke"."""
+  action: String!
+  """
+  Numeric user id of the moderator or admin who took the action, or null for execution-hub or system actions.
+  """
+  actorUserId: BigInt
+  """
+  Origin of the action: "user" (moderator/admin via API), "exec_hub" (execution hub), or "system".
+  """
+  actorKind: String!
+  """
+  Optional moderation reason supplied when the action was taken (at most 500 characters).
+  """
+  reason: String
+  """
+  Suspension expiry timestamp recorded for "suspend" actions; null for other actions.
+  """
+  untilAt: DateTime
+  """
+  Optional numeric safety report id in this app linked to this moderation action.
+  """
+  reportId: BigInt
+  """Timestamp when this moderation action was recorded."""
+  createdAt: DateTime!
+}
+
+"""An edge in a AppModerationAction connection."""
+type AppModerationActionEdge {
+  """Opaque cursor for this edge."""
+  cursor: String!
+  """The node at the end of this edge."""
+  node: AppModerationAction!
+}
+
+"""
+A Relay cursor connection over AppModerationAction audit entries, ordered newest first. Page with first/after; pass pageInfo.endCursor back as after for the next page.
+"""
+type AppModerationActionConnection {
+  """Edges on this page."""
+  edges: [AppModerationActionEdge!]!
+  """Pagination metadata."""
+  pageInfo: ConnectionPageInfo!
+  """
+  Total matching records across all pages, when known (null for sources that do not compute a total).
+  """
+  totalCount: Int
 }
 
 type User {
@@ -439,18 +563,6 @@ type UsersPage {
   items: [User!]!
   """Pagination metadata: totalCount, applied limit, and applied offset."""
   pageInfo: PageInfo!
-}
-
-"""Relay-style pagination metadata for a connection."""
-type ConnectionPageInfo {
-  """True if more edges exist after `endCursor`."""
-  hasNextPage: Boolean!
-  """True if edges exist before `startCursor`."""
-  hasPreviousPage: Boolean!
-  """Opaque cursor of the first edge in this page."""
-  startCursor: String
-  """Opaque cursor of the last edge in this page; pass as `after`."""
-  endCursor: String
 }
 
 """An edge in a User connection."""
@@ -670,7 +782,23 @@ type OrgRole {
 }
 
 """
-Represents one user's membership in one organization. Bundles the org, the union of permissions across the user's assigned roles, and the role list itself - so the UI can render an org dashboard without a follow-up round trip.
+Effective app-scopable permissions and assigned custom roles a member holds on one specific app in an organization.
+"""
+type AppScopedPermissions {
+  """Numeric id of the app."""
+  appId: BigInt!
+  """
+  Effective app-scopable permission keys the user holds specifically on this app (sorted).
+  """
+  permissions: [String!]!
+  """
+  Custom organization roles assigned to the user specifically on this app.
+  """
+  roles: [OrgRole!]!
+}
+
+"""
+Represents one user's membership in one organization. Bundles the org, the union of permissions across the user's assigned roles, the role list itself, and per-app role assignments - so the UI can render an org dashboard without a follow-up round trip.
 """
 type OrgMembership {
   """The organization."""
@@ -681,8 +809,32 @@ type OrgMembership {
   permissions: [String!]!
   """Roles assigned to the user in this org."""
   roles: [OrgRole!]!
+  """
+  Per-app role assignments and effective app-scopable permissions the user holds in this organization (empty when the organization is not active or the user is banned from the organization).
+  """
+  appPermissions: [AppScopedPermissions!]!
   """When the user joined the organization."""
   joinedAt: DateTime!
+}
+
+"""
+App-scoped role assignments held by one organization member on a single app.
+"""
+type AppMemberRoleAssignment {
+  """Numeric id of the app these role assignments apply to."""
+  appId: BigInt!
+  """Numeric id of the organization owning the app."""
+  orgId: BigInt!
+  """Numeric user id of the organization member."""
+  userId: BigInt!
+  """The member's public gamertag, if set."""
+  gamertag: String
+  """The member's public gamertag disambiguation suffix, if set."""
+  disambiguation: String
+  """
+  Custom app-scopable organization roles assigned to this member on this app.
+  """
+  roles: [OrgRole!]!
 }
 
 type OrgPermission {
@@ -1994,7 +2146,7 @@ enum RateScope {
 }
 
 """
-The interval a free allowance resets on and a dimension is rounded over. Every dimension is billed as its period aggregate crosses each whole cent, within about a minute of the usage arriving; the development quota is MONTH.
+The interval a free allowance resets on and a dimension is priced over. Every dimension is billed on its period aggregate in micro-USD, not rounded up to a cent, within about a minute of the usage arriving; the development quota is MONTH.
 """
 enum AllowancePeriod {
   HOUR
@@ -2047,7 +2199,7 @@ type PublicRateCardEntryType {
   """
   freeUnits: BigInt
   """
-  The period freeUnits resets on. Every dimension is billed as its period aggregate crosses each whole cent, within about a minute of the usage arriving.
+  The period freeUnits resets on. Every dimension is billed on its period aggregate in micro-USD, not rounded up to a cent, within about a minute of the usage arriving.
   """
   freePeriod: AllowancePeriod
   """
@@ -4069,6 +4221,46 @@ type Query {
     appId: BigInt!
   ): [AppGrantMemberCandidate!]! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "appId")
   """
+  Searches players who hold an access record in an app by exact numeric userId or case-insensitive gamertag prefix, with an optional status filter ('active', 'suspended', or 'revoked'). Returns only public player fields (never email or private account data) paired with access status, suspension expiry, tier, and updatedAt. Requires 'moderate_players', 'moderate_safety', or 'manage_access_tiers' on the app; super admins bypass. Relay cursor connection; page with first/after.
+  """
+  appPlayerModerationLookup(
+    """Numeric id of the app to search players in."""
+    appId: BigInt!
+    """
+    Return the first N edges after `after`. Default 50; clamped to 1..200, so 0 returns one edge.
+    """
+    first: Int
+    """
+    Opaque cursor: return edges after this one. Pass a previous page's `pageInfo.endCursor`. Omit for the first page.
+    """
+    after: String
+    """
+    Optional search string matching exact numeric userId or case-insensitive gamertag prefix (at most 128 characters). Omit to list players ordered by most recently updated.
+    """
+    query: String
+    """
+    Optional moderation status filter: "active", "suspended", or "revoked". Omit to include players of all statuses.
+    """
+    status: String
+  ): AppPlayerModerationConnection! @requiresPermission(scope: "app", permission: "moderate_players | moderate_safety | manage_access_tiers", scopeArg: "appId")
+  """
+  Lists an app's player moderation audit trail (suspend, unsuspend, revoke, unrevoke), newest first, optionally filtered to one player. Requires 'moderate_players', 'moderate_safety', or 'manage_access_tiers' on the app; super admins bypass. Relay cursor connection; page with first/after.
+  """
+  appModerationActions(
+    """Numeric id of the app whose moderation audit log to read."""
+    appId: BigInt!
+    """
+    Return the first N edges after `after`. Default 50; clamped to 1..200, so 0 returns one edge.
+    """
+    first: Int
+    """
+    Opaque cursor: return edges after this one. Pass a previous page's `pageInfo.endCursor`. Omit for the first page.
+    """
+    after: String
+    """Optional numeric user id to filter the audit trail to one player."""
+    userId: BigInt
+  ): AppModerationActionConnection! @requiresPermission(scope: "app", permission: "moderate_players | moderate_safety | manage_access_tiers", scopeArg: "appId")
+  """
   Whether the signed-in account has stored the platform's current player documents (playerLegalDocuments) and, with appId, the app's own (appRequiredDocuments); while the platform still asks for it, the age-of-majority attestation or a birth date too. False means createPortalAuthorizationCode and mintAppToken will refuse with LEGAL_ACCEPTANCE_REQUIRED until recordPlayerConsents. Requires a session token.
   """
   playerLegalAcceptance(
@@ -4155,6 +4347,13 @@ type Query {
     """
     orgMemberId: BigInt!
   ): [OrgRole!]!
+  """
+  Lists organization members holding app-scoped custom roles on an app, together with the roles assigned to each member on that app. Requires the 'manage_members' permission on the app's owning organization (super admins bypass).
+  """
+  appMemberRoles(
+    """Numeric id of the app whose app-scoped role assignments to list."""
+    appId: BigInt!
+  ): [AppMemberRoleAssignment!]! @requiresPermission(scope: "app", permission: "manage_members", scopeArg: "appId")
   """
   Lists an organization's API tokens (metadata only; secret values are never returned here). Requires the 'manage_tokens' permission on the org (super admins bypass).
   """
@@ -5031,7 +5230,7 @@ type Mutation {
     input: GrantAppAccessInput!
   ): AppUserAccess! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "input.appId")
   """
-  Revoke a user's access to an app by setting their app_user_access status to 'revoked'. Their gameplay tokens for the app are deleted and their realtime sessions ended at once, and a new token is refused with ACCESS_REVOKED. A user with no access record for the app is NOT_FOUND. Requires the 'manage_access_tiers' permission on the app; super admins bypass. The row is retained for audit (not deleted); REVERSIBLE via grantAppAccess. For a ban that lifts by itself use suspendAppAccess.
+  Revoke a user's access to an app by setting their app_user_access status to 'revoked' and recording an audit entry in app_moderation_actions. Their gameplay tokens for the app are deleted and their realtime sessions ended at once, and a new token is refused with ACCESS_REVOKED. A user with no access record for the app is NOT_FOUND. Refuses self-revocation (BAD_USER_INPUT) and refuses revoking an organization admin or platform super admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass. The row is retained for audit (not deleted); REVERSIBLE via unrevokeAppAccess or grantAppAccess. For a ban that lifts by itself use suspendAppAccess.
   """
   revokeAppAccess(
     """Numeric id of the app to revoke access on."""
@@ -5039,12 +5238,37 @@ type Mutation {
     """Numeric id of the user whose access should be revoked."""
     userId: BigInt!
     """
+    Optional moderation reason recorded in the audit log (trimmed; at most 500 characters).
+    """
+    reason: String
+    """
+    Optional numeric safety report id in this app to link to this revocation audit entry.
+    """
+    reportId: BigInt
+    """
     Optional idempotency key. Recommended for retries: replaying with the same key and identical arguments returns the first result instead of re-applying; the same key with different arguments returns IDEMPOTENCY_CONFLICT. Keys expire after 24h.
     """
     idempotencyKey: String
-  ): AppUserAccess! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "appId")
+  ): AppUserAccess! @requiresPermission(scope: "app", permission: "moderate_players | manage_access_tiers", scopeArg: "appId")
   """
-  Suspend a user's access to an app until a time: a timed ban that lifts by itself. Until then their gameplay tokens are refused with ACCESS_SUSPENDED (carrying suspendedUntil), and the tokens they hold for the app are deleted and their realtime sessions ended at once. The time must be in the future and at most 365 days away. The user must have an access record. Requires the 'manage_access_tiers' permission on the app; super admins bypass. REVERSIBLE early via unsuspendAppAccess.
+  Restore a previously revoked player's access to an app by setting status back to 'active' without altering their tierId, expiresAt, subscriptionId, or suspendedUntil, and recording an 'unrevoke' audit entry. If the player's access is already active, returns the existing record unchanged without writing an audit entry. A user with no access record for the app is NOT_FOUND. Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass.
+  """
+  unrevokeAppAccess(
+    """Numeric id of the app to restore revoked access on."""
+    appId: BigInt!
+    """Numeric id of the user whose revoked access to restore."""
+    userId: BigInt!
+    """
+    Optional moderation reason recorded in the audit log (trimmed; at most 500 characters).
+    """
+    reason: String
+    """
+    Optional idempotency key. Recommended for retries: replaying with the same key and identical arguments returns the first result instead of re-applying; the same key with different arguments returns IDEMPOTENCY_CONFLICT. Keys expire after 24h.
+    """
+    idempotencyKey: String
+  ): AppUserAccess! @requiresPermission(scope: "app", permission: "moderate_players | manage_access_tiers", scopeArg: "appId")
+  """
+  Suspend a user's access to an app until a time: a timed ban that lifts by itself, recorded in app_moderation_actions. Until then their gameplay tokens are refused with ACCESS_SUSPENDED (carrying suspendedUntil), and the tokens they hold for the app are deleted and their realtime sessions ended at once. The time must be in the future and at most 365 days away. The user must have an access record. Refuses self-suspension (BAD_USER_INPUT) and refuses suspending an organization admin or platform super admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass. REVERSIBLE early via unsuspendAppAccess.
   """
   suspendAppAccess(
     """Numeric id of the app."""
@@ -5056,19 +5280,31 @@ type Mutation {
     """
     until: DateTime!
     """
+    Optional moderation reason recorded in the audit log (trimmed; at most 500 characters).
+    """
+    reason: String
+    """
+    Optional numeric safety report id in this app to link to this suspension audit entry.
+    """
+    reportId: BigInt
+    """
     Optional idempotency key. Recommended for retries: replaying with the same key and identical arguments returns the first result instead of re-applying; the same key with different arguments returns IDEMPOTENCY_CONFLICT. Keys expire after 24h.
     """
     idempotencyKey: String
-  ): AppUserAccess! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "appId")
+  ): AppUserAccess! @requiresPermission(scope: "app", permission: "moderate_players | manage_access_tiers", scopeArg: "appId")
   """
-  Lift a user's suspension (suspendAppAccess) before it lapses. A no-op for a user who is not suspended. Requires the 'manage_access_tiers' permission on the app; super admins bypass.
+  Lift a user's suspension (suspendAppAccess) before it lapses and record an 'unsuspend' audit entry. A no-op on access state for a user who is not suspended. Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass.
   """
   unsuspendAppAccess(
     """Numeric id of the app."""
     appId: BigInt!
     """Numeric id of the user whose suspension to lift."""
     userId: BigInt!
-  ): AppUserAccess! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "appId")
+    """
+    Optional moderation reason recorded in the audit log (trimmed; at most 500 characters).
+    """
+    reason: String
+  ): AppUserAccess! @requiresPermission(scope: "app", permission: "moderate_players | manage_access_tiers", scopeArg: "appId")
   """
   Re-apply every player's tier keys that follow onto the app's world grid (today use_video_chat) and rebuild the world grid's permissions. Tier changes (grantAppAccess with a tier, updateAccessTier with permissionKeys) already do this; call it after any change made another way. Requires the 'manage_access_tiers' permission on the app; super admins bypass.
   """
@@ -5314,6 +5550,19 @@ type Mutation {
     """
     idempotencyKey: String
   ): OrgRole!
+  """
+  Replaces the set of app-scoped custom roles assigned to an organization member for a single app. Requires the 'manage_members' permission on the app's owning organization (super admins bypass). The target user must be an active, non-banned member of the app's organization, and every role must belong to that organization, be non-system, and grant only app-scopable permissions (moderate_safety, moderate_players). Pass an empty roleIds array to clear all app-scoped roles for this member on this app.
+  """
+  setAppMemberRoles(
+    """Numeric id of the app to scope the role assignment to."""
+    appId: BigInt!
+    """user_id of the organization member to update (BigInt as string)."""
+    userId: BigInt!
+    """
+    Complete desired list of custom org_role ids (BigInt strings) to assign on this app; replaces the member's current app-scoped roles for this app.
+    """
+    roleIds: [BigInt!]!
+  ): AppMemberRoleAssignment! @requiresPermission(scope: "app", permission: "manage_members", scopeArg: "appId")
   """
   Deletes an organization role. Requires the 'manage_members' permission on the role's org (super admins bypass). DESTRUCTIVE: removes the role and unassigns it from all members. Returns false if the role does not exist.
   """

@@ -9,12 +9,13 @@ export const SpecifiedBy = (props) => <>Specification<a className="link" style={
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-Lift a user's suspension (suspendAppAccess) before it lapses. A no-op for a user who is not suspended. Requires the 'manage&#x005F;access&#x005F;tiers' permission on the app; super admins bypass.
+Lift a user's suspension (suspendAppAccess) before it lapses and record an 'unsuspend' audit entry. A no-op on access state for a user who is not suspended. Requires 'moderate&#x005F;players' or 'manage&#x005F;access&#x005F;tiers' on the app; super admins bypass.
 
 ```graphql
 unsuspendAppAccess(
   appId: BigInt!
   userId: BigInt!
+  reason: String
 ): AppUserAccess!
 ```
 
@@ -27,6 +28,10 @@ Numeric id of the app.
 #### [<code style={{ fontWeight: 'normal' }}>unsuspendAppAccess.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
 
 Numeric id of the user whose suspension to lift.
+
+#### [<code style={{ fontWeight: 'normal' }}>unsuspendAppAccess.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */}
+
+Optional moderation reason recorded in the audit log (trimmed; at most 500 characters).
 
 ### Type
 

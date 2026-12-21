@@ -9,13 +9,14 @@ export const SpecifiedBy = (props) => <>Specification<a className="link" style={
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-Represents one user's membership in one organization. Bundles the org, the union of permissions across the user's assigned roles, and the role list itself - so the UI can render an org dashboard without a follow-up round trip.
+Represents one user's membership in one organization. Bundles the org, the union of permissions across the user's assigned roles, the role list itself, and per-app role assignments - so the UI can render an org dashboard without a follow-up round trip.
 
 ```graphql
 type OrgMembership {
   org: Organization!
   permissions: [String!]!
   roles: [OrgRole!]!
+  appPermissions: [AppScopedPermissions!]!
   joinedAt: DateTime!
 }
 ```
@@ -33,6 +34,10 @@ Effective permission keys the user holds in this org (union across assigned role
 #### [<code style={{ fontWeight: 'normal' }}>OrgMembership.<b>roles</b></code>](#roles)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[OrgRole!]!</b></code>](/reference/graphql/types/objects/org-role.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #roles */}
 
 Roles assigned to the user in this org.
+
+#### [<code style={{ fontWeight: 'normal' }}>OrgMembership.<b>appPermissions</b></code>](#app-permissions)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[AppScopedPermissions!]!</b></code>](/reference/graphql/types/objects/app-scoped-permissions.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #app-permissions */}
+
+Per-app role assignments and effective app-scopable permissions the user holds in this organization (empty when the organization is not active or the user is banned from the organization).
 
 #### [<code style={{ fontWeight: 'normal' }}>OrgMembership.<b>joinedAt</b></code>](#joined-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #joined-at */}
 

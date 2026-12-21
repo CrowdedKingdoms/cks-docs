@@ -1,0 +1,73 @@
+---
+id: app-moderation-action
+title: AppModerationAction
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+An immutable audit entry recorded whenever a player has their app access suspended, unsuspended, revoked, or unrevoked.
+
+```graphql
+type AppModerationAction {
+  actionId: BigInt!
+  appId: BigInt!
+  userId: BigInt!
+  action: String!
+  actorUserId: BigInt
+  actorKind: String!
+  reason: String
+  untilAt: DateTime
+  reportId: BigInt
+  createdAt: DateTime!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>actionId</b></code>](#action-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #action-id */}
+
+Unique numeric id of this moderation audit entry.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Numeric id of the app this moderation action belongs to.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
+
+Numeric id of the player whose access was modified.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>action</b></code>](#action)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #action */}
+
+Action taken: "suspend", "unsuspend", "revoke", or "unrevoke".
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>actorUserId</b></code>](#actor-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #actor-user-id */}
+
+Numeric user id of the moderator or admin who took the action, or null for execution-hub or system actions.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>actorKind</b></code>](#actor-kind)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #actor-kind */}
+
+Origin of the action: "user" (moderator/admin via API), "exec&#x005F;hub" (execution hub), or "system".
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */}
+
+Optional moderation reason supplied when the action was taken (at most 500 characters).
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>untilAt</b></code>](#until-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #until-at */}
+
+Suspension expiry timestamp recorded for "suspend" actions; null for other actions.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>reportId</b></code>](#report-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #report-id */}
+
+Optional numeric safety report id in this app linked to this moderation action.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppModerationAction.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */}
+
+Timestamp when this moderation action was recorded.
+
+### Member Of
+
+[`AppModerationActionEdge`](/reference/graphql/types/objects/app-moderation-action-edge.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>
