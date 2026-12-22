@@ -9,7 +9,7 @@ export const SpecifiedBy = (props) => <>Specification<a className="link" style={
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-Searches players who hold an access record in an app by exact numeric userId or case-insensitive gamertag prefix, with an optional status filter ('active', 'suspended', or 'revoked'). Returns only public player fields (never email or private account data) paired with access status, suspension expiry, tier, and updatedAt. Requires 'moderate&#x005F;players', 'moderate&#x005F;safety', or 'manage&#x005F;access&#x005F;tiers' on the app; super admins bypass. Relay cursor connection; page with first/after.
+Searches players who hold an access record in an app by exact numeric userId (ordered first when query is numeric) or case-insensitive gamertag prefix, with an optional status filter ('active', 'suspended', or 'revoked'). Returns only public player fields (never email or private account data) paired with access status, suspension expiry, tier, and updatedAt. Requires 'moderate&#x005F;players', 'moderate&#x005F;safety', or 'manage&#x005F;access&#x005F;tiers' on the app; super admins bypass. Relay cursor connection; page with first/after.
 
 ```graphql
 appPlayerModerationLookup(

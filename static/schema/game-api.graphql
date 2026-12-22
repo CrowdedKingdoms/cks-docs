@@ -9191,7 +9191,7 @@ type Query {
     appId: BigInt!
   ): [AppGrantMemberCandidate!]! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "appId")
   """
-  Searches players who hold an access record in an app by exact numeric userId or case-insensitive gamertag prefix, with an optional status filter ('active', 'suspended', or 'revoked'). Returns only public player fields (never email or private account data) paired with access status, suspension expiry, tier, and updatedAt. Requires 'moderate_players', 'moderate_safety', or 'manage_access_tiers' on the app; super admins bypass. Relay cursor connection; page with first/after.
+  Searches players who hold an access record in an app by exact numeric userId (ordered first when query is numeric) or case-insensitive gamertag prefix, with an optional status filter ('active', 'suspended', or 'revoked'). Returns only public player fields (never email or private account data) paired with access status, suspension expiry, tier, and updatedAt. Requires 'moderate_players', 'moderate_safety', or 'manage_access_tiers' on the app; super admins bypass. Relay cursor connection; page with first/after.
   """
   appPlayerModerationLookup(
     """Numeric id of the app to search players in."""
@@ -11560,7 +11560,7 @@ type Mutation {
     input: GrantAppAccessInput!
   ): AppUserAccess! @requiresPermission(scope: "app", permission: "manage_access_tiers", scopeArg: "input.appId")
   """
-  Revoke a user's access to an app by setting their app_user_access status to 'revoked' and recording an audit entry in app_moderation_actions. Their gameplay tokens for the app are deleted and their realtime sessions ended at once, and a new token is refused with ACCESS_REVOKED. A user with no access record for the app is NOT_FOUND. Refuses self-revocation (BAD_USER_INPUT) and refuses revoking an organization admin or platform super admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass. The row is retained for audit (not deleted); REVERSIBLE via unrevokeAppAccess or grantAppAccess. For a ban that lifts by itself use suspendAppAccess.
+  Revoke a user's access to an app by setting their app_user_access status to 'revoked' and recording an audit entry in app_moderation_actions. Their gameplay tokens for the app are deleted and their realtime sessions ended at once, and a new token is refused with ACCESS_REVOKED. A user with no access record for the app is NOT_FOUND. Refuses self-revocation (BAD_USER_INPUT) and refuses modifying access for an organization admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass. The row is retained for audit (not deleted); REVERSIBLE via unrevokeAppAccess or grantAppAccess. For a ban that lifts by itself use suspendAppAccess.
   """
   revokeAppAccess(
     """Numeric id of the app to revoke access on."""
@@ -11572,7 +11572,7 @@ type Mutation {
     """
     reason: String
     """
-    Optional numeric safety report id in this app to link to this revocation audit entry.
+    Optional numeric safety report id in this app involving the moderated user to link to this revocation audit entry.
     """
     reportId: BigInt
     """
@@ -11581,7 +11581,7 @@ type Mutation {
     idempotencyKey: String
   ): AppUserAccess! @requiresPermission(scope: "app", permission: "moderate_players | manage_access_tiers", scopeArg: "appId")
   """
-  Restore a previously revoked player's access to an app by setting status back to 'active' without altering their tierId, expiresAt, subscriptionId, or suspendedUntil, and recording an 'unrevoke' audit entry. If the player's access is already active, returns the existing record unchanged without writing an audit entry. A user with no access record for the app is NOT_FOUND. Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass.
+  Restore a previously revoked player's access to an app by setting status back to 'active' without altering their tierId, expiresAt, subscriptionId, or suspendedUntil, and recording an 'unrevoke' audit entry. If the player's access is already active, returns the existing record unchanged without writing an audit entry. A user with no access record for the app is NOT_FOUND. Refuses self-unrevocation (BAD_USER_INPUT) and refuses modifying access for an organization admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass.
   """
   unrevokeAppAccess(
     """Numeric id of the app to restore revoked access on."""
@@ -11598,7 +11598,7 @@ type Mutation {
     idempotencyKey: String
   ): AppUserAccess! @requiresPermission(scope: "app", permission: "moderate_players | manage_access_tiers", scopeArg: "appId")
   """
-  Suspend a user's access to an app until a time: a timed ban that lifts by itself, recorded in app_moderation_actions. Until then their gameplay tokens are refused with ACCESS_SUSPENDED (carrying suspendedUntil), and the tokens they hold for the app are deleted and their realtime sessions ended at once. The time must be in the future and at most 365 days away. The user must have an access record. Refuses self-suspension (BAD_USER_INPUT) and refuses suspending an organization admin or platform super admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass. REVERSIBLE early via unsuspendAppAccess.
+  Suspend a user's access to an app until a time: a timed ban that lifts by itself, recorded in app_moderation_actions. Until then their gameplay tokens are refused with ACCESS_SUSPENDED (carrying suspendedUntil), and the tokens they hold for the app are deleted and their realtime sessions ended at once. The time must be in the future and at most 365 days away. A user with no access record for the app is NOT_FOUND. Refuses self-suspension (BAD_USER_INPUT) and refuses modifying access for an organization admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass. REVERSIBLE early via unsuspendAppAccess.
   """
   suspendAppAccess(
     """Numeric id of the app."""
@@ -11614,7 +11614,7 @@ type Mutation {
     """
     reason: String
     """
-    Optional numeric safety report id in this app to link to this suspension audit entry.
+    Optional numeric safety report id in this app involving the moderated user to link to this suspension audit entry.
     """
     reportId: BigInt
     """
@@ -11623,7 +11623,7 @@ type Mutation {
     idempotencyKey: String
   ): AppUserAccess! @requiresPermission(scope: "app", permission: "moderate_players | manage_access_tiers", scopeArg: "appId")
   """
-  Lift a user's suspension (suspendAppAccess) before it lapses and record an 'unsuspend' audit entry. A no-op on access state for a user who is not suspended. Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass.
+  Lift a user's active suspension (suspendAppAccess) before it lapses and record an 'unsuspend' audit entry. If the user is not currently suspended (or the suspension has already lapsed), returns the existing record unchanged without updating updatedAt or writing an audit entry. A user with no access record for the app is NOT_FOUND. Refuses self-unsuspension (BAD_USER_INPUT) and refuses modifying access for an organization admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate_players' or 'manage_access_tiers' on the app; super admins bypass.
   """
   unsuspendAppAccess(
     """Numeric id of the app."""
@@ -11634,6 +11634,10 @@ type Mutation {
     Optional moderation reason recorded in the audit log (trimmed; at most 500 characters).
     """
     reason: String
+    """
+    Optional idempotency key. Recommended for retries: replaying with the same key and identical arguments returns the first result instead of re-applying; the same key with different arguments returns IDEMPOTENCY_CONFLICT. Keys expire after 24h.
+    """
+    idempotencyKey: String
   ): AppUserAccess! @requiresPermission(scope: "app", permission: "moderate_players | manage_access_tiers", scopeArg: "appId")
   """
   Re-apply every player's tier keys that follow onto the app's world grid (today use_video_chat) and rebuild the world grid's permissions. Tier changes (grantAppAccess with a tier, updateAccessTier with permissionKeys) already do this; call it after any change made another way. Requires the 'manage_access_tiers' permission on the app; super admins bypass.

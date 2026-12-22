@@ -207,11 +207,14 @@ mutation Escalate($appId: BigInt!, $reportId: BigInt!) {
 ### Fast banning, player lookup, and moderation history
 
 Moderators holding `moderate_players` (or `manage_access_tiers`) can suspend, unsuspend, revoke, or
-restore a player's access to an app with an optional `reason` (up to 500 characters) and, on
-`suspendAppAccess` and `revokeAppAccess`, an optional `reportId` linking the action to a safety
-report on the same app. Every action records an entry in the app's moderation history. Suspending
-or revoking access deletes the player's gameplay tokens for the app and closes their active
-realtime and ck-exec sessions immediately:
+restore a player's access to an app with an optional `reason` (up to 500 characters) and an optional
+`idempotencyKey` for safe retries (replaying with identical arguments returns the first result;
+reusing a key with different arguments returns `IDEMPOTENCY_CONFLICT`; keys expire after 24 hours).
+`suspendAppAccess` and `revokeAppAccess` also accept an optional `reportId` linking the action to a
+safety report on the same app that involves the moderated player (as either the reported player or
+the reporter). Every action that changes access state records an entry in the app's moderation
+history. Suspending or revoking access deletes the player's gameplay tokens for the app and closes
+their active realtime and ck-exec sessions immediately:
 
 ```graphql
 mutation SuspendReportedPlayer($appId: BigInt!, $userId: BigInt!, $until: DateTime!, $reportId: BigInt!) {
@@ -237,7 +240,10 @@ mutation RestoreRevokedPlayer($appId: BigInt!, $userId: BigInt!) {
 
 `unrevokeAppAccess` sets a revoked player's `status` back to `active` without altering their
 `tierId`, `expiresAt`, `subscriptionId`, or `suspendedUntil`, so moderators can undo a ban without
-holding `manage_access_tiers` or granting paid tiers.
+holding `manage_access_tiers` or granting paid tiers. `unrevokeAppAccess` returns the existing
+record unchanged (without updating `updatedAt` or writing an audit entry) if the player's access is
+not `revoked`, and `unsuspendAppAccess` does the same if the player is not currently suspended or
+the suspension has already lapsed.
 
 Two read queries (available to holders of `moderate_players`, `moderate_safety`, or
 `manage_access_tiers`) support lookup and auditing without exposing private player fields such as
@@ -268,14 +274,16 @@ query ModerationHistory($appId: BigInt!, $userId: BigInt) {
 ```
 
 - `appPlayerModerationLookup` searches players who hold an access record on the app by exact
-  numeric `userId` or case-insensitive `gamertag` prefix, with an optional `status` filter
-  (`active`, `suspended`, or `revoked`).
+  numeric `userId` (ordered first when `query` is numeric) or case-insensitive `gamertag` prefix,
+  with an optional `status` filter (`active`, `suspended`, or `revoked`).
 - `appModerationActions` lists `suspend`, `unsuspend`, `revoke`, and `unrevoke` entries newest
   first (including actions triggered by `exec_hub` or `system`), optionally filtered to one
   `userId`.
-- **Guardrails:** suspending or revoking yourself fails with `BAD_USER_INPUT`. Suspending or
-  revoking an organization admin or a platform super admin fails with `FORBIDDEN` unless the caller
-  is a platform super admin.
+- **Guardrails:** on all four mutations (`suspendAppAccess`, `unsuspendAppAccess`,
+  `revokeAppAccess`, and `unrevokeAppAccess`), modifying your own access fails with
+  `BAD_USER_INPUT`, and modifying access for an organization admin fails with `FORBIDDEN` unless
+  the caller is a platform super admin. A target with no access record on the app returns
+  `NOT_FOUND`.
 - **In Studio:** opening a report in **Safety reports** shows inline **Quick ban or suspend
   player** controls (1 hour, 24 hours, 7 days, 30 days, a custom end date up to 365 days, permanent
   revoke, lift suspension, and restore access) that automatically attach `reportId`. Below it in
@@ -324,11 +332,12 @@ filed about an account already deleted holds it at once.
 | Code | When |
 |---|---|
 | `NOT_FOUND` | The reported player is not one of the app's players, or a target player has no access record on the app. |
-| `BAD_USER_INPUT` | A report about oneself, an unknown reason, details over 1,000 characters, `occurredAt` outside the past year, an actor id that is not hex, self-suspension or self-revocation, a `reportId` from another app, or assigning a non-app-scopable role via `setAppMemberRoles`. |
+| `BAD_USER_INPUT` | A report about oneself, an unknown reason, details over 1,000 characters, `occurredAt` outside the past year, an actor id that is not hex, modifying your own app access, a `reportId` that does not belong to the same app or does not involve the moderated player, or assigning a non-app-scopable role via `setAppMemberRoles`. |
 | `RATE_LIMITED` | More than 20 reports in an hour from one player in one app. |
-| `FORBIDDEN` | Calling safety-report operations without `moderate_safety`, calling ban or restore mutations without `moderate_players` or `manage_access_tiers`, or trying to suspend or revoke an organization admin or platform super admin. |
+| `FORBIDDEN` | Calling safety-report operations without `moderate_safety`, calling ban or restore mutations without `moderate_players` or `manage_access_tiers`, or trying to modify access for an organization admin unless the caller is a platform super admin. |
 | `BAD_REQUEST` | Resolving an escalated report, or escalating a resolved one. |
 | `CONFLICT` | Escalating a report again under a different CyberTipline id. |
+| `IDEMPOTENCY_CONFLICT` | Reusing an `idempotencyKey` with different arguments on a moderation mutation within 24 hours. |
 | `LEGAL_HOLD` | `deleteManagedPlayer` for a player an open or escalated report is about. |
 | `SAFETY_MODERATOR_REQUIRED` | A player under 18 asked for a token in an app whose organization has no appointed moderator. |
 
