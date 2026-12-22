@@ -9,7 +9,7 @@ export const SpecifiedBy = (props) => <>Specification<a className="link" style={
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-Revoke a user's access to an app by setting their app&#x005F;user&#x005F;access status to 'revoked' and recording an audit entry in app&#x005F;moderation&#x005F;actions. Their gameplay tokens for the app are deleted and their realtime sessions ended at once, and a new token is refused with ACCESS&#x005F;REVOKED. A user with no access record for the app is NOT&#x005F;FOUND. Refuses self-revocation (BAD&#x005F;USER&#x005F;INPUT) and refuses revoking an organization admin or platform super admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate&#x005F;players' or 'manage&#x005F;access&#x005F;tiers' on the app; super admins bypass. The row is retained for audit (not deleted); REVERSIBLE via unrevokeAppAccess or grantAppAccess. For a ban that lifts by itself use suspendAppAccess.
+Revoke a user's access to an app by setting their app&#x005F;user&#x005F;access status to 'revoked' and recording an audit entry in app&#x005F;moderation&#x005F;actions. Their gameplay tokens for the app are deleted and their realtime sessions ended at once, and a new token is refused with ACCESS&#x005F;REVOKED. A user with no access record for the app is NOT&#x005F;FOUND. Refuses self-revocation (BAD&#x005F;USER&#x005F;INPUT) and refuses modifying access for an organization admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate&#x005F;players' or 'manage&#x005F;access&#x005F;tiers' on the app; super admins bypass. The row is retained for audit (not deleted); REVERSIBLE via unrevokeAppAccess or grantAppAccess. For a ban that lifts by itself use suspendAppAccess.
 
 ```graphql
 revokeAppAccess(
@@ -37,7 +37,7 @@ Optional moderation reason recorded in the audit log (trimmed; at most 500 chara
 
 #### [<code style={{ fontWeight: 'normal' }}>revokeAppAccess.<b>reportId</b></code>](#report-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #report-id */}
 
-Optional numeric safety report id in this app to link to this revocation audit entry.
+Optional numeric safety report id in this app involving the moderated user to link to this revocation audit entry.
 
 #### [<code style={{ fontWeight: 'normal' }}>revokeAppAccess.<b>idempotencyKey</b></code>](#idempotency-key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #idempotency-key */}
 

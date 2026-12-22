@@ -264,10 +264,14 @@ mutation {
 }
 ```
 
-`until` is at most 365 days away; `unsuspendAppAccess(appId, userId, reason)` lifts a suspension
-early. `unrevokeAppAccess` sets `status` back to `active` without changing `tierId`, `expiresAt`,
-`subscriptionId`, or `suspendedUntil` (a no-op if already active; `NOT_FOUND` if the player has no
-access record).
+`until` is at most 365 days away; `unsuspendAppAccess(appId, userId, reason)` lifts an active
+suspension early (returning the existing record unchanged without updating `updatedAt` or writing
+an audit entry if the player is not currently suspended or the suspension has already lapsed).
+`unrevokeAppAccess` sets `status` back to `active` without changing `tierId`, `expiresAt`,
+`subscriptionId`, or `suspendedUntil` (a no-op if not `revoked`; `NOT_FOUND` if the player has no
+access record). All four moderation mutations accept an optional `idempotencyKey` for safe retries
+(keys expire after 24 hours; reusing a key with different arguments returns
+`IDEMPOTENCY_CONFLICT`).
 
 Granting access (`grantAppAccess`) and editing access tiers require **`manage_access_tiers`**.
 Suspending, unsuspending, revoking, and unrevoking require **`moderate_players`** or
@@ -276,13 +280,14 @@ or scoped to a single app via `setAppMemberRoles`) without managing paid tiers. 
 [ck-exec](/exec/world-and-platform-data) code can also suspend, unsuspend, or revoke access with
 the `access.write` scope.
 
-Every `suspend`, `unsuspend`, `revoke`, and `unrevoke` action records an audit row in
-`app_moderation_actions` (readable newest first via `appModerationActions`) carrying the timestamp,
-actor (`user`, `exec_hub`, or `system`), optional `reason` (trimmed, up to 500 characters),
-`untilAt`, and optional `reportId` (verified to belong to the same app). Search players on an app
-by exact `userId` or gamertag prefix with `appPlayerModerationLookup`. Suspending or revoking
-yourself fails with `BAD_USER_INPUT`, and suspending or revoking an organization admin or platform
-super admin fails with `FORBIDDEN` unless the caller is a platform super admin. See
+Every `suspend`, `unsuspend`, `revoke`, and `unrevoke` action that changes access state records an
+audit row in `app_moderation_actions` (readable newest first via `appModerationActions`) carrying
+the timestamp, actor (`user`, `exec_hub`, or `system`), optional `reason` (trimmed, up to 500
+characters), `untilAt`, and optional `reportId` (verified to belong to the same app and involve the
+moderated player). Search players on an app by exact `userId` (ordered first when `query` is
+numeric) or gamertag prefix with `appPlayerModerationLookup`. On all four mutations, modifying your
+own access fails with `BAD_USER_INPUT`, and modifying access for an organization admin fails with
+`FORBIDDEN` unless the caller is a platform super admin. See
 [Safety reports and moderation](/application-api/safety-reports#fast-banning-player-lookup-and-moderation-history)
 for moderator role setup and the Studio quick-ban workflow.
 
