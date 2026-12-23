@@ -6,46 +6,21 @@ title: Brand and attribution
 
 # Brand and attribution
 
-Every App shows the credit **Powered by Crowded Kingdoms** where it's publicly accessible. Until your Organization has paid $2,000 in Fees, the credit must be visible: players see it as they use the App. After that, it can be less prominent, such as in the credits. This page covers when the credit is required, where it goes, the credit marks you can use, and how to add one to a web page or a game.
+If your Organization uses the free tier, Crowded Kingdoms asks you to credit it in your App with the words **Powered by Crowded Kingdoms**. This is a request, not a requirement. The credit helps other developers find CK Spatial Fabric, and it's free to use on any plan. This page covers where the credit works best, the credit marks you can use, and how to add one to a web page or a game.
 
 For logos, colors, and company facts, see the [press kit](https://crowdedkingdoms.com/press-kit.html).
 
-## When the credit is required
+## Where to put the credit
 
-Section 3.6 of the [Free Tier and Billing Basis](https://crowdedkingdoms.com/billing-basis.html) sets the rule. This summary doesn't replace it.
-
-| Topic | Rule |
-| --- | --- |
-| **Required** | Every App shows the credit, where it's publicly accessible. |
-| **Until $2,000** | The credit is visible: your players or other users see it as they use the App, without looking for it. |
-| **From $2,000** | Every App in the Organization can show the credit less prominently, where users can find it if they look, such as the credits. |
-| **What counts toward $2,000** | Fees your Organization has paid from its Wallet since it was created, out of money it added to the Wallet: top-ups and automatic top-ups, not counting any tax, less refunds and chargebacks. Fees count as paid from money added before any credit. Fees paid with Promotional Credits, credits from Crowded Kingdoms, or markup payouts don't count, and neither do charges for the Crowdy Studio agent's model usage. |
-| **How it's checked** | Crowded Kingdoms works out your Organization's total from its Wallet records, and may show it in your account with the credit that applies. |
-| **Who doesn't need it** | An Organization that is exempt from billing, or whose written agreement with Crowded Kingdoms says so. |
-| **When it starts** | December 31, 2026: 30 days after Section 3.6 was added on December 1, so the credit can go into an App's next build. |
-| **If an App doesn't show it** | Crowded Kingdoms may lower the Organization's tier or reduce or end its free allowances (Billing Basis Section 3.5). The credit itself carries no charge. |
-
-## Where the credit goes
-
-### Until $2,000: where users see it
-
-Put the credit where your players or other users see it as they use your App, without looking for it:
+If you add the credit, put it where your players or other users see it as they use your App:
 
 - The main menu
 - A loading screen
 - The screen during play, for example in a corner
 
-The credit doesn't need to be on the first screen, interrupt play, or use a logo.
+It doesn't need to be on the first screen, interrupt play, or use a logo. If those places don't suit your App, the credits, an about screen, or a settings menu also work.
 
-### From $2,000: where users can find it
-
-You can move the credit somewhere less prominent, as long as your players or other users can find it if they look:
-
-- The credits
-- An about screen
-- A settings menu
-
-If your App has no screen or menu of its own, such as a headless agent world, show the credit where its users find information about it, such as its website or store page. Until $2,000, put it where visitors see it without looking for it.
+If your App has no screen or menu of its own, such as a headless agent world, you can put the credit on its website or store page.
 
 ## Text or a credit mark
 
@@ -90,7 +65,9 @@ Use `ck-inline-on-light.svg` or `ck-inline-on-dark.svg` at `height="36"` in a pa
 
 Import the PNG with its alpha channel as a UI texture, and draw it at the layout's size at 1x. Use the 2x file on high-density screens and the 4x file for 4K interfaces. In Godot, use a **TextureRect** with **Expand Mode** set to **Ignore Size** and **Stretch Mode** set to **Keep Aspect Centered**.
 
-## Rules
+## If you use the credit
+
+Adding the credit is up to you. If you do, follow these guidelines:
 
 - Write the credit word for word, or use a credit mark as supplied. Scale it proportionally; don't recolor, redraw, or rearrange it.
 - Use the color versions on matching backgrounds, and the black or white version where only one color works.
@@ -99,7 +76,7 @@ Import the PNG with its alpha channel as a UI texture, and draw it at the layout
 - Keep Crowded Kingdoms names, the mark, and look-alikes out of your App's name, icon, domain, and store listing title.
 - The credit says your App runs on CK Spatial Fabric. Don't suggest that Crowded Kingdoms endorses, sponsors, or is responsible for your App.
 
-Section 7 of the [SDK Developer Terms](https://crowdedkingdoms.com/sdk-terms.html) permits the credit's use of the Crowded Kingdoms name.
+Section 7 of the [SDK Developer Terms](https://crowdedkingdoms.com/sdk-terms.html) allows the use of Crowded Kingdoms names and marks that published brand guidelines permit. These guidelines permit the credit, used as this page describes.
 
 ## Brand files for everything else
 
