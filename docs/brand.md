@@ -6,7 +6,7 @@ title: Brand and attribution
 
 # Brand and attribution
 
-If your Organization uses the free tier, Crowded Kingdoms asks you to credit it in your App with the words **Powered by Crowded Kingdoms**. This is a request, not a requirement. The credit helps other developers find CK Spatial Fabric, and it's free to use on any plan. This page covers where the credit works best, the credit marks you can use, and how to add one to a web page or a game.
+If your Organization uses the free tier, Crowded Kingdoms asks you to credit it in your App with the words **Powered by Crowded Kingdoms**. This is a request, not a requirement. The credit helps other developers find CK Spatial Fabric, and it's free to use whether or not your Organization pays. This page covers where the credit works best, the credit marks you can use, and how to add one to a web page or a game.
 
 For logos, colors, and company facts, see the [press kit](https://crowdedkingdoms.com/press-kit.html).
 
@@ -73,7 +73,7 @@ Adding the credit is up to you. If you do, follow these guidelines:
 - Use the color versions on matching backgrounds, and the black or white version where only one color works.
 - Leave clear space of at least a quarter of the credit's height on every side.
 - On the web, link the credit to `https://crowdedkingdoms.com`.
-- Keep Crowded Kingdoms names, the mark, and look-alikes out of your App's name, icon, domain, and store listing title.
+- Keep Crowded Kingdoms names, the mark, and look-alikes out of your App's name, icon, domain, and store listing title. This applies whether or not you use the credit.
 - The credit says your App runs on CK Spatial Fabric. Don't suggest that Crowded Kingdoms endorses, sponsors, or is responsible for your App.
 
 Section 7 of the [SDK Developer Terms](https://crowdedkingdoms.com/sdk-terms.html) allows the use of Crowded Kingdoms names and marks that published brand guidelines permit. These guidelines permit the credit, used as this page describes.
