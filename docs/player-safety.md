@@ -49,10 +49,12 @@ page applies in production.
   video each at the app's choice; clients read what is recorded to show the notice and the
   indicator. On such an app only moderators read other players' records, and only those a report
   covers. See [The safety log](/replication-api/input-logging#the-safety-log).
-- **Safety reports and moderation**: filing a report, moderators, resolving and escalating, and
-  the evidence each report preserves. A player under 18 is admitted only to an app whose
-  organization has appointed a moderator, and Crowded Kingdoms receives every child-safety report
-  too. See [Safety reports and moderation](/application-api/safety-reports).
+- **Safety reports and moderation**: filing a report, moderators appointed organization-wide or for
+  a single app (`moderate_safety` for safety reports and `moderate_players` for player bans and
+  suspensions), resolving and escalating, and the evidence each report preserves. A player under 18
+  is admitted only to an app whose organization has appointed a moderator, and Crowded Kingdoms
+  receives every child-safety report too. See
+  [Safety reports and moderation](/application-api/safety-reports).
 - **Your server code on ck-exec** (`ckx-sdk` 0.13.0): a player's erasure and data export reach
   your hubs, hubs check blocks and file reports, and `players.get` names a player's age bracket.
   See [Players' data, blocks and reports](/exec/players-and-safety).
@@ -79,9 +81,12 @@ its hubs.
    notice and the indicator: [the safety log](/replication-api/input-logging#the-safety-log).
 3. **Give players the controls**: voice and video settings, contacts, blocking, and for a player
    under 18 a way to ask a parent: [what your game shows](/application-api/communication#what-your-game-shows).
-4. **Offer a report option, and appoint a moderator** in your organization: a member with a role
-   that grants `moderate_safety` (an admin alone does not count). Without one, players under 18
-   are refused `SAFETY_MODERATOR_REQUIRED`: [Safety reports and moderation](/application-api/safety-reports#moderators).
+4. **Offer a report option, and appoint a moderator** in your organization: a member with a custom
+   role that grants `moderate_safety`, assigned either organization-wide or specifically for that
+   app via `setAppMemberRoles` (an admin alone does not count). Grant `moderate_players` beside it
+   when moderators should also suspend, revoke, or restore player access without tier-management
+   permissions. Without an appointed safety moderator, players under 18 are refused
+   `SAFETY_MODERATOR_REQUIRED`: [Safety reports and moderation](/application-api/safety-reports#moderators).
 5. **Show your app's own documents**, if it has any:
    [Legal documents](/management-api/legal-documents#your-apps-documents).
 6. **In your hubs**, check `players.blocked` before carrying one player's words to another, never
