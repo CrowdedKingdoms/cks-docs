@@ -141,5 +141,5 @@ for voice. See [Permissions overview](permissions).
 
 ## Reference
 
-See the [Application API GraphQL reference](/application-api/reference/graphql/graphql-overview)
+See the [Application API GraphQL reference](/application-api/reference/graphql-overview)
 for the exact inputs and return types.

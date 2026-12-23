@@ -1,4 +1,4 @@
-# GraphQL UDP Proxy API -- Client SDK Guide
+# GraphQL UDP proxy: client SDK guide
 
 :::note[Choosing an integration path]
 

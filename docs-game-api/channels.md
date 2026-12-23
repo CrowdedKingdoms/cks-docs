@@ -322,6 +322,6 @@ second, as egress. Keep voice channels small, or use spatial voice
 
 ## Reference
 
-See the [Application API GraphQL reference](/application-api/reference/graphql/graphql-overview)
+See the [Application API GraphQL reference](/application-api/reference/graphql-overview)
 for the exact inputs and return types, and [Permissions overview](permissions)
 for how channel roles fit with app tiers and grid permissions.
