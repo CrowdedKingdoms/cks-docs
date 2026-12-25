@@ -1,0 +1,50 @@
+---
+id: app-player-moderation-lookup
+title: appPlayerModerationLookup
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Searches players who hold an access record in an app by exact numeric userId (ordered first when query is numeric) or case-insensitive gamertag prefix, with an optional status filter ('active', 'suspended', or 'revoked'). Returns only public player fields (never email or private account data) paired with access status, suspension expiry, tier, and updatedAt. Requires 'moderate&#x005F;players', 'moderate&#x005F;safety', or 'manage&#x005F;access&#x005F;tiers' on the app; super admins bypass. Relay cursor connection; page with first/after.
+
+```graphql
+appPlayerModerationLookup(
+  appId: BigInt!
+  first: Int
+  after: String
+  query: String
+  status: String
+): AppPlayerModerationConnection!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>appPlayerModerationLookup.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Numeric id of the app to search players in.
+
+#### [<code style={{ fontWeight: 'normal' }}>appPlayerModerationLookup.<b>first</b></code>](#first)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #first */}
+
+Return the first N edges after `after`. Default 50; clamped to 1..200, so 0 returns one edge.
+
+#### [<code style={{ fontWeight: 'normal' }}>appPlayerModerationLookup.<b>after</b></code>](#after)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #after */}
+
+Opaque cursor: return edges after this one. Pass a previous page's `pageInfo.endCursor`. Omit for the first page.
+
+#### [<code style={{ fontWeight: 'normal' }}>appPlayerModerationLookup.<b>query</b></code>](#query)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #query */}
+
+Optional search string matching exact numeric userId or case-insensitive gamertag prefix (at most 128 characters). Omit to list players ordered by most recently updated.
+
+#### [<code style={{ fontWeight: 'normal' }}>appPlayerModerationLookup.<b>status</b></code>](#status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #status */}
+
+Optional moderation status filter: "active", "suspended", or "revoked". Omit to include players of all statuses.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AppPlayerModerationConnection</b></code>](/reference/graphql/types/objects/app-player-moderation-connection.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+A Relay cursor connection over AppPlayerModerationEntry records. Page with first/after; pass pageInfo.endCursor back as after for the next page.

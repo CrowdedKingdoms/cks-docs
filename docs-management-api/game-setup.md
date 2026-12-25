@@ -152,8 +152,9 @@ belongs to the studio:
 
 Crowded Kingdoms admits players aged 13 to 17 (since 2026-11-04). Every app whose minimum age is
 under 18 admits them, and must keep its safety log on, give players the communication
-controls and appoint a moderator (a member holding a role with `moderate_safety`; an admin alone
-does not count). A game for adults sets its minimum age to 18:
+controls, and appoint a moderator (a member holding a custom role with `moderate_safety` assigned
+either organization-wide or for that specific app; an admin alone does not count). A game for
+adults sets its minimum age to 18:
 
 ```graphql
 mutation { updateApp(appId: "42", input: { minPlayerAge: 18 }) { effectiveMinPlayerAge } }
@@ -246,13 +247,49 @@ The grant propagates to the Application API automatically (the matching grid per
 
 ### Revoking, suspending and banning
 
-Revoke a player's access with `revokeAppAccess(appId, userId)`. For a ban that lifts by itself, suspend it instead:
+Revoke a player's access with `revokeAppAccess(appId, userId, reason, reportId)` and restore a
+revoked player with `unrevokeAppAccess(appId, userId, reason)`. For a ban that lifts by itself,
+suspend their access instead:
 
 ```graphql
-mutation { suspendAppAccess(appId: "APP_ID", userId: "PLAYER_USER_ID", until: "2026-11-01T00:00:00Z") { suspendedUntil } }
+mutation {
+  suspendAppAccess(
+    appId: "APP_ID"
+    userId: "PLAYER_USER_ID"
+    until: "2026-11-01T00:00:00Z"
+    reason: "Repeated harassment"
+  ) {
+    suspendedUntil
+  }
+}
 ```
 
-`until` is at most 365 days away; `unsuspendAppAccess(appId, userId)` lifts it early. Granting, revoking and suspending require **`manage_access_tiers`**, and your app's [ck-exec](/exec/world-and-platform-data) code can do the same with the `access.write` scope.
+`until` is at most 365 days away; `unsuspendAppAccess(appId, userId, reason)` lifts an active
+suspension early (returning the existing record unchanged without updating `updatedAt` or writing
+an audit entry if the player is not currently suspended or the suspension has already lapsed).
+`unrevokeAppAccess` sets `status` back to `active` without changing `tierId`, `expiresAt`,
+`subscriptionId`, or `suspendedUntil` (a no-op if not `revoked`; `NOT_FOUND` if the player has no
+access record). All four moderation mutations accept an optional `idempotencyKey` for safe retries
+(keys expire after 24 hours; reusing a key with different arguments returns
+`IDEMPOTENCY_CONFLICT`).
+
+Granting access (`grantAppAccess`) and editing access tiers require **`manage_access_tiers`**.
+Suspending, unsuspending, revoking, and unrevoking require **`moderate_players`** or
+**`manage_access_tiers`**, so dedicated moderators can ban and restore players (organization-wide
+or scoped to a single app via `setAppMemberRoles`) without managing paid tiers. Your app's
+[ck-exec](/exec/world-and-platform-data) code can also suspend, unsuspend, or revoke access with
+the `access.write` scope.
+
+Every `suspend`, `unsuspend`, `revoke`, and `unrevoke` action that changes access state records an
+audit row in `app_moderation_actions` (readable newest first via `appModerationActions`) carrying
+the timestamp, actor (`user`, `exec_hub`, or `system`), optional `reason` (trimmed, up to 500
+characters), `untilAt`, and optional `reportId` (verified to belong to the same app and involve the
+moderated player). Search players on an app by exact `userId` (ordered first when `query` is
+numeric) or gamertag prefix with `appPlayerModerationLookup`. On all four mutations, modifying your
+own access fails with `BAD_USER_INPUT`, and modifying access for an organization admin fails with
+`FORBIDDEN` unless the caller is a platform super admin. See
+[Safety reports and moderation](/application-api/safety-reports#fast-banning-player-lookup-and-moderation-history)
+for moderator role setup and the Studio quick-ban workflow.
 
 Revoking or suspending cuts everything the player does in your app, at once:
 

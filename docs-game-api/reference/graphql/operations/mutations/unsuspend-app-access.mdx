@@ -9,12 +9,14 @@ export const SpecifiedBy = (props) => <>Specification<a className="link" style={
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-Lift a user's suspension (suspendAppAccess) before it lapses. A no-op for a user who is not suspended. Requires the 'manage&#x005F;access&#x005F;tiers' permission on the app; super admins bypass.
+Lift a user's active suspension (suspendAppAccess) before it lapses and record an 'unsuspend' audit entry. If the user is not currently suspended (or the suspension has already lapsed), returns the existing record unchanged without updating updatedAt or writing an audit entry. A user with no access record for the app is NOT&#x005F;FOUND. Refuses self-unsuspension (BAD&#x005F;USER&#x005F;INPUT) and refuses modifying access for an organization admin unless the caller is a platform super admin (FORBIDDEN). Requires 'moderate&#x005F;players' or 'manage&#x005F;access&#x005F;tiers' on the app; super admins bypass.
 
 ```graphql
 unsuspendAppAccess(
   appId: BigInt!
   userId: BigInt!
+  reason: String
+  idempotencyKey: String
 ): AppUserAccess!
 ```
 
@@ -27,6 +29,14 @@ Numeric id of the app.
 #### [<code style={{ fontWeight: 'normal' }}>unsuspendAppAccess.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
 
 Numeric id of the user whose suspension to lift.
+
+#### [<code style={{ fontWeight: 'normal' }}>unsuspendAppAccess.<b>reason</b></code>](#reason)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #reason */}
+
+Optional moderation reason recorded in the audit log (trimmed; at most 500 characters).
+
+#### [<code style={{ fontWeight: 'normal' }}>unsuspendAppAccess.<b>idempotencyKey</b></code>](#idempotency-key)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #idempotency-key */}
+
+Optional idempotency key. Recommended for retries: replaying with the same key and identical arguments returns the first result instead of re-applying; the same key with different arguments returns IDEMPOTENCY&#x005F;CONFLICT. Keys expire after 24h.
 
 ### Type
 

@@ -1,0 +1,38 @@
+---
+id: app-scoped-permissions
+title: AppScopedPermissions
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Effective app-scopable permissions and assigned custom roles a member holds on one specific app in an organization.
+
+```graphql
+type AppScopedPermissions {
+  appId: BigInt!
+  permissions: [String!]!
+  roles: [OrgRole!]!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AppScopedPermissions.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Numeric id of the app.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppScopedPermissions.<b>permissions</b></code>](#permissions)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #permissions */}
+
+Effective app-scopable permission keys the user holds specifically on this app (sorted).
+
+#### [<code style={{ fontWeight: 'normal' }}>AppScopedPermissions.<b>roles</b></code>](#roles)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[OrgRole!]!</b></code>](/reference/graphql/types/objects/org-role.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #roles */}
+
+Custom organization roles assigned to the user specifically on this app.
+
+### Member Of
+
+[`OrgMembership`](/reference/graphql/types/objects/org-membership.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>
