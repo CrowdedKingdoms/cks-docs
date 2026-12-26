@@ -28,5 +28,6 @@ Game engines: import a PNG with its alpha channel as a UI texture, and keep the
 image's aspect ratio. In Unreal, set the texture group to UI and Mip Gen Settings
 to NoMipmaps.
 
-Text works too: "Powered by Crowded Kingdoms". When the credit is required, and
-the rules for using it, are on https://docs.crowdedkingdoms.com/overview/brand.
+Text works too: "Powered by Crowded Kingdoms". The credit is a request, not a
+requirement. Where to put it, and how to use it, are on
+https://docs.crowdedkingdoms.com/overview/brand.

@@ -71,7 +71,7 @@ Join the [Crowded Kingdoms Discord](https://discord.gg/x7tMKGwHf) for community 
 
 ## Where to go next
 
-- **[Brand guidelines](/overview/brand)** — colors, typography, wordmark, and UI tokens for Crowded Kingdoms surfaces.
+- **[Brand and attribution](/overview/brand)** — how to credit Crowded Kingdoms in your App, and where to find logos, colors, and type.
 - **[Client Workflow](/overview/client-workflow)** — how the APIs and SDK fit together.
 - **[Best practices](/overview/best-practices)** — authority on ck-exec, tokens, and errors.
 - **[Before you ship](/overview/before-you-ship)** — the hosts and SDK defaults a shipped client needs.
