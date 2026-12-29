@@ -11,7 +11,7 @@ A crowd row has no animation graph, so it cannot play a clip the way an actor do
 
 ## What a crowd row can show
 
-A row shows one of three things at a time, and the set has a section for each.
+A row's whole body shows one of three things at a time, and the set has a section for each. Layers add more on top, such as a wave from the waist up while the legs keep walking. See [Play more than one animation at once](#play-more-than-one-animation-at-once).
 
 | Kind | What it is | What chooses it |
 |---|---|---|
@@ -130,8 +130,10 @@ Every setting is on the asset itself or on one of the three row structs, `FCrowd
 | Gaits | **Max Smoothing Step Seconds** | `0.1` | The longest frame the smoothing treats as real. Without it, one long frame drops the whole crowd to the slowest gait. |
 | Gaits | **Blend Seconds** | `0.2` | Blend time when a gait or a pose changes. Does not apply to actions. Zero snaps. |
 | Actions | **Actions** | Empty | Rows of `FCrowdyMassActionEntry`. Action id N is row N, counting from 1. Id 0 means no action. |
+| Layers | **Blend Layers** | Empty | Rows of `FCrowdyMassBlendLayerEntry`: a blend space each, for walking and running in every direction. |
+| Layers | **Loop Layers** | Empty | Rows of `FCrowdyMassLoopLayerEntry`: a clip each that loops all the time, such as arms that hold a lantern. |
 | Bank | **Bank** | None | The bank the crowd's mesh draws through, a `UAnimSequenceTransformProviderData`. A config the SDK builds from the class gives its mesh this bank. Validation and **Sync Actions Into Bank** work against it. |
-| Bank | **Sync Actions Into Bank** (`UCrowdyMassAnimSet::SyncActionsIntoBank`) | Button | Gives each action row its two bank slots in the **Bank**. |
+| Bank | **Sync Actions Into Bank** (`UCrowdyMassAnimSet::SyncActionsIntoBank`) | Button | Gives each action row its two bank slots in the **Bank**, and adds the clips and blend spaces the layers play. |
 | Pose State | **Pose State Enum Is** | **Native By Name** | Whether the state enum is declared in C++ (**Native By Name**) or is a Blueprint Enumeration asset (**Blueprint Asset**). Chosen with `ECrowdyMassPoseStateEnumSource`. |
 | Pose State | **Pose State Enum** | Empty | The enum the pose rows name. A dropdown of every byte-wide enum compiled into the build for **Native By Name**, or an object picker for **Blueprint Asset**. Only one of the two shows. |
 | Pose State | **Poses** | Empty | Rows of `FCrowdyMassPoseEntry`. Authored in [Play poses and one-shot actions](./play-poses-and-one-shot-actions.md#hold-a-pose-from-replicated-state). |
@@ -219,6 +221,49 @@ These are errors, reported when the asset is saved or validated.
 - From row 2 on, an **Enter Speed** below the row before it. The row can never be shown. Author slowest first.
 
 One case is a warning. A row after row 0 with an **Enter Speed** of zero or less is entered at any speed, so every slower row, the floor row included, can never be shown.
+
+## Play more than one animation at once
+
+On its own, a row plays one clip on its whole body: a player who waves while walking stops their legs to do it. The bank can hold up to three more layers above that one, and each layer covers the bones you choose. Use them for three things.
+
+| You want | Author it as |
+|---|---|
+| Walking and running that blend by speed and direction, with strafing | A row in **Blend Layers** |
+| A wave or a swing from the waist up while the legs keep moving | An action whose **Layer** is above 0 |
+| Arms that hold something all the time | A row in **Loop Layers** |
+
+### Add the layers to the bank
+
+1. Open the character's Skeleton and add a **Blend Profile** of mode **Blend Mask** named `UpperBody`. Set the spine and every bone above it to 1.
+2. Open `TP_LanternPlayer` and add entries under **Layers**, up to four in all. Entry 0 is the whole body. Leave it as it is.
+3. Leave **Blend Mode** on **Override** for each entry. Set **Bone Mask Profile Name** to `UpperBody` on a layer that plays from the waist up. Leave it empty on a layer that covers the whole body.
+
+A higher layer covers the ones below it, so put the blend space on layer 1 and the upper body layers above it. Each layer has one use: one blend space, one looping clip, or actions.
+
+:::caution[Additive layers are not played.]
+Unreal Engine 5.9.0 shrinks a crowd row away to nothing on an additive layer. The SDK leaves such a layer alone and the log names the row that uses it. Use an **Override** layer with a bone mask, and a clip that is not additive.
+:::
+
+### Author the rows
+
+Fill in the rows below, then press **Sync Actions Into Bank**. It adds each blend space, the clips it samples and each looping clip.
+
+| Row | Label | Default | What it does |
+|---|---|---|---|
+| Blend Layers | **Blend Space** | None | The blend space to play. |
+| Blend Layers | **Layer** | 1 | The bank layer to play it on, 1 to 3. |
+| Blend Layers | **Horizontal Input**, **Vertical Input** | **Direction**, **Speed** | What drives each axis: **None**, **Speed**, **Direction**, **Forward Speed**, **Right Speed** or **Turn Rate** (`ECrowdyMassBlendInput`). |
+| Blend Layers | **Play Rate** | `1.0` | How fast it plays. |
+| Loop Layers | **Sequence**, **Layer**, **Play Rate** | None, 1, `1.0` | The clip, the layer it loops on, and how fast. |
+| Loop Layers | **Weight** | `1.0` | How strongly the layer shows, 0 to 1. |
+| Actions | **Layer** | 0 | 0 plays the action on the whole body, in place of walking. 1 to 3 plays it over whatever the body is doing. |
+| Actions | **Layer Blend Seconds** | `0.15` | How long an action on its own layer fades in and out. |
+
+Every axis is measured on the observer from how the row moves, so you send nothing. Keep the **Gaits** rows: they still decide the gait a row reports, and a row whose blend space cannot play shows them instead.
+
+A pose or an action on layer 0 fades the blend space out while it shows. A pose ranked **Above Actions** also fades out the actions and looping clips on the other layers. An action whose layer cannot play it falls back to the whole body, and the log says why.
+
+Layers cost time for each row on screen, so add only the ones a player will notice.
 
 ## Look rows up from code
 

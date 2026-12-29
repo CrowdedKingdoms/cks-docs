@@ -1,5 +1,5 @@
 {
-  "generated_from": "2026-12-15T19:20:56Z",
+  "generated_from": "2026-12-29T18:59:12Z",
   "sdk_version": "2.34.0",
   "table": "settings",
   "columns": [
@@ -153,6 +153,18 @@
       "class": "UCrowdyMassDeveloperSettings",
       "property": "MaxNearTierActors",
       "type": "int32",
+      "category": "Crowdy Mass|Near Tier",
+      "config": true,
+      "written_by": "you",
+      "module": "CrowdyMass",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "UCrowdyMassDeveloperSettings::NearTierCollisionRate",
+      "class": "UCrowdyMassDeveloperSettings",
+      "property": "NearTierCollisionRate",
+      "type": "float",
       "category": "Crowdy Mass|Near Tier",
       "config": true,
       "written_by": "you",

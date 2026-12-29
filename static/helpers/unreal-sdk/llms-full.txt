@@ -6975,7 +6975,7 @@ A row with only **Entity Class** or only **Entity Config** logs `per-class entit
 
 **Near Tier**
 
-**Near Tier Distance** (`NearTierDistance`), **Near Tier Visible Distance** (`NearTierVisibleDistance`) and **Max Near Tier Actors** (`MaxNearTierActors`) decide when a close row becomes a real actor. They are described, with their defaults, on [Promote close entities to actors](./promote-close-entities-to-actors.md).
+**Near Tier Distance** (`NearTierDistance`), **Near Tier Visible Distance** (`NearTierVisibleDistance`) and **Max Near Tier Actors** (`MaxNearTierActors`) decide when a close row becomes a real actor. **Near Tier Collision Rate** (`NearTierCollisionRate`) decides how often its collision follows its pose. They are described, with their defaults, on [Promote close entities to actors](./promote-close-entities-to-actors.md).
 
 **Trace**
 
@@ -7332,7 +7332,7 @@ A crowd row has no animation graph, so it cannot play a clip the way an actor do
 
 ## What a crowd row can show
 
-A row shows one of three things at a time, and the set has a section for each.
+A row's whole body shows one of three things at a time, and the set has a section for each. Layers add more on top, such as a wave from the waist up while the legs keep walking. See [Play more than one animation at once](#play-more-than-one-animation-at-once).
 
 | Kind | What it is | What chooses it |
 |---|---|---|
@@ -7451,8 +7451,10 @@ Every setting is on the asset itself or on one of the three row structs, `FCrowd
 | Gaits | **Max Smoothing Step Seconds** | `0.1` | The longest frame the smoothing treats as real. Without it, one long frame drops the whole crowd to the slowest gait. |
 | Gaits | **Blend Seconds** | `0.2` | Blend time when a gait or a pose changes. Does not apply to actions. Zero snaps. |
 | Actions | **Actions** | Empty | Rows of `FCrowdyMassActionEntry`. Action id N is row N, counting from 1. Id 0 means no action. |
+| Layers | **Blend Layers** | Empty | Rows of `FCrowdyMassBlendLayerEntry`: a blend space each, for walking and running in every direction. |
+| Layers | **Loop Layers** | Empty | Rows of `FCrowdyMassLoopLayerEntry`: a clip each that loops all the time, such as arms that hold a lantern. |
 | Bank | **Bank** | None | The bank the crowd's mesh draws through, a `UAnimSequenceTransformProviderData`. A config the SDK builds from the class gives its mesh this bank. Validation and **Sync Actions Into Bank** work against it. |
-| Bank | **Sync Actions Into Bank** (`UCrowdyMassAnimSet::SyncActionsIntoBank`) | Button | Gives each action row its two bank slots in the **Bank**. |
+| Bank | **Sync Actions Into Bank** (`UCrowdyMassAnimSet::SyncActionsIntoBank`) | Button | Gives each action row its two bank slots in the **Bank**, and adds the clips and blend spaces the layers play. |
 | Pose State | **Pose State Enum Is** | **Native By Name** | Whether the state enum is declared in C++ (**Native By Name**) or is a Blueprint Enumeration asset (**Blueprint Asset**). Chosen with `ECrowdyMassPoseStateEnumSource`. |
 | Pose State | **Pose State Enum** | Empty | The enum the pose rows name. A dropdown of every byte-wide enum compiled into the build for **Native By Name**, or an object picker for **Blueprint Asset**. Only one of the two shows. |
 | Pose State | **Poses** | Empty | Rows of `FCrowdyMassPoseEntry`. Authored in [Play poses and one-shot actions](./play-poses-and-one-shot-actions.md#hold-a-pose-from-replicated-state). |
@@ -7540,6 +7542,49 @@ These are errors, reported when the asset is saved or validated.
 - From row 2 on, an **Enter Speed** below the row before it. The row can never be shown. Author slowest first.
 
 One case is a warning. A row after row 0 with an **Enter Speed** of zero or less is entered at any speed, so every slower row, the floor row included, can never be shown.
+
+## Play more than one animation at once
+
+On its own, a row plays one clip on its whole body: a player who waves while walking stops their legs to do it. The bank can hold up to three more layers above that one, and each layer covers the bones you choose. Use them for three things.
+
+| You want | Author it as |
+|---|---|
+| Walking and running that blend by speed and direction, with strafing | A row in **Blend Layers** |
+| A wave or a swing from the waist up while the legs keep moving | An action whose **Layer** is above 0 |
+| Arms that hold something all the time | A row in **Loop Layers** |
+
+### Add the layers to the bank
+
+1. Open the character's Skeleton and add a **Blend Profile** of mode **Blend Mask** named `UpperBody`. Set the spine and every bone above it to 1.
+2. Open `TP_LanternPlayer` and add entries under **Layers**, up to four in all. Entry 0 is the whole body. Leave it as it is.
+3. Leave **Blend Mode** on **Override** for each entry. Set **Bone Mask Profile Name** to `UpperBody` on a layer that plays from the waist up. Leave it empty on a layer that covers the whole body.
+
+A higher layer covers the ones below it, so put the blend space on layer 1 and the upper body layers above it. Each layer has one use: one blend space, one looping clip, or actions.
+
+:::caution[Additive layers are not played.]
+Unreal Engine 5.9.0 shrinks a crowd row away to nothing on an additive layer. The SDK leaves such a layer alone and the log names the row that uses it. Use an **Override** layer with a bone mask, and a clip that is not additive.
+:::
+
+### Author the rows
+
+Fill in the rows below, then press **Sync Actions Into Bank**. It adds each blend space, the clips it samples and each looping clip.
+
+| Row | Label | Default | What it does |
+|---|---|---|---|
+| Blend Layers | **Blend Space** | None | The blend space to play. |
+| Blend Layers | **Layer** | 1 | The bank layer to play it on, 1 to 3. |
+| Blend Layers | **Horizontal Input**, **Vertical Input** | **Direction**, **Speed** | What drives each axis: **None**, **Speed**, **Direction**, **Forward Speed**, **Right Speed** or **Turn Rate** (`ECrowdyMassBlendInput`). |
+| Blend Layers | **Play Rate** | `1.0` | How fast it plays. |
+| Loop Layers | **Sequence**, **Layer**, **Play Rate** | None, 1, `1.0` | The clip, the layer it loops on, and how fast. |
+| Loop Layers | **Weight** | `1.0` | How strongly the layer shows, 0 to 1. |
+| Actions | **Layer** | 0 | 0 plays the action on the whole body, in place of walking. 1 to 3 plays it over whatever the body is doing. |
+| Actions | **Layer Blend Seconds** | `0.15` | How long an action on its own layer fades in and out. |
+
+Every axis is measured on the observer from how the row moves, so you send nothing. Keep the **Gaits** rows: they still decide the gait a row reports, and a row whose blend space cannot play shows them instead.
+
+A pose or an action on layer 0 fades the blend space out while it shows. A pose ranked **Above Actions** also fades out the actions and looping clips on the other layers. An action whose layer cannot play it falls back to the whole body, and the log says why.
+
+Layers cost time for each row on screen, so add only the ones a player will notice.
 
 ## Look rows up from code
 
@@ -8048,13 +8093,14 @@ If you promote to an actor class of your own instead of a subclass of **Crowdy M
 
 ## Distances and counts
 
-Three settings in **Project Settings, Plugins, Crowdy Mass** (`UCrowdyMassDeveloperSettings`), under **Near Tier**, decide when a row becomes an actor.
+These settings are in **Project Settings, Plugins, Crowdy Mass** (`UCrowdyMassDeveloperSettings`), under **Near Tier**. The first three decide when a row becomes an actor.
 
 | Label | Default | What it does |
 |---|---|---|
 | **Near Tier Distance** | 1000 | How close an entity must be, in centimetres, before it is promoted while it is not on screen. |
 | **Near Tier Visible Distance** | 2000 | How close an entity the camera can see must be before it is promoted. Normally larger than **Near Tier Distance**, because a visible crowd is worth more. |
 | **Max Near Tier Actors** | 50 | The most entities that may be near tier actors at once. The nearest win. The rest stay crowd rows however close they get. |
+| **Near Tier Collision Rate** | 30 | How many times a second a near tier actor's trace collision is moved onto its pose. Lower costs less. At 30 the collision of a running character trails what you see by up to about 20 cm. 0 moves it every frame. |
 
 Only classes that declare a shell are ever promoted.
 
@@ -8081,6 +8127,8 @@ Every getter is a pure node in the **Crowdy Mass|Near Tier** category and is saf
 | **Get Smoothed Speed** | `GetSmoothedSpeed` | float | Drive locomotion from this. |
 | **Get World Velocity** | `GetWorldVelocity` | vector | |
 | **Get Local Velocity** | `GetLocalVelocity` | vector | The same velocity in the near tier actor's own space, for a strafing blend space. |
+| **Get Movement Direction** | `GetMovementDirection` | float | Degrees from where the entity faces: 0 is forward, 90 is right, -90 is left. The value a crowd row's blend space reads. |
+| **Get Turn Rate** | `GetTurnRate` | float | Degrees per second. 0 unless the anim set uses layers. |
 | **Get Gait Id** | `GetGaitId` | integer | One-based row in the anim set's gaits. 0 means no gait. |
 | **Get Gait Name** | `GetGaitName` | name | The authored gait name, `None` when there is no gait. |
 | **Get Pose Id** | `GetPoseId` | integer | One-based row in the anim set's poses. 0 means no pose. |
@@ -8109,6 +8157,7 @@ Select the `NearTier` component in the shell, or any Crowdy Mass Near Tier compo
 | Label | Default | What it does |
 |---|---|---|
 | **Action Slot Name** | `DefaultSlot` | The Slot node your animation graph exposes for one-shot actions. A graph with no slot of this name plays nothing and says so once. |
+| **Layered Action Slot Name** | None | The slot for an action whose **Layer** in the anim set is above 0, such as an upper body slot. None uses **Action Slot Name**. |
 | **Action Blend in Seconds** | 0.1 | How long an action blends in. An action picked up already running gets no blend. |
 | **Action Blend Out Seconds** | 0.1 | How long an action blends out. |
 | **Drive Owner Transform** | on | Moves the near tier actor to the entity's transform every frame. Leave it on. |
@@ -8127,7 +8176,7 @@ If the class uses one-shot actions, the graph needs exactly one thing: a **Slot*
 For `ABP_LanternPlayer_Shell`, build the graph like this.
 
 1. In **Event Blueprint Initialize Animation**, call **Get Owning Actor**, then **Get Component By Class** with **Crowdy Mass Near Tier**, and keep the result in a variable named `NearTier`. The component belongs to the near tier actor, so it is the same for every player that actor stands for.
-2. In **Blueprint Thread Safe Update Animation**, set two variables from `NearTier`: a `Speed` float from **Get Smoothed Speed**, and a `bFallen` bool that is true when **Has Pose** is true and **Get Pose Name** equals `Fallen`. Drive the locomotion blend space from `Speed`. For a strafe axis, use **Get Local Velocity**.
+2. In **Blueprint Thread Safe Update Animation**, set two variables from `NearTier`: a `Speed` float from **Get Smoothed Speed**, and a `bFallen` bool that is true when **Has Pose** is true and **Get Pose Name** equals `Fallen`. Drive the locomotion blend space from `Speed`. For a strafe axis, use **Get Movement Direction**, or **Get Local Velocity** for a blend space with forward and right axes.
 3. Choose the locomotion state from **Get Gait Name**, comparing against `Idle`, `Walk` and `Run`, or ignore gaits and use `Speed` alone.
 4. Choose the held pose from **Get Pose Name**, comparing against `Sitting` and `Fallen`. Do not compare ids.
 5. Treat **Is Bound to Entity** false, and a gait id of 0, as "no answer yet". Do not read them as the first gait.
@@ -20410,6 +20459,13 @@ You built against the SDK in July, you are updating the plugin to 2.15 or later 
 :::caution[The Game Model entries below no longer reach a server, and the API is removed.]
 The SDK's Game Model API (containers and attributes, Effects, sessions, pre-seeding) was built on the Application API's legacy game-model engine, which ck-exec replaced; the Application API no longer serves it. The entries that describe it are kept as history. Do not adopt it: v2.18.0, the release that adds Server Objects, deprecates it, and v2.19.0 removes it, as described under [2026-10-12 (SDK v2.19.0)](#2026-10-12-sdk-v2190). Its replacement is [Server Objects](../exec/overview.md), described under [2026-10-07 (SDK v2.18.0)](#2026-10-07-sdk-v2180); [Move from Game Models](../exec/move-from-game-models.md) says what to change.
 :::
+
+## Unreleased (after v2.34.0)
+
+- **Unreal Engine 5.9 is required.** Unreal Engine 5.8 is no longer supported. **What you do:** move your project to 5.9 before you take this release. See [Installation](../installation.md#prerequisites).
+- **Crowd rows play more than one animation at once.** A Crowdy Mass Anim Set has **Blend Layers** and **Loop Layers**, and each action has a **Layer**. A row can walk and strafe through a blend space, wave from the waist up without stopping its legs, and hold something in its arms all the time. Additive layers are not played, because Unreal Engine 5.9.0 draws them wrong. **What you do:** nothing. A set that uses no layers looks and costs the same as before. See [Play more than one animation at once](../mass/set-up-the-animation-set.md#play-more-than-one-animation-at-once).
+- **Near tier actors cost less, and their collision follows 30 times a second.** Moving the collision of close actors was most of their cost. With 25 or 50 of them on screen a frame takes about 17% less time. The collision of a running character now trails what you see by up to about 20 cm. **What you do:** set **Near Tier Collision Rate** to 0 if your game needs it exact every frame. See [Distances and counts](../mass/promote-close-entities-to-actors.md#distances-and-counts).
+- **New on the near tier component:** **Get Movement Direction**, **Get Turn Rate** and **Layered Action Slot Name**, so a close actor can match a layered row. **What you do:** set **Layered Action Slot Name** if your actions play on a layer. See [How a near tier actor animates](../mass/promote-close-entities-to-actors.md#how-a-near-tier-actor-animates).
 
 ## 2026-12-14 (SDK v2.34.0)
 

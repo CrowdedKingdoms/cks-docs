@@ -93,7 +93,7 @@ A row with only **Entity Class** or only **Entity Config** logs `per-class entit
 
 **Near Tier**
 
-**Near Tier Distance** (`NearTierDistance`), **Near Tier Visible Distance** (`NearTierVisibleDistance`) and **Max Near Tier Actors** (`MaxNearTierActors`) decide when a close row becomes a real actor. They are described, with their defaults, on [Promote close entities to actors](./promote-close-entities-to-actors.md).
+**Near Tier Distance** (`NearTierDistance`), **Near Tier Visible Distance** (`NearTierVisibleDistance`) and **Max Near Tier Actors** (`MaxNearTierActors`) decide when a close row becomes a real actor. **Near Tier Collision Rate** (`NearTierCollisionRate`) decides how often its collision follows its pose. They are described, with their defaults, on [Promote close entities to actors](./promote-close-entities-to-actors.md).
 
 **Trace**
 

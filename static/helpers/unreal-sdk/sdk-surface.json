@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T19:20:56Z",
+  "generated": "2026-12-29T18:59:12Z",
   "sdk_version": "2.34.0",
   "source_root": "Plugins/CrowdySDK/Source",
   "functions": [
@@ -6478,6 +6478,27 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyMassNearTierComponent::GetMovementDirection",
+      "class": "UCrowdyMassNearTierComponent",
+      "name": "GetMovementDirection",
+      "display_name": "Get Movement Direction",
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Components/CrowdyMassNearTierComponent.h",
+      "public_header": true,
+      "callable": false,
+      "pure": true,
+      "static": false,
+      "return_type": "float",
+      "category": "Crowdy Mass|Near Tier",
+      "specifiers": [
+        "BlueprintPure"
+      ],
+      "meta": {
+        "BlueprintThreadSafe": true
+      },
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyMassNearTierComponent::GetPoseId",
       "class": "UCrowdyMassNearTierComponent",
       "name": "GetPoseId",
@@ -6547,6 +6568,27 @@
       "class": "UCrowdyMassNearTierComponent",
       "name": "GetSmoothedSpeed",
       "display_name": "Get Smoothed Speed",
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Components/CrowdyMassNearTierComponent.h",
+      "public_header": true,
+      "callable": false,
+      "pure": true,
+      "static": false,
+      "return_type": "float",
+      "category": "Crowdy Mass|Near Tier",
+      "specifiers": [
+        "BlueprintPure"
+      ],
+      "meta": {
+        "BlueprintThreadSafe": true
+      },
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyMassNearTierComponent::GetTurnRate",
+      "class": "UCrowdyMassNearTierComponent",
+      "name": "GetTurnRate",
+      "display_name": "Get Turn Rate",
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Components/CrowdyMassNearTierComponent.h",
       "public_header": true,
@@ -20596,6 +20638,13 @@
       "meta": {}
     },
     {
+      "id": "FCrowdyMassBlendLayerEntry",
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
+      "public_header": true,
+      "meta": {}
+    },
+    {
       "id": "FCrowdyMassCollisionResponseOverride",
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Fragments/CrowdyMassFragments.h",
@@ -20627,6 +20676,13 @@
       "id": "FCrowdyMassHitZoneEntry",
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Assets/CrowdyMassHitZoneTable.h",
+      "public_header": true,
+      "meta": {}
+    },
+    {
+      "id": "FCrowdyMassLoopLayerEntry",
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
       "public_header": true,
       "meta": {}
     },
@@ -22030,6 +22086,20 @@
       ]
     },
     {
+      "id": "ECrowdyMassBlendInput",
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
+      "public_header": true,
+      "values": [
+        "None",
+        "Speed",
+        "Direction",
+        "ForwardSpeed",
+        "RightSpeed",
+        "TurnRate"
+      ]
+    },
+    {
       "id": "ECrowdyMassPoseRank",
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Assets/CrowdyMassAnimSet.h",
@@ -22790,6 +22860,13 @@
           "edit": true
         },
         {
+          "name": "NearTierCollisionRate",
+          "type": "float",
+          "category": "Crowdy Mass|Near Tier",
+          "config": true,
+          "edit": true
+        },
+        {
           "name": "bEnableSpatialGrid",
           "type": "bool",
           "category": "Crowdy Mass|Trace",
@@ -23267,6 +23344,16 @@
       "editor_module": false
     },
     {
+      "id": "crowdy.mass.anim.additivelayers",
+      "name": "crowdy.mass.anim.additivelayers",
+      "kind": "variable",
+      "trace": false,
+      "help": "Play additive layers of an animation bank. Off, because Unreal 5.9.0 multiplies a bone's scale by an additive clip's scale difference, which is zero, and the body shrinks away.",
+      "module": "CrowdyMass",
+      "file": "CrowdyMass/Private/Assets/CrowdyMassAnimLayers.cpp",
+      "editor_module": false
+    },
+    {
       "id": "crowdy.mass.anim.dump",
       "name": "crowdy.mass.anim.dump",
       "kind": "variable",
@@ -23372,6 +23459,16 @@
       "kind": "command",
       "trace": false,
       "help": "Crowd simulation: stop emitting. The simulated players are left to the tracker's normal timeout.",
+      "module": "CrowdyMass",
+      "file": "CrowdyMass/Private/Dev/CrowdyMassCrowdSimHarness.cpp",
+      "editor_module": false
+    },
+    {
+      "id": "crowdy.mass.crowdsim.strafe",
+      "name": "crowdy.mass.crowdsim.strafe",
+      "kind": "variable",
+      "trace": false,
+      "help": "Non-zero keeps every simulated player facing one way while it wanders, so it walks sideways and backwards too. 0 (default) faces the way it walks.",
       "module": "CrowdyMass",
       "file": "CrowdyMass/Private/Dev/CrowdyMassCrowdSimHarness.cpp",
       "editor_module": false
@@ -26220,6 +26317,28 @@
       "editor_module": false
     },
     {
+      "id": "ECrowdyMassBlendInput",
+      "name": "ECrowdyMassBlendInput",
+      "kind": "enum",
+      "scope": "",
+      "reflected": "UENUM",
+      "blueprint_type": true,
+      "template": false,
+      "bases": [],
+      "fields": [],
+      "enumerators": [
+        "None",
+        "Speed",
+        "Direction",
+        "ForwardSpeed",
+        "RightSpeed",
+        "TurnRate"
+      ],
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
+      "editor_module": false
+    },
+    {
       "id": "ECrowdyMassCrowdSimPhase",
       "name": "ECrowdyMassCrowdSimPhase",
       "kind": "enum",
@@ -26324,6 +26443,26 @@
       ],
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Dev/CrowdyMassGateHarness.h",
+      "editor_module": false
+    },
+    {
+      "id": "ECrowdyMassLayerUse",
+      "name": "ECrowdyMassLayerUse",
+      "kind": "enum",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [],
+      "enumerators": [
+        "Unused",
+        "BlendSpace",
+        "Loop",
+        "Actions"
+      ],
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
       "editor_module": false
     },
     {
@@ -42222,6 +42361,18 @@
           "type": "bool",
           "static": false,
           "uproperty": false
+        },
+        {
+          "name": "BlendSpaces",
+          "type": "TArray<FAnimSequenceTransformProviderBlendSpace>",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "AppendedBlendSpaces",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
         }
       ],
       "enumerators": [],
@@ -42266,6 +42417,18 @@
         {
           "name": "Sequence",
           "type": "TSoftObjectPtr<UAnimSequence>",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "Layer",
+          "type": "int32",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "LayerBlendSeconds",
+          "type": "float",
           "static": false,
           "uproperty": true
         }
@@ -42325,6 +42488,54 @@
         },
         {
           "name": "AppliedSerial",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Fragments/CrowdyMassAnimFragments.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyMassAnimLayerFragment",
+      "name": "FCrowdyMassAnimLayerFragment",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "USTRUCT",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [
+        "FMassFragment"
+      ],
+      "fields": [
+        {
+          "name": "SmoothedLocalVelocity",
+          "type": "FVector2f",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "SmoothedTurnRate",
+          "type": "float",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "PreviousYawDegrees",
+          "type": "float",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "BlendLayerWeight",
+          "type": "float",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "StartedSerial",
           "type": "int32",
           "static": false,
           "uproperty": false
@@ -42495,6 +42706,52 @@
       "enumerators": [],
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Subsystems/CrowdyMassEntitySubsystem.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyMassBlendLayerEntry",
+      "name": "FCrowdyMassBlendLayerEntry",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "USTRUCT",
+      "blueprint_type": true,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "BlendSpace",
+          "type": "TSoftObjectPtr<UBlendSpace>",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "Layer",
+          "type": "int32",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "HorizontalInput",
+          "type": "ECrowdyMassBlendInput",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "VerticalInput",
+          "type": "ECrowdyMassBlendInput",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "PlayRate",
+          "type": "float",
+          "static": false,
+          "uproperty": true
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
       "editor_module": false
     },
     {
@@ -42815,6 +43072,24 @@
         },
         {
           "name": "bIsFirstShowOfTrigger",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "LayeredAction",
+          "type": "const FCrowdyMassResolvedAction*",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bIsLocomotion",
+          "type": "bool",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "bIsAboveActionsPose",
           "type": "bool",
           "static": false,
           "uproperty": false
@@ -43674,6 +43949,80 @@
       "editor_module": false
     },
     {
+      "id": "FCrowdyMassLayerMotion",
+      "name": "FCrowdyMassLayerMotion",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "LocalVelocity",
+          "type": "FVector2f",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Speed",
+          "type": "float",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "TurnRate",
+          "type": "float",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyMassLoopLayerEntry",
+      "name": "FCrowdyMassLoopLayerEntry",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "USTRUCT",
+      "blueprint_type": true,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "Sequence",
+          "type": "TSoftObjectPtr<UAnimSequence>",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "Layer",
+          "type": "int32",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "PlayRate",
+          "type": "float",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "Weight",
+          "type": "float",
+          "static": false,
+          "uproperty": true
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
+      "editor_module": false
+    },
+    {
       "id": "FCrowdyMassMaterialUsageReports",
       "name": "FCrowdyMassMaterialUsageReports",
       "kind": "struct",
@@ -43960,6 +44309,18 @@
           "uproperty": true
         },
         {
+          "name": "Layer",
+          "type": "int32",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "BlendSeconds",
+          "type": "float",
+          "static": false,
+          "uproperty": true
+        },
+        {
           "name": "DurationSeconds",
           "type": "float",
           "static": false,
@@ -44000,6 +44361,12 @@
           "uproperty": false
         },
         {
+          "name": "ResolvedLayers",
+          "type": "TArray<FCrowdyMassResolvedLayer>",
+          "static": false,
+          "uproperty": false
+        },
+        {
           "name": "BankSize",
           "type": "int32",
           "static": false,
@@ -44013,6 +44380,12 @@
         },
         {
           "name": "BankContentHash",
+          "type": "uint32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "BankLayersHash",
           "type": "uint32",
           "static": false,
           "uproperty": false
@@ -44076,6 +44449,70 @@
       "enumerators": [],
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Assets/CrowdyMassHitZoneTable.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyMassResolvedLayer",
+      "name": "FCrowdyMassResolvedLayer",
+      "kind": "struct",
+      "scope": "",
+      "reflected": "",
+      "blueprint_type": false,
+      "template": false,
+      "bases": [],
+      "fields": [
+        {
+          "name": "BankIndex",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "IdleBankIndex",
+          "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "PlayRate",
+          "type": "float",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Weight",
+          "type": "float",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "BlendTolerance",
+          "type": "FVector2f",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "Use",
+          "type": "ECrowdyMassLayerUse",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "HorizontalInput",
+          "type": "ECrowdyMassBlendInput",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "VerticalInput",
+          "type": "ECrowdyMassBlendInput",
+          "static": false,
+          "uproperty": false
+        }
+      ],
+      "enumerators": [],
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
       "editor_module": false
     },
     {
@@ -59317,6 +59754,18 @@
           "uproperty": true
         },
         {
+          "name": "BlendLayers",
+          "type": "TArray<FCrowdyMassBlendLayerEntry>",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "LoopLayers",
+          "type": "TArray<FCrowdyMassLoopLayerEntry>",
+          "static": false,
+          "uproperty": true
+        },
+        {
           "name": "Bank",
           "type": "TSoftObjectPtr<UAnimSequenceTransformProviderData>",
           "static": false,
@@ -59531,6 +59980,12 @@
         {
           "name": "MaxNearTierActors",
           "type": "int32",
+          "static": false,
+          "uproperty": true
+        },
+        {
+          "name": "NearTierCollisionRate",
+          "type": "float",
           "static": false,
           "uproperty": true
         },
@@ -59822,6 +60277,12 @@
         "UActorComponent"
       ],
       "fields": [
+        {
+          "name": "LayeredActionSlotName",
+          "type": "FName",
+          "static": false,
+          "uproperty": true
+        },
         {
           "name": "ActionBlendInSeconds",
           "type": "float",
@@ -64875,6 +65336,29 @@
       "editor_module": false
     },
     {
+      "id": "AdvanceCrowdyMassLayerWeight",
+      "owner": "",
+      "owner_kind": "namespace",
+      "name": "AdvanceCrowdyMassLayerWeight",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "float AdvanceCrowdyMassLayerWeight(float Weight, float Target, float DeltaSeconds, float BlendSeconds)",
+      "return_type": "float",
+      "params": "float Weight, float Target, float DeltaSeconds, float BlendSeconds",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
+      "editor_module": false
+    },
+    {
       "id": "ComposeCrowdyMassAnimation",
       "owner": "",
       "owner_kind": "namespace",
@@ -67437,6 +67921,29 @@
       "signature": "float ActionBlendInForSeek(float AuthoredBlendInSeconds, float StartSecondsIntoAction)",
       "return_type": "float",
       "params": "float AuthoredBlendInSeconds, float StartSecondsIntoAction",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Components/CrowdyMassNearTierComponent.h",
+      "editor_module": false
+    },
+    {
+      "id": "CrowdyMassNearTier::AdvanceTraceBodyClock",
+      "owner": "CrowdyMassNearTier",
+      "owner_kind": "namespace",
+      "name": "AdvanceTraceBodyClock",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool AdvanceTraceBodyClock(float& InOutSeconds, float DeltaSeconds, float RefreshesPerSecond)",
+      "return_type": "bool",
+      "params": "float& InOutSeconds, float DeltaSeconds, float RefreshesPerSecond",
       "access": "public",
       "static": false,
       "virtual": false,
@@ -77617,6 +78124,29 @@
       "editor_module": false
     },
     {
+      "id": "FCrowdyMassResolvedAnimSet::BuildLayers",
+      "owner": "FCrowdyMassResolvedAnimSet",
+      "owner_kind": "struct",
+      "name": "BuildLayers",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void BuildLayers(const UCrowdyMassAnimSet& AnimSet, const UAnimSequenceTransformProviderData& Bank)",
+      "return_type": "void",
+      "params": "const UCrowdyMassAnimSet& AnimSet, const UAnimSequenceTransformProviderData& Bank",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimSet.h",
+      "editor_module": false
+    },
+    {
       "id": "FCrowdyMassResolvedAnimSet::FindResolvedAction",
       "owner": "FCrowdyMassResolvedAnimSet",
       "owner_kind": "struct",
@@ -77695,6 +78225,29 @@
       "signature": "uint32 HashBankContents(const TArray<UAnimSequence*>& BankSequences)",
       "return_type": "uint32",
       "params": "const TArray<UAnimSequence*>& BankSequences",
+      "access": "public",
+      "static": true,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimSet.h",
+      "editor_module": false
+    },
+    {
+      "id": "FCrowdyMassResolvedAnimSet::HashBankLayers",
+      "owner": "FCrowdyMassResolvedAnimSet",
+      "owner_kind": "struct",
+      "name": "HashBankLayers",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "uint32 HashBankLayers(const UAnimSequenceTransformProviderData& Bank)",
+      "return_type": "uint32",
+      "params": "const UAnimSequenceTransformProviderData& Bank",
       "access": "public",
       "static": true,
       "virtual": false,
@@ -84333,6 +84886,29 @@
       "editor_module": false
     },
     {
+      "id": "GetCrowdyMassLayeredActionTarget",
+      "owner": "",
+      "owner_kind": "namespace",
+      "name": "GetCrowdyMassLayeredActionTarget",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "float GetCrowdyMassLayeredActionTarget(float ElapsedSeconds, float DurationSeconds, float BlendSeconds)",
+      "return_type": "float",
+      "params": "float ElapsedSeconds, float DurationSeconds, float BlendSeconds",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
+      "editor_module": false
+    },
+    {
       "id": "GetFunctionEntryName",
       "owner": "",
       "owner_kind": "namespace",
@@ -84446,6 +85022,29 @@
       "module": "CrowdyNodes",
       "header": "CrowdyNodes/Public/CrowdyEditorEventMeta.h",
       "editor_module": true
+    },
+    {
+      "id": "HoldsCrowdyMassBlend",
+      "owner": "",
+      "owner_kind": "namespace",
+      "name": "HoldsCrowdyMassBlend",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool HoldsCrowdyMassBlend(const FVector2f& Held, const FVector2f& Wanted, const FVector2f& Tolerance)",
+      "return_type": "bool",
+      "params": "const FVector2f& Held, const FVector2f& Wanted, const FVector2f& Tolerance",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
+      "editor_module": false
     },
     {
       "id": "ICrowdyBindingKeyProvider::GetCrowdyBindingKey",
@@ -85641,6 +86240,29 @@
       "blueprint": false,
       "module": "CrowdyModScriptRuntime",
       "header": "CrowdyModScriptRuntime/Public/CrowdyModScriptRuntime.h",
+      "editor_module": false
+    },
+    {
+      "id": "ReadCrowdyMassBlendInput",
+      "owner": "",
+      "owner_kind": "namespace",
+      "name": "ReadCrowdyMassBlendInput",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "float ReadCrowdyMassBlendInput(ECrowdyMassBlendInput Input, const FCrowdyMassLayerMotion& Motion)",
+      "return_type": "float",
+      "params": "ECrowdyMassBlendInput Input, const FCrowdyMassLayerMotion& Motion",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": false,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimLayers.h",
       "editor_module": false
     },
     {
@@ -102779,6 +103401,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyMassAnimSet::ComputeLayerBankSync",
+      "owner": "UCrowdyMassAnimSet",
+      "owner_kind": "class",
+      "name": "ComputeLayerBankSync",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void ComputeLayerBankSync(const TArray<FAnimSequenceTransformProviderBlendSpace>& CurrentBlendSpaces, FCrowdyMassActionBankSync& OutSync) const",
+      "return_type": "void",
+      "params": "const TArray<FAnimSequenceTransformProviderBlendSpace>& CurrentBlendSpaces, FCrowdyMassActionBankSync& OutSync",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimSet.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyMassAnimSet::ComputeSmoothingAlpha",
       "owner": "UCrowdyMassAnimSet",
       "owner_kind": "class",
@@ -102912,6 +103557,29 @@
       "ufunction": true,
       "deprecated": false,
       "blueprint": true,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimSet.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyMassAnimSet::ForEachLayerProblem",
+      "owner": "UCrowdyMassAnimSet",
+      "owner_kind": "class",
+      "name": "ForEachLayerProblem",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "void ForEachLayerProblem(const UAnimSequenceTransformProviderData& BankData, TFunctionRef<void(const FString&)> Report) const",
+      "return_type": "void",
+      "params": "const UAnimSequenceTransformProviderData& BankData, TFunctionRef<void(const FString&)> Report",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Assets/CrowdyMassAnimSet.h",
       "editor_module": false
@@ -103119,6 +103787,29 @@
       "ufunction": true,
       "deprecated": false,
       "blueprint": true,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Assets/CrowdyMassAnimSet.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyMassAnimSet::UsesLayers",
+      "owner": "UCrowdyMassAnimSet",
+      "owner_kind": "class",
+      "name": "UsesLayers",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "bool UsesLayers() const",
+      "return_type": "bool",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": false,
+      "deprecated": false,
+      "blueprint": false,
       "module": "CrowdyMass",
       "header": "CrowdyMass/Public/Assets/CrowdyMassAnimSet.h",
       "editor_module": false
@@ -106390,6 +107081,29 @@
       "editor_module": false
     },
     {
+      "id": "UCrowdyMassNearTierComponent::GetMovementDirection",
+      "owner": "UCrowdyMassNearTierComponent",
+      "owner_kind": "class",
+      "name": "GetMovementDirection",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "float GetMovementDirection() const",
+      "return_type": "float",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Components/CrowdyMassNearTierComponent.h",
+      "editor_module": false
+    },
+    {
       "id": "UCrowdyMassNearTierComponent::GetPoseId",
       "owner": "UCrowdyMassNearTierComponent",
       "owner_kind": "class",
@@ -106489,6 +107203,29 @@
       "test_helper": false,
       "implementation": false,
       "signature": "float GetSmoothedSpeed() const",
+      "return_type": "float",
+      "params": "",
+      "access": "public",
+      "static": false,
+      "virtual": false,
+      "pure_virtual": false,
+      "const": true,
+      "template": false,
+      "ufunction": true,
+      "deprecated": false,
+      "blueprint": true,
+      "module": "CrowdyMass",
+      "header": "CrowdyMass/Public/Components/CrowdyMassNearTierComponent.h",
+      "editor_module": false
+    },
+    {
+      "id": "UCrowdyMassNearTierComponent::GetTurnRate",
+      "owner": "UCrowdyMassNearTierComponent",
+      "owner_kind": "class",
+      "name": "GetTurnRate",
+      "test_helper": false,
+      "implementation": false,
+      "signature": "float GetTurnRate() const",
       "return_type": "float",
       "params": "",
       "access": "public",
