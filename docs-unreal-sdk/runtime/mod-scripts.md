@@ -235,8 +235,8 @@ A script that starts with no host set cannot read the world or show anything: it
 A host event runs on the game thread inside the frame. Read the chunk you already loaded, copy it, and return. A call that waits on the network or a disk freezes the game.
 :::
 
-:::caution[Ship the Wasmtime notices with every Win64 game.]
-The runtime that runs scripts is Wasmtime, under Apache-2.0 with the LLVM exception. Every Win64 build of the plugin links it, whether or not your game uses Mod Scripts, so ship its licence and notices in your game's notices: `Plugins/CrowdySDK/Source/CrowdyModScriptRuntime/ThirdParty/Wasmtime/LICENSE` and `THIRD-PARTY-NOTICES.txt`.
+:::note[Every Win64 package carries the Wasmtime notices.]
+The runtime that runs scripts is Wasmtime, under Apache-2.0 with the LLVM exception. Every Win64 build of the plugin links it, whether or not your game uses Mod Scripts, so packaging copies its `LICENSE` and `THIRD-PARTY-NOTICES.txt` into the game, under the plugin's `Source/CrowdyModScriptRuntime/ThirdParty/Wasmtime`. Leave them there when you ship.
 :::
 
 ## Use the types from C++

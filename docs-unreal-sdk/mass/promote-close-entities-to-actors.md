@@ -87,7 +87,7 @@ These settings are in **Project Settings, Plugins, Crowdy Mass** (`UCrowdyMassDe
 | Label | Default | What it does |
 |---|---|---|
 | **Near Tier Distance** | 1000 | How close an entity must be, in centimetres, before it is promoted while it is not on screen. |
-| **Near Tier Visible Distance** | 2000 | How close an entity the camera can see must be before it is promoted. Normally larger than **Near Tier Distance**, because a visible crowd is worth more. |
+| **Near Tier Visible Distance** | 2000 | How close an entity the camera can see must be before it is promoted. One just outside the view still counts as seen, so small turns of the camera do not swap it. Normally larger than **Near Tier Distance**, because a visible crowd is worth more. Lower it if close actors cost too much. |
 | **Max Near Tier Actors** | 50 | The most entities that may be near tier actors at once. The nearest win. The rest stay crowd rows however close they get. |
 | **Near Tier Collision Rate** | 30 | How many times a second a near tier actor's trace collision is moved onto its pose. Lower costs less. At 30 the collision of a running character trails what you see by up to about 20 cm. 0 moves it every frame. |
 

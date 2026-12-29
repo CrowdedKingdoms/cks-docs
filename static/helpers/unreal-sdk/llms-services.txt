@@ -2027,7 +2027,7 @@ Event BeginPlay binds a custom event, **OnSpeakerTalking** (with **SpeakerUuid**
 </TabItem>
 </Tabs>
 
-The example keeps no list of speakers, so with several people talking the torch follows whichever event arrived last. For a real roster, keep a set keyed by **Speaker Uuid** and add or remove on each event.
+The example keeps no list of speakers, so with several people talking the torch follows whichever event arrived last. For a real roster, keep a set of ids made with **To Guid** from **Speaker Uuid**, and add or remove on each event. Do not compare the text itself: letter case matters in an actor id, and Unreal compares text without it.
 
 ## How far your voice reaches
 
@@ -2719,6 +2719,8 @@ A remote player's actor id is not a user id, and **Block Player** and **File Rep
 
 Only a player's own entity id resolves; ids your game gives other actors answer **Unknown**. From a video frame, pass its `SenderUUID`.
 
+The SDK writes a player's actor id as 32 uppercase hexadecimal digits. A CrowdyJS or CrowdyCPP client writes it in lowercase by default, and such a player's entity id does not say the id they send under, so the node answers **Unknown** for it. In C++, pass the id text instead, such as a video frame's `SenderId` or a chat line's **Sender Uuid**: `ResolveActorOwner(const FString& ActorUuid, OnResolved)`. In Blueprint, **Get Voice Speaker User Id** works for a player who is talking.
+
 At each sign-in, before its realtime connection opens, the SDK creates the player's own actor record for the session's actor id at chunk (0,0,0), so other clients can resolve it. The connection opens once that create has answered: made, already the player's, or given up. Until then, and while signed out, **Request UDP Access** and the SDK's reconnects open nothing. A failure is retried up to three times, 10 seconds apart, then logged as a warning, so a create that keeps failing delays the connection by about 20 seconds plus the time its attempts take. When another player's record already holds the id, the SDK takes a fresh id and re-keys, up to three times, then warns.
 
 The SDK deletes only records this client made:
@@ -2729,12 +2731,12 @@ The SDK deletes only records this client made:
 
 A record the server reports as existing without saying it is the player's is used but never deleted. The SDK never lists or deletes any other record, so another device's live record, your game's own records and a record left by a crash all stay. Any actor record that names a user answers with that user, whoever made it. A call to `createActor` with the player's entity id answers `ACTOR_EXISTS`, since the SDK has made the record.
 
-`UCrowdyActorOwners` is a game instance subsystem; `ResolveActorOwner(ActorId, OnResolved)` answers once (an `FOnActorOwnerResolved`) with an `FCrowdyActorOwner` holding `Result` (an `ECrowdyActorOwnerResult`: `Confirmed`, `Unknown` or `Failed`), `UserId` and `Message`, and C++ also has a lambda overload. The Blueprint node (`UCrowdyActorOwners_ResolveActorOwner`) has the pins **On Confirmed**, **On Unknown** and **On Failed**, each an `FActorOwnerAsyncResult` carrying the same struct. The Blueprint node always answers on a later tick, so asking again from a pin does not recurse. The C++ call answers inside the call for an unset id or an answer it already holds, and on a later tick otherwise.
+`UCrowdyActorOwners` is a game instance subsystem; `ResolveActorOwner(ActorId, OnResolved)` answers once (an `FOnActorOwnerResolved`) with an `FCrowdyActorOwner` holding `Result` (an `ECrowdyActorOwnerResult`: `Confirmed`, `Unknown` or `Failed`), `UserId` and `Message`, and C++ also has a lambda overload. The Blueprint node (`UCrowdyActorOwners_ResolveActorOwner`) has the pins **On Confirmed**, **On Unknown** and **On Failed**, each an `FActorOwnerAsyncResult` carrying the same struct. The Blueprint node always answers on a later tick, so asking again from a pin does not recurse. The C++ call answers inside the call for an answer it already holds or an id it cannot ask about, and on a later tick otherwise.
 
 | Result | Means |
 |---|---|
 | **Confirmed** | The platform's record registers this id to `UserId`. |
-| **Unknown** | No record ties this id to a user, or the id is not set. Name no one for it. |
+| **Unknown** | No record ties this id to a user, the id is not set, or it is the entity id of a player whose own id is not uppercase. Name no one for it. |
 | **Failed** | The platform could not be asked. Ask again later. |
 
 :::warning[Confirmed says whose record holds the id, not who sent a message under it.]

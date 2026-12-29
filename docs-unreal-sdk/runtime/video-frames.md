@@ -108,7 +108,7 @@ The app can set a lower limit, `maxVideoSpeakers` (see [game setup](/management-
 | Field | What it is |
 |---|---|
 | `SenderId` (`FString`) | The sender's 32 wire octets as text. Exact and unambiguous; empty for an unset id. |
-| `SenderUUID` (`FGuid`) | The key derived from those octets, the id the rest of the SDK addresses an actor by. Lossy: the derivation reads the octets as hexadecimal, so two senders whose ids differ only outside that alphabet derive the same key. `USerializationFunctionLibrary::ToGuid` (Blueprint: **To Guid**) derives the same key from a `SenderId` string, and returns an invalid guid for text that is not an actor id. |
+| `SenderUUID` (`FGuid`) | The key derived from those octets, the id the rest of the SDK addresses an actor by. An id in uppercase hexadecimal is read as its digits, and any other, a lowercase one included, is hashed into a range of keys that no id can spell. An entity that changed hands is sent under an id made from its own entity id and its new owner, which derives that entity's key, so two ids can share one. `USerializationFunctionLibrary::ToGuid` (Blueprint: **To Guid**) derives the same key from a `SenderId` string, and returns an invalid guid for text that is not an actor id. |
 | `Codec` (`ECrowdyVideoCodec`) | `Jpeg` or `WebP`. `Unknown` is what a byte this build has no entry for maps to; a fragment carrying one is dropped before it reaches you. |
 | `FrameId` (`int32`) | The sender's own counter. It wraps, orders that sender's frames, and means nothing across two senders. |
 | `Bytes` (`TArray<uint8>`) | The encoded image, JPEG or WebP according to `Codec`. |
@@ -116,7 +116,7 @@ The app can set a lower limit, `maxVideoSpeakers` (see [game setup](/management-
 | `ServerTimestamp` (`int64`) | When the server stamped that last fragment, in milliseconds since the epoch. |
 
 :::warning[Use SenderId, not SenderUUID, to tell two senders apart for certain.]
-`SenderUUID` is the convenient key for matching a frame to an entity you already track by `FGuid`. It can name more than one sender. When correctness depends on which camera this is, compare `SenderId`.
+`SenderUUID` is the convenient key for matching a frame to an entity you already track by `FGuid`. It can name more than one sender. When correctness depends on which camera this is, compare `SenderId`, and with a compare that respects letter case (**Equal Exactly (String)** in Blueprint, `Equals` with `ESearchCase::CaseSensitive` in C++): two ids can differ in case alone.
 :::
 
 :::danger[There is no decode anywhere in the SDK.]

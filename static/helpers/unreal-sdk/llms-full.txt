@@ -2527,10 +2527,9 @@ The shipped default profile leaves **Backend Config** at None and runs on the bu
 | `bEnableOwnerTracking` | on | Track the local player's own actor echo as well: the reflection the [Quickstart](../quickstart.md#2-see-yourself) uses as proof that the server is receiving you. |
 | `ActorTimeoutThreshold` (**Actor Timeout**) | 12 s | Seconds of silence before an entity is dropped on a guess. The server announces a real departure about five seconds after the last update, so this is the fallback. |
 | `MaxTrackedActors` | 4096 | How many network-received actors may be tracked at once. A bound on forged ids, not a performance setting; set it above the largest crowd you intend to show. |
-| `MaxUpdatesPerBatch`, `MaxBatchWaitTime` | 100, 5 ms | How updates for not-yet-seen entities are batched off the game thread. |
 | `InterpolationDelayMs` | 100 ms | How far behind the server's clock the actor pool draws remote entities. Longer hides late updates but shows everyone further in the past; below one send interval (100 ms at the default 10 Hz) entities overshoot and snap back. Mass-drawn rows ignore it. See [Rendering backends](./rendering-backends.md). |
 
-The tracker's events, all on the game thread: `OnRemoteEntityAppeared` (an id seen for the first time, with its `InitialState`), `OnRemoteEntityTimedOut` (this client heard nothing for `ActorTimeoutThreshold`), `OnRemoteEntityLeft` (the server said it is gone, with an `FCrowdyActorLeft` carrying the `ECrowdyActorLeftReason`: `Stale`, or `SessionReleased` when the server ended that actor's session), and `OnRemoteEntityLeftAnnounced` (every departure, including one for an actor this client never held, for code keeping its own per-sender state). Whichever of timed-out and left reaches an actor first is the only one that reports it. **Get Tracked Remote Entities** (`GetTrackedRemoteEntities()`) returns the ids of the remote entities the tracker holds now, so a listener that starts late can catch up on who is already there, then bind the events for the rest. An entity can leave the list just before its timeout or left event reaches you, and one appearing in the same batch can be in the list and in **On Remote Entity Appeared** too, so treat an event for an entity you already know about as nothing new. It is a call, not a pure node: it copies the whole list, so call it once and keep the array. The delegate types are `FOnActorSpawnRequested`, `FOnActorTimeoutRequested`, `FOnActorLeftReported` (used by both departure events), and `FOnActorUpdateGameThreadBatch`. `ToggleOwnerTracking` and `ToggleBroadcastUpdatesToGameThread` change those two settings at runtime. `Configure` does not: it applies only before the tracker starts, which is before any Blueprint can call it, so on a running tracker it logs a Warning and changes nothing, and it has no Blueprint node. Set the limits in the [map profile](./map-profile.md) or in the Crowdy SDK developer settings instead. `FCrowdyActorUpdate` is the batch element, carrying `PayloadTypeID`, the payload type id the sender's state blob led with, kept even when no struct is registered for it on this client. `crowdy.replication.tracker.maxgatheredupdates` caps the backlog of gathered updates for actors already on screen. You do not normally touch any of this: the actor manager and the [rendering backend](./rendering-backends.md) consume it for you.
+The tracker's events, all on the game thread: `OnRemoteEntityAppeared` (an id seen for the first time, with its `InitialState`), `OnRemoteEntityTimedOut` (this client heard nothing for `ActorTimeoutThreshold`), `OnRemoteEntityLeft` (the server said it is gone, with an `FCrowdyActorLeft` carrying the `ECrowdyActorLeftReason`: `Stale`, or `SessionReleased` when the server ended that actor's session), and `OnRemoteEntityLeftAnnounced` (every departure, including one for an actor this client never held, for code keeping its own per-sender state). Whichever of timed-out and left reaches an actor first is the only one that reports it. An entity whose updates begin to name another class fires `OnRemoteEntityTimedOut` and then `OnRemoteEntityAppeared` in the same tick, so it is drawn again as the new class. After its first change that happens at most once a second. A client that had not loaded the new class at startup keeps drawing the old one, and the log names the class id: list such classes under **Preloaded Entity Classes**. **Get Tracked Remote Entities** (`GetTrackedRemoteEntities()`) returns the ids of the remote entities the tracker holds now, so a listener that starts late can catch up on who is already there, then bind the events for the rest. An entity can leave the list just before its timeout or left event reaches you, and one appearing in the same batch can be in the list and in **On Remote Entity Appeared** too, so treat an event for an entity you already know about as nothing new. It is a call, not a pure node: it copies the whole list, so call it once and keep the array. The delegate types are `FOnActorSpawnRequested`, `FOnActorTimeoutRequested`, `FOnActorLeftReported` (used by both departure events), and `FOnActorUpdateGameThreadBatch`. `ToggleOwnerTracking` and `ToggleBroadcastUpdatesToGameThread` change those two settings at runtime. `Configure` does not: it applies only before the tracker starts, which is before any Blueprint can call it, so on a running tracker it logs a Warning and changes nothing, and it has no Blueprint node. Set the limits in the [map profile](./map-profile.md) or in the Crowdy SDK developer settings instead. `FCrowdyActorUpdate` is the batch element, carrying `PayloadTypeID`, the payload type id the sender's state blob led with, kept even when no struct is registered for it on this client. `crowdy.replication.tracker.maxgatheredupdates` caps the backlog of gathered updates for actors already on screen. You do not normally touch any of this: the actor manager and the [rendering backend](./rendering-backends.md) consume it for you.
 
 ## Looking entities up
 
@@ -6386,8 +6385,8 @@ A script that starts with no host set cannot read the world or show anything: it
 A host event runs on the game thread inside the frame. Read the chunk you already loaded, copy it, and return. A call that waits on the network or a disk freezes the game.
 :::
 
-:::caution[Ship the Wasmtime notices with every Win64 game.]
-The runtime that runs scripts is Wasmtime, under Apache-2.0 with the LLVM exception. Every Win64 build of the plugin links it, whether or not your game uses Mod Scripts, so ship its licence and notices in your game's notices: `Plugins/CrowdySDK/Source/CrowdyModScriptRuntime/ThirdParty/Wasmtime/LICENSE` and `THIRD-PARTY-NOTICES.txt`.
+:::note[Every Win64 package carries the Wasmtime notices.]
+The runtime that runs scripts is Wasmtime, under Apache-2.0 with the LLVM exception. Every Win64 build of the plugin links it, whether or not your game uses Mod Scripts, so packaging copies its `LICENSE` and `THIRD-PARTY-NOTICES.txt` into the game, under the plugin's `Source/CrowdyModScriptRuntime/ThirdParty/Wasmtime`. Leave them there when you ship.
 :::
 
 ## Use the types from C++
@@ -6715,7 +6714,7 @@ The app can set a lower limit, `maxVideoSpeakers` (see [game setup](/management-
 | Field | What it is |
 |---|---|
 | `SenderId` (`FString`) | The sender's 32 wire octets as text. Exact and unambiguous; empty for an unset id. |
-| `SenderUUID` (`FGuid`) | The key derived from those octets, the id the rest of the SDK addresses an actor by. Lossy: the derivation reads the octets as hexadecimal, so two senders whose ids differ only outside that alphabet derive the same key. `USerializationFunctionLibrary::ToGuid` (Blueprint: **To Guid**) derives the same key from a `SenderId` string, and returns an invalid guid for text that is not an actor id. |
+| `SenderUUID` (`FGuid`) | The key derived from those octets, the id the rest of the SDK addresses an actor by. An id in uppercase hexadecimal is read as its digits, and any other, a lowercase one included, is hashed into a range of keys that no id can spell. An entity that changed hands is sent under an id made from its own entity id and its new owner, which derives that entity's key, so two ids can share one. `USerializationFunctionLibrary::ToGuid` (Blueprint: **To Guid**) derives the same key from a `SenderId` string, and returns an invalid guid for text that is not an actor id. |
 | `Codec` (`ECrowdyVideoCodec`) | `Jpeg` or `WebP`. `Unknown` is what a byte this build has no entry for maps to; a fragment carrying one is dropped before it reaches you. |
 | `FrameId` (`int32`) | The sender's own counter. It wraps, orders that sender's frames, and means nothing across two senders. |
 | `Bytes` (`TArray<uint8>`) | The encoded image, JPEG or WebP according to `Codec`. |
@@ -6723,7 +6722,7 @@ The app can set a lower limit, `maxVideoSpeakers` (see [game setup](/management-
 | `ServerTimestamp` (`int64`) | When the server stamped that last fragment, in milliseconds since the epoch. |
 
 :::warning[Use SenderId, not SenderUUID, to tell two senders apart for certain.]
-`SenderUUID` is the convenient key for matching a frame to an entity you already track by `FGuid`. It can name more than one sender. When correctness depends on which camera this is, compare `SenderId`.
+`SenderUUID` is the convenient key for matching a frame to an entity you already track by `FGuid`. It can name more than one sender. When correctness depends on which camera this is, compare `SenderId`, and with a compare that respects letter case (**Equal Exactly (String)** in Blueprint, `Equals` with `ESearchCase::CaseSensitive` in C++): two ids can differ in case alone.
 :::
 
 :::danger[There is no decode anywhere in the SDK.]
@@ -7288,7 +7287,7 @@ A class with a **Crowdy Mass Anim Set** component whose set names a **Bank** ani
 
 ### Author a config by hand
 
-You rarely need to. Author one when you want level-of-detail distances, spawn counts or representation types that a derived config does not give you. Make a Mass Entity Config asset with these traits: **Crowdy Remote Entity**, **Crowdy Mass Trace Collision** if the row must be traceable, and **Crowdy Mass Animation** to animate it. Then bind it on the **Backend Config** or set it as the **Remote Entity Config**.
+You rarely need to. Author one when you want level-of-detail distances, spawn counts or representation types that a derived config does not give you. Make a Mass Entity Config asset with these traits: **Crowdy Remote Entity**, **Crowdy Mass Trace Collision** if the row must be traceable, and **Crowdy Mass Animation** to animate it. If the config's visible distances should apply to entities the camera can see, turn on **Use Visible Distances** on the **Crowdy Remote Entity** trait; off, every entity uses the base distances. Then bind it on the **Backend Config** or set it as the **Remote Entity Config**.
 
 An authored config keeps control of its own mesh description. In its visualization trait, the **Skinned Mesh Instance Desc** entry under **Meshes** names the **Transform Provider** itself, and it should be the same bank as the anim set's **Bank**, because the set's rows and its validation index into that **Bank**. See [Connect the bank to the crowd's mesh](./set-up-the-animation-set.md#connect-the-bank-to-the-crowds-mesh). The entry's **Local Transform** is yours to set too: give it the location and rotation the class's mesh component has, or the rows float by the mesh's drop and face a quarter turn away.
 
@@ -8099,7 +8098,7 @@ These settings are in **Project Settings, Plugins, Crowdy Mass** (`UCrowdyMassDe
 | Label | Default | What it does |
 |---|---|---|
 | **Near Tier Distance** | 1000 | How close an entity must be, in centimetres, before it is promoted while it is not on screen. |
-| **Near Tier Visible Distance** | 2000 | How close an entity the camera can see must be before it is promoted. Normally larger than **Near Tier Distance**, because a visible crowd is worth more. |
+| **Near Tier Visible Distance** | 2000 | How close an entity the camera can see must be before it is promoted. One just outside the view still counts as seen, so small turns of the camera do not swap it. Normally larger than **Near Tier Distance**, because a visible crowd is worth more. Lower it if close actors cost too much. |
 | **Max Near Tier Actors** | 50 | The most entities that may be near tier actors at once. The nearest win. The rest stay crowd rows however close they get. |
 | **Near Tier Collision Rate** | 30 | How many times a second a near tier actor's trace collision is moved onto its pose. Lower costs less. At 30 the collision of a running character trails what you see by up to about 20 cm. 0 moves it every frame. |
 
@@ -18611,7 +18610,7 @@ Event BeginPlay binds a custom event, **OnSpeakerTalking** (with **SpeakerUuid**
 </TabItem>
 </Tabs>
 
-The example keeps no list of speakers, so with several people talking the torch follows whichever event arrived last. For a real roster, keep a set keyed by **Speaker Uuid** and add or remove on each event.
+The example keeps no list of speakers, so with several people talking the torch follows whichever event arrived last. For a real roster, keep a set of ids made with **To Guid** from **Speaker Uuid**, and add or remove on each event. Do not compare the text itself: letter case matters in an actor id, and Unreal compares text without it.
 
 ## How far your voice reaches
 
@@ -19303,6 +19302,8 @@ A remote player's actor id is not a user id, and **Block Player** and **File Rep
 
 Only a player's own entity id resolves; ids your game gives other actors answer **Unknown**. From a video frame, pass its `SenderUUID`.
 
+The SDK writes a player's actor id as 32 uppercase hexadecimal digits. A CrowdyJS or CrowdyCPP client writes it in lowercase by default, and such a player's entity id does not say the id they send under, so the node answers **Unknown** for it. In C++, pass the id text instead, such as a video frame's `SenderId` or a chat line's **Sender Uuid**: `ResolveActorOwner(const FString& ActorUuid, OnResolved)`. In Blueprint, **Get Voice Speaker User Id** works for a player who is talking.
+
 At each sign-in, before its realtime connection opens, the SDK creates the player's own actor record for the session's actor id at chunk (0,0,0), so other clients can resolve it. The connection opens once that create has answered: made, already the player's, or given up. Until then, and while signed out, **Request UDP Access** and the SDK's reconnects open nothing. A failure is retried up to three times, 10 seconds apart, then logged as a warning, so a create that keeps failing delays the connection by about 20 seconds plus the time its attempts take. When another player's record already holds the id, the SDK takes a fresh id and re-keys, up to three times, then warns.
 
 The SDK deletes only records this client made:
@@ -19313,12 +19314,12 @@ The SDK deletes only records this client made:
 
 A record the server reports as existing without saying it is the player's is used but never deleted. The SDK never lists or deletes any other record, so another device's live record, your game's own records and a record left by a crash all stay. Any actor record that names a user answers with that user, whoever made it. A call to `createActor` with the player's entity id answers `ACTOR_EXISTS`, since the SDK has made the record.
 
-`UCrowdyActorOwners` is a game instance subsystem; `ResolveActorOwner(ActorId, OnResolved)` answers once (an `FOnActorOwnerResolved`) with an `FCrowdyActorOwner` holding `Result` (an `ECrowdyActorOwnerResult`: `Confirmed`, `Unknown` or `Failed`), `UserId` and `Message`, and C++ also has a lambda overload. The Blueprint node (`UCrowdyActorOwners_ResolveActorOwner`) has the pins **On Confirmed**, **On Unknown** and **On Failed**, each an `FActorOwnerAsyncResult` carrying the same struct. The Blueprint node always answers on a later tick, so asking again from a pin does not recurse. The C++ call answers inside the call for an unset id or an answer it already holds, and on a later tick otherwise.
+`UCrowdyActorOwners` is a game instance subsystem; `ResolveActorOwner(ActorId, OnResolved)` answers once (an `FOnActorOwnerResolved`) with an `FCrowdyActorOwner` holding `Result` (an `ECrowdyActorOwnerResult`: `Confirmed`, `Unknown` or `Failed`), `UserId` and `Message`, and C++ also has a lambda overload. The Blueprint node (`UCrowdyActorOwners_ResolveActorOwner`) has the pins **On Confirmed**, **On Unknown** and **On Failed**, each an `FActorOwnerAsyncResult` carrying the same struct. The Blueprint node always answers on a later tick, so asking again from a pin does not recurse. The C++ call answers inside the call for an answer it already holds or an id it cannot ask about, and on a later tick otherwise.
 
 | Result | Means |
 |---|---|
 | **Confirmed** | The platform's record registers this id to `UserId`. |
-| **Unknown** | No record ties this id to a user, or the id is not set. Name no one for it. |
+| **Unknown** | No record ties this id to a user, the id is not set, or it is the entity id of a player whose own id is not uppercase. Name no one for it. |
 | **Failed** | The platform could not be asked. Ask again later. |
 
 :::warning[Confirmed says whose record holds the id, not who sent a message under it.]
@@ -20467,6 +20468,13 @@ The SDK's Game Model API (containers and attributes, Effects, sessions, pre-seed
 - **Crowd rows play more than one animation at once.** A Crowdy Mass Anim Set has **Blend Layers** and **Loop Layers**, and each action has a **Layer**. A row can walk and strafe through a blend space, wave from the waist up without stopping its legs, and hold something in its arms all the time. Additive layers are not played, because Unreal Engine 5.9.0 draws them wrong. **What you do:** nothing. A set that uses no layers looks and costs the same as before. See [Play more than one animation at once](../mass/set-up-the-animation-set.md#play-more-than-one-animation-at-once).
 - **Near tier actors cost less, and their collision follows 30 times a second.** Moving the collision of close actors was most of their cost. With 25 or 50 of them on screen a frame takes about 17% less time. The collision of a running character now trails what you see by up to about 20 cm. **What you do:** set **Near Tier Collision Rate** to 0 if your game needs it exact every frame. See [Distances and counts](../mass/promote-close-entities-to-actors.md#distances-and-counts).
 - **New on the near tier component:** **Get Movement Direction**, **Get Turn Rate** and **Layered Action Slot Name**, so a close actor can match a layered row. **What you do:** if your actions play on a layer, add an upper body slot to the shell's animation graph and name it in **Layered Action Slot Name**. See [How a near tier actor animates](../mass/promote-close-entities-to-actors.md#how-a-near-tier-actor-animates).
+- **Near Tier Visible Distance now applies.** It had no effect before, so every entity became an actor at **Near Tier Distance**. An entity the camera can see is now promoted from 20 m by default, and **Max Near Tier Actors** still limits how many. **What you do:** nothing, or lower the distance if more close actors cost too much. In a Mass Entity Config you authored, turn on **Use Visible Distances** on the **Crowdy Remote Entity** trait. See [Distances and counts](../mass/promote-close-entities-to-actors.md#distances-and-counts).
+- **An entity that changes class is drawn as its new class.** It used to keep its first actor, or stay invisible when the first class could not be drawn. It now leaves and appears again in one tick; after its first change, at most once a second. A client that had not loaded the new class at startup keeps drawing the old one and says so in the log. **What you do:** list every class a player can change to under **Preloaded Entity Classes**. See [The actor tracker](../runtime/entities-and-spawning.md#the-actor-tracker).
+- **Actor ids that differ in letter case are different actors.** The SDK read `a` to `f` and `A` to `F` as the same id while the server does not, so a changed client could move another player's avatar. CrowdyJS and CrowdyCPP make lowercase ids by default, and such an id no longer reads as an entity id with the same digits. **What you do:** if players of those clients join your game, turn their actor id into an entity id with **To Guid**, not with `FGuid::Parse`. If your game sends entity ids of those players or of Game Kit actors between clients, move every client to this release together. If you find a talking player by the text of **Speaker Uuid**, compare **To Guid** of it instead, since Unreal compares text without regard to case. Muting and volume now reach players with lowercase ids.
+- **A packaged game joins the Leader.** A packaged client could be refused because a field name was sent in another letter case. **What you do:** nothing.
+- **`bAsync` has no effect.** Actor updates and game events go out during the call, in the order you made them. **What you do:** nothing.
+- **The SDK starts no worker threads.** Its background tasks run on the engine's own workers. `MaxUpdatesPerBatch`, `MaxBatchWaitTime`, `crowdy.replication.tracker.maxqueuedupdates`, `ComputeWorkerThreadCount` and `ReservedCoreCount` are removed. **What you do:** delete them from your C++, Blueprints and config if you used them.
+- **Packaging carries the Wasmtime licence.** A Win64 package now contains Wasmtime's licence and notices. **What you do:** remove your own step that copies them, if you added one. See [Mod scripts](../runtime/mod-scripts.md).
 
 ## 2026-12-14 (SDK v2.34.0)
 
@@ -21214,7 +21222,7 @@ Blueprint function libraries (`UCrowdyUtilities`, `UCrowdyStateBlueprintLibrary`
 
 These subsystem classes do not appear in the table above:
 
-- `UCrowdyCppClientSubsystem`, `UCrowdyCppReplicationSubsystem`, `UCrowdySDKBridgeSubsystem`, `UCrowdyWorkerThreadsSubsystem`: the vendored CrowdyCPP bridge and its worker threads. The game-facing surface is `UCrowdySDKSubsystem`; see [Connection and reconnect](../runtime/connection-and-reconnect.md).
+- `UCrowdyCppClientSubsystem`, `UCrowdyCppReplicationSubsystem`, `UCrowdySDKBridgeSubsystem`, `UCrowdyWorkerThreadsSubsystem`: the vendored CrowdyCPP bridge and the SDK's background tasks. The game-facing surface is `UCrowdySDKSubsystem`; see [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - `UCrowdyConnectionMonitor`: the SDK reconnects on its own after a timeout, so starting the monitor adds a second retry loop. What it reports is covered on [Connection and reconnect](../runtime/connection-and-reconnect.md).
 - Two test harnesses in the Mass module that the SDK uses to verify itself, and `UCrowdyMassVisualReleaseQueue`, bookkeeping the Mass backend runs. None of them is part of the surface a game uses.
 - `UCrowdyPersistenceSubsystem` is removed in 2.34.0; keep saved state in a [Server Object](../exec/overview.md). See [What's Changed](../guides/whats-changed.md#persistence).
@@ -21356,13 +21364,12 @@ These change what the SDK does rather than what it logs. None of the 25 exist on
     "crowdy.net.receive.updateextras": "Read the entries an actor update carries after its state block, which is where CrowdyContinuous values travel. Default 1. 0 stops at the state block, as SDK versions before 2.25 do, so continuous values from other clients stop arriving.",
     "crowdy.net.send.bundle": "Pack one network pass's outbound messages into one datagram. Needs a replication server of v0.27.0 or later; against an older one every bundled message is dropped together. Default 1, read when a connection opens.",
     "crowdy.net.recv.signedbundles": "Tell the replication server this client reads signed inbound bundles, so notifications arrive with one signature per datagram instead of one per member. A server older than v0.30.0 ignores it. Default 1, read when a connection opens.",
-    "crowdy.replication.tracker.maxgatheredupdates": "How many actor updates for already-tracked actors may be gathered before the backlog is discarded; reached only when the world tick is not consuming them. Default 8192.",
-    "crowdy.replication.tracker.maxqueuedupdates": "How many updates for actors not yet on screen may wait for a worker thread before further ones are dropped, counted, and reported once a second; reached only when the worker pool is not draining them. A dropped actor appears on a later update. Default 8192."
+    "crowdy.replication.tracker.maxgatheredupdates": "How many actor updates for already-tracked actors may be gathered before the backlog is discarded; reached only when the world tick is not consuming them. Default 8192."
   }}
   notesLabel="Where the Help cell is empty"
 />
 
-The notes map above stands in for these six rows because the surface exporter drops a CVar help built from adjacent `TEXT()` literals.
+The notes map above stands in for these rows because the surface exporter drops a CVar help built from adjacent `TEXT()` literals.
 
 :::note[`LogHttp` goes quiet while an SDK request runs.]
 `crowdy.net.http2` is on by default and asks for HTTP/2 on the SDK's own requests, falling back to HTTP/1.1 when the server does not offer it; the game's other HTTP traffic and the engine's `http.CurlAllowHTTP2` are untouched. When an HTTP/2 request fails after its headers went out, the curl report the engine logs at `Warning` includes those headers, bearer token included. So while an SDK request is in flight the SDK holds `LogHttp` at `Error`, and puts it back when the last one ends. Your own requests' `LogHttp` warnings in that window are hidden too, which is much of the time under steady SDK traffic and all of it during a network outage, so log your own failures from their completions. A failed SDK request logs one line on `LogCrowdyCpp` instead. A lower setting such as `Log LogHttp Verbose` is held at `Error` in that window as well. `Log LogHttp VeryVerbose` is left alone, and at that level the engine prints every header of every request, so keep it out of a log you share.

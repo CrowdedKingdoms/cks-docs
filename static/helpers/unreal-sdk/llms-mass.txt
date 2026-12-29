@@ -524,7 +524,7 @@ A class with a **Crowdy Mass Anim Set** component whose set names a **Bank** ani
 
 ### Author a config by hand
 
-You rarely need to. Author one when you want level-of-detail distances, spawn counts or representation types that a derived config does not give you. Make a Mass Entity Config asset with these traits: **Crowdy Remote Entity**, **Crowdy Mass Trace Collision** if the row must be traceable, and **Crowdy Mass Animation** to animate it. Then bind it on the **Backend Config** or set it as the **Remote Entity Config**.
+You rarely need to. Author one when you want level-of-detail distances, spawn counts or representation types that a derived config does not give you. Make a Mass Entity Config asset with these traits: **Crowdy Remote Entity**, **Crowdy Mass Trace Collision** if the row must be traceable, and **Crowdy Mass Animation** to animate it. If the config's visible distances should apply to entities the camera can see, turn on **Use Visible Distances** on the **Crowdy Remote Entity** trait; off, every entity uses the base distances. Then bind it on the **Backend Config** or set it as the **Remote Entity Config**.
 
 An authored config keeps control of its own mesh description. In its visualization trait, the **Skinned Mesh Instance Desc** entry under **Meshes** names the **Transform Provider** itself, and it should be the same bank as the anim set's **Bank**, because the set's rows and its validation index into that **Bank**. See [Connect the bank to the crowd's mesh](./set-up-the-animation-set.md#connect-the-bank-to-the-crowds-mesh). The entry's **Local Transform** is yours to set too: give it the location and rotation the class's mesh component has, or the rows float by the mesh's drop and face a quarter turn away.
 
@@ -1335,7 +1335,7 @@ These settings are in **Project Settings, Plugins, Crowdy Mass** (`UCrowdyMassDe
 | Label | Default | What it does |
 |---|---|---|
 | **Near Tier Distance** | 1000 | How close an entity must be, in centimetres, before it is promoted while it is not on screen. |
-| **Near Tier Visible Distance** | 2000 | How close an entity the camera can see must be before it is promoted. Normally larger than **Near Tier Distance**, because a visible crowd is worth more. |
+| **Near Tier Visible Distance** | 2000 | How close an entity the camera can see must be before it is promoted. One just outside the view still counts as seen, so small turns of the camera do not swap it. Normally larger than **Near Tier Distance**, because a visible crowd is worth more. Lower it if close actors cost too much. |
 | **Max Near Tier Actors** | 50 | The most entities that may be near tier actors at once. The nearest win. The rest stay crowd rows however close they get. |
 | **Near Tier Collision Rate** | 30 | How many times a second a near tier actor's trace collision is moved onto its pose. Lower costs less. At 30 the collision of a running character trails what you see by up to about 20 cm. 0 moves it every frame. |
 

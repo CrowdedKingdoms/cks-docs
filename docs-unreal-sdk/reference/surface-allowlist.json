@@ -116,6 +116,7 @@
   { "id": "UVoiceChatSubsystem::AdmitsSpeaker", "reason": "internal", "note": "The rule for whether a speaker's packets play while players are muted, public so headless tests can state it; voice-chat documents the behaviour." },
   { "id": "UVoiceChatSubsystem::ChannelStreamKey", "reason": "internal", "note": "The key a channel speaker's stream plays under, public so headless tests can check it." },
   { "id": "UVoiceChatSubsystem::ChannelStreamRank", "reason": "internal", "note": "How a channel stream ranks for a speaker place, public so headless tests can state it; voice-chat documents the behaviour." },
+  { "id": "UVoiceChatSubsystem::SpeakerKeyOf", "reason": "internal", "note": "The key a nearby speaker is kept under, public so headless tests can check that two ids in different letter case stay two speakers." },
   { "id": "UCrowdyMassEntitySubsystem::TryGetEntityLocation", "reason": "internal", "note": "Where a remote crowd row is drawn; the Mass backend's TryGetDrawnLocation answers from it, and rendering-backends documents that override." },
   { "id": "CrowdyVoiceTrace::Voice", "reason": "internal", "note": "Whether crowdy.voice.trace is on, so the voice code logs its info lines; the page documents the CVar." },
   { "id": "FKindActors", "reason": "internal", "note": "The Crowdy Kit Actor subsystem's private list of one kind's kit actors; Get Kit Actor and ViewKitActors read it." },
@@ -434,16 +435,6 @@
     "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
   },
   {
-    "id": "CrowdyActorUpdateRouting::JudgeQueuedUpdate",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
-    "id": "CrowdyActorUpdateRouting::RouteOnReceive",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
     "id": "CrowdyAutoReplication::DecideSend",
     "reason": "internal",
     "note": "Cadence rule and storage of the continuous channel; the map profile fields that drive it are on continuous-state."
@@ -579,46 +570,6 @@
     "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
   },
   {
-    "id": "CrowdyShardScheduling::ClaimShardForWork",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
-    "id": "CrowdyShardScheduling::ComputeShardCount",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
-    "id": "CrowdyShardScheduling::DecideBatchStep",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
-    "id": "CrowdyShardScheduling::ReleaseShard",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
-    "id": "CrowdyShardScheduling::RunShardConsumer",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
-    "id": "CrowdyShardScheduling::ScheduleOwnedShard",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
-    "id": "CrowdyShardScheduling::ScheduleShardConsumer",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
-    "id": "CrowdyShardScheduling::ShardWaitMilliseconds",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
     "id": "CrowdySpatialHeader::sizeof",
     "reason": "internal",
     "note": "Namespace helper of the transport."
@@ -652,11 +603,6 @@
     "id": "EAddResult",
     "reason": "internal",
     "note": "Thread-safe id set inside the actor tracker."
-  },
-  {
-    "id": "EBatchStep",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
   },
   {
     "id": "ECrowdyActorType",
@@ -719,24 +665,9 @@
     "note": "Subscription plumbing between the transport and the SDK's own subsystems."
   },
   {
-    "id": "EQueuedVerdict",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
-    "id": "EReceiveRoute",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
-  },
-  {
     "id": "ESendDecision",
     "reason": "internal",
     "note": "Cadence rule and storage of the continuous channel; the map profile fields that drive it are on continuous-state."
-  },
-  {
-    "id": "EShardState",
-    "reason": "internal",
-    "note": "Namespace helper of the replication module; the meta keys themselves are documented, the helpers that read them are not API."
   },
   {
     "id": "FActorHeartbeatRequestMessage",
@@ -2990,11 +2921,6 @@
   },
   {
     "id": "UCrowdyWorkerThreadsSubsystem",
-    "reason": "internal",
-    "note": "The vendored CrowdyCPP bridge and its worker threads; the game-facing surface is UCrowdySDKSubsystem and UCrowdyConnectionMonitor, documented on connection-and-reconnect."
-  },
-  {
-    "id": "UCrowdyWorkerThreadsSubsystem::ComputeWorkerThreadCount",
     "reason": "internal",
     "note": "The vendored CrowdyCPP bridge and its worker threads; the game-facing surface is UCrowdySDKSubsystem and UCrowdyConnectionMonitor, documented on connection-and-reconnect."
   },
