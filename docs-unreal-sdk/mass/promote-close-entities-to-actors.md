@@ -146,7 +146,7 @@ Select the `NearTier` component in the shell, or any Crowdy Mass Near Tier compo
 | Label | Default | What it does |
 |---|---|---|
 | **Action Slot Name** | `DefaultSlot` | The Slot node your animation graph exposes for one-shot actions. A graph with no slot of this name plays nothing and says so once. |
-| **Layered Action Slot Name** | None | The slot for an action whose **Layer** in the anim set is above 0, such as an upper body slot. None uses **Action Slot Name**. |
+| **Layered Action Slot Name** | None | The slot for an action whose **Layer** in the anim set is above 0, such as an upper body slot. None uses **Action Slot Name**, which plays it on the whole body. Set it only once your graph has that slot: with no slot of this name the action does not play. |
 | **Action Blend in Seconds** | 0.1 | How long an action blends in. An action picked up already running gets no blend. |
 | **Action Blend Out Seconds** | 0.1 | How long an action blends out. |
 | **Drive Owner Transform** | on | Moves the near tier actor to the entity's transform every frame. Leave it on. |
@@ -160,7 +160,7 @@ The component also carries **Get Server Value** and the **On Server Values Chang
 
 The shell's `Mesh` uses an animation Blueprint of its own, `ABP_LanternPlayer_Shell`. It reads the near tier getters above, not a character. **Get Owning Actor** returns the near tier actor, which is not your character and has no character movement component. A copy of the character's animation Blueprint that casts to the character fails the cast, and the graph stands in its default pose. Create a new animation Blueprint for the same skeleton and build it from the getters.
 
-If the class uses one-shot actions, the graph needs exactly one thing: a **Slot** node whose slot name matches **Action Slot Name**. The default is `DefaultSlot`, which is also the engine's own default and what the stock mannequin animation Blueprint already has.
+If the class uses one-shot actions, the graph needs exactly one thing: a **Slot** node whose slot name matches **Action Slot Name**. The default is `DefaultSlot`, which is also the engine's own default and what the stock mannequin animation Blueprint already has. To keep the legs walking during an action on a layer, add a second Slot node named `UpperBody` into a **Layered blend per bone** node that starts at the lowest spine bone, and set **Layered Action Slot Name** to `UpperBody`.
 
 For `ABP_LanternPlayer_Shell`, build the graph like this.
 

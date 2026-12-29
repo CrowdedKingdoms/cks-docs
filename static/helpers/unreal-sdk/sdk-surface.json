@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T18:59:12Z",
+  "generated": "2026-12-29T19:15:23Z",
   "sdk_version": "2.34.0",
   "source_root": "Plugins/CrowdySDK/Source",
   "functions": [
@@ -42371,6 +42371,12 @@
         {
           "name": "AppendedBlendSpaces",
           "type": "int32",
+          "static": false,
+          "uproperty": false
+        },
+        {
+          "name": "RefusedBlendSpaces",
+          "type": "TArray<FString>",
           "static": false,
           "uproperty": false
         }
@@ -103407,9 +103413,9 @@
       "name": "ComputeLayerBankSync",
       "test_helper": false,
       "implementation": false,
-      "signature": "void ComputeLayerBankSync(const TArray<FAnimSequenceTransformProviderBlendSpace>& CurrentBlendSpaces, FCrowdyMassActionBankSync& OutSync) const",
+      "signature": "void ComputeLayerBankSync(const TArray<FAnimSequenceTransformProviderBlendSpace>& CurrentBlendSpaces, const UAnimSequenceTransformProviderData* BankData, FCrowdyMassActionBankSync& OutSync) const",
       "return_type": "void",
-      "params": "const TArray<FAnimSequenceTransformProviderBlendSpace>& CurrentBlendSpaces, FCrowdyMassActionBankSync& OutSync",
+      "params": "const TArray<FAnimSequenceTransformProviderBlendSpace>& CurrentBlendSpaces, const UAnimSequenceTransformProviderData* BankData, FCrowdyMassActionBankSync& OutSync",
       "access": "public",
       "static": false,
       "virtual": false,

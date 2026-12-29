@@ -163,6 +163,7 @@ Each row is an `FCrowdyMassActionEntry`:
 | **Alternate Index** | `-1` | The second slot, holding the same clip. |
 | **Play Rate** | `1.0` | The row's rate. A crowd row plays at the rate the event carries, not this one. |
 | **Sequence** | None | The clip an actor plays. Unset means crowd only. |
+| **Layer**, **Layer Blend Seconds** | 0, `0.15` | Play the action over a walking body instead of in place of it. See [Play more than one animation at once](./set-up-the-animation-set.md#play-more-than-one-animation-at-once). |
 
 **Primary Index** and **Alternate Index** must be two different slots holding the same clip. An unsynced row has both at `-1`, which is the same error as identical slots: `retriggering it will not restart playback`. Press **Sync Actions Into Bank** on the asset, as [Set up the animation set](./set-up-the-animation-set.md#sync-actions-into-the-bank) describes. Set **Sequence** too if actors should play the action, as [Play it on an actor](#play-it-on-an-actor) explains.
 

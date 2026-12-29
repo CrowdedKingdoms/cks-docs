@@ -121,7 +121,7 @@ The entity config the SDK works out from your class gains a Crowdy Mass Animatio
 
 ## The asset, section by section
 
-Every setting is on the asset itself or on one of the three row structs, `FCrowdyMassGaitEntry`, `FCrowdyMassActionEntry` and `FCrowdyMassPoseEntry`.
+Every setting is on the asset itself or on one of the row structs, `FCrowdyMassGaitEntry`, `FCrowdyMassActionEntry`, `FCrowdyMassPoseEntry`, `FCrowdyMassBlendLayerEntry` and `FCrowdyMassLoopLayerEntry`.
 
 | Section | Label | Default | What it does |
 |---|---|---|---|
@@ -159,7 +159,7 @@ The last one is easy to miss. Every row involved is correct on its own, so only 
 so an entity leaving that pose is handed the index it already has and stays frozen in the pose. Give the pose a sequence of its own in the bank.
 ```
 
-With no **Bank**, validation gives one warning, and only when the set has action rows. It says the slot pair on each action row cannot be checked, because a slot pair is raw numbers that mean nothing without the bank they index. Gait and pose rows name clips as assets, so their row-level checks still run without a bank, but the slot collision checks do not. A named bank that fails to load is an error, not a warning.
+With no **Bank**, validation gives a warning when the set has rows that play on a layer, and another when it has action rows. The second says the slot pair on each action row cannot be checked, because a slot pair is raw numbers that mean nothing without the bank they index. Gait and pose rows name clips as assets, so their row-level checks still run without a bank, but the slot collision checks do not. A named bank that fails to load is an error, not a warning.
 
 ## Sync actions into the bank
 
@@ -179,7 +179,7 @@ The button follows four rules.
 It leaves alone the rows it cannot help and names them in the log. A row with no **Sequence** is a crowd-only action whose slots you author yourself. A row whose clip will not load is reported as a fault. The button finishes with a line like this:
 
 ```text
-CrowdyMassAnimSet DA_LanternPlayerAnims: Sync Actions Into Bank appended 4 slot(s) to 'TP_LanternPlayer' and moved the slot pair on 2 action row(s).
+CrowdyMassAnimSet DA_LanternPlayerAnims: Sync Actions Into Bank appended 4 slot(s) and 0 blend space(s) to 'TP_LanternPlayer' and moved the slot pair on 2 action row(s).
 ```
 
 For `Wave` and `Cheer` that is two new slots each, four in all, and both rows moved. The button writes to the bank asset, so it runs only when you press it.
@@ -234,11 +234,11 @@ On its own, a row plays one clip on its whole body: a player who waves while wal
 
 ### Add the layers to the bank
 
-1. Open the character's Skeleton and add a **Blend Profile** of mode **Blend Mask** named `UpperBody`. Set the spine and every bone above it to 1.
+1. Open the character's Skeleton and add a **Blend Profile** of mode **Blend Mask** named `UpperBody`. Set the lowest spine bone and everything under it in the tree, so the arms and head too, to 1.
 2. Open `TP_LanternPlayer` and add entries under **Layers**, up to four in all. Entry 0 is the whole body. Leave it as it is.
 3. Leave **Blend Mode** on **Override** for each entry. Set **Bone Mask Profile Name** to `UpperBody` on a layer that plays from the waist up. Leave it empty on a layer that covers the whole body.
 
-A higher layer covers the ones below it, so put the blend space on layer 1 and the upper body layers above it. Each layer has one use: one blend space, one looping clip, or actions.
+A higher layer covers the ones below it. Put the blend space on layer 1, a looping clip on layer 2 and the actions on layer 3, so a wave shows over arms that hold something. Each layer has one use: one blend space, one looping clip, or actions.
 
 :::caution[Additive layers are not played.]
 Unreal Engine 5.9.0 shrinks a crowd row away to nothing on an additive layer. The SDK leaves such a layer alone and the log names the row that uses it. Use an **Override** layer with a bone mask, and a clip that is not additive.
@@ -246,22 +246,22 @@ Unreal Engine 5.9.0 shrinks a crowd row away to nothing on an additive layer. Th
 
 ### Author the rows
 
-Fill in the rows below, then press **Sync Actions Into Bank**. It adds each blend space, the clips it samples and each looping clip.
+Fill in the rows below, then press **Sync Actions Into Bank**. It adds each blend space, the clips it samples and each looping clip. Press it again after you add a sample to a blend space: a bank that is missing one of the clips animates nothing at all.
 
 | Row | Label | Default | What it does |
 |---|---|---|---|
 | Blend Layers | **Blend Space** | None | The blend space to play. |
 | Blend Layers | **Layer** | 1 | The bank layer to play it on, 1 to 3. |
-| Blend Layers | **Horizontal Input**, **Vertical Input** | **Direction**, **Speed** | What drives each axis: **None**, **Speed**, **Direction**, **Forward Speed**, **Right Speed** or **Turn Rate** (`ECrowdyMassBlendInput`). |
+| Blend Layers | **Horizontal Input**, **Vertical Input** | **Direction**, **Speed** | What drives each axis: **None**, **Speed**, **Direction**, **Forward Speed**, **Right Speed** or **Turn Rate** (`ECrowdyMassBlendInput`). For a blend space with one axis, such as idle, walk and run by speed, set **Horizontal Input** to **Speed** and **Vertical Input** to **None**. |
 | Blend Layers | **Play Rate** | `1.0` | How fast it plays. |
 | Loop Layers | **Sequence**, **Layer**, **Play Rate** | None, 1, `1.0` | The clip, the layer it loops on, and how fast. |
 | Loop Layers | **Weight** | `1.0` | How strongly the layer shows, 0 to 1. |
 | Actions | **Layer** | 0 | 0 plays the action on the whole body, in place of walking. 1 to 3 plays it over whatever the body is doing. |
 | Actions | **Layer Blend Seconds** | `0.15` | How long an action on its own layer fades in and out. |
 
-Every axis is measured on the observer from how the row moves, so you send nothing. Keep the **Gaits** rows: they still decide the gait a row reports, and a row whose blend space cannot play shows them instead.
+Every axis is measured on the observer from how the row moves, so you send nothing. Keep the **Gaits** rows: they still decide the gait a row reports, and they show when the blend space has no usable layer.
 
-A pose or an action on layer 0 fades the blend space out while it shows. A pose ranked **Above Actions** also fades out the actions and looping clips on the other layers. An action whose layer cannot play it falls back to the whole body, and the log says why.
+A pose or an action on layer 0 fades the blend space out while it shows. A pose ranked **Above Actions** also fades out the actions and looping clips on the other layers. An action whose layer cannot play it plays on the whole body instead, and the log says why. An additive clip cannot, so it is not played at all.
 
 Layers cost time for each row on screen, so add only the ones a player will notice.
 

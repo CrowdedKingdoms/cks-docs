@@ -70,7 +70,7 @@ This section is split into 4 files, each readable whole.
 
 ### Crowds with Mass: top-level pages
 
-- [Crowds with Mass: top-level pages as one file (185 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-mass.txt)
+- [Crowds with Mass: top-level pages as one file (187 KB)](https://docs.crowdedkingdoms.com/helpers/unreal-sdk/llms-mass.txt)
 - [Draw a crowd with Mass](https://docs.crowdedkingdoms.com/unreal-sdk/mass/draw-a-crowd-with-mass): What Crowds with Mass is, when to choose it over the actor pool, the three ways one entity is drawn, why you author everything once on the actor class, how view state and server values stay apart, and the order to read this section in.
 - [Turn Mass on for a map](https://docs.crowdedkingdoms.com/unreal-sdk/mass/turn-mass-on-for-a-map): Choose the Crowdy Mass Rendering Backend on a map profile, start from the shipped Mass profile, set the Backend Config and the Crowdy Mass project settings, flag the character's material, learn that the SDK turns off the engine's animation pass for you, add the module dependency, and check the crowd with one client.
 - [Make a character draw as a crowd row](https://docs.crowdedkingdoms.com/unreal-sdk/mass/make-a-character-draw-as-a-crowd-row): Set up the Crowdy entity component and the state struct a crowd row reads, give the class a skinned mesh, check it with crowdy.mass.derive, and learn where a row's entity config comes from.
