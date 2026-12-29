@@ -84,8 +84,15 @@ Add a C++ class to a Blueprint project once (File, New C++ Class) and it becomes
 
 Download the plugin from its public repository on GitHub, [CrowdedKingdoms/CrowdySDK-Unreal](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal):
 
-- **A release:** open the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases), pick `v2.35.0`, and download its source code zip. It unpacks to `CrowdySDK-Unreal-2.35.0`; rename that folder to `CrowdySDK`.
-- **Or with git:** `git clone --branch v2.35.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK`, run inside your project's `Plugins` folder.
+```
+git clone --branch v2.35.0 https://github.com/CrowdedKingdoms/CrowdySDK-Unreal.git CrowdySDK
+```
+
+Run it inside your project's `Plugins` folder, with [Git LFS](https://git-lfs.com) installed; Git for Windows includes it. What each release changes is on the repository's [Releases](https://github.com/CrowdedKingdoms/CrowdySDK-Unreal/releases) page.
+
+:::caution[Do not use the source code zip on the Releases page.]
+GitHub leaves the Wasmtime library out of that zip and puts a 133 byte placeholder in its place, so a Windows build fails to link. If you already unpacked it, replace the folder with a git clone.
+:::
 
 The repository's root is the plugin root: the folder you download is the one that goes at `Plugins/CrowdySDK` in Step 2.
 
