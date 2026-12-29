@@ -101,7 +101,7 @@ Event BeginPlay binds a custom event, **OnSpeakerTalking** (with **SpeakerUuid**
 </TabItem>
 </Tabs>
 
-The example keeps no list of speakers, so with several people talking the torch follows whichever event arrived last. For a real roster, keep a set keyed by **Speaker Uuid** and add or remove on each event.
+The example keeps no list of speakers, so with several people talking the torch follows whichever event arrived last. For a real roster, keep a set of ids made with **To Guid** from **Speaker Uuid**, and add or remove on each event. Do not compare the text itself: letter case matters in an actor id, and Unreal compares text without it.
 
 ## How far your voice reaches
 

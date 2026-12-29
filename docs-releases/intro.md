@@ -39,6 +39,18 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2026-12-30 (Unreal SDK v2.35.0: layered crowd animation, Unreal Engine 5.9 only)
+
+**Requires Unreal Engine 5.9 or newer.** A project on 5.8 stays on 2.34.0. Per-item detail:
+[What's Changed](/unreal-sdk/guides/whats-changed#2026-12-30-sdk-v2350).
+
+- **Crowd characters play more than one animation at once.** Blend spaces, upper body actions while the legs keep moving, and clips that loop on their own layer. Additive layers wait on an engine fix.
+- **Characters close to the player cost less.** Their collision follows 30 times a second, and **Near Tier Visible Distance**, which had no effect, now applies.
+- **Actor ids that differ in letter case are different actors.** This can break a game that reads the ids of CrowdyJS or CrowdyCPP players: turn them into entity ids with **To Guid**, not `FGuid::Parse`. A changed client can no longer move another player's avatar with a differently cased id, and muting now reaches those players.
+- **An entity that changes class is drawn as its new class.** List the classes a player can change to under **Preloaded Entity Classes**.
+- **Removed:** two actor management settings, one console variable and the worker thread counts. **bAsync** has no effect.
+- **Fixes.** A packaged client can join the Leader, and a Win64 package carries Wasmtime's licence and notices.
+
 ## 2026-12-14 (Unreal SDK v2.34.0: Unreal Engine 5.9 support, the last release for 5.8)
 
 **Move to Unreal Engine 5.9 before the next release.** 2.34.0 supports Unreal Engine 5.8 and 5.9. It is the last release that supports 5.8, and support for 5.8 is deprecated in this release; later releases require Unreal Engine 5.9 or newer. Per-item detail:

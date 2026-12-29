@@ -82,13 +82,14 @@ If you promote to an actor class of your own instead of a subclass of **Crowdy M
 
 ## Distances and counts
 
-Three settings in **Project Settings, Plugins, Crowdy Mass** (`UCrowdyMassDeveloperSettings`), under **Near Tier**, decide when a row becomes an actor.
+These settings are in **Project Settings, Plugins, Crowdy Mass** (`UCrowdyMassDeveloperSettings`), under **Near Tier**. The first three decide when a row becomes an actor.
 
 | Label | Default | What it does |
 |---|---|---|
 | **Near Tier Distance** | 1000 | How close an entity must be, in centimetres, before it is promoted while it is not on screen. |
-| **Near Tier Visible Distance** | 2000 | How close an entity the camera can see must be before it is promoted. Normally larger than **Near Tier Distance**, because a visible crowd is worth more. |
+| **Near Tier Visible Distance** | 2000 | How close an entity the camera can see must be before it is promoted. One just outside the view still counts as seen, so small turns of the camera do not swap it. Normally larger than **Near Tier Distance**, because a visible crowd is worth more. Lower it if close actors cost too much. |
 | **Max Near Tier Actors** | 50 | The most entities that may be near tier actors at once. The nearest win. The rest stay crowd rows however close they get. |
+| **Near Tier Collision Rate** | 30 | How many times a second a near tier actor's trace collision is moved onto its pose. Lower costs less. At 30 the collision of a running character trails what you see by up to about 20 cm. 0 moves it every frame. |
 
 Only classes that declare a shell are ever promoted.
 
@@ -115,6 +116,8 @@ Every getter is a pure node in the **Crowdy Mass|Near Tier** category and is saf
 | **Get Smoothed Speed** | `GetSmoothedSpeed` | float | Drive locomotion from this. |
 | **Get World Velocity** | `GetWorldVelocity` | vector | |
 | **Get Local Velocity** | `GetLocalVelocity` | vector | The same velocity in the near tier actor's own space, for a strafing blend space. |
+| **Get Movement Direction** | `GetMovementDirection` | float | Degrees from where the entity faces: 0 is forward, 90 is right, -90 is left. The value a crowd row's blend space reads. |
+| **Get Turn Rate** | `GetTurnRate` | float | Degrees per second. 0 unless the anim set uses layers. |
 | **Get Gait Id** | `GetGaitId` | integer | One-based row in the anim set's gaits. 0 means no gait. |
 | **Get Gait Name** | `GetGaitName` | name | The authored gait name, `None` when there is no gait. |
 | **Get Pose Id** | `GetPoseId` | integer | One-based row in the anim set's poses. 0 means no pose. |
@@ -143,6 +146,7 @@ Select the `NearTier` component in the shell, or any Crowdy Mass Near Tier compo
 | Label | Default | What it does |
 |---|---|---|
 | **Action Slot Name** | `DefaultSlot` | The Slot node your animation graph exposes for one-shot actions. A graph with no slot of this name plays nothing and says so once. |
+| **Layered Action Slot Name** | None | The slot for an action whose **Layer** in the anim set is above 0, such as an upper body slot. None uses **Action Slot Name**, which plays it on the whole body. Set it only once your graph has that slot: with no slot of this name the action does not play. |
 | **Action Blend in Seconds** | 0.1 | How long an action blends in. An action picked up already running gets no blend. |
 | **Action Blend Out Seconds** | 0.1 | How long an action blends out. |
 | **Drive Owner Transform** | on | Moves the near tier actor to the entity's transform every frame. Leave it on. |
@@ -156,12 +160,12 @@ The component also carries **Get Server Value** and the **On Server Values Chang
 
 The shell's `Mesh` uses an animation Blueprint of its own, `ABP_LanternPlayer_Shell`. It reads the near tier getters above, not a character. **Get Owning Actor** returns the near tier actor, which is not your character and has no character movement component. A copy of the character's animation Blueprint that casts to the character fails the cast, and the graph stands in its default pose. Create a new animation Blueprint for the same skeleton and build it from the getters.
 
-If the class uses one-shot actions, the graph needs exactly one thing: a **Slot** node whose slot name matches **Action Slot Name**. The default is `DefaultSlot`, which is also the engine's own default and what the stock mannequin animation Blueprint already has.
+If the class uses one-shot actions, the graph needs exactly one thing: a **Slot** node whose slot name matches **Action Slot Name**. The default is `DefaultSlot`, which is also the engine's own default and what the stock mannequin animation Blueprint already has. To keep the legs walking during an action on a layer, add a second Slot node named `UpperBody` into a **Layered blend per bone** node that starts at the lowest spine bone, and set **Layered Action Slot Name** to `UpperBody`.
 
 For `ABP_LanternPlayer_Shell`, build the graph like this.
 
 1. In **Event Blueprint Initialize Animation**, call **Get Owning Actor**, then **Get Component By Class** with **Crowdy Mass Near Tier**, and keep the result in a variable named `NearTier`. The component belongs to the near tier actor, so it is the same for every player that actor stands for.
-2. In **Blueprint Thread Safe Update Animation**, set two variables from `NearTier`: a `Speed` float from **Get Smoothed Speed**, and a `bFallen` bool that is true when **Has Pose** is true and **Get Pose Name** equals `Fallen`. Drive the locomotion blend space from `Speed`. For a strafe axis, use **Get Local Velocity**.
+2. In **Blueprint Thread Safe Update Animation**, set two variables from `NearTier`: a `Speed` float from **Get Smoothed Speed**, and a `bFallen` bool that is true when **Has Pose** is true and **Get Pose Name** equals `Fallen`. Drive the locomotion blend space from `Speed`. For a strafe axis, use **Get Movement Direction**, or **Get Local Velocity** for a blend space with forward and right axes.
 3. Choose the locomotion state from **Get Gait Name**, comparing against `Idle`, `Walk` and `Run`, or ignore gaits and use `Speed` alone.
 4. Choose the held pose from **Get Pose Name**, comparing against `Sitting` and `Fallen`. Do not compare ids.
 5. Treat **Is Bound to Entity** false, and a gait id of 0, as "no answer yet". Do not read them as the first gait.

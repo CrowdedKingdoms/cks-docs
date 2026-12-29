@@ -1,5 +1,5 @@
 {
-  "generated_from": "2026-12-15T19:20:56Z",
+  "generated_from": "2026-12-29T21:40:47Z",
   "sdk_version": "2.34.0",
   "table": "cvars",
   "columns": [
@@ -300,6 +300,17 @@
       "allowlist": ""
     },
     {
+      "id": "crowdy.mass.anim.additivelayers",
+      "name": "crowdy.mass.anim.additivelayers",
+      "kind": "variable",
+      "role": "behaviour",
+      "trace": false,
+      "help": "Play additive layers of an animation bank. Off, because Unreal 5.9.0 multiplies a bone's scale by an additive clip's scale difference, which is zero, and the body shrinks away.",
+      "module": "CrowdyMass",
+      "editor": false,
+      "allowlist": "internal"
+    },
+    {
       "id": "crowdy.mass.anim.dump",
       "name": "crowdy.mass.anim.dump",
       "kind": "variable",
@@ -339,6 +350,17 @@
       "role": "behaviour",
       "trace": false,
       "help": "Non-zero puts one Continuous extras entry carrying this number (layout hash 0) on every bot update, to check extras arrive through the Mass backend. 0 (default) sends none.",
+      "module": "CrowdyMass",
+      "editor": false,
+      "allowlist": "internal"
+    },
+    {
+      "id": "crowdy.mass.crowdsim.strafe",
+      "name": "crowdy.mass.crowdsim.strafe",
+      "kind": "variable",
+      "role": "behaviour",
+      "trace": false,
+      "help": "Non-zero keeps every simulated player facing one way while it wanders, so it walks sideways and backwards too. 0 (default) faces the way it walks.",
       "module": "CrowdyMass",
       "editor": false,
       "allowlist": "internal"
@@ -511,17 +533,6 @@
     {
       "id": "crowdy.replication.tracker.maxgatheredupdates",
       "name": "crowdy.replication.tracker.maxgatheredupdates",
-      "kind": "variable",
-      "role": "behaviour",
-      "trace": false,
-      "help": "",
-      "module": "CrowdyReplication",
-      "editor": false,
-      "allowlist": ""
-    },
-    {
-      "id": "crowdy.replication.tracker.maxqueuedupdates",
-      "name": "crowdy.replication.tracker.maxqueuedupdates",
       "kind": "variable",
       "role": "behaviour",
       "trace": false,

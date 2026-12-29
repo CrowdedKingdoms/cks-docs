@@ -1,5 +1,5 @@
 {
-  "generated_from": "2026-12-15T19:20:56Z",
+  "generated_from": "2026-12-29T21:40:47Z",
   "sdk_version": "2.34.0",
   "table": "structs",
   "columns": [
@@ -3131,6 +3131,16 @@
       "allowlist": ""
     },
     {
+      "id": "FCrowdyMassBlendLayerEntry",
+      "name": "FCrowdyMassBlendLayerEntry",
+      "display_name": "",
+      "module": "CrowdyMass",
+      "header": "CrowdyMassAnimLayers.h",
+      "page": "",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
       "id": "FCrowdyMassCollisionResponseOverride",
       "name": "FCrowdyMassCollisionResponseOverride",
       "display_name": "",
@@ -3176,6 +3186,16 @@
       "display_name": "",
       "module": "CrowdyMass",
       "header": "CrowdyMassHitZoneTable.h",
+      "page": "",
+      "editor": false,
+      "allowlist": ""
+    },
+    {
+      "id": "FCrowdyMassLoopLayerEntry",
+      "name": "FCrowdyMassLoopLayerEntry",
+      "display_name": "",
+      "module": "CrowdyMass",
+      "header": "CrowdyMassAnimLayers.h",
       "page": "",
       "editor": false,
       "allowlist": ""
