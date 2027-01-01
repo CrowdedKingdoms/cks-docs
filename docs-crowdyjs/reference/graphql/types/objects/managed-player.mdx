@@ -18,6 +18,7 @@ type ManagedPlayer {
   externalId: String!
   gamertag: String
   disambiguation: String
+  isAgent: Boolean!
   disabled: Boolean!
   createdAt: DateTime!
 }
@@ -44,6 +45,10 @@ Display name.
 #### [<code style={{ fontWeight: 'normal' }}>ManagedPlayer.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
 
 Disambiguation shown beside the gamertag, if the org set one.
+
+#### [<code style={{ fontWeight: 'normal' }}>ManagedPlayer.<b>isAgent</b></code>](#is-agent)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #is-agent */}
+
+Whether this managed player is marked as an AI agent (immutable once created; agents have no age or country and require allowOrgAgents on target apps).
 
 #### [<code style={{ fontWeight: 'normal' }}>ManagedPlayer.<b>disabled</b></code>](#disabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #disabled */}
 

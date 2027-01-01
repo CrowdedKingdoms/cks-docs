@@ -17,6 +17,7 @@ type SafetyReport {
   reportId: BigInt!
   reporterUserId: BigInt!
   reportedUserId: BigInt!
+  reportedIsAgent: Boolean!
   reportedActorUuid: String
   reason: SafetyReportReason!
   details: String
@@ -51,6 +52,10 @@ Who reported.
 #### [<code style={{ fontWeight: 'normal' }}>SafetyReport.<b>reportedUserId</b></code>](#reported-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reported-user-id */}
 
 Who is reported.
+
+#### [<code style={{ fontWeight: 'normal' }}>SafetyReport.<b>reportedIsAgent</b></code>](#reported-is-agent)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reported-is-agent */}
+
+Whether the reported account is a platform-marked AI agent (org-owned or person-owned).
 
 #### [<code style={{ fontWeight: 'normal' }}>SafetyReport.<b>reportedActorUuid</b></code>](#reported-actor-uuid)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #reported-actor-uuid */}
 

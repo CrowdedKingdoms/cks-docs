@@ -24,6 +24,8 @@ type User {
   grantEarlyAccessOverride: Boolean
   externalId: String
   userType: String
+  isAgent: Boolean!
+  agentOwnerUserId: BigInt
   isSuperAdmin: Boolean
   isOperator: Boolean
   hasPassword: Boolean
@@ -80,7 +82,15 @@ The id an organization knows an org-managed player by (its own account id), or n
 
 #### [<code style={{ fontWeight: 'normal' }}>User.<b>userType</b></code>](#user-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #user-type */}
 
-Account type: "direct" (a Crowded Kingdoms account), "org&#x005F;managed" (a player an organization signs in itself; no email, password or wallet) or "deleted". Private: null unless the caller is this user, a super-admin or an operator.
+Account type: "direct" (a Crowded Kingdoms account), "org&#x005F;managed" (a player or AI agent an organization signs in itself; no email, password or wallet), "user&#x005F;agent" (a person-owned AI agent) or "deleted". Private: null unless the caller is this user, a super-admin or an operator.
+
+#### [<code style={{ fontWeight: 'normal' }}>User.<b>isAgent</b></code>](#is-agent)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #is-agent */}
+
+Platform-managed AI agent mark. Public: true for every AI agent (org-owned or person-owned) and false for humans, so every player and game client can identify agents.
+
+#### [<code style={{ fontWeight: 'normal' }}>User.<b>agentOwnerUserId</b></code>](#agent-owner-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-owner-user-id */}
+
+For a person-owned AI agent ("user&#x005F;agent"), the Crowded Kingdoms user id of the adult human owner; null for everyone else. Private: null unless the caller is this agent, its owner, a super-admin or an operator.
 
 #### [<code style={{ fontWeight: 'normal' }}>User.<b>isSuperAdmin</b></code>](#is-super-admin)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #is-super-admin */}
 

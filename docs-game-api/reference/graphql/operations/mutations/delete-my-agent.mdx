@@ -1,0 +1,30 @@
+---
+id: delete-my-agent
+title: deleteMyAgent
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Soft-delete a person-owned AI agent, revoke all of its credentials, end live sessions, and schedule erasure. Refused with LEGAL&#x005F;HOLD while covered by an open safety report or legal hold. Session-only.
+
+```graphql
+deleteMyAgent(
+  userId: BigInt!
+): Boolean!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>deleteMyAgent.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
+
+The AI agent user id to delete.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/>
+
+The `Boolean` scalar type represents `true` or `false`.

@@ -16,6 +16,7 @@ type PlayerProfile {
   userId: BigInt!
   gamertag: String
   disambiguation: String
+  isAgent: Boolean!
 }
 ```
 
@@ -32,6 +33,10 @@ Public display name; null if unset or anonymized.
 #### [<code style={{ fontWeight: 'normal' }}>PlayerProfile.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
 
 Discriminator paired with gamertag to form a unique handle; null if unset.
+
+#### [<code style={{ fontWeight: 'normal' }}>PlayerProfile.<b>isAgent</b></code>](#is-agent)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #is-agent */}
+
+Platform-managed AI agent mark: true when this actor is an AI agent (org-owned or person-owned), false for human players.
 
 ### Returned By
 

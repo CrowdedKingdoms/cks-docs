@@ -1,0 +1,30 @@
+---
+id: sign-in-agent
+title: signInAgent
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+AGENT CREDENTIAL ONLY (`Authorization: Bearer cka_...`). Exchange a revocable AI agent credential over HTTPS (no Origin header, no WebSocket) for a confined 30-minute app-scoped gameplay token and Ed25519 playerPass. Enforces OFAC IP GeoIP, per-app agent admission policy, owner/org standing, and under-18 app safety prerequisites.
+
+```graphql
+signInAgent(
+  input: SignInAgentInput!
+): AppTokenResponse!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>signInAgent.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SignInAgentInput!</b></code>](/reference/graphql/types/inputs/sign-in-agent-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
+Target app id and optional anchor session TTL.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AppTokenResponse</b></code>](/reference/graphql/types/objects/app-token-response.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+A short-lived, app-scoped gameplay token (portal). Confined to a single app: usable only against that app's Application API + Buddy realtime surface (plus read-only `me` and same-app `refreshAppToken`). It CANNOT perform management operations and CANNOT mint tokens for other apps, so a game stack that receives it never gets the player's full identity session.

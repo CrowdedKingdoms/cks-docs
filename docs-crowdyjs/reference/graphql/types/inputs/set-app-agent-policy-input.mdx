@@ -1,0 +1,48 @@
+---
+id: set-app-agent-policy-input
+title: SetAppAgentPolicyInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Update an application’s AI agent admission policy. Disabling a class immediately ends active app tokens for that class of agents on GraphQL, realtime servers and ck-exec.
+
+```graphql
+input SetAppAgentPolicyInput {
+  appId: BigInt!
+  allowOrgAgents: Boolean
+  allowExternalAgents: Boolean
+  agentDefaultTierId: BigInt
+  clearAgentDefaultTier: Boolean
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAppAgentPolicyInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Numeric id of the app to configure.
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAppAgentPolicyInput.<b>allowOrgAgents</b></code>](#allow-org-agents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #allow-org-agents */}
+
+Whether the organization’s own AI agents (org&#x005F;managed with isAgent=true) may enter this app. Omit to leave unchanged.
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAppAgentPolicyInput.<b>allowExternalAgents</b></code>](#allow-external-agents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #allow-external-agents */}
+
+Whether external person-owned AI agents (user&#x005F;agent) may enter this app. Omit to leave unchanged.
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAppAgentPolicyInput.<b>agentDefaultTierId</b></code>](#agent-default-tier-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-default-tier-id */}
+
+Optional access tier id automatically granted to AI agents entering this app (must belong to this app and not be archived). Omit to leave unchanged; set clearAgentDefaultTier=true to reset to the standard free default tier.
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAppAgentPolicyInput.<b>clearAgentDefaultTier</b></code>](#clear-agent-default-tier)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #clear-agent-default-tier */}
+
+Set true to clear agentDefaultTierId so AI agents receive the standard free default access tier.
+
+### Member Of
+
+[`setAppAgentPolicy`](/reference/graphql/operations/mutations/set-app-agent-policy.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

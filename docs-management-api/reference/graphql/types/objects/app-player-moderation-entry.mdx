@@ -16,6 +16,7 @@ type AppPlayerModerationEntry {
   userId: BigInt!
   gamertag: String
   disambiguation: String
+  isAgent: Boolean!
   status: String!
   suspendedUntil: DateTime
   expiresAt: DateTime
@@ -38,6 +39,10 @@ The player's public gamertag, if set.
 #### [<code style={{ fontWeight: 'normal' }}>AppPlayerModerationEntry.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
 
 The player's public gamertag disambiguation suffix, if set.
+
+#### [<code style={{ fontWeight: 'normal' }}>AppPlayerModerationEntry.<b>isAgent</b></code>](#is-agent)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #is-agent */}
+
+Platform-managed AI agent mark: true when this account is an AI agent (org-owned or person-owned).
 
 #### [<code style={{ fontWeight: 'normal' }}>AppPlayerModerationEntry.<b>status</b></code>](#status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #status */}
 

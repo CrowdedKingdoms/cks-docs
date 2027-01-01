@@ -1,0 +1,33 @@
+---
+id: create-my-agent-input
+title: CreateMyAgentInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Create a new person-owned AI agent under the signed-in adult account.
+
+```graphql
+input CreateMyAgentInput {
+  gamertag: String!
+  disambiguation: String
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>CreateMyAgentInput.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */}
+
+Display name for the agent (1-64 characters, no control, line-break or bidirectional-formatting characters).
+
+#### [<code style={{ fontWeight: 'normal' }}>CreateMyAgentInput.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
+
+Optional discriminator paired with gamertag (at most 128 characters).
+
+### Member Of
+
+[`createMyAgent`](/reference/graphql/operations/mutations/create-my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

@@ -1,0 +1,22 @@
+---
+id: my-agents
+title: myAgents
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+List all active AI agents owned by the signed-in human account. Session-only.
+
+```graphql
+myAgents: [AgentAccount!]!
+```
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentAccount</b></code>](/reference/graphql/types/objects/agent-account.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+An AI agent account owned by a verified adult human ("user&#x005F;agent") or an organization ("org&#x005F;managed" with isAgent=true). Agents have no email, password, age or country and sign in headlessly for short-lived app tokens.

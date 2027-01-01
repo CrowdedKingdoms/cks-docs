@@ -55,6 +55,9 @@ type App {
   maxVideoSpeakers: Int
   effectiveMaxVideoSpeakers: Int!
   appStateNotices: Boolean!
+  allowOrgAgents: Boolean!
+  allowExternalAgents: Boolean!
+  agentDefaultTierId: BigInt
   createdAt: DateTime!
   updatedAt: DateTime!
   org: Organization
@@ -245,6 +248,18 @@ The most speakers whose webcam video one player's game may name in its speaker l
 
 Whether the fleet session that carries a player is told when that player's app state is written (a player-changed notice with what 8). False unless the app turned it on: a notice does not say who wrote, so a game server would be told of its own saves. playerChanges answers appStateChangedAt either way. Set with updateApp (manage&#x005F;apps).
 
+#### [<code style={{ fontWeight: 'normal' }}>App.<b>allowOrgAgents</b></code>](#allow-org-agents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #allow-org-agents */}
+
+Whether the owning organization’s own AI agents (org&#x005F;managed with isAgent=true) may enter this app. False by default; configured via setAppAgentPolicy (manage&#x005F;apps).
+
+#### [<code style={{ fontWeight: 'normal' }}>App.<b>allowExternalAgents</b></code>](#allow-external-agents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #allow-external-agents */}
+
+Whether external person-owned AI agents (user&#x005F;agent) may enter this app. False by default; configured via setAppAgentPolicy (manage&#x005F;apps).
+
+#### [<code style={{ fontWeight: 'normal' }}>App.<b>agentDefaultTierId</b></code>](#agent-default-tier-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-default-tier-id */}
+
+Optional access tier id automatically granted to AI agents entering this app instead of the standard free default tier; null uses the standard default tier. Set via setAppAgentPolicy (manage&#x005F;apps).
+
 #### [<code style={{ fontWeight: 'normal' }}>App.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */}
 
 Timestamp when the app was created.
@@ -267,7 +282,7 @@ Whether the organization lets its org-managed players build and run mods (and us
 
 ### Returned By
 
-[`app`](/reference/graphql/operations/queries/app.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`appBySlug`](/reference/graphql/operations/queries/app-by-slug.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`appsForOrg`](/reference/graphql/operations/queries/apps-for-org.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`archiveApp`](/reference/graphql/operations/mutations/archive-app.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`createApp`](/reference/graphql/operations/mutations/create-app.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`myApps`](/reference/graphql/operations/queries/my-apps.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`setAppVisibility`](/reference/graphql/operations/mutations/set-app-visibility.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`updateApp`](/reference/graphql/operations/mutations/update-app.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>
+[`app`](/reference/graphql/operations/queries/app.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`appBySlug`](/reference/graphql/operations/queries/app-by-slug.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`appsForOrg`](/reference/graphql/operations/queries/apps-for-org.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`archiveApp`](/reference/graphql/operations/mutations/archive-app.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`createApp`](/reference/graphql/operations/mutations/create-app.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`myApps`](/reference/graphql/operations/queries/my-apps.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`setAppAgentPolicy`](/reference/graphql/operations/mutations/set-app-agent-policy.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`setAppVisibility`](/reference/graphql/operations/mutations/set-app-visibility.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`updateApp`](/reference/graphql/operations/mutations/update-app.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>
 
 ### Member Of
 

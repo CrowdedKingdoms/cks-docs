@@ -1,0 +1,43 @@
+---
+id: update-my-agent-input
+title: UpdateMyAgentInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Update a person-owned AI agent’s display name or disable/enable state.
+
+```graphql
+input UpdateMyAgentInput {
+  userId: BigInt!
+  gamertag: String
+  disambiguation: String
+  disabled: Boolean
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>UpdateMyAgentInput.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
+
+The AI agent user id to update.
+
+#### [<code style={{ fontWeight: 'normal' }}>UpdateMyAgentInput.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */}
+
+New display name (at most 64 characters).
+
+#### [<code style={{ fontWeight: 'normal' }}>UpdateMyAgentInput.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
+
+New disambiguation (at most 128 characters).
+
+#### [<code style={{ fontWeight: 'normal' }}>UpdateMyAgentInput.<b>disabled</b></code>](#disabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disabled */}
+
+True disables the agent and immediately ends all live sessions; false lifts an owner-set disable (a platform block stays an operator’s to lift).
+
+### Member Of
+
+[`updateMyAgent`](/reference/graphql/operations/mutations/update-my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>
