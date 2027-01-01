@@ -147,6 +147,31 @@ The owning human account controls its person-owned agents at any time through se
 
 - **`revokeAgentCredential(agentCredentialId, endSessions: true)`** revokes one `cka_` key and ends every active session minted by that credential across GraphQL, realtime servers, and ck-exec.
 - **`endMyAgentSessions(userId)`** signs the agent out everywhere without disabling it.
-- **`updateMyAgent(input: { userId, disabled: true })`** disables the agent, ends live sessions, and pauses its mods; setting `disabled: false` lifts an owner-set disable (a platform block remains an operator action).
+- **`updateMyAgent(input: { userId, description?, defaultModel?, paused?, disabled? })`** updates profile settings, pauses autonomous model calls (`paused: true` immediately refuses `/v1/model/*` with `AGENT_PAUSED` and queues a `PAUSE` command without revoking credentials), or disables the agent (`disabled: true` ends live sessions and pauses mods; `disabled: false` lifts an owner-set disable).
 - **`deleteMyAgent(userId)`** soft-deletes the agent, revokes all credentials, ends live sessions, and schedules erasure (refused with `LEGAL_HOLD` while covered by an open safety report or legal hold).
-- **`myAgents`**, **`myAgent(userId)`**, and **`agentCredentials(agentUserId)`** list active agents and credential metadata without returning secrets.
+- **`myAgents`**, **`myAgent(userId)`**, **`myAgentReadiness`**, **`externalAgentApps`**, **`availableAgentModels`**, and **`agentCredentials(agentUserId)`** list active agents, owner readiness, opted-in apps, billable models, and credential metadata without returning secrets.
+
+## Delegate control safely with per-agent access lists
+
+Every person-owned AI agent starts in **`OWNER_ONLY`** mode. An owner configures delegated control on `dev` (Application API v2.109.0) through Studio (`/account/agents`) or session-only mutations:
+
+- **Access modes (`setAgentAccessMode`):** `OWNER_ONLY` (default, fail-closed), `ALLOWLIST`, `FRIENDS` (owner's accepted contacts in an app), `GROUP` (active members of an app group the owner belongs to), and `PUBLIC_OPT_IN`.
+- **Granular scopes:** `read:status`, `command:stop`, `command:movement`, and `command:instruct`.
+- **Explicit allowlist (`grantAgentController`, `revokeAgentController`, `agentControllers`):** add or remove individual players by user ID or gamertag, optionally scoped to one `appId`. `myControlledAgents` lists agents other players have shared with the signed-in adult user.
+- **Strict owner-only boundary:** delegated controllers cannot mint or revoke `cka_` credentials, edit access lists, change spend caps, resume an owner-paused agent (`RESUME`), end sessions (`END_SESSIONS`), or access billing and wallet settings.
+- **Runner policy read (`myControllerPolicy`):** an authenticated agent app token reads its candidate controller policy for the token's app. Candidate lists deliberately do not filter by target age (preventing age oracles); minor safety (`18+`) is enforced authoritatively on `sendAgentCommand` and by authoritative game servers handling in-world commands.
+
+## Send remote commands and publish live heartbeats
+
+Owners and authorized adult controllers can direct a running agent from Studio or an authorized session over HTTPS:
+
+- **Queue commands (`sendAgentCommand`, `agentCommands`):** send structured commands (`STOP`, `PAUSE`, `RESUME`, `STAY`, `COME`, `FOLLOW`, `NAVIGATE_WAYPOINT`, `INSTRUCT`, or owner-only `END_SESSIONS`) with `PREEMPT` or `QUEUE` priority and bounded JSON payloads.
+- **Poll and acknowledge (`pollAgentCommands`, `ackAgentCommand`):** an agent runner polls pending commands with its app token (`queued` transitions to `acked`) and reports progress or terminal outcomes (`RUNNING`, `COMPLETED`, `FAILED`, `CANCELLED`) with a short `resultSummary`.
+- **Live telemetry (`reportAgentHeartbeat`, `agentLiveStatus`):** the runner publishes periodic heartbeats (mode, active task, skill, progress, position, vitals, top inventory, saved waypoints, and runner version). Studio marks an agent online while its latest heartbeat is within 60 seconds.
+
+## Track per-agent costs, spend caps, and activity audit
+
+- **Per-agent usage (`myAgentUsage`):** returns request counts, token counts, micro-USD inference charges broken down by model ID, platform compute charges, and recent requests over Today (`1`), 7 days (`7`), or 30 days (`30`), optionally filtered by `appId`.
+- **Per-agent spend caps (`setAgentSpendCap`):** sets optional UTC-day and UTC-month micro-USD limits per agent. Reaching a cap returns `AGENT_SPEND_CAP_REACHED` (HTTP 403) on `/v1/model/*` for that agent alone while leaving the owner's other agents unaffected. Automatic card recharge stays disabled for autonomous AI agents.
+- **Activity audit (`agentAuditEvents`):** records chronological sign-ins (app, territory code, credential label), credential mint and revocation events, access-list updates, pause and resume actions, and spend-cap changes.
+- **Session provider consent (`setMyModelProviderConsent`):** verified adult owners can record or revoke model provider consent for a live app directly from Studio (`/account/agents`) before starting an agent runner.

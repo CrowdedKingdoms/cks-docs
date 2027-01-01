@@ -1,0 +1,38 @@
+---
+id: set-agent-spend-cap-input
+title: SetAgentSpendCapInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Set or clear optional per-agent UTC-day and UTC-month model spend caps in micro-USD (1,000,000 = $1).
+
+```graphql
+input SetAgentSpendCapInput {
+  agentUserId: BigInt!
+  dailyLimitMicrousd: BigInt
+  monthlyLimitMicrousd: BigInt
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentSpendCapInput.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentSpendCapInput.<b>dailyLimitMicrousd</b></code>](#daily-limit-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #daily-limit-microusd */}
+
+Daily spend ceiling in micro-USD (&#x003E;= 0), or null to clear the per-agent daily cap.
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentSpendCapInput.<b>monthlyLimitMicrousd</b></code>](#monthly-limit-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #monthly-limit-microusd */}
+
+Monthly spend ceiling in micro-USD (&#x003E;= 0), or null to clear the per-agent monthly cap.
+
+### Member Of
+
+[`setAgentSpendCap`](/reference/graphql/operations/mutations/set-agent-spend-cap.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

@@ -1,0 +1,53 @@
+---
+id: grant-agent-controller-input
+title: GrantAgentControllerInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Grant or update an ALLOWLIST controller entry for an AI agent by controllerUserId or exact gamertag.
+
+```graphql
+input GrantAgentControllerInput {
+  agentUserId: BigInt!
+  controllerUserId: BigInt
+  gamertag: String
+  disambiguation: String
+  appId: BigInt
+  scopes: [String!]!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantAgentControllerInput.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantAgentControllerInput.<b>controllerUserId</b></code>](#controller-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #controller-user-id */}
+
+Target adult human controller user id (provide either controllerUserId or gamertag).
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantAgentControllerInput.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */}
+
+Case-insensitive gamertag lookup (used when controllerUserId is omitted).
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantAgentControllerInput.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
+
+Optional disambiguation when resolving by gamertag.
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantAgentControllerInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id scoping this grant; omit for all apps.
+
+#### [<code style={{ fontWeight: 'normal' }}>GrantAgentControllerInput.<b>scopes</b></code>](#scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #scopes */}
+
+Non-empty list of scopes to grant (subset of read:status, command:stop, command:movement, command:instruct).
+
+### Member Of
+
+[`grantAgentController`](/reference/graphql/operations/mutations/grant-agent-controller.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

@@ -1,0 +1,73 @@
+---
+id: agent-recent-model-request
+title: AgentRecentModelRequest
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+One recent model endpoint request made by an AI agent.
+
+```graphql
+type AgentRecentModelRequest {
+  usageId: String!
+  appId: BigInt!
+  requestedModel: String!
+  resolvedModel: String
+  status: String!
+  promptTokens: BigInt!
+  completionTokens: BigInt!
+  reasoningTokens: BigInt!
+  chargeMicrousd: BigInt!
+  occurredAt: DateTime!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>usageId</b></code>](#usage-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #usage-id */}
+
+Unique usage UUID.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+App id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>requestedModel</b></code>](#requested-model)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #requested-model */}
+
+Requested model identifier.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>resolvedModel</b></code>](#resolved-model)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #resolved-model */}
+
+Resolved provider model identifier, if reported.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>status</b></code>](#status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #status */}
+
+Settlement status (RESERVED, COMPLETED, FAILED).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>promptTokens</b></code>](#prompt-tokens)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #prompt-tokens */}
+
+Prompt tokens.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>completionTokens</b></code>](#completion-tokens)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #completion-tokens */}
+
+Completion tokens.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>reasoningTokens</b></code>](#reasoning-tokens)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #reasoning-tokens */}
+
+Reasoning tokens.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>chargeMicrousd</b></code>](#charge-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #charge-microusd */}
+
+Charge in micro-USD.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentRecentModelRequest.<b>occurredAt</b></code>](#occurred-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #occurred-at */}
+
+When the request occurred.
+
+### Member Of
+
+[`AgentUsageSummary`](/reference/graphql/types/objects/agent-usage-summary.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

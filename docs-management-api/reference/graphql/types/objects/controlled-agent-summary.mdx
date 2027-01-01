@@ -1,0 +1,78 @@
+---
+id: controlled-agent-summary
+title: ControlledAgentSummary
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Summary of an AI agent owned by another adult player that the signed-in user has been granted access to control.
+
+```graphql
+type ControlledAgentSummary {
+  agentUserId: BigInt!
+  ownerUserId: BigInt!
+  ownerGamertag: String
+  gamertag: String
+  disambiguation: String
+  description: String
+  paused: Boolean!
+  disabled: Boolean!
+  appId: BigInt
+  scopes: [String!]!
+  online: Boolean!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>ownerUserId</b></code>](#owner-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #owner-user-id */}
+
+Owning adult human user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>ownerGamertag</b></code>](#owner-gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #owner-gamertag */}
+
+Owning human’s public gamertag.
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */}
+
+AI agent’s public gamertag.
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
+
+AI agent’s optional disambiguation.
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>description</b></code>](#description)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #description */}
+
+Owner-configured description/notes.
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>paused</b></code>](#paused)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #paused */}
+
+Whether the agent is currently paused by its owner.
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>disabled</b></code>](#disabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #disabled */}
+
+Whether the agent is disabled.
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app scope of this controller grant (null = all apps).
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>scopes</b></code>](#scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #scopes */}
+
+Scopes granted to the calling user on this agent.
+
+#### [<code style={{ fontWeight: 'normal' }}>ControlledAgentSummary.<b>online</b></code>](#online)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #online */}
+
+True when the agent sent a heartbeat within the last 60 seconds.
+
+### Returned By
+
+[`myControlledAgents`](/reference/graphql/operations/queries/my-controlled-agents.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

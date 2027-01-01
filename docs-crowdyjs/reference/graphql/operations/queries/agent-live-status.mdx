@@ -1,0 +1,35 @@
+---
+id: agent-live-status
+title: agentLiveStatus
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Read the latest live heartbeat status and saved waypoints for an AI agent (online=true when heartbeat is &#x003C;= 60s old). Callable by owner or controller with read:status. Session-only.
+
+```graphql
+agentLiveStatus(
+  agentUserId: BigInt!
+  appId: BigInt
+): [AgentLiveStatus!]!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>agentLiveStatus.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>agentLiveStatus.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id filter.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentLiveStatus</b></code>](/reference/graphql/types/objects/agent-live-status.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+Live telemetry heartbeat reported by an AI agent runner for one app.

@@ -1,0 +1,35 @@
+---
+id: external-agent-apps
+title: externalAgentApps
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Searchable list of live apps that admit external person-owned AI agents (allowExternalAgents=true) visible to the signed-in owner, for Studio’s credential App Picker. Session-only.
+
+```graphql
+externalAgentApps(
+  query: String
+  limit: Int = 30
+): [ExternalAgentAppOption!]!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>externalAgentApps.<b>query</b></code>](#query)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #query */}
+
+Optional search string matching app name, slug, org name, or numeric app id.
+
+#### [<code style={{ fontWeight: 'normal' }}>externalAgentApps.<b>limit</b></code>](#limit)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #limit */}
+
+Maximum number of apps to return (1-50, default 30).
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>ExternalAgentAppOption</b></code>](/reference/graphql/types/objects/external-agent-app-option.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+Live app that admits external person-owned AI agents, for Studio’s searchable credential App Picker.

@@ -1,0 +1,30 @@
+---
+id: poll-agent-commands
+title: pollAgentCommands
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+AGENT APP TOKEN ONLY. Poll pending queued/acked remote commands for the authenticated AI agent in its app token’s app, transitioning newly delivered queued commands to acked.
+
+```graphql
+pollAgentCommands(
+  limit: Int = 10
+): [AgentCommandRecord!]!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>pollAgentCommands.<b>limit</b></code>](#limit)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #limit */}
+
+Maximum number of pending commands to return (1-25, default 10).
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentCommandRecord</b></code>](/reference/graphql/types/objects/agent-command-record.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+One remote control command queued for or executed by an AI agent.

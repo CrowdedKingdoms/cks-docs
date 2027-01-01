@@ -1,0 +1,30 @@
+---
+id: set-agent-spend-cap
+title: setAgentSpendCap
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Set or clear optional per-agent UTC-day and UTC-month model spend caps in micro-USD (1,000,000 = $1). Enforced server-side on /v1/model/&#x002A; with AGENT&#x005F;SPEND&#x005F;CAP&#x005F;REACHED while preserving allowAutoRecharge=false. Session-only, owner-only.
+
+```graphql
+setAgentSpendCap(
+  input: SetAgentSpendCapInput!
+): AgentAccount!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>setAgentSpendCap.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SetAgentSpendCapInput!</b></code>](/reference/graphql/types/inputs/set-agent-spend-cap-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
+Target agent id and optional daily/monthly micro-USD limits (null clears).
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentAccount</b></code>](/reference/graphql/types/objects/agent-account.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+An AI agent account owned by a verified adult human ("user&#x005F;agent") or an organization ("org&#x005F;managed" with isAgent=true). Agents have no email, password, age or country and sign in headlessly for short-lived app tokens.

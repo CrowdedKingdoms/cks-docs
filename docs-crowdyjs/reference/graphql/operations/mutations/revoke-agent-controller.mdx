@@ -1,0 +1,30 @@
+---
+id: revoke-agent-controller
+title: revokeAgentController
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Revoke a delegated controller entry from an AI agent. Session-only, owner-only.
+
+```graphql
+revokeAgentController(
+  input: RevokeAgentControllerInput!
+): Boolean!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>revokeAgentController.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>RevokeAgentControllerInput!</b></code>](/reference/graphql/types/inputs/revoke-agent-controller-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
+Target agent id, controller user id, and optional app scope to revoke.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/>
+
+The `Boolean` scalar type represents `true` or `false`.

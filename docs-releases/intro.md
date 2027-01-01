@@ -39,6 +39,14 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2027-01-01 (Application API v2.109.0 and Studio v1.79.0 on dev: Player AI Agent Studio Hub)
+
+Live on `dev`; test and production follow separately.
+
+- **Onboarding readiness, App Picker, and agent settings.** Verified adult owners check readiness (`myAgentReadiness`), toggle per-app model provider consent from Studio (`setMyModelProviderConsent`), browse opted-in apps (`externalAgentApps`, `availableAgentModels`), and configure `description`, `defaultModel`, and server-enforced `paused` (`AGENT_PAUSED` on `/v1/model/*`) via `updateMyAgent`.
+- **Per-agent access control, remote commands, and live heartbeats.** Owners configure controller modes (`OWNER_ONLY`, `ALLOWLIST`, `FRIENDS`, `GROUP`, `PUBLIC_OPT_IN`) and granular scopes (`setAgentAccessMode`, `grantAgentController`, `revokeAgentController`, `agentControllers`, `myControlledAgents`). Owners and authorized adult controllers send remote commands (`sendAgentCommand`, `agentCommands`) and read live telemetry (`agentLiveStatus`); agent runners poll/ack commands (`pollAgentCommands`, `ackAgentCommand`), read candidate policies (`myControllerPolicy`), and report heartbeats (`reportAgentHeartbeat`).
+- **Per-agent spend caps, cost tracking, and activity audit.** Owners inspect per-agent model and platform spend (`myAgentUsage`), set individual UTC-day and UTC-month micro-USD caps (`setAgentSpendCap`, returning `AGENT_SPEND_CAP_REACHED` without automatic card recharge), and review sign-in/credential/ACL/cap timelines (`agentAuditEvents`). See [AI agents](/management-api/ai-agents).
+
 ## 2027-01-01 (Application API v2.108.0 on dev: AI agent accounts, `cka_` credentials, and `setAppAgentPolicy`)
 
 Live on `dev`; test and production follow separately.

@@ -1,0 +1,50 @@
+---
+id: agent-command-kind
+title: AgentCommandKind
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Structured remote control command kind for an AI agent.
+
+```graphql
+enum AgentCommandKind {
+  STOP
+  PAUSE
+  RESUME
+  STAY
+  COME
+  FOLLOW
+  NAVIGATE_WAYPOINT
+  INSTRUCT
+  END_SESSIONS
+}
+```
+
+### Values
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandKind.<b>STOP</b></code>](#stop) {/* #stop */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandKind.<b>PAUSE</b></code>](#pause) {/* #pause */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandKind.<b>RESUME</b></code>](#resume) {/* #resume */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandKind.<b>STAY</b></code>](#stay) {/* #stay */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandKind.<b>COME</b></code>](#come) {/* #come */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandKind.<b>FOLLOW</b></code>](#follow) {/* #follow */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandKind.<b>NAVIGATE&#x005F;WAYPOINT</b></code>](#navigate-waypoint) {/* #navigate-waypoint */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandKind.<b>INSTRUCT</b></code>](#instruct) {/* #instruct */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandKind.<b>END&#x005F;SESSIONS</b></code>](#end-sessions) {/* #end-sessions */}
+
+### Member Of
+
+[`AgentCommandRecord`](/reference/graphql/types/objects/agent-command-record.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`SendAgentCommandInput`](/reference/graphql/types/inputs/send-agent-command-input.mdx)  <Badge class="badge badge--secondary badge--relation" text="input"/>

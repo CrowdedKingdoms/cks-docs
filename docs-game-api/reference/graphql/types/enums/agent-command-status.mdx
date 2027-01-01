@@ -1,0 +1,41 @@
+---
+id: agent-command-status
+title: AgentCommandStatus
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Lifecycle status of a remote AI agent command.
+
+```graphql
+enum AgentCommandStatus {
+  QUEUED
+  ACKED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+```
+
+### Values
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandStatus.<b>QUEUED</b></code>](#queued) {/* #queued */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandStatus.<b>ACKED</b></code>](#acked) {/* #acked */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandStatus.<b>RUNNING</b></code>](#running) {/* #running */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandStatus.<b>COMPLETED</b></code>](#completed) {/* #completed */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandStatus.<b>FAILED</b></code>](#failed) {/* #failed */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandStatus.<b>CANCELLED</b></code>](#cancelled) {/* #cancelled */}
+
+### Member Of
+
+[`AckAgentCommandInput`](/reference/graphql/types/inputs/ack-agent-command-input.mdx)  <Badge class="badge badge--secondary badge--relation" text="input"/><Bullet />[`AgentCommandRecord`](/reference/graphql/types/objects/agent-command-record.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`agentCommands`](/reference/graphql/operations/queries/agent-commands.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

@@ -1,0 +1,38 @@
+---
+id: ack-agent-command-input
+title: AckAgentCommandInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Acknowledge or update the execution status of a polled remote command.
+
+```graphql
+input AckAgentCommandInput {
+  commandId: BigInt!
+  status: AgentCommandStatus!
+  resultSummary: String
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AckAgentCommandInput.<b>commandId</b></code>](#command-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #command-id */}
+
+Command id to update.
+
+#### [<code style={{ fontWeight: 'normal' }}>AckAgentCommandInput.<b>status</b></code>](#status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentCommandStatus!</b></code>](/reference/graphql/types/enums/agent-command-status.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #status */}
+
+New lifecycle status (RUNNING, COMPLETED, FAILED, or CANCELLED).
+
+#### [<code style={{ fontWeight: 'normal' }}>AckAgentCommandInput.<b>resultSummary</b></code>](#result-summary)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #result-summary */}
+
+Optional concise outcome summary (at most 500 characters).
+
+### Member Of
+
+[`ackAgentCommand`](/reference/graphql/operations/mutations/ack-agent-command.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

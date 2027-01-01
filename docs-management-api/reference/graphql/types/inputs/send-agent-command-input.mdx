@@ -1,0 +1,53 @@
+---
+id: send-agent-command-input
+title: SendAgentCommandInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Send a remote command to an AI agent from Studio or an authorized game session.
+
+```graphql
+input SendAgentCommandInput {
+  agentUserId: BigInt!
+  appId: BigInt
+  kind: AgentCommandKind!
+  priority: AgentCommandPriority
+  payloadJson: String
+  source: String
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SendAgentCommandInput.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>SendAgentCommandInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id scoping delivery to one app.
+
+#### [<code style={{ fontWeight: 'normal' }}>SendAgentCommandInput.<b>kind</b></code>](#kind)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentCommandKind!</b></code>](/reference/graphql/types/enums/agent-command-kind.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #kind */}
+
+Structured command kind.
+
+#### [<code style={{ fontWeight: 'normal' }}>SendAgentCommandInput.<b>priority</b></code>](#priority)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentCommandPriority</b></code>](/reference/graphql/types/enums/agent-command-priority.mdx) <Badge class="badge badge--secondary " text="enum"/> {/* #priority */}
+
+Execution priority (defaults to PREEMPT).
+
+#### [<code style={{ fontWeight: 'normal' }}>SendAgentCommandInput.<b>payloadJson</b></code>](#payload-json)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #payload-json */}
+
+Optional JSON object string carrying command arguments (at most 8192 bytes, e.g. &#x007B;"instruction":"..."&#x007D; or &#x007B;"waypoint":"base"&#x007D;).
+
+#### [<code style={{ fontWeight: 'normal' }}>SendAgentCommandInput.<b>source</b></code>](#source)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #source */}
+
+Optional source label ("studio" default, or "game").
+
+### Member Of
+
+[`sendAgentCommand`](/reference/graphql/operations/mutations/send-agent-command.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

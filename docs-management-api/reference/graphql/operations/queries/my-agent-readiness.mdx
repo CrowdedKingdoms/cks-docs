@@ -1,0 +1,30 @@
+---
+id: my-agent-readiness
+title: myAgentReadiness
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Owner onboarding readiness checklist for AI agents: 18+ status, confirmed email, accepted Player Terms, player wallet balance, today’s aggregate agent spend, and per-app provider consent status. Session-only.
+
+```graphql
+myAgentReadiness(
+  appIds: [BigInt!]
+): AgentOwnerReadiness!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>myAgentReadiness.<b>appIds</b></code>](#app-ids)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[BigInt!]</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-ids */}
+
+Optional list of app ids (up to 32) whose model provider consent status should be returned.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentOwnerReadiness</b></code>](/reference/graphql/types/objects/agent-owner-readiness.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+Owner onboarding readiness checklist for running AI agents and metered model calls.

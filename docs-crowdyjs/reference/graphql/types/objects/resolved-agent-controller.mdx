@@ -1,0 +1,43 @@
+---
+id: resolved-agent-controller
+title: ResolvedAgentController
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+One age-unfiltered candidate controller entry resolved into an agent’s live controller policy. Consumers must NOT treat inclusion here as proof of 18+ status; authoritative minor safety is enforced by sendAgentCommand and authoritative game servers.
+
+```graphql
+type ResolvedAgentController {
+  userId: BigInt!
+  gamertag: String
+  disambiguation: String
+  scopes: [String!]!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>ResolvedAgentController.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
+
+Candidate direct-human controller user id (not age-verified here).
+
+#### [<code style={{ fontWeight: 'normal' }}>ResolvedAgentController.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */}
+
+Authorized user’s public gamertag.
+
+#### [<code style={{ fontWeight: 'normal' }}>ResolvedAgentController.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
+
+Authorized user’s optional disambiguation.
+
+#### [<code style={{ fontWeight: 'normal' }}>ResolvedAgentController.<b>scopes</b></code>](#scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #scopes */}
+
+Effective control scopes held by this user in the target app.
+
+### Member Of
+
+[`AgentControllerPolicy`](/reference/graphql/types/objects/agent-controller-policy.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/>

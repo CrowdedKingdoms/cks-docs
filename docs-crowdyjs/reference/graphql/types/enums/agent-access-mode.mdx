@@ -1,0 +1,38 @@
+---
+id: agent-access-mode
+title: AgentAccessMode
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Who may view or send remote commands to an AI agent. OWNER&#x005F;ONLY (default) is fail-closed; non-owner controllers must always be verified 18+ human accounts.
+
+```graphql
+enum AgentAccessMode {
+  OWNER_ONLY
+  ALLOWLIST
+  FRIENDS
+  GROUP
+  PUBLIC_OPT_IN
+}
+```
+
+### Values
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccessMode.<b>OWNER&#x005F;ONLY</b></code>](#owner-only) {/* #owner-only */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccessMode.<b>ALLOWLIST</b></code>](#allowlist) {/* #allowlist */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccessMode.<b>FRIENDS</b></code>](#friends) {/* #friends */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccessMode.<b>GROUP</b></code>](#group) {/* #group */}
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccessMode.<b>PUBLIC&#x005F;OPT&#x005F;IN</b></code>](#public-opt-in) {/* #public-opt-in */}
+
+### Member Of
+
+[`AgentAccount`](/reference/graphql/types/objects/agent-account.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`AgentControllerPolicy`](/reference/graphql/types/objects/agent-controller-policy.mdx)  <Badge class="badge badge--secondary badge--relation" text="object"/><Bullet />[`SetAgentAccessModeInput`](/reference/graphql/types/inputs/set-agent-access-mode-input.mdx)  <Badge class="badge badge--secondary badge--relation" text="input"/>

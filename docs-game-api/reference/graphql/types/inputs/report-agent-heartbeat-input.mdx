@@ -1,0 +1,68 @@
+---
+id: report-agent-heartbeat-input
+title: ReportAgentHeartbeatInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Publish a live telemetry heartbeat from an authenticated AI agent runner.
+
+```graphql
+input ReportAgentHeartbeatInput {
+  mode: AgentHeartbeatMode!
+  activeTask: String
+  activeSkill: String
+  progress: String
+  positionJson: String
+  vitalsJson: String
+  topInventoryJson: String
+  waypointsJson: String
+  runnerVersion: String
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>ReportAgentHeartbeatInput.<b>mode</b></code>](#mode)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentHeartbeatMode!</b></code>](/reference/graphql/types/enums/agent-heartbeat-mode.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #mode */}
+
+Current runtime activity mode.
+
+#### [<code style={{ fontWeight: 'normal' }}>ReportAgentHeartbeatInput.<b>activeTask</b></code>](#active-task)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #active-task */}
+
+Current high-level task (at most 256 chars).
+
+#### [<code style={{ fontWeight: 'normal' }}>ReportAgentHeartbeatInput.<b>activeSkill</b></code>](#active-skill)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #active-skill */}
+
+Active skill identifier (at most 64 chars).
+
+#### [<code style={{ fontWeight: 'normal' }}>ReportAgentHeartbeatInput.<b>progress</b></code>](#progress)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #progress */}
+
+Short progress text (at most 256 chars).
+
+#### [<code style={{ fontWeight: 'normal' }}>ReportAgentHeartbeatInput.<b>positionJson</b></code>](#position-json)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #position-json */}
+
+JSON object string for position (&#x007B; x, y, z, dimension &#x007D;).
+
+#### [<code style={{ fontWeight: 'normal' }}>ReportAgentHeartbeatInput.<b>vitalsJson</b></code>](#vitals-json)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #vitals-json */}
+
+JSON object string for vitals (&#x007B; health, food &#x007D;).
+
+#### [<code style={{ fontWeight: 'normal' }}>ReportAgentHeartbeatInput.<b>topInventoryJson</b></code>](#top-inventory-json)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #top-inventory-json */}
+
+JSON string of top inventory items (at most 8192 bytes).
+
+#### [<code style={{ fontWeight: 'normal' }}>ReportAgentHeartbeatInput.<b>waypointsJson</b></code>](#waypoints-json)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #waypoints-json */}
+
+JSON string of saved waypoints (at most 16384 bytes).
+
+#### [<code style={{ fontWeight: 'normal' }}>ReportAgentHeartbeatInput.<b>runnerVersion</b></code>](#runner-version)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #runner-version */}
+
+Runner software version (at most 64 chars).
+
+### Member Of
+
+[`reportAgentHeartbeat`](/reference/graphql/operations/mutations/report-agent-heartbeat.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

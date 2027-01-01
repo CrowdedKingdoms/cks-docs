@@ -1,0 +1,63 @@
+---
+id: external-agent-app-option
+title: ExternalAgentAppOption
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Live app that admits external person-owned AI agents, for Studio’s searchable credential App Picker.
+
+```graphql
+type ExternalAgentAppOption {
+  appId: BigInt!
+  name: String!
+  slug: String!
+  orgName: String!
+  visibility: String!
+  hasAccess: Boolean!
+  providerConsented: Boolean!
+  allowedModelIds: [String!]!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>ExternalAgentAppOption.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Numeric app id (BigInt serialized as a decimal string).
+
+#### [<code style={{ fontWeight: 'normal' }}>ExternalAgentAppOption.<b>name</b></code>](#name)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #name */}
+
+Human-readable application name.
+
+#### [<code style={{ fontWeight: 'normal' }}>ExternalAgentAppOption.<b>slug</b></code>](#slug)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #slug */}
+
+Application slug within its organization.
+
+#### [<code style={{ fontWeight: 'normal' }}>ExternalAgentAppOption.<b>orgName</b></code>](#org-name)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #org-name */}
+
+Owning organization display name.
+
+#### [<code style={{ fontWeight: 'normal' }}>ExternalAgentAppOption.<b>visibility</b></code>](#visibility)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #visibility */}
+
+Visibility (PUBLIC, UNLISTED, PRIVATE).
+
+#### [<code style={{ fontWeight: 'normal' }}>ExternalAgentAppOption.<b>hasAccess</b></code>](#has-access)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #has-access */}
+
+True if the signed-in owner already holds active access to this app.
+
+#### [<code style={{ fontWeight: 'normal' }}>ExternalAgentAppOption.<b>providerConsented</b></code>](#provider-consented)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #provider-consented */}
+
+True if the signed-in owner has accepted model provider consent for this app.
+
+#### [<code style={{ fontWeight: 'normal' }}>ExternalAgentAppOption.<b>allowedModelIds</b></code>](#allowed-model-ids)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #allowed-model-ids */}
+
+Model IDs currently allowed for this app under the effective Crowdy Studio Agent policy.
+
+### Returned By
+
+[`externalAgentApps`](/reference/graphql/operations/queries/external-agent-apps.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

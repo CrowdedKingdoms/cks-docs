@@ -1,0 +1,30 @@
+---
+id: my-controller-policy
+title: myControllerPolicy
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+AGENT APP TOKEN ONLY. Returns the candidate controller ACL policy (owner, pause state, accessMode, and age-unfiltered candidate controllers and scopes) for the authenticated AI agent in its app token’s app. Entries are NOT age-verified (preventing age oracles); authoritative 18+ minor safety is enforced on sendAgentCommand and must be enforced by any authoritative game server handling in-world commands.
+
+```graphql
+myControllerPolicy(
+  appId: BigInt
+): AgentControllerPolicy!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>myControllerPolicy.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id (must match the calling app token’s app&#x005F;id when supplied).
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentControllerPolicy</b></code>](/reference/graphql/types/objects/agent-controller-policy.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+Authoritative controller policy returned to an authenticated AI agent app token (or game server acting on its session) for one app.

@@ -1,0 +1,43 @@
+---
+id: available-agent-model-option
+title: AvailableAgentModelOption
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Model catalog entry available for an AI agent’s defaultModel setting.
+
+```graphql
+type AvailableAgentModelOption {
+  modelId: String!
+  supportsImages: Boolean!
+  inputMicrousdPerMillion: BigInt!
+  outputMicrousdPerMillion: BigInt!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AvailableAgentModelOption.<b>modelId</b></code>](#model-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #model-id */}
+
+Canonical model identifier.
+
+#### [<code style={{ fontWeight: 'normal' }}>AvailableAgentModelOption.<b>supportsImages</b></code>](#supports-images)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #supports-images */}
+
+True when this model accepts image inputs on this tier.
+
+#### [<code style={{ fontWeight: 'normal' }}>AvailableAgentModelOption.<b>inputMicrousdPerMillion</b></code>](#input-microusd-per-million)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #input-microusd-per-million */}
+
+Input price in micro-USD per million tokens.
+
+#### [<code style={{ fontWeight: 'normal' }}>AvailableAgentModelOption.<b>outputMicrousdPerMillion</b></code>](#output-microusd-per-million)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #output-microusd-per-million */}
+
+Output price in micro-USD per million tokens.
+
+### Returned By
+
+[`availableAgentModels`](/reference/graphql/operations/queries/available-agent-models.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>
