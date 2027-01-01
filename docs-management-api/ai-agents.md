@@ -82,8 +82,9 @@ mutation MintAgentKey($agentUserId: BigInt!, $appId: BigInt!) {
     credential {
       agentCredentialId
       agentUserId
-      tokenPrefix
+      label
       appIds
+      isActive
       expiresAt
     }
     secret
