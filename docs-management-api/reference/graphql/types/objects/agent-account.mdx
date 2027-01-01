@@ -1,0 +1,68 @@
+---
+id: agent-account
+title: AgentAccount
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+An AI agent account owned by a verified adult human ("user&#x005F;agent") or an organization ("org&#x005F;managed" with isAgent=true). Agents have no email, password, age or country and sign in headlessly for short-lived app tokens.
+
+```graphql
+type AgentAccount {
+  userId: BigInt!
+  ownerUserId: BigInt
+  orgId: BigInt
+  externalId: String
+  gamertag: String
+  disambiguation: String
+  isAgent: Boolean!
+  disabled: Boolean!
+  createdAt: DateTime!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
+
+The agent’s Crowded Kingdoms user id (BigInt serialized as a decimal string).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>ownerUserId</b></code>](#owner-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #owner-user-id */}
+
+The adult human owner’s user id for a person-owned agent; null for an org-owned agent.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>orgId</b></code>](#org-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #org-id */}
+
+The owning organization’s id for an org-owned agent; null for a person-owned agent.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>externalId</b></code>](#external-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #external-id */}
+
+For an org-owned agent, the organization’s external identifier; null for a person-owned agent.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */}
+
+Public display name shown in worlds.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
+
+Optional discriminator paired with gamertag to form a unique handle.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>isAgent</b></code>](#is-agent)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #is-agent */}
+
+Always true: platform-managed AI agent mark.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>disabled</b></code>](#disabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #disabled */}
+
+Whether the agent is currently disabled (by its owner, its organization or a platform block).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */}
+
+When the agent account was created (ISO-8601).
+
+### Returned By
+
+[`createMyAgent`](/reference/graphql/operations/mutations/create-my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`myAgent`](/reference/graphql/operations/queries/my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`myAgents`](/reference/graphql/operations/queries/my-agents.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`updateMyAgent`](/reference/graphql/operations/mutations/update-my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

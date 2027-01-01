@@ -1,0 +1,30 @@
+---
+id: set-app-agent-policy
+title: setAppAgentPolicy
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Configure whether organization AI agents (allowOrgAgents) and external person-owned AI agents (allowExternalAgents) may enter this app, and optionally set an access tier automatically granted to agents (agentDefaultTierId). Switching a class off immediately ends active agent sessions for that class in this app. Requires 'manage&#x005F;apps' on the app; super admins bypass.
+
+```graphql
+setAppAgentPolicy(
+  input: SetAppAgentPolicyInput!
+): App!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>setAppAgentPolicy.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SetAppAgentPolicyInput!</b></code>](/reference/graphql/types/inputs/set-app-agent-policy-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
+App id and AI agent admission settings to update.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>App</b></code>](/reference/graphql/types/objects/app.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+A publishable application (game/experience) owned by an organization. Its discoverability is controlled by visibility and its lifecycle by status.

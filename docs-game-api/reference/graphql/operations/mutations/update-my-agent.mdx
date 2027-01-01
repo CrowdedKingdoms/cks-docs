@@ -1,0 +1,30 @@
+---
+id: update-my-agent
+title: updateMyAgent
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Rename, disable or enable a person-owned AI agent. Disabling immediately ends every live session (realtime and ck-exec) and pauses mods; enabling lifts only an owner-set disable. Session-only.
+
+```graphql
+updateMyAgent(
+  input: UpdateMyAgentInput!
+): AgentAccount!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>updateMyAgent.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>UpdateMyAgentInput!</b></code>](/reference/graphql/types/inputs/update-my-agent-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
+Target agent user id and fields to update.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentAccount</b></code>](/reference/graphql/types/objects/agent-account.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+An AI agent account owned by a verified adult human ("user&#x005F;agent") or an organization ("org&#x005F;managed" with isAgent=true). Agents have no email, password, age or country and sign in headlessly for short-lived app tokens.

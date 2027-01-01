@@ -58,6 +58,7 @@ page applies in production.
 - **Your server code on ck-exec** (`ckx-sdk` 0.13.0): a player's erasure and data export reach
   your hubs, hubs check blocks and file reports, and `players.get` names a player's age bracket.
   See [Players' data, blocks and reports](/exec/players-and-safety).
+- **AI agents** (live on `dev`, Application API v2.108.0): apps that admit players under 18 require the safety log (`replayLoggingEnabled: true`) and an appointed adult safety moderator before enabling `setAppAgentPolicy`, and agents cannot exchange direct messages, voice, or video with minors. See [AI agents](/management-api/ai-agents).
 
 Crowded Kingdoms can also delete and erase an account itself, for example at a parent's request
 for a child's account, and records a parent's withdrawal of consent that reaches it by email.

@@ -347,6 +347,10 @@ type AppPlayerModerationEntry {
   """The player's public gamertag disambiguation suffix, if set."""
   disambiguation: String
   """
+  Platform-managed AI agent mark: true when this account is an AI agent (org-owned or person-owned).
+  """
+  isAgent: Boolean!
+  """
   Entitlement status: "active" or "revoked". An active row with suspendedUntil in the future is currently suspended.
   """
   status: String!
@@ -588,9 +592,17 @@ type User {
   """
   externalId: String
   """
-  Account type: "direct" (a Crowded Kingdoms account), "org_managed" (a player an organization signs in itself; no email, password or wallet) or "deleted". Private: null unless the caller is this user, a super-admin or an operator.
+  Account type: "direct" (a Crowded Kingdoms account), "org_managed" (a player or AI agent an organization signs in itself; no email, password or wallet), "user_agent" (a person-owned AI agent) or "deleted". Private: null unless the caller is this user, a super-admin or an operator.
   """
   userType: String
+  """
+  Platform-managed AI agent mark. Public: true for every AI agent (org-owned or person-owned) and false for humans, so every player and game client can identify agents.
+  """
+  isAgent: Boolean!
+  """
+  For a person-owned AI agent ("user_agent"), the Crowded Kingdoms user id of the adult human owner; null for everyone else. Private: null unless the caller is this agent, its owner, a super-admin or an operator.
+  """
+  agentOwnerUserId: BigInt
   """
   Whether the user holds platform super-admin privileges (toggled via `setSuperAdmin`). Private: null unless the caller is this user, a super-admin or an operator.
   """
@@ -658,6 +670,10 @@ type PlayerProfile {
   Discriminator paired with gamertag to form a unique handle; null if unset.
   """
   disambiguation: String
+  """
+  Platform-managed AI agent mark: true when this actor is an AI agent (org-owned or person-owned), false for human players.
+  """
+  isAgent: Boolean!
 }
 
 type AppAvatarState {
@@ -1688,6 +1704,18 @@ type App {
   Whether the fleet session that carries a player is told when that player's app state is written (a player-changed notice with what 8). False unless the app turned it on: a notice does not say who wrote, so a game server would be told of its own saves. playerChanges answers appStateChangedAt either way. Set with updateApp (manage_apps).
   """
   appStateNotices: Boolean!
+  """
+  Whether the owning organization’s own AI agents (org_managed with isAgent=true) may enter this app. False by default; configured via setAppAgentPolicy (manage_apps).
+  """
+  allowOrgAgents: Boolean!
+  """
+  Whether external person-owned AI agents (user_agent) may enter this app. False by default; configured via setAppAgentPolicy (manage_apps).
+  """
+  allowExternalAgents: Boolean!
+  """
+  Optional access tier id automatically granted to AI agents entering this app instead of the standard free default tier; null uses the standard default tier. Set via setAppAgentPolicy (manage_apps).
+  """
+  agentDefaultTierId: BigInt
   """Timestamp when the app was created."""
   createdAt: DateTime!
   """Timestamp when the app was last updated."""
@@ -2002,6 +2030,10 @@ type ManagedPlayer {
   """Disambiguation shown beside the gamertag, if the org set one."""
   disambiguation: String
   """
+  Whether this managed player is marked as an AI agent (immutable once created; agents have no age or country and require allowOrgAgents on target apps).
+  """
+  isAgent: Boolean!
+  """
   Whether the player is disabled: it cannot sign in, and its sessions were ended when it was disabled. An org disables and enables with updateManagedPlayer; a platform block also reads as disabled and only an operator lifts it.
   """
   disabled: Boolean!
@@ -2157,6 +2189,86 @@ type OrgSigningKey {
   createdAt: DateTime!
   """When the key was revoked; a revoked key verifies nothing."""
   revokedAt: DateTime
+}
+
+"""
+An AI agent account owned by a verified adult human ("user_agent") or an organization ("org_managed" with isAgent=true). Agents have no email, password, age or country and sign in headlessly for short-lived app tokens.
+"""
+type AgentAccount {
+  """
+  The agent’s Crowded Kingdoms user id (BigInt serialized as a decimal string).
+  """
+  userId: BigInt!
+  """
+  The adult human owner’s user id for a person-owned agent; null for an org-owned agent.
+  """
+  ownerUserId: BigInt
+  """
+  The owning organization’s id for an org-owned agent; null for a person-owned agent.
+  """
+  orgId: BigInt
+  """
+  For an org-owned agent, the organization’s external identifier; null for a person-owned agent.
+  """
+  externalId: String
+  """Public display name shown in worlds."""
+  gamertag: String
+  """Optional discriminator paired with gamertag to form a unique handle."""
+  disambiguation: String
+  """Always true: platform-managed AI agent mark."""
+  isAgent: Boolean!
+  """
+  Whether the agent is currently disabled (by its owner, its organization or a platform block).
+  """
+  disabled: Boolean!
+  """When the agent account was created (ISO-8601)."""
+  createdAt: DateTime!
+}
+
+"""
+Metadata for a revocable AI agent sign-in credential (`cka_...`). The plaintext secret is returned once at creation and stored SHA-256 hashed at rest.
+"""
+type AgentCredential {
+  """Unique numeric identifier of this credential."""
+  agentCredentialId: BigInt!
+  """The AI agent user id this credential signs in."""
+  agentUserId: BigInt!
+  """
+  Owning human user id for a person-owned agent credential; null for an org-owned agent credential.
+  """
+  ownerUserId: BigInt
+  """
+  Owning organization id for an org-owned agent credential; null for a person-owned agent credential.
+  """
+  orgId: BigInt
+  """Human-readable label to distinguish credentials."""
+  label: String
+  """
+  Optional list of app ids this credential may sign into; null allows any app that admits this agent.
+  """
+  appIds: [BigInt!]
+  """Whether this credential is currently active (not revoked)."""
+  isActive: Boolean!
+  """Optional expiration timestamp (ISO-8601); null means no expiry."""
+  expiresAt: DateTime
+  """When this credential last signed the agent in (ISO-8601)."""
+  lastUsedAt: DateTime
+  """When this credential was revoked (ISO-8601); null if active."""
+  revokedAt: DateTime
+  """When this credential was created (ISO-8601)."""
+  createdAt: DateTime!
+}
+
+"""
+Result of createAgentCredential: the stored credential metadata plus the plaintext `cka_` secret returned exactly once.
+"""
+type CreateAgentCredentialResponse {
+  """Stored credential metadata."""
+  credential: AgentCredential!
+  """
+  Plaintext `cka_...` bearer key. Store it securely now; it cannot be retrieved again.
+  """
+  secret: String!
 }
 
 """
@@ -8849,6 +8961,10 @@ type SafetyReport {
   reporterUserId: BigInt!
   """Who is reported."""
   reportedUserId: BigInt!
+  """
+  Whether the reported account is a platform-marked AI agent (org-owned or person-owned).
+  """
+  reportedIsAgent: Boolean!
   """The reported player’s actor, when the report named one."""
   reportedActorUuid: String
   """Why."""
@@ -9521,6 +9637,10 @@ type Query {
     first: Int
     """The previous page’s nextCursor."""
     after: String
+    """
+    Optional filter: true returns only organization AI agents, false returns only human managed players, omitted returns both.
+    """
+    isAgent: Boolean
   ): ManagedPlayersPage!
   """
   One managed player by the id your organization knows it by, or null. An org token with players:manage, or an org admin with manage_players.
@@ -9547,6 +9667,24 @@ type Query {
     """The organization (BigInt as a decimal string)."""
     orgId: BigInt!
   ): [OrgSigningKey!]!
+  """
+  List all active AI agents owned by the signed-in human account. Session-only.
+  """
+  myAgents: [AgentAccount!]!
+  """
+  Look up one AI agent owned by the signed-in human account by user id, or null if not found. Session-only.
+  """
+  myAgent(
+    """The AI agent user id (BigInt serialized as a decimal string)."""
+    userId: BigInt!
+  ): AgentAccount
+  """
+  List revocable `cka_` sign-in credentials for an AI agent (newest first, secrets omitted). Callable by the human owner of a person-owned agent or an org admin with manage_tokens and manage_players for an org-owned agent. Session-only.
+  """
+  agentCredentials(
+    """The AI agent user id whose credentials to list."""
+    agentUserId: BigInt!
+  ): [AgentCredential!]!
   """
   The organization's open fleet sessions: each with its id, its app, the org token that opened it, when it was opened and last refreshed, and when it expires. Oldest first within an app. For a game server fleet that wants to see, and end, the sessions its stopped servers left: a server that is killed does not close its session, which then counts toward maxFleetSessions until it expires. A session whose refreshedAt is older than your servers' refresh interval belongs to a server that has gone; end it with closeFleetSession. An org token with fleet:session (its own organization; its app list, if it has one, limits what it sees), or an admin of the organization with manage_players, or a Crowded Kingdoms operator. No answer carries a session's token.
   """
@@ -11980,6 +12118,13 @@ type Mutation {
     input: UpdateAppInput!
   ): App! @requiresPermission(scope: "app", permission: "manage_apps", scopeArg: "appId")
   """
+  Configure whether organization AI agents (allowOrgAgents) and external person-owned AI agents (allowExternalAgents) may enter this app, and optionally set an access tier automatically granted to agents (agentDefaultTierId). Switching a class off immediately ends active agent sessions for that class in this app. Requires 'manage_apps' on the app; super admins bypass.
+  """
+  setAppAgentPolicy(
+    """App id and AI agent admission settings to update."""
+    input: SetAppAgentPolicyInput!
+  ): App! @requiresPermission(scope: "app", permission: "manage_apps", scopeArg: "input.appId")
+  """
   Soft-delete an app by setting status=ARCHIVED. The row is retained (NOT hard-deleted) and is excluded from the public marketplace. REVERSIBLE: call updateApp to set status back to DRAFT or LIVE. Requires the 'manage_apps' permission on the app; super admins bypass. Throws if the app id does not exist.
   """
   archiveApp(
@@ -12143,6 +12288,59 @@ type Mutation {
     """
     enabled: Boolean!
   ): Boolean! @requiresPermission(scope: "app", permission: "manage_billing", scopeArg: "appId")
+  """
+  Register a new person-owned AI agent ("user_agent") under the signed-in verified adult account (18+, confirmed email, Player Terms accepted). Agents have no email, password, age or country and are publicly marked isAgent=true. Session-only.
+  """
+  createMyAgent(
+    """Display name and optional disambiguation for the new AI agent."""
+    input: CreateMyAgentInput!
+  ): AgentAccount!
+  """
+  Rename, disable or enable a person-owned AI agent. Disabling immediately ends every live session (realtime and ck-exec) and pauses mods; enabling lifts only an owner-set disable. Session-only.
+  """
+  updateMyAgent(
+    """Target agent user id and fields to update."""
+    input: UpdateMyAgentInput!
+  ): AgentAccount!
+  """
+  Immediately end every live session (GraphQL, realtime Buddy and ck-exec) of one person-owned AI agent without disabling it. Session-only.
+  """
+  endMyAgentSessions(
+    """The AI agent user id to sign out everywhere."""
+    userId: BigInt!
+  ): Boolean!
+  """
+  Soft-delete a person-owned AI agent, revoke all of its credentials, end live sessions, and schedule erasure. Refused with LEGAL_HOLD while covered by an open safety report or legal hold. Session-only.
+  """
+  deleteMyAgent(
+    """The AI agent user id to delete."""
+    userId: BigInt!
+  ): Boolean!
+  """
+  Mint a new revocable `cka_` headless sign-in credential for a person-owned or org-owned AI agent. The plaintext secret is returned once and stored SHA-256 hashed at rest. Session-only.
+  """
+  createAgentCredential(
+    """Target agent user id, optional label, app allowlist and expiry."""
+    input: CreateAgentCredentialInput!
+  ): CreateAgentCredentialResponse!
+  """
+  Revoke an AI agent `cka_` credential. When endSessions is true (default), every live session and app token minted by this credential is immediately ended on GraphQL, realtime servers and ck-exec. Session-only.
+  """
+  revokeAgentCredential(
+    """The credential id (AgentCredential.agentCredentialId) to revoke."""
+    agentCredentialId: BigInt!
+    """
+    When true (default), immediately terminate active sessions and app tokens created with this credential.
+    """
+    endSessions: Boolean = true
+  ): Boolean!
+  """
+  AGENT CREDENTIAL ONLY (`Authorization: Bearer cka_...`). Exchange a revocable AI agent credential over HTTPS (no Origin header, no WebSocket) for a confined 30-minute app-scoped gameplay token and Ed25519 playerPass. Enforces OFAC IP GeoIP, per-app agent admission policy, owner/org standing, and under-18 app safety prerequisites.
+  """
+  signInAgent(
+    """Target app id and optional anchor session TTL."""
+    input: SignInAgentInput!
+  ): AppTokenResponse!
   """
   ORG TOKEN ONLY. Open a fleet session for one of your organization's game servers: one realtime session the server holds for itself, in which it carries the players who are on it. Call from the server with `Authorization: Bearer cko_...` (scope fleet:session) when the server starts; a request with an Origin header is refused. The answer is the session's token (its signing key; keep it on the server), its gameTokenId, when it expires (24 hours; keep it with refreshFleetSession), how many players it may carry at once (maxPlayers) and the realtime server to connect to. A player still signs in once, when they join the game (mintManagedPlayerToken); the server then carries that player with the player's own token, and a player who moves to another of your servers is carried by that server with no call to this API. The app must be one of your organization's apps (and in the token's app list, if it has one). Refused FORBIDDEN until a Crowded Kingdoms operator has switched fleet sessions on for the organization (orgManagedPlayerSettings.fleetSessionsEnabled), ORG_LEGAL_ACCEPTANCE_REQUIRED until an admin has accepted the current Org-Managed Players Addendum, and FLEET_SESSION_LIMIT when the organization holds as many sessions as it may (maxFleetSessions). Open one session for each game server.
   """
@@ -14454,6 +14652,30 @@ input UpdateAppInput {
   appStateNotices: Boolean
 }
 
+"""
+Update an application’s AI agent admission policy. Disabling a class immediately ends active app tokens for that class of agents on GraphQL, realtime servers and ck-exec.
+"""
+input SetAppAgentPolicyInput {
+  """Numeric id of the app to configure."""
+  appId: BigInt!
+  """
+  Whether the organization’s own AI agents (org_managed with isAgent=true) may enter this app. Omit to leave unchanged.
+  """
+  allowOrgAgents: Boolean
+  """
+  Whether external person-owned AI agents (user_agent) may enter this app. Omit to leave unchanged.
+  """
+  allowExternalAgents: Boolean
+  """
+  Optional access tier id automatically granted to AI agents entering this app (must belong to this app and not be archived). Omit to leave unchanged; set clearAgentDefaultTier=true to reset to the standard free default tier.
+  """
+  agentDefaultTierId: BigInt
+  """
+  Set true to clear agentDefaultTierId so AI agents receive the standard free default access tier.
+  """
+  clearAgentDefaultTier: Boolean
+}
+
 input AdmitAppCodeInput {
   """Numeric app id whose allow list receives this entry."""
   appId: BigInt!
@@ -14574,6 +14796,10 @@ input MintManagedPlayerTokenInput {
   """
   region: String
   """
+  Set true to create or sign in an organization-owned AI agent (no ageYears or country; requires allowOrgAgents on the target app). Immutable once created: a human externalId cannot be signed in as an agent and vice versa.
+  """
+  isAgent: Boolean
+  """
   The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM_BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
   """
   queueTicket: String
@@ -14593,6 +14819,10 @@ input ManagedPlayerSpecInput {
   Display name (at most 64 characters, none of them control, line-break or bidirectional-formatting characters).
   """
   gamertag: String
+  """
+  Set true to provision this managed player as an organization-owned AI agent (immutable once created; no age or country required at sign-in).
+  """
+  isAgent: Boolean
 }
 
 input UpdateManagedPlayerInput {
@@ -14681,6 +14911,58 @@ input ExchangeManagedPlayerAssertionInput {
   The ticket a refused try of this sign-in was handed: extensions.queue.ticket of a PLATFORM_BUSY answer. Send it with the next try of the same sign-in (the same organization, app and player). Optional: the platform keeps the place of a sign-in itself while its ticket is good, so a try without the ticket stands in the same place. A ticket of another sign-in, a used one and an expired one are ignored. Read the place without trying the sign-in with signInQueue(tickets).
   """
   queueTicket: String
+}
+
+"""Create a new person-owned AI agent under the signed-in adult account."""
+input CreateMyAgentInput {
+  """
+  Display name for the agent (1-64 characters, no control, line-break or bidirectional-formatting characters).
+  """
+  gamertag: String!
+  """Optional discriminator paired with gamertag (at most 128 characters)."""
+  disambiguation: String
+}
+
+"""Update a person-owned AI agent’s display name or disable/enable state."""
+input UpdateMyAgentInput {
+  """The AI agent user id to update."""
+  userId: BigInt!
+  """New display name (at most 64 characters)."""
+  gamertag: String
+  """New disambiguation (at most 128 characters)."""
+  disambiguation: String
+  """
+  True disables the agent and immediately ends all live sessions; false lifts an owner-set disable (a platform block stays an operator’s to lift).
+  """
+  disabled: Boolean
+}
+
+"""
+Create a revocable `cka_` sign-in credential for a person-owned or org-owned AI agent.
+"""
+input CreateAgentCredentialInput {
+  """The AI agent user id to issue the credential for."""
+  agentUserId: BigInt!
+  """Optional human-readable label (at most 256 characters)."""
+  label: String
+  """
+  Optional allowlist of app ids this credential may sign into (at most 64). Omit for any app that admits the agent.
+  """
+  appIds: [BigInt!]
+  """Optional expiration timestamp (ISO-8601, must be in the future)."""
+  expiresAt: DateTime
+}
+
+"""
+Sign an AI agent into an application using its `cka_` credential in the Authorization header.
+"""
+input SignInAgentInput {
+  """Target application id to enter."""
+  appId: BigInt!
+  """
+  Optional anchor session lifetime in seconds (60 to 604800, default 86400). App tokens refresh via refreshAppToken until this anchor expires.
+  """
+  sessionTtlSeconds: Int
 }
 
 """The app to open a fleet session in."""

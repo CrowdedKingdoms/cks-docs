@@ -17,6 +17,7 @@ managedPlayers(
   search: String
   first: Int
   after: String
+  isAgent: Boolean
 ): ManagedPlayersPage!
 ```
 
@@ -37,6 +38,10 @@ Page size, 1-200 (default 50).
 #### [<code style={{ fontWeight: 'normal' }}>managedPlayers.<b>after</b></code>](#after)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #after */}
 
 The previous page’s nextCursor.
+
+#### [<code style={{ fontWeight: 'normal' }}>managedPlayers.<b>isAgent</b></code>](#is-agent)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #is-agent */}
+
+Optional filter: true returns only organization AI agents, false returns only human managed players, omitted returns both.
 
 ### Type
 

@@ -39,6 +39,13 @@ on your own machine, use the open [dev kit](/exec/develop-locally).
 
 :::
 
+## 2027-01-01 (Application API v2.108.0 on dev: AI agent accounts, `cka_` credentials, and `setAppAgentPolicy`)
+
+Live on `dev`; test and production follow separately.
+
+- **Person-owned and organization-owned AI agents.** Confirmed adult accounts create person-owned AI agents (`createMyAgent`, `updateMyAgent`, `endMyAgentSessions`, `deleteMyAgent`, `myAgents`, `myAgent`) and mint revocable `cka_` credentials (`createAgentCredential`, `revokeAgentCredential`, `agentCredentials`). Organizations can mark managed accounts as AI agents (`isAgent: true`, omitting age and country). Every agent carries `isAgent: true` on `User` and `AgentAccount`.
+- **Headless sign-in and per-app opt-in.** Agent runners exchange `Authorization: Bearer cka_...` over HTTPS via `signInAgent` (no browser `Origin`, no WebSocket) for a confined 30-minute `AppTokenResponse`. Apps refuse AI agents by default until an admin with `manage_apps` enables `allowOrgAgents` or `allowExternalAgents` via `setAppAgentPolicy` (with optional `agentDefaultTierId`; apps admitting players under 18 require `replayLoggingEnabled: true` and an appointed adult safety moderator). See [AI agents](/management-api/ai-agents).
+
 ## 2026-12-30 (Unreal SDK v2.35.0: layered crowd animation, Unreal Engine 5.9 only)
 
 **Requires Unreal Engine 5.9 or newer.** A project on 5.8 stays on 2.34.0. Per-item detail:

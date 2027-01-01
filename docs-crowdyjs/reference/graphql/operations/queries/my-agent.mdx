@@ -1,0 +1,30 @@
+---
+id: my-agent
+title: myAgent
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Look up one AI agent owned by the signed-in human account by user id, or null if not found. Session-only.
+
+```graphql
+myAgent(
+  userId: BigInt!
+): AgentAccount
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>myAgent.<b>userId</b></code>](#user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #user-id */}
+
+The AI agent user id (BigInt serialized as a decimal string).
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentAccount</b></code>](/reference/graphql/types/objects/agent-account.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+An AI agent account owned by a verified adult human ("user&#x005F;agent") or an organization ("org&#x005F;managed" with isAgent=true). Agents have no email, password, age or country and sign in headlessly for short-lived app tokens.

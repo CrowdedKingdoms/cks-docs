@@ -20,6 +20,7 @@ input MintManagedPlayerTokenInput {
   ageYears: Int
   country: String
   region: String
+  isAgent: Boolean
   queueTicket: String
 }
 ```
@@ -53,6 +54,10 @@ The country the player lives in, ISO 3166-1 alpha-2 (such as US). A country Crow
 #### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>region</b></code>](#region)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #region */}
 
 The region the player lives in, ISO 3166-2 within country (such as UA-30). Required in a country Crowded Kingdoms checks by region (territoryPolicies lists its regions): without it, or in a blocked region, the player is refused TERRITORY&#x005F;NOT&#x005F;SUPPORTED. Checked at each sign-in, not stored.
+
+#### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>isAgent</b></code>](#is-agent)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #is-agent */}
+
+Set true to create or sign in an organization-owned AI agent (no ageYears or country; requires allowOrgAgents on the target app). Immutable once created: a human externalId cannot be signed in as an agent and vice versa.
 
 #### [<code style={{ fontWeight: 'normal' }}>MintManagedPlayerTokenInput.<b>queueTicket</b></code>](#queue-ticket)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #queue-ticket */}
 

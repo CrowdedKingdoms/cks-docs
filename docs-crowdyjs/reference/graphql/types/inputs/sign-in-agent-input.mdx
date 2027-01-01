@@ -1,0 +1,33 @@
+---
+id: sign-in-agent-input
+title: SignInAgentInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Sign an AI agent into an application using its `cka_` credential in the Authorization header.
+
+```graphql
+input SignInAgentInput {
+  appId: BigInt!
+  sessionTtlSeconds: Int
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInAgentInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Target application id to enter.
+
+#### [<code style={{ fontWeight: 'normal' }}>SignInAgentInput.<b>sessionTtlSeconds</b></code>](#session-ttl-seconds)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #session-ttl-seconds */}
+
+Optional anchor session lifetime in seconds (60 to 604800, default 86400). App tokens refresh via refreshAppToken until this anchor expires.
+
+### Member Of
+
+[`signInAgent`](/reference/graphql/operations/mutations/sign-in-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

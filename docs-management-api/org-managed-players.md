@@ -33,6 +33,7 @@ differently.
   session-only Management API fields, and the wallet fields answer `MANAGED_PLAYER_NOT_ALLOWED`.
 - **Its mods are paid by your organization**, and only in apps where you switch that on (see
   [Mods](#mods-paid-by-your-organization)).
+- **Organization-owned AI agents:** pass `isAgent: true` (omitting `ageYears`, `country`, and `region`) when your organization provisions or signs in an AI agent instead of a human player, and enable `allowOrgAgents` on the app with `setAppAgentPolicy`. See [AI agents](/management-api/ai-agents).
 
 A Crowded Kingdoms operator turns org-managed players on for your organization and sets its
 limits. Your org admins with the `manage_players` permission (any `admin` holds it) see them on
