@@ -1,0 +1,98 @@
+---
+id: agent-usage-summary
+title: AgentUsageSummary
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Owner-session per-agent model and platform cost breakdown plus active daily/monthly spend caps.
+
+```graphql
+type AgentUsageSummary {
+  agentUserId: BigInt!
+  appId: BigInt
+  windowDays: Int!
+  totalRequests: BigInt!
+  totalChargeMicrousd: BigInt!
+  totalPromptTokens: BigInt!
+  totalCompletionTokens: BigInt!
+  totalReasoningTokens: BigInt!
+  dailySpendMicrousd: BigInt!
+  monthlySpendMicrousd: BigInt!
+  dailySpendCapMicrousd: BigInt
+  monthlySpendCapMicrousd: BigInt
+  platformComputeMicrousd: BigInt!
+  byModel: [AgentModelUsageBreakdown!]!
+  recentRequests: [AgentRecentModelRequest!]!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id filter applied, or null for all apps.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>windowDays</b></code>](#window-days)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int!</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #window-days */}
+
+Time window in UTC days (1 = Today, 7, or 30).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>totalRequests</b></code>](#total-requests)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-requests */}
+
+Total model requests in the window.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>totalChargeMicrousd</b></code>](#total-charge-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-charge-microusd */}
+
+Total model inference charge in micro-USD in the window.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>totalPromptTokens</b></code>](#total-prompt-tokens)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-prompt-tokens */}
+
+Total prompt tokens in the window.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>totalCompletionTokens</b></code>](#total-completion-tokens)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-completion-tokens */}
+
+Total completion tokens in the window.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>totalReasoningTokens</b></code>](#total-reasoning-tokens)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #total-reasoning-tokens */}
+
+Total reasoning tokens in the window.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>dailySpendMicrousd</b></code>](#daily-spend-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #daily-spend-microusd */}
+
+Agent’s current UTC-day settled + held model spend in micro-USD.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>monthlySpendMicrousd</b></code>](#monthly-spend-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #monthly-spend-microusd */}
+
+Agent’s current UTC-month settled + held model spend in micro-USD.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>dailySpendCapMicrousd</b></code>](#daily-spend-cap-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #daily-spend-cap-microusd */}
+
+Optional per-agent UTC-day spend cap in micro-USD (null = no per-agent daily cap).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>monthlySpendCapMicrousd</b></code>](#monthly-spend-cap-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #monthly-spend-cap-microusd */}
+
+Optional per-agent UTC-month spend cap in micro-USD (null = no per-agent monthly cap).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>platformComputeMicrousd</b></code>](#platform-compute-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #platform-compute-microusd */}
+
+Platform compute/mod spend attributed to this agent in the window (micro-USD).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>byModel</b></code>](#by-model)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[AgentModelUsageBreakdown!]!</b></code>](/reference/graphql/types/objects/agent-model-usage-breakdown.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #by-model */}
+
+Breakdown of model requests, tokens, and micro-USD charge by model ID.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentUsageSummary.<b>recentRequests</b></code>](#recent-requests)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[AgentRecentModelRequest!]!</b></code>](/reference/graphql/types/objects/agent-recent-model-request.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #recent-requests */}
+
+Most recent model requests made by this agent.
+
+### Returned By
+
+[`myAgentUsage`](/reference/graphql/operations/queries/my-agent-usage.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

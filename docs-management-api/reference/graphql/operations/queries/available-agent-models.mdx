@@ -1,0 +1,30 @@
+---
+id: available-agent-models
+title: availableAgentModels
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+List active billable models allowed by platform policy (or narrowed to one app’s policy) so owners can choose an AI agent’s defaultModel in Studio. Session-only.
+
+```graphql
+availableAgentModels(
+  appId: BigInt
+): [AvailableAgentModelOption!]!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>availableAgentModels.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id to intersect with that app’s model allowlist.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AvailableAgentModelOption</b></code>](/reference/graphql/types/objects/available-agent-model-option.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+Model catalog entry available for an AI agent’s defaultModel setting.

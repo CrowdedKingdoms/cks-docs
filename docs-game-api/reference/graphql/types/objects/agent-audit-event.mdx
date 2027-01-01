@@ -1,0 +1,73 @@
+---
+id: agent-audit-event
+title: AgentAuditEvent
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+One audit timeline event for an AI agent (sign-in, credential, ACL, pause, or cap change).
+
+```graphql
+type AgentAuditEvent {
+  eventId: BigInt!
+  agentUserId: BigInt!
+  eventType: String!
+  actorUserId: BigInt
+  appId: BigInt
+  credentialId: BigInt
+  credentialLabel: String
+  territoryCode: String
+  detailJson: String
+  createdAt: DateTime!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>eventId</b></code>](#event-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #event-id */}
+
+Unique audit event id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>eventType</b></code>](#event-type)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #event-type */}
+
+Event type (sign&#x005F;in, credential&#x005F;created, credential&#x005F;revoked, acl&#x005F;updated, controller&#x005F;granted, controller&#x005F;revoked, spend&#x005F;cap&#x005F;updated, paused, resumed, sessions&#x005F;ended).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>actorUserId</b></code>](#actor-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #actor-user-id */}
+
+Actor user id who triggered the event, if applicable.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Associated app id, if applicable.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>credentialId</b></code>](#credential-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #credential-id */}
+
+Associated agent credential id, if applicable.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>credentialLabel</b></code>](#credential-label)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #credential-label */}
+
+Human-readable credential label at the time of the event.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>territoryCode</b></code>](#territory-code)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #territory-code */}
+
+Two-letter territory code observed on sign-in, if applicable.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>detailJson</b></code>](#detail-json)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #detail-json */}
+
+Optional JSON detail summary.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAuditEvent.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */}
+
+When the event occurred.
+
+### Returned By
+
+[`agentAuditEvents`](/reference/graphql/operations/queries/agent-audit-events.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

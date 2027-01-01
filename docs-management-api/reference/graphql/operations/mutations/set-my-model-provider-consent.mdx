@@ -1,0 +1,30 @@
+---
+id: set-my-model-provider-consent
+title: setMyModelProviderConsent
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Record or revoke model provider-data consent (under ZDR / no-collection routing) for one live app from an adult human identity session. Refused for AI agents and minors. Session-only.
+
+```graphql
+setMyModelProviderConsent(
+  input: SetMyModelProviderConsentInput!
+): AgentAppConsentStatus!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>setMyModelProviderConsent.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>SetMyModelProviderConsentInput!</b></code>](/reference/graphql/types/inputs/set-my-model-provider-consent-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
+Target app id and consent decision.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentAppConsentStatus</b></code>](/reference/graphql/types/objects/agent-app-consent-status.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+Per-app model provider data consent state for an adult human account.

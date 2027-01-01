@@ -21,6 +21,17 @@ type AgentAccount {
   disambiguation: String
   isAgent: Boolean!
   disabled: Boolean!
+  description: String
+  defaultModel: String
+  paused: Boolean!
+  accessMode: AgentAccessMode!
+  accessAppId: BigInt
+  accessGroupId: BigInt
+  friendsScopes: [String!]!
+  groupScopes: [String!]!
+  publicScopes: [String!]!
+  dailySpendCapMicrousd: BigInt
+  monthlySpendCapMicrousd: BigInt
   createdAt: DateTime!
 }
 ```
@@ -59,10 +70,54 @@ Always true: platform-managed AI agent mark.
 
 Whether the agent is currently disabled (by its owner, its organization or a platform block).
 
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>description</b></code>](#description)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #description */}
+
+Optional player-facing description or notes for this agent.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>defaultModel</b></code>](#default-model)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #default-model */}
+
+Optional preferred model identifier for this agent.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>paused</b></code>](#paused)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #paused */}
+
+True when paused by its owner (halting /v1/model/&#x002A; calls with AGENT&#x005F;PAUSED without revoking credentials).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>accessMode</b></code>](#access-mode)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentAccessMode!</b></code>](/reference/graphql/types/enums/agent-access-mode.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #access-mode */}
+
+Active controller access mode (default OWNER&#x005F;ONLY).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>accessAppId</b></code>](#access-app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #access-app-id */}
+
+Optional app id scoping GROUP or FRIENDS controller mode.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>accessGroupId</b></code>](#access-group-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #access-group-id */}
+
+Optional CK group id when accessMode is GROUP.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>friendsScopes</b></code>](#friends-scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #friends-scopes */}
+
+Scopes granted to adult friends when accessMode is FRIENDS.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>groupScopes</b></code>](#group-scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #group-scopes */}
+
+Scopes granted to adult group members when accessMode is GROUP.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>publicScopes</b></code>](#public-scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #public-scopes */}
+
+Scopes granted to verified 18+ players when accessMode is PUBLIC&#x005F;OPT&#x005F;IN.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>dailySpendCapMicrousd</b></code>](#daily-spend-cap-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #daily-spend-cap-microusd */}
+
+Optional per-agent UTC-day spend cap in micro-USD (1,000,000 = $1), or null.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>monthlySpendCapMicrousd</b></code>](#monthly-spend-cap-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #monthly-spend-cap-microusd */}
+
+Optional per-agent UTC-month spend cap in micro-USD (1,000,000 = $1), or null.
+
 #### [<code style={{ fontWeight: 'normal' }}>AgentAccount.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */}
 
 When the agent account was created (ISO-8601).
 
 ### Returned By
 
-[`createMyAgent`](/reference/graphql/operations/mutations/create-my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`myAgent`](/reference/graphql/operations/queries/my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`myAgents`](/reference/graphql/operations/queries/my-agents.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`updateMyAgent`](/reference/graphql/operations/mutations/update-my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>
+[`createMyAgent`](/reference/graphql/operations/mutations/create-my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`myAgent`](/reference/graphql/operations/queries/my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`myAgents`](/reference/graphql/operations/queries/my-agents.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`setAgentAccessMode`](/reference/graphql/operations/mutations/set-agent-access-mode.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`setAgentSpendCap`](/reference/graphql/operations/mutations/set-agent-spend-cap.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/><Bullet />[`updateMyAgent`](/reference/graphql/operations/mutations/update-my-agent.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

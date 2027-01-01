@@ -1,0 +1,45 @@
+---
+id: agent-commands
+title: agentCommands
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+List recent remote control commands and execution outcomes for an AI agent. Callable by the owner or a delegated adult controller holding read:status. Session-only.
+
+```graphql
+agentCommands(
+  agentUserId: BigInt!
+  limit: Int = 30
+  status: AgentCommandStatus
+  appId: BigInt
+): [AgentCommandRecord!]!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>agentCommands.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>agentCommands.<b>limit</b></code>](#limit)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #limit */}
+
+Maximum number of commands to return (1-100, default 30).
+
+#### [<code style={{ fontWeight: 'normal' }}>agentCommands.<b>status</b></code>](#status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentCommandStatus</b></code>](/reference/graphql/types/enums/agent-command-status.mdx) <Badge class="badge badge--secondary " text="enum"/> {/* #status */}
+
+Optional command status filter.
+
+#### [<code style={{ fontWeight: 'normal' }}>agentCommands.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id filter (required when caller holds only an app-scoped controller grant).
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentCommandRecord</b></code>](/reference/graphql/types/objects/agent-command-record.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+One remote control command queued for or executed by an AI agent.

@@ -9,7 +9,7 @@ export const SpecifiedBy = (props) => <>Specification<a className="link" style={
 
 export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
 
-Rename, disable or enable a person-owned AI agent. Disabling immediately ends every live session (realtime and ck-exec) and pauses mods; enabling lifts only an owner-set disable. Session-only.
+Update a person-owned AI agent’s display name, description, defaultModel, paused state (immediately halting /v1/model/&#x002A; with AGENT&#x005F;PAUSED), or disabled state. Disabling immediately ends every live session (realtime and ck-exec) and pauses mods; enabling lifts only an owner-set disable. Session-only.
 
 ```graphql
 updateMyAgent(

@@ -1,0 +1,58 @@
+---
+id: agent-owner-readiness
+title: AgentOwnerReadiness
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Owner onboarding readiness checklist for running AI agents and metered model calls.
+
+```graphql
+type AgentOwnerReadiness {
+  isAdult: Boolean!
+  emailConfirmed: Boolean!
+  playerTermsAccepted: Boolean!
+  walletBalanceMicrousd: BigInt!
+  walletHoldsMicrousd: BigInt!
+  todayTotalAgentSpendMicrousd: BigInt!
+  appConsents: [AgentAppConsentStatus!]!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentOwnerReadiness.<b>isAdult</b></code>](#is-adult)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #is-adult */}
+
+True when the signed-in account is a verified 18+ adult.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentOwnerReadiness.<b>emailConfirmed</b></code>](#email-confirmed)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #email-confirmed */}
+
+True when the account email address is confirmed.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentOwnerReadiness.<b>playerTermsAccepted</b></code>](#player-terms-accepted)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #player-terms-accepted */}
+
+True when current Player Terms have been accepted.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentOwnerReadiness.<b>walletBalanceMicrousd</b></code>](#wallet-balance-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #wallet-balance-microusd */}
+
+Current player wallet balance in micro-USD (1,000,000 = $1).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentOwnerReadiness.<b>walletHoldsMicrousd</b></code>](#wallet-holds-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #wallet-holds-microusd */}
+
+In-flight holds on the player wallet in micro-USD.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentOwnerReadiness.<b>todayTotalAgentSpendMicrousd</b></code>](#today-total-agent-spend-microusd)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #today-total-agent-spend-microusd */}
+
+Combined UTC-day model spend across all of this owner’s AI agents in micro-USD.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentOwnerReadiness.<b>appConsents</b></code>](#app-consents)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[AgentAppConsentStatus!]!</b></code>](/reference/graphql/types/objects/agent-app-consent-status.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #app-consents */}
+
+Provider-data consent status for each requested app id.
+
+### Returned By
+
+[`myAgentReadiness`](/reference/graphql/operations/queries/my-agent-readiness.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

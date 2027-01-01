@@ -1,0 +1,88 @@
+---
+id: agent-command-record
+title: AgentCommandRecord
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+One remote control command queued for or executed by an AI agent.
+
+```graphql
+type AgentCommandRecord {
+  commandId: BigInt!
+  agentUserId: BigInt!
+  appId: BigInt
+  issuedByUserId: BigInt!
+  issuedByGamertag: String
+  source: String!
+  kind: AgentCommandKind!
+  priority: AgentCommandPriority!
+  payloadJson: String!
+  status: AgentCommandStatus!
+  resultSummary: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>commandId</b></code>](#command-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #command-id */}
+
+Unique command id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional target app id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>issuedByUserId</b></code>](#issued-by-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #issued-by-user-id */}
+
+User id of the owner or authorized controller who issued this command.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>issuedByGamertag</b></code>](#issued-by-gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #issued-by-gamertag */}
+
+Public gamertag of the issuer.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>source</b></code>](#source)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #source */}
+
+Command source ("studio" or "game").
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>kind</b></code>](#kind)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentCommandKind!</b></code>](/reference/graphql/types/enums/agent-command-kind.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #kind */}
+
+Command kind.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>priority</b></code>](#priority)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentCommandPriority!</b></code>](/reference/graphql/types/enums/agent-command-priority.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #priority */}
+
+Preempt vs queue priority.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>payloadJson</b></code>](#payload-json)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #payload-json */}
+
+JSON-encoded command payload (e.g. instruction text or waypoint name).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>status</b></code>](#status)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentCommandStatus!</b></code>](/reference/graphql/types/enums/agent-command-status.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #status */}
+
+Current command lifecycle status.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>resultSummary</b></code>](#result-summary)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #result-summary */}
+
+Short completion or error summary reported by the runner.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */}
+
+When the command was queued.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentCommandRecord.<b>updatedAt</b></code>](#updated-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #updated-at */}
+
+When the command was last updated.
+
+### Returned By
+
+[`agentCommands`](/reference/graphql/operations/queries/agent-commands.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`sendAgentCommand`](/reference/graphql/operations/mutations/send-agent-command.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

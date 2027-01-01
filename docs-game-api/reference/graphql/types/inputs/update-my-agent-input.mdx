@@ -17,6 +17,9 @@ input UpdateMyAgentInput {
   gamertag: String
   disambiguation: String
   disabled: Boolean
+  description: String
+  defaultModel: String
+  paused: Boolean
 }
 ```
 
@@ -37,6 +40,18 @@ New disambiguation (at most 128 characters).
 #### [<code style={{ fontWeight: 'normal' }}>UpdateMyAgentInput.<b>disabled</b></code>](#disabled)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disabled */}
 
 True disables the agent and immediately ends all live sessions; false lifts an owner-set disable (a platform block stays an operator’s to lift).
+
+#### [<code style={{ fontWeight: 'normal' }}>UpdateMyAgentInput.<b>description</b></code>](#description)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #description */}
+
+Optional player-facing description or notes (at most 500 characters; empty string clears).
+
+#### [<code style={{ fontWeight: 'normal' }}>UpdateMyAgentInput.<b>defaultModel</b></code>](#default-model)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #default-model */}
+
+Optional preferred model identifier from the allowed catalog (at most 160 characters; empty string clears).
+
+#### [<code style={{ fontWeight: 'normal' }}>UpdateMyAgentInput.<b>paused</b></code>](#paused)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #paused */}
+
+True pauses the agent (immediately halting /v1/model/&#x002A; with AGENT&#x005F;PAUSED and queuing a pause command); false resumes it.
 
 ### Member Of
 

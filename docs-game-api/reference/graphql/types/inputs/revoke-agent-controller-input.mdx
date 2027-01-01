@@ -1,0 +1,38 @@
+---
+id: revoke-agent-controller-input
+title: RevokeAgentControllerInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Revoke a delegated controller entry from an AI agent.
+
+```graphql
+input RevokeAgentControllerInput {
+  agentUserId: BigInt!
+  controllerUserId: BigInt!
+  appId: BigInt
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>RevokeAgentControllerInput.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>RevokeAgentControllerInput.<b>controllerUserId</b></code>](#controller-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #controller-user-id */}
+
+Controller user id to revoke.
+
+#### [<code style={{ fontWeight: 'normal' }}>RevokeAgentControllerInput.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id scope to revoke; omit to remove the global (all-apps) grant.
+
+### Member Of
+
+[`revokeAgentController`](/reference/graphql/operations/mutations/revoke-agent-controller.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

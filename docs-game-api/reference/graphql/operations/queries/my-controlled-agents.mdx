@@ -1,0 +1,22 @@
+---
+id: my-controlled-agents
+title: myControlledAgents
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+List AI agents owned by other players that the signed-in verified adult user has been explicitly granted access to control. Session-only.
+
+```graphql
+myControlledAgents: [ControlledAgentSummary!]!
+```
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>ControlledAgentSummary</b></code>](/reference/graphql/types/objects/controlled-agent-summary.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+Summary of an AI agent owned by another adult player that the signed-in user has been granted access to control.

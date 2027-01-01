@@ -1,0 +1,58 @@
+---
+id: set-agent-access-mode-input
+title: SetAgentAccessModeInput
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Configure an AI agent’s controller access mode and mode-level scopes.
+
+```graphql
+input SetAgentAccessModeInput {
+  agentUserId: BigInt!
+  accessMode: AgentAccessMode!
+  accessAppId: BigInt
+  accessGroupId: BigInt
+  friendsScopes: [String!]
+  groupScopes: [String!]
+  publicScopes: [String!]
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentAccessModeInput.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentAccessModeInput.<b>accessMode</b></code>](#access-mode)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentAccessMode!</b></code>](/reference/graphql/types/enums/agent-access-mode.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #access-mode */}
+
+Desired controller access mode (default OWNER&#x005F;ONLY).
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentAccessModeInput.<b>accessAppId</b></code>](#access-app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #access-app-id */}
+
+Optional app id required when accessMode is GROUP (and optional for FRIENDS).
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentAccessModeInput.<b>accessGroupId</b></code>](#access-group-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #access-group-id */}
+
+Target CK group id (team/channel) when accessMode is GROUP.
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentAccessModeInput.<b>friendsScopes</b></code>](#friends-scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #friends-scopes */}
+
+Scopes granted to adult friends when accessMode is FRIENDS (subset of read:status, command:stop, command:movement, command:instruct).
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentAccessModeInput.<b>groupScopes</b></code>](#group-scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #group-scopes */}
+
+Scopes granted to adult group members when accessMode is GROUP.
+
+#### [<code style={{ fontWeight: 'normal' }}>SetAgentAccessModeInput.<b>publicScopes</b></code>](#public-scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="list"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #public-scopes */}
+
+Scopes granted to any verified 18+ human player when accessMode is PUBLIC&#x005F;OPT&#x005F;IN.
+
+### Member Of
+
+[`setAgentAccessMode`](/reference/graphql/operations/mutations/set-agent-access-mode.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

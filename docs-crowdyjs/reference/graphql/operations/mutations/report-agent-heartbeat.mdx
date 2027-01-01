@@ -1,0 +1,30 @@
+---
+id: report-agent-heartbeat
+title: reportAgentHeartbeat
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+AGENT APP TOKEN ONLY. Publish a lightweight telemetry heartbeat (mode, active task/skill, position, vitals, inventory, saved waypoints) for Studio live status cards.
+
+```graphql
+reportAgentHeartbeat(
+  input: ReportAgentHeartbeatInput!
+): AgentLiveStatus!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>reportAgentHeartbeat.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>ReportAgentHeartbeatInput!</b></code>](/reference/graphql/types/inputs/report-agent-heartbeat-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
+Current agent runtime state, coordinates, vitals, and waypoints.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentLiveStatus</b></code>](/reference/graphql/types/objects/agent-live-status.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+Live telemetry heartbeat reported by an AI agent runner for one app.

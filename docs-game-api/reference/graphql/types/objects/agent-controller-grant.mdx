@@ -1,0 +1,63 @@
+---
+id: agent-controller-grant
+title: AgentControllerGrant
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+One delegated adult human controller entry on an AI agent’s ACL.
+
+```graphql
+type AgentControllerGrant {
+  agentUserId: BigInt!
+  controllerUserId: BigInt!
+  gamertag: String
+  disambiguation: String
+  appId: BigInt
+  scopes: [String!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerGrant.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerGrant.<b>controllerUserId</b></code>](#controller-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #controller-user-id */}
+
+Delegated adult human controller user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerGrant.<b>gamertag</b></code>](#gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #gamertag */}
+
+Controller’s public gamertag.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerGrant.<b>disambiguation</b></code>](#disambiguation)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #disambiguation */}
+
+Controller’s optional disambiguation.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerGrant.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id scoping this grant; null applies across all apps.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerGrant.<b>scopes</b></code>](#scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #scopes */}
+
+Granted control scopes (subset of read:status, command:stop, command:movement, command:instruct).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerGrant.<b>createdAt</b></code>](#created-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #created-at */}
+
+When this grant was created.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerGrant.<b>updatedAt</b></code>](#updated-at)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>DateTime!</b></code>](/reference/graphql/types/scalars/date-time.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #updated-at */}
+
+When this grant was last updated.
+
+### Returned By
+
+[`agentControllers`](/reference/graphql/operations/queries/agent-controllers.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/><Bullet />[`grantAgentController`](/reference/graphql/operations/mutations/grant-agent-controller.mdx)  <Badge class="badge badge--secondary badge--relation" text="mutation"/>

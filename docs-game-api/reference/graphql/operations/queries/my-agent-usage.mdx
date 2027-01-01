@@ -1,0 +1,45 @@
+---
+id: my-agent-usage
+title: myAgentUsage
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Owner-session per-agent cost tracking: model inference spend, request/token breakdown by model, platform compute charges, active daily/monthly caps, and recent model requests. Session-only, owner-only.
+
+```graphql
+myAgentUsage(
+  agentUserId: BigInt!
+  appId: BigInt
+  windowDays: Int = 1
+  recentLimit: Int = 30
+): AgentUsageSummary!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>myAgentUsage.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+Target AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>myAgentUsage.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+Optional app id filter (omit for all apps).
+
+#### [<code style={{ fontWeight: 'normal' }}>myAgentUsage.<b>windowDays</b></code>](#window-days)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #window-days */}
+
+Window in UTC days (1 = Today, 7 = 7d, 30 = 30d).
+
+#### [<code style={{ fontWeight: 'normal' }}>myAgentUsage.<b>recentLimit</b></code>](#recent-limit)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Int</b></code>](/reference/graphql/types/scalars/int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #recent-limit */}
+
+Maximum number of recent model requests to return (1-100, default 30).
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentUsageSummary</b></code>](/reference/graphql/types/objects/agent-usage-summary.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+Owner-session per-agent model and platform cost breakdown plus active daily/monthly spend caps.

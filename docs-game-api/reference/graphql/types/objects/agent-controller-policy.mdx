@@ -1,0 +1,88 @@
+---
+id: agent-controller-policy
+title: AgentControllerPolicy
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Authoritative controller policy returned to an authenticated AI agent app token (or game server acting on its session) for one app.
+
+```graphql
+type AgentControllerPolicy {
+  agentUserId: BigInt!
+  ownerUserId: BigInt
+  ownerGamertag: String
+  appId: BigInt!
+  paused: Boolean!
+  defaultModel: String
+  accessMode: AgentAccessMode!
+  accessGroupId: BigInt
+  friendsScopes: [String!]!
+  groupScopes: [String!]!
+  publicScopes: [String!]!
+  controllers: [ResolvedAgentController!]!
+  blockedUserIds: [BigInt!]!
+}
+```
+
+### Fields
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>agentUserId</b></code>](#agent-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #agent-user-id */}
+
+AI agent user id.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>ownerUserId</b></code>](#owner-user-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #owner-user-id */}
+
+Adult human owner user id (null for org-owned agents).
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>ownerGamertag</b></code>](#owner-gamertag)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #owner-gamertag */}
+
+Owner’s public gamertag.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>appId</b></code>](#app-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #app-id */}
+
+App id this policy was resolved for.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>paused</b></code>](#paused)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>Boolean!</b></code>](/reference/graphql/types/scalars/boolean.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #paused */}
+
+Whether the owner currently has this agent paused.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>defaultModel</b></code>](#default-model)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>String</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #default-model */}
+
+Owner-selected default model ID, if any.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>accessMode</b></code>](#access-mode)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>AgentAccessMode!</b></code>](/reference/graphql/types/enums/agent-access-mode.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="enum"/> {/* #access-mode */}
+
+Configured controller access mode.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>accessGroupId</b></code>](#access-group-id)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>BigInt</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary " text="scalar"/> {/* #access-group-id */}
+
+Configured group id when accessMode is GROUP.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>friendsScopes</b></code>](#friends-scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #friends-scopes */}
+
+Scopes granted to adult friends when accessMode is FRIENDS.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>groupScopes</b></code>](#group-scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #group-scopes */}
+
+Scopes granted to adult group members when accessMode is GROUP.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>publicScopes</b></code>](#public-scopes)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[String!]!</b></code>](/reference/graphql/types/scalars/string.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #public-scopes */}
+
+Scopes granted to any verified 18+ player when accessMode is PUBLIC&#x005F;OPT&#x005F;IN.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>controllers</b></code>](#controllers)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[ResolvedAgentController!]!</b></code>](/reference/graphql/types/objects/resolved-agent-controller.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #controllers */}
+
+Age-unfiltered candidate controller entries (explicit allowlist plus resolved contacts/group members for this app, excluding owner-blocked users). Do not trust as age-verified; 18+ checks run on sendAgentCommand and authoritative game servers.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>blockedUserIds</b></code>](#blocked-user-ids)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[BigInt!]!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #blocked-user-ids */}
+
+User ids with a mutual or one-way app&#x005F;player&#x005F;blocks entry against the owner in this app when accessMode is PUBLIC&#x005F;OPT&#x005F;IN (empty for other modes, where controllers is already pre-filtered). Game servers must refuse these callers before evaluating publicScopes or paused state.
+
+### Returned By
+
+[`myControllerPolicy`](/reference/graphql/operations/queries/my-controller-policy.mdx)  <Badge class="badge badge--secondary badge--relation" text="query"/>

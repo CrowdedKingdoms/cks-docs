@@ -1,0 +1,30 @@
+---
+id: grant-agent-controller
+title: grantAgentController
+---
+
+export const Bullet = () => <><span style={{ fontWeight: 'normal', fontSize: '.5em', color: 'var(--ifm-color-secondary-darkest)' }}>&nbsp;●&nbsp;</span></>
+
+export const SpecifiedBy = (props) => <>Specification<a className="link" style={{ fontSize:'1.5em', paddingLeft:'4px' }} target="_blank" href={props.url} title={'Specified by ' + props.url}>⎘</a></>
+
+export const Badge = (props) => <><span className={props.class}>{props.text}</span></>
+
+Grant or update an ALLOWLIST controller entry for an active player account on an AI agent. Deliberately does not inspect target age at grant time (zero age-oracle); minor safety (18+) is enforced authoritatively whenever a controller authenticates to view status or send commands. Session-only, owner-only.
+
+```graphql
+grantAgentController(
+  input: GrantAgentControllerInput!
+): AgentControllerGrant!
+```
+
+### Arguments
+
+#### [<code style={{ fontWeight: 'normal' }}>grantAgentController.<b>input</b></code>](#input)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>GrantAgentControllerInput!</b></code>](/reference/graphql/types/inputs/grant-agent-controller-input.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="input"/> {/* #input */}
+
+Target agent id, target adult human userId or gamertag, optional app scope, and scopes.
+
+### Type
+
+#### [<code style={{ fontWeight: 'normal' }}><b>AgentControllerGrant</b></code>](/reference/graphql/types/objects/agent-controller-grant.mdx) <Badge class="badge badge--secondary " text="object"/>
+
+One delegated adult human controller entry on an AI agent’s ACL.
