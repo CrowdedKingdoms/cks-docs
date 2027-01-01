@@ -25,6 +25,7 @@ type AgentControllerPolicy {
   groupScopes: [String!]!
   publicScopes: [String!]!
   controllers: [ResolvedAgentController!]!
+  blockedUserIds: [BigInt!]!
 }
 ```
 
@@ -77,6 +78,10 @@ Scopes granted to any verified 18+ player when accessMode is PUBLIC&#x005F;OPT&#
 #### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>controllers</b></code>](#controllers)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[ResolvedAgentController!]!</b></code>](/reference/graphql/types/objects/resolved-agent-controller.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="object"/> {/* #controllers */}
 
 Age-unfiltered candidate controller entries (explicit allowlist plus resolved contacts/group members for this app, excluding owner-blocked users). Do not trust as age-verified; 18+ checks run on sendAgentCommand and authoritative game servers.
+
+#### [<code style={{ fontWeight: 'normal' }}>AgentControllerPolicy.<b>blockedUserIds</b></code>](#blocked-user-ids)<Bullet />[<code style={{ fontWeight: 'normal' }}><b>[BigInt!]!</b></code>](/reference/graphql/types/scalars/big-int.mdx) <Badge class="badge badge--secondary badge--non_null" text="non-null"/> <Badge class="badge badge--secondary " text="scalar"/> {/* #blocked-user-ids */}
+
+User ids with a mutual or one-way app&#x005F;player&#x005F;blocks entry against the owner in this app when accessMode is PUBLIC&#x005F;OPT&#x005F;IN (empty for other modes, where controllers is already pre-filtered). Game servers must refuse these callers before evaluating publicScopes or paused state.
 
 ### Returned By
 
